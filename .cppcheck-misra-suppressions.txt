@@ -51,6 +51,9 @@ misra-c2012-20.10:firmware/nordic_dongle/src/cmd_parser.c
 // __DATE__, which Cppcheck evaluates on the day it runs; it is true for builds
 // made on days 1 to 9 of a month and false otherwise.
 knownConditionTrueFalse:firmware/nordic_dongle/src/firmware_version.c
+// FP-01, Cppcheck duplicateValueTernary: on the same days, Cppcheck takes
+// the character to be ' ' and reports both branches of the ternary as equal.
+duplicateValueTernary:firmware/nordic_dongle/src/firmware_version.c
 
 // --- pico2_test_board --------------------------------------------------------
 
