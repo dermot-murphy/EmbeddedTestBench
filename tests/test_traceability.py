@@ -452,6 +452,46 @@ class TestSystemTraceability:
                 problems.append("%s: software %s" % (rid, sorted(children - software) or "none"))
         assert not problems, "\n  ".join(["system trace:"] + problems)
 
+    def _architecture_allocation(self) -> dict:
+        """ETB-SYS3-001 §7, one entry per system requirement.
+
+        A row names one requirement, a pair (``ETB-SYS2-046, -047``) or a range
+        (``ETB-SYS2-020 to -025``); a range covers the declared requirements
+        between its ends.
+        """
+        declared = sorted(self._system_requirements())
+        text = _text(self.SYS3_DOC)
+        start = text.index("## 7. Requirement Allocation")
+        section = text[start:text.index("\n## ", start + 1)]
+        allocation = {}
+        for line in section.splitlines():
+            cells = [cell.strip() for cell in line.split("|")[1:-1]]
+            if len(cells) != 2 or not cells[0].startswith("ETB-SYS2-"):
+                continue
+            numbers = re.findall(r"-(\d{3})\b", cells[0])
+            if " to " in cells[0]:
+                low, high = "ETB-SYS2-" + numbers[0], "ETB-SYS2-" + numbers[-1]
+                covered = [rid for rid in declared if low <= rid <= high]
+            else:
+                covered = ["ETB-SYS2-" + number for number in numbers]
+            for rid in covered:
+                assert rid not in allocation, "%s is allocated twice in ETB-SYS3-001 §7" % rid
+                allocation[rid] = set(re.findall(r"SE-[A-Z0-9]+", cells[1]))
+        return allocation
+
+    def test_the_architecture_and_the_matrix_allocate_alike(self):
+        """ETB-SYS3-001 §7 and ETB-RTM-001 §24 give the same elements for every
+        system requirement (#380: they had drifted apart)."""
+        declared = self._system_requirements()
+        architecture = self._architecture_allocation()
+        matrix = {row[0]: set(re.findall(r"SE-[A-Z0-9]+", row[2])) for row in
+                  self._section("System Requirements to Elements and Software Requirements")}
+        assert set(architecture) == declared, sorted(declared ^ set(architecture))
+        differ = ["%s: SYS3 %s, RTM %s" % (rid, sorted(architecture[rid]),
+                                           sorted(matrix.get(rid, set())))
+                  for rid in sorted(declared) if architecture[rid] != matrix.get(rid)]
+        assert not differ, "allocation differs:\n  " + "\n  ".join(differ)
+
     def test_every_software_requirement_has_a_system_parent(self):
         """Each software requirement names at least one declared system requirement."""
         declared = self._system_requirements()

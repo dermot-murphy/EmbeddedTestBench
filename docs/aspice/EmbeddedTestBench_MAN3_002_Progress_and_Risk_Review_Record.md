@@ -26,6 +26,7 @@
 |---|---|---|---|
 | 0.1 | 2026-11-17 | Claude | #372: initial. The first release progress review and risk review, for `v0.03.0000` (ETB-MAN3-001 §10.2, ETB-MAN5-001 §7). |
 | next | 2026-11-17 | Claude | #372, review round 1 (PR #391): §4.3 counts up to the tag, with the queries; §4.7 - ETB-RISK-001 and -004 answered against their triggers as written, the evidence kept as notes. |
+| next | 2026-12-02 | Claude | #380: §3.1 - the record also holds the schedule checks made between releases. §5 - the schedule check of 2026-12-02: milestone 1, the dry-run re-audit of `develop`, the due date of 2026-12-08 at risk, and milestone 2. Review & Approval is now §6. |
 
 ---
 
@@ -34,9 +35,10 @@
 ### 3.1 Purpose
 
 The record of each release progress review (ETB-MAN3-001 §10.2), including its
-risk review (ETB-MAN5-001 §7). There is one entry per release. Entries are
-appended, oldest first, and are not edited afterwards. A later finding is
-recorded in a later entry.
+risk review (ETB-MAN5-001 §7). There is one entry per release. It also records
+each schedule check made between releases, when a milestone's due date is near
+(ETB-MAN3-001 §7.1). Entries are appended, oldest first, and are not edited
+afterwards. A later finding is recorded in a later entry.
 
 ### 3.2 Referenced Documents
 
@@ -159,7 +161,60 @@ fall under ETB-RISK-001 and ETB-RISK-002.
 
 ---
 
-## 5. Review & Approval
+## 5. Schedule Check: 2026-12-02
+
+Made on 2026-12-02 by Claude, in the session working #380, under the schedule
+check of ETB-MAN3-001 §7.1. It is a check between releases, not a release
+progress review: it covers the schedule only, and no risk review was held.
+
+### 5.1 Milestone 1, `v0.04.0000`
+
+| Item | State on 2026-12-02 |
+|---|---|
+| Due date | 2026-12-08, six days away |
+| Issues in the milestone | 22: 20 closed, 2 open |
+| Open: #380 | Step 1 done on 2026-11-17: all 17 finding issues closed. The dry-run re-audit of `develop` (§5.2) found documentation to fix before the release; the fixes are being made on `docs/380-pre-release-fixes`. Steps 2 and 3, the re-audit of the release and the final ratings, can only follow the release |
+| Open: #410 | The release itself. Not started: there is no `release/v0.04.0000` branch and no tag |
+
+### 5.2 The Dry-Run Re-Audit
+
+On 2026-12-02, on the owner's instruction, `develop` at f3f5115 was audited in
+a dry run with ETB-SUP1-002's method (#380, comment of 2026-12-02). It is not
+the re-audit of #380 step 2, and nothing in it is final. Its verdict: the
+target is not met on `develop`. No process reached Capability Level 2; 17 were
+at Capability Level 1, against 9 at `v0.03.0000`. Of the 112 audit findings, 71
+were closed, 34 partial, 1 open and 6 carried by a deviation.
+
+The same day the owner decided that a gap covered by an accepted deviation
+(ETB-DEV-003, ETB-DEV-004) is rated F in the re-audit, and that the single merge
+instruction of 2026-11-17 counts for each of the 17 fix pull requests (#380,
+comment of 2026-12-02). Not every gap the dry run found is in the documents:
+four pull requests merged with no QA review on the pull request, and the SUP.10
+practice was not followed for four issues. A document fix does not change
+either.
+
+### 5.3 Risk to the Due Date
+
+**The due date of 2026-12-08 is at risk.** In the six days left, the
+documentation fixes must be reviewed and merged, and the release made (#410):
+the release branch, the release documents, the pull request into `main`, the
+tag, the back-merge, the configuration audit, the recovery check and the first
+export of the GitHub-only records. A release is made only when the owner says
+so. The re-audit of #380 step 2 follows the release, so M5 cannot be confirmed
+by 2026-12-08 even if the release is made by then.
+
+This check sets no new date. If the date slips by more than a week, the slip
+and its cause are recorded at the `v0.04.0000` release progress review, and
+ETB-MAN3-001 §7.1 is revised.
+
+### 5.4 Milestone 2, `v0.05.0000`
+
+Due 2027-01-19. It holds one open issue, #421: the SYS.4 integration cases and
+the hardware requalification that ETB-DEV-004 deferred.
+
+---
+
+## 6. Review & Approval
 
 Review and approval of this document are not entered in this table. They are
 given by the merge of the pull request that last changed the document, and that

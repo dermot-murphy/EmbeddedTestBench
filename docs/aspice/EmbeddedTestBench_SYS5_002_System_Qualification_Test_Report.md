@@ -34,6 +34,7 @@
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #363: §12 added: status at `v0.03.0000` against the 68 requirements of today. It lists the four added since the campaign, the hardware runs since and the requirements they bear on, and the fixes not yet requalified, and summarises the release. Review & Approval is now §13. |
 | next | 2026-11-17 | Claude | #363, review round 1 (PR #399): §12.2 - the 2026-10-28 TTi run bears on -051 and -053, not -052; the 2026-11-16 row drops -073, which its README does not show. |
+| next | 2026-12-02 | Claude | #380: §7 - the ETB-SYS2-095 row notes that ETB-RTM-001 §20, §21 and §23 to §25 now trace every system requirement; the campaign result is unchanged. §12 - 73 requirements: the nine added since the campaign (-017, -018, -026, -037, -054, -055, -065, -085, -086) have never been qualified (ETB-DEV-004). §12.5 records the selection for `v0.03.0000`: no scenario on hardware, and in simulation the CI runs on the tag. §12.1 - ETB-SYS2-037 has no hardware evidence: #247 was not tried on hardware. |
 
 ---
 
@@ -450,7 +451,7 @@ Results:
 | ETB-SYS2-092 | T | Q | QS-08 | |
 | ETB-SYS2-093 | I | Q | header scan | No vendor copyright header in tracked source outside `docs/` |
 | ETB-SYS2-094 | T | Q | QS-06 | Every refusal named what was asked and why |
-| ETB-SYS2-095 | A | NQ | ETB-SYS2-001 §14; ETB-RTM-001 | Downward trace is by requirement group, not per requirement. ETB-RTM-001 has no ETB-SYS2 rows. This table is the first per-requirement trace to tests |
+| ETB-SYS2-095 | A | NQ | ETB-SYS2-001 §14; ETB-RTM-001 | Downward trace is by requirement group, not per requirement. ETB-RTM-001 has no ETB-SYS2 rows. This table is the first per-requirement trace to tests. *Since 2026-11-17 ETB-RTM-001 traces every system requirement: §20 to integration cases (#362), §21 to qualification scenarios (#363), and §23 to §25 to stakeholder needs, elements and software requirements (#364), checked by `tests/test_traceability.py`. The result recorded here is the campaign's; -095 has not been qualified again since (§12)* |
 
 ### 7.1 Summary
 
@@ -543,19 +544,28 @@ close their requirements.
 ## 12. Status at `v0.03.0000` Against the Current Requirements (#363)
 
 Added 2026-11-17. This report records the campaign of 2026-10-04 against the 64
-system requirements of that date. At `v0.03.0000` ETB-SYS2-001 holds 67, and #365
-added one more (ETB-SYS2-017), so the set now has 68. This section states where
-each change leaves the qualification. It is the qualification summary for
-`v0.03.0000` (SYS.5.BP5).
+system requirements of that date. At `v0.03.0000` ETB-SYS2-001 holds 67. After
+the release, #365 added ETB-SYS2-017 and #364 added -018, -054, -055, -085 and
+-086, so the set now has 73. This section states where each change leaves the
+qualification. It is the qualification summary for `v0.03.0000` (SYS.5.BP5),
+brought up to date on 2026-12-02 (#380).
 
 ### 12.1 Requirements Added Since the Campaign
 
 | Requirement | Added | Qualification run | Other hardware evidence |
 |---|---|---|---|
 | ETB-SYS2-017 (PICO2 Test Board) | #365, 2026-11-17 | None (QS-15) | The board has run on the bench since 2026-10-03 (ETB-SWE1-001 CON-09) |
+| ETB-SYS2-018 (device plugins) | #364, 2026-11-17 | None (QS-18) | Kepler's decoders and register files loaded through the plugin interface in the run of 2026-11-15 to 2026-11-16 (§12.2) |
 | ETB-SYS2-026 (current, PPK2) | #342, 2026-11-14 | None (QS-12) | The #342 bench check, 2026-11-14, nothing wired (`docs/ppk2/2026-11-14_bench_check`) |
-| ETB-SYS2-037 (serial capture) | #247, 2026-10-28 | None (QS-13) | The #247 bench run (ETB-SWE1-001 §16) |
+| ETB-SYS2-037 (serial capture) | #247, 2026-10-28 | None (QS-13) | None. #247 was not tried on hardware: no USB serial adapter or device UART was connected (its closing comment, 2026-10-29) |
+| ETB-SYS2-054 (advertising profile) | #364, 2026-11-17 | None (QS-16) | None recorded |
+| ETB-SYS2-055 (firmware update over BLE) | #364, 2026-11-17 | None (QS-16) | The DFU runs of 2026-10-23 and 2026-10-28 (§12.2) |
 | ETB-SYS2-065 (analogue and logic) | #200, 2026-11-13 | None (QS-14) | The #200 bench check, 2026-11-13 (ETB-SWE1-001 CON-11) |
+| ETB-SYS2-085 (watch and control a run) | #364, 2026-11-17 | None (QS-17) | None recorded |
+| ETB-SYS2-086 (safety warning) | #364, 2026-11-17 | None (QS-17) | None recorded |
+
+None of these nine requirements has ever been qualified. Their qualification on
+hardware is deferred to `v0.05.0000` by ETB-DEV-004.
 
 ### 12.2 Hardware Runs Since the Campaign
 
@@ -584,13 +594,29 @@ have not been rerun. They are requalified at `v0.05.0000`, under ETB-DEV-004.
 
 | Measure | Count |
 |---|---|
-| System requirements | 68 |
+| System requirements | 73 |
 | Qualified on hardware in the 2026-10-04 campaign | 44 (§7) |
-| Added since, with no qualification run | 4 (§12.1) |
+| Added since, never qualified | 9 (§12.1) |
 | Not qualified for another reason | 20 (§7) |
 
-The hardware qualification of all 68 is deferred to `v0.05.0000` by the owner's
+The hardware qualification of all 73 is deferred to `v0.05.0000` by the owner's
 decision (ETB-DEV-004).
+
+ETB-SYS2-095 is among the 20. Its campaign note, that ETB-RTM-001 had no
+ETB-SYS2 rows, no longer holds: ETB-RTM-001 §20, §21 and §23 to §25 now trace
+every system requirement (§7). It has not been qualified again since.
+
+### 12.5 Selection for `v0.03.0000`
+
+ETB-SYS5-001 §4.1 has this report record the scenarios selected for each
+release. The rule was written on 2026-11-17 by #363, after `v0.03.0000` was
+tagged that morning, so it was not applied in advance. What was done for the
+release:
+
+| Configuration | Scenarios run for `v0.03.0000` |
+|---|---|
+| Hardware | None. No qualification scenario was run on hardware for this release; the runs in §12.2 were checks of defect fixes and new drivers, not scenario runs |
+| Simulated | The CI runs on the tag push, 2026-11-17, all successful: `bench` (run 44057132025) ran `specs/sensor_bringup.yaml` and `specs/sensor_commands.yaml`, the specifications of QS-01 and QS-02, on `benches/simulated_bench.yaml`; `tests` (run 44057132180) ran the suite. The specifications in `specs/qualification/` were not run |
 
 ---
 

@@ -39,6 +39,7 @@
 | next | 2026-11-17 | Claude | #365: §3.4 - the verification criterion is the requirement's text; each requirement carries its first release, read from the tags; the priority rule. §3.5 - each change records its impact on the system context. §4 - the context lists the PicoScope, PPK2, TTi 1604, PICO2 Test Board, the target's serial port and product repositories. ETB-SYS2-010 lists every instrument, method T as ETB-SYS5-002. ETB-SYS2-017 added for the PICO2 Test Board. ETB-SYS2-104 records the TTi 1604 hardware runs. §15 - requirements analysis per group, and the impact of each requirement added since `v0.01.0000`. Review & Approval is now §16. |
 | next | 2026-11-17 | Claude | #365, review round 1 (PR #393): ETB-SYS2-017's capability dates from `v0.01.0000`, when the Pico 2 thermometer shipped. |
 | next | 2026-11-17 | Claude | #364: ETB-SYS2-018 (device plugins), -054 (advertising profile), -055 (firmware update over BLE), -085 (watch and control a run, STK-23) and -086 (safety warning) added, so that every software requirement has a system parent. ETB-SYS2-017 no longer promises humidity (#131) and covers the board's firmware identity (STK-22). §14 traces every stakeholder requirement to its system requirements and points to the per-requirement trace in ETB-RTM-001. |
+| next | 2026-12-02 | Claude | #380: §3.1 - the trace down is in §14, not §12. §4 - the test engineer also watches and controls runs and acknowledges a safety warning (-085, -086). §15.1 - the groups take in -018, -054, -055, -085 and -086, with their analysis; the power group cites QS-03 and the BLE group QS-01 and QS-02, as ETB-SYS5-001 §5 numbers them (they were cited the wrong way round). §15.2 - impact statements for -018, -054, -055, -085 and -086. |
 
 ---
 
@@ -58,7 +59,7 @@ including the parts that are not software; a software requirement says what the
 code must do.
 
 Requirements that are purely about the Python package are **not** repeated here.
-They live in ETB-SWE1-001, and §12 traces down to them.
+They live in ETB-SWE1-001, and §14 traces down to them.
 
 ### 3.2 Referenced Documents
 
@@ -118,7 +119,7 @@ The impacts of the requirements added since `v0.01.0000` are recorded in §15.2.
 
 | Actor / external entity | Interacts with the bench by |
 |---|---|
-| Test engineer | Writing bench specifications, starting runs, reading reports |
+| Test engineer | Writing bench specifications; starting, watching and controlling runs; acknowledging a specification's safety warning; reading reports |
 | Target under test | Being powered, programmed, run, and interrogated over BLE, RTT and its serial port |
 | Oscilloscope (TDS3014B) | Ethernet (VXI-11) |
 | Mixed-signal oscilloscope (PicoScope 3405D) | USB, through Pico Technology's `ps3000a` library |
@@ -334,17 +335,18 @@ and Software Requirements", and `tests/test_traceability.py` checks it (#364).
 
 Analysed 2026-11-17 (#365), group by group, against the stakeholder needs
 (ETB-SWE1-001 §4), the qualification record (ETB-SYS5-002) and the code. A group
-is analysed again when a requirement in it changes.
+is analysed again when a requirement in it changes. The five requirements #364
+added (-018, -054, -055, -085, -086) were analysed on 2026-12-02 (#380).
 
 | Group | Correct | Feasible | Verifiable | Findings |
 |---|---|---|---|---|
 | §5 Purpose, ETB-SYS2-001 to -004 | Yes. Each states an outcome, not a design. -003 and -004 are the bench's honesty rules and do not conflict | Shown: implemented in the runner and every driver | -001 by demonstration (QS-01); -002 to -004 by test | None |
-| §6 Bench composition, -010 to -017 | -010 listed only five instruments until #365, so it was incorrect against the bench; corrected | Shown: every listed instrument has a driver and a simulator | -010 by test (QS-10, every instrument identified on the bench); -013 by inspection of the simulators | -010's method changed from I to T, to match ETB-SYS5-002 §7. -017 added for the PICO2 Test Board, which had software requirements (`PICO-`) and no system requirement |
-| §7 Power, -020 to -026 | Yes. -023 and -024 are safety rules from ETB-RISK-008 | Shown on hardware: the GPD-3303D (QS-02, QS-06) and the PPK2 (#342, 2026-11-14) | By test, with numeric limits in the software requirements | -026's range (under 1 µA to about 1 A) is the kit's, not measured end to end on the bench. Recorded for SYS.5 (#363) |
+| §6 Bench composition, -010 to -018 | -010 listed only five instruments until #365, so it was incorrect against the bench; corrected. -018 states what the plugin interface (#238) does for the bench, not how it is built | Shown: every listed instrument has a driver and a simulator. -018: Kepler's decoders and register files loaded through the plugin interface in the release regression run of 2026-11-15 to 2026-11-16 (#325, `docs/aspice/qualification/2026-11-16/325_kepler_v11_03/`) | -010 by test (QS-10, every instrument identified on the bench); -013 by inspection of the simulators; -018 by test (QS-18) | -010's method changed from I to T, to match ETB-SYS5-002 §7. -017 added for the PICO2 Test Board, which had software requirements (`PICO-`) and no system requirement. -018 added by #364 for the same reason: `CORE-FR-066` to `-069` had no system parent |
+| §7 Power, -020 to -026 | Yes. -023 and -024 are safety rules from ETB-RISK-008 | Shown on hardware: the GPD-3303D (QS-03, within the owner's limits) and the PPK2 (#342, 2026-11-14) | By test, with numeric limits in the software requirements | -026's range (under 1 µA to about 1 A) is the kit's, not measured end to end on the bench. Recorded for SYS.5 (#363) |
 | §8 Target control, -030 to -037 | Yes | Shown on hardware: QS-01, J-Link runs (ETB-SYS5-002 §9) | By test | -035's resolution is reported per method; the criterion is that it is reported, not a value |
-| §9 Wireless and identity, -040 to -053 | Yes. -048 to -050 fix the identifier format to the Kepler reference device; ETB-SYS2-102 and #197 record that it is the reference device | Shown on hardware: BLE (QS-03), S2-LP (QS-07), TTi 1604 (QS-09) | By test | -043 is a design constraint (measure in the dongle) stated as a requirement on purpose, because the timing is only meaningful so; kept |
+| §9 Wireless and identity, -040 to -055 | Yes. -048 to -050 fix the identifier format to the Kepler reference device; ETB-SYS2-102 and #197 record that it is the reference device. -054 asks that a missed event be reported as missed, so a gap is not read as a slower interval | Shown on hardware: BLE (QS-01, QS-02), S2-LP (QS-07), TTi 1604 (QS-09). -055: firmware updated over BLE on the bench, 2026-10-23 and 2026-10-28 (#271, #275, #274). -054: implemented in the dongle firmware and its driver; no hardware run of the advertising profile is recorded | By test; -054 and -055 by QS-16 | -043 is a design constraint (measure in the dongle) stated as a requirement on purpose, because the timing is only meaningful so; kept. -054 and -055 added by #364 so that `BLE-FR-030` to `-035` and `BLE-FR-121` have a system parent. -055 asks for resending within a stated bound; `BLE-FR-121` requires the retries to be bounded but does not give the number |
 | §10 Measurement, -060 to -065 | Yes | -060 to -064: the TDS3014B was out of scope in the campaign (ETB-SYS5-002 §3.3). -065: shown on the PicoScope (#200) | By test | The TDS3014B half of -060 to -062 has no hardware evidence; carried by #363 |
-| §11 Test definition, -070 to -084 | Yes. -075 and -080 together define every result state, with no overlap | Shown: the runner and the command-document runner | By test, mostly in simulation, which is enough for host-only behaviour | None |
+| §11 Test definition, -070 to -086 | Yes. -075 and -080 together define every result state, with no overlap. -085 limits control to the points between steps, so a request cannot cut a step in half | Shown: the runner and the command-document runner. -085 and -086: shown by the suite on simulated runs; no run of the viewer or of the warning against real instruments is recorded | By test, mostly in simulation, which is enough for host-only behaviour; -085 and -086 by QS-17 | -085 and -086 added by #364 so that the `VIEW-` requirements and `RUN-FR-054` to `-057` have a system parent |
 | §12 Non-functional, -090 to -095 | -090's container clause holds only where links are network links, as it says | -091, -092 shown in CI; -090 shown on Windows (bench PC) and Linux (CI) | -090 by analysis; -093 by inspection; the rest by test | -095 is a rule about this document. It is verified by the trace check in ETB-RTM-001 (#364) |
 
 ### 15.2 Impact on the System Context (SYS.2.BP4)
@@ -359,7 +361,11 @@ The impact of each requirement added or changed since `v0.01.0000`.
 | ETB-SYS2-026 | Added, #342 | New external entity: the PPK2, which can be the target's supply | ETB-SIF-14, -15 |
 | ETB-SYS2-017 | Added, #365 | New external entity: the PICO2 Test Board | ETB-SIF-17 |
 | ETB-SYS2-010 | Changed, #365: the full instrument list | None new: it lists the entities above | — |
-| — | The plugin interface (#238) | New external entity: product repositories supplying plugins | None at system level: plugins load on the host |
+| ETB-SYS2-018 | Added, #364, for the plugin interface of #238 | New external entity: product repositories supplying plugins | None at system level: plugins load on the host (SE-PLUGINS) |
+| ETB-SYS2-054 | Added, #364 | None new: the BLE dongle and the target are already in the context; the bench now also records the target's advertising events | ETB-SIF-05, -07 |
+| ETB-SYS2-055 | Added, #364 | None new: the target's bootloader receives a firmware update through the BLE dongle | ETB-SIF-05, -07 |
+| ETB-SYS2-085 | Added, #364 | Changed actor: the test engineer also watches and controls a run, from the host or, when granted a token, from another computer | None in §6: the viewer runs on the host (SE-VIEWER) |
+| ETB-SYS2-086 | Added, #364 | Changed actor: the test engineer acknowledges a specification's safety warning before a run on real instruments | None |
 
 ---
 

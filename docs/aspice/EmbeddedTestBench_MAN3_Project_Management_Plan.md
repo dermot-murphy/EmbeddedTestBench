@@ -33,6 +33,7 @@
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #372: §4 adds ETB-OBJ-006, and §4.1 the process performance objectives and strategy for each process. §5 names the QA reviewer; §5.1 adds the skills and how they are monitored. §6 adds WP8 to WP12 and their monitoring. §7 maps the releases to milestones and restates M5; §7.1 adds the schedule, with GitHub milestones 1 and 2; §7.2 adds the feasibility evaluation. §8 gives the figures at `v0.03.0000`, and §8.1 adds the resource and effort estimates. §9 adds Pico Technology, Aim-TTi, Raspberry Pi and the AI supplier, and §9.1 the agreed commitments. §10.2 adds the release progress review, recorded in ETB-MAN3-002. |
 | next | 2026-11-17 | Claude | #365, review of PR #393: §7 - what each release added, corrected against the tags. |
+| next | 2026-12-02 | Claude | #380: §4.1 - 73 system requirements, not 67. §7.1 - `v0.04.0000` also holds #387 and #410, as GitHub milestone 1 does; `v0.05.0000`'s bench work is #421; the schedule is also checked when a milestone's due date is near, recorded in ETB-MAN3-002. §7.2 - what has and has not been run on the PicoScope, the PPK2 and the serial capture instrument, and what SYS.4 still needs wired. §8.1 - SYS.4 bench time from the 24 cases' own times; SYS.5 has 19 scenarios, 8 of them not yet in the 3-day estimate. |
 
 ---
 
@@ -91,10 +92,10 @@ measured at each release review (§10.2) and recorded in ETB-MAN3-002.
 
 | Process | Objective | Target, `v0.04.0000` | Target, `v0.05.0000` | Strategy |
 |---|---|---|---|---|
-| SYS.2 | Every system requirement current, analysed and traced both ways | All 67 requirements carry priority, release and analysis; trace in ETB-RTM-001, checked by a test (#364, #365) | Requirements stay current | Requirement changes go through ETB-SUP10-001 with an impact statement |
+| SYS.2 | Every system requirement current, analysed and traced both ways | All 73 requirements carry priority, release and analysis; trace in ETB-RTM-001, checked by a test (#364, #365) | Requirements stay current | Requirement changes go through ETB-SUP10-001 with an impact statement |
 | SYS.3 | Every system element in the architecture, with dynamic views and recorded decisions | An element for every instrument in the release (#365) | As `v0.04.0000` | Architecture changes in the same pull request as the element |
 | SYS.4 | Integration cases for every interface, performed on the bench | Cases and traces written; execution deviated (#362) | Every case performed on the bench, with a dated report | Bench time planned per case (§8.1) |
-| SYS.5 | Every system requirement qualified on hardware for the release | Scenarios cover all 67 requirements; execution deviated (#363) | All 67 qualified on hardware | As SYS.4 |
+| SYS.5 | Every system requirement qualified on hardware for the release | Scenarios cover all 73 requirements; execution deviated (#363) | All 73 qualified on hardware | As SYS.4 |
 | SWE.1 | Every software requirement with a verification criterion, priority and release | Every requirement (#366) | Maintained | Attribute checks added to the traceability test |
 | SWE.2, SWE.3 | Views, catalogue and dynamic design current with the code | Current at `v0.04.0000` (#367, #368) | Maintained | Design updated in the same change as the code (ETB-SUP1-001 §6.1) |
 | SWE.4 | Results recorded per release, with consistent totals | ETB-SWE4-002 current (#369) | Maintained | Results taken from the release's CI run |
@@ -216,12 +217,15 @@ milestone, and the issues it needs are assigned to it.
 
 | Target | Date | Contents | GitHub milestone |
 |---|---|---|---|
-| `v0.04.0000` | 2026-12-08 | Audit findings #362 to #379 closed; #382, #384, #385; the re-audit (#380); M5 | 1, "v0.04.0000 — audit findings closed" |
-| `v0.05.0000` | 2027-01-19 | SYS.4 integration cases and SYS.5 qualification performed on the bench; M6 | 2, "v0.05.0000 — hardware qualification" |
+| `v0.04.0000` | 2026-12-08 | Audit findings #362 to #379 closed; #382, #384, #385, #387; the release itself and the first export of the GitHub-only records (#410); the re-audit (#380); M5 | 1, "v0.04.0000 — audit findings closed" |
+| `v0.05.0000` | 2027-01-19 | SYS.4 integration cases and SYS.5 qualification performed on the bench (#421); M6 | 2, "v0.05.0000 — hardware qualification" |
 
-Progress against the schedule is checked at each release review (§10.2). A slip
-of more than a week is recorded there with its cause, and the schedule in this
-section is revised.
+Progress against the schedule is checked at each release review (§10.2). It is
+also checked when a milestone's due date is a week or less away and its release
+branch does not yet exist: the open issues of the GitHub milestone are listed,
+and the check is recorded as a dated entry in ETB-MAN3-002, saying whether the
+date is at risk. A slip of more than a week is recorded there with its cause,
+and the schedule in this section is revised.
 
 ### 7.2 Feasibility (MAN.3.BP3)
 
@@ -230,8 +234,8 @@ release review.
 
 | Aspect | `v0.04.0000` | `v0.05.0000` |
 |---|---|---|
-| Technical | Feasible. The findings need documents, traces, checks and lint fixes, all of which the project has done before. #379 (lint and C to zero, MISRA) is the largest and least certain | Feasible with the instruments on the bench; ETB-SVD-001 §7 item 4 lists those not yet attached. Needs the PicoScope, the PPK2 and a serial target wired as SYS.4 requires |
-| Resources | The owner's review of about 20 pull requests; two Claude Code sessions, one authoring and one for QA | About 4 bench days (§8.1), with the owner on the bench for the safety rules |
+| Technical | Feasible. The findings need documents, traces, checks and lint fixes, all of which the project has done before. #379 (lint and C to zero, MISRA) is the largest and least certain | Feasible with the instruments on the bench. The PicoScope (2026-11-13) and the PPK2 (2026-11-14, nothing wired to it) have each been opened and checked on the bench; the serial capture instrument has never been run on hardware (#247), and the TDS3014B has not been on the bench (ETB-SVD-001 §7 item 4). SYS.4 still needs the PPK2 in a target's supply line with a known load (ETB-SIT-20), a USB serial adapter on a target's UART (ETB-SIT-23) and the TDS3014B (ETB-SIT-01, -02, -15) |
+| Resources | The owner's review of about 20 pull requests; two Claude Code sessions, one authoring and one for QA | At least 4 bench days (§8.1), with the owner on the bench for the safety rules |
 | Schedule | About 15 working days at the pace above | About 4 weeks, depending on whether the bench is available (ETB-RISK-010) |
 | Risks | ETB-RISK-004, ETB-RISK-014 | ETB-RISK-001, ETB-RISK-010 |
 | Verdict | Feasible | Feasible if the bench is available; evaluated again at `v0.04.0000` |
@@ -263,7 +267,7 @@ estimates.
 | Resource | `v0.04.0000` estimate | `v0.05.0000` estimate | Basis |
 |---|---|---|---|
 | Owner: review and merge decisions | About 20 pull requests at about 15 minutes each: 5 hours | About 10 pull requests: 3 hours | The owner reviews from the QA review and the diff |
-| Owner: bench time | None | 4 bench days. SYS.4: 16 cases at about 30 minutes each, 1 day. SYS.5: 67 requirements in 11 scenarios (QS-01, -01b, -02 to -10), 3 days | ETB-SYS4-001 §5; ETB-SYS5-001 §5 |
+| Owner: bench time | None | At least 4 bench days, for #421. SYS.4: 24 cases, 485 minutes by the per-case times in ETB-SYS4-001 §5, about 8 hours: 1 day. SYS.5: 73 requirements in 19 scenarios (QS-01, -01b, -02 to -18), 3 days. The 3 days were estimated for the 11 scenarios there were on 2026-11-17 (QS-01, -01b, -02 to -10), with no figure per scenario; QS-11 to QS-18, added later that day, are not yet in the estimate | ETB-SYS4-001 §5; ETB-SYS5-001 §5 |
 | Claude: authoring sessions | About 20 pull requests | About 10 pull requests, and the records of the bench runs | The pace in §7.1 |
 | Claude: QA sessions | One review per pull request, of 1 to 4 rounds | As `v0.04.0000` | The reviews of #381 and #383 |
 | Instruments | None | Every instrument in ETB-SVD-001 §5, on the bench at once | The SYS.4 cases |

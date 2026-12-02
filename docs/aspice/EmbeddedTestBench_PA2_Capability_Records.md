@@ -34,6 +34,7 @@
 | next | 2026-11-17 | Claude | #373: §8 lists ETB-SUP1-003 and ETB-DEV-003. |
 | next | 2026-11-17 | Claude | #372: §8 lists ETB-MAN3-002. |
 | next | 2026-11-17 | Claude | #362: GP 2.1.4 says the instruments have been available since 2026-10-04 and that the integration cases' bench time is deferred by ETB-DEV-004; §8 lists ETB-DEV-004. The rating is not changed here (#380). |
+| next | 2026-12-02 | Claude | #380: GP 2.1.2 - the schedule of ETB-MAN3-001 §7.1 exists. GP 2.1.3 - human resource is estimated in ETB-MAN3-001 §8.1, with no actuals yet. GP 2.1.5 - the release progress review of `v0.03.0000` was held and recorded in ETB-MAN3-002. Text only: no rating changed; the final ratings follow the re-audit (#380). |
 
 ---
 
@@ -88,10 +89,11 @@ things this project can judge itself on.
 **Rating: L**
 
 ETB-MAN3-001 defines the work packages, their dependencies, the life cycle and
-the milestones; the support processes each have their own plan. No schedule
-exists, deliberately.
+the milestones; the support processes each have their own plan. Since
+2026-11-17 a coarse schedule sets a target date for each of the next two
+releases, each a GitHub milestone (ETB-MAN3-001 §7.1).
 
-*Evidence:* ETB-MAN3-001 §6, §7; ETB-SUP1-001; ETB-SUP8-001; ETB-SUP9-001;
+*Evidence:* ETB-MAN3-001 §6, §7, §7.1; ETB-SUP1-001; ETB-SUP8-001; ETB-SUP9-001;
 ETB-SUP10-001; ETB-MAN5-001; ETB-ACQ4-001.
 
 ### GP 2.1.3 — Determine resource requirements
@@ -99,11 +101,16 @@ ETB-SUP10-001; ETB-MAN5-001; ETB-ACQ4-001.
 **Rating: P**
 
 Tool and platform requirements are determined and pinned (ETB-SVD-001 §5.5).
-Human resource is one person, which is stated rather than planned. Bench
-instruments are named but their availability is an open risk (ETB-RISK-010),
-and it is the resource gap that currently blocks milestone M6.
+Since 2026-11-17 the human resource is estimated for each of the next two
+releases in ETB-MAN3-001 §8.1: the owner's review and bench time, and the
+Claude Code authoring and QA sessions. No actual effort has yet been recorded
+against those estimates; that starts at the `v0.04.0000` release review. Bench
+instruments are named, and each integration case states the instruments and
+bench time it needs (ETB-SYS4-001 §5). Their availability is an open risk
+(ETB-RISK-010), and the bench time is the resource gap that blocks milestone M6.
 
-*Evidence:* ETB-SVD-001 §5.5; ETB-MAN3-001 §5; ETB-MAN5-001 ETB-RISK-010.
+*Evidence:* ETB-SVD-001 §5.5; ETB-MAN3-001 §5, §8.1; ETB-SYS4-001 §5;
+ETB-MAN5-001 ETB-RISK-010.
 
 ### GP 2.1.4 — Identify and make available resources
 
@@ -128,9 +135,14 @@ Performance is monitored continuously and mechanically: the suite and the
 traceability check on every change, the firmware and style workflows on every
 push, with the measures in ETB-MAN3-001 §8. Adjustment happens in the open —
 when a plan could not be followed, the plan changed or a deviation was recorded.
-Milestone reviews are defined but none has been formally held.
+The release progress review is defined in ETB-MAN3-001 §10.2. One has been
+held, for `v0.03.0000` on 2026-11-17, after the release rather than on the
+release branch, and is recorded in ETB-MAN3-002 §4. That review set the process
+objectives of ETB-MAN3-001 §4.1, so no review has yet monitored performance
+against them. A schedule check between releases was made on 2026-12-02
+(ETB-MAN3-002 §5).
 
-*Evidence:* ETB-MAN3-001 §8, §10; ETB-SUP1-001 §6; CI run history.
+*Evidence:* ETB-MAN3-001 §8, §10; ETB-MAN3-002; ETB-SUP1-001 §6; CI run history.
 
 ### GP 2.1.6 — Identify and involve stakeholders
 

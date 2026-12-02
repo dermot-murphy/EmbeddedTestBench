@@ -26,6 +26,7 @@
 |---|---|---|---|
 | 0.1 | 2026-11-17 | Claude | #373: initial. QA is performed by a session separate from the authoring session, not by a party organisationally independent of the work; escalation ends at the project lead. Accepted with justification on the owner's decision of 2026-11-17. |
 | next | 2026-11-17 | Claude | #373, review round 1 (PR #390): §4 states the four limits of the QA session's role. |
+| next | 2026-12-02 | Claude | #380: §3 - the owner's decision of 2026-12-02 that the gaps this deviation covers, SUP.1.BP1 and BP7, are rated F in the re-audit, with this deviation as the evidence. |
 
 ---
 
@@ -38,6 +39,7 @@
 | **Standard Clause** | ASPICE PAM v4.0, SUP.1.BP1 Ensure independence of quality assurance; SUP.1.BP7 Escalate non-conformances |
 | **Affected Work Products** | ETB-SUP1-001; the QA records it defines (the QA review on each pull request, ETB-SUP1-003) |
 | **Disposition** | **Accepted with justification** (owner's decision, 2026-11-17, recorded on #380) |
+| **Rating in the re-audit** | F. By the owner's decision of 2026-12-02 (#380), the gaps this deviation covers, SUP.1.BP1 and SUP.1.BP7, are rated F in the re-audit of #380, and this deviation, not a performance record, is the evidence for that rating |
 
 ---
 

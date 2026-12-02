@@ -9,7 +9,7 @@
 ## 1. Document Identification & Control
 
 | Field | Value | Field | Value |
-|---|---|---|---|---|---|---|---|
+|---|---|---|---|
 | **Document ID** | ETB-SYS4-001 | **Version** | [latest, §2](#2-revision-history) |
 | **Project** | Embedded Test Bench | **Date** | [latest, §2](#2-revision-history) |
 | **Status** | [by location, ETB-SUP1-001 §6.3](EmbeddedTestBench_SUP1_Quality_Assurance_Plan.md#63-document-status) | **Classification** | Internal |
@@ -23,7 +23,7 @@
 ## 2. Revision History
 
 | Version | Date | Author | Description of Change |
-|---|---|---|---|---|---|---|---|
+|---|---|---|---|
 | 0.1 | 2026-09-19 | Claude | Initial |
 | 0.2 | 2026-09-26 | Claude | TB-SIT-03 and -04: informal bench evidence recorded against each; neither is yet executed on TB-TMPL-002 (#63). TB-SIT-03: operator confirmed all ten front-panel steps. |
 | 0.3 | 2026-10-04 | Claude | #183: product renamed to Embedded Test Bench - document file name prefix `EmbeddedTestBench_`, identifier prefix `ETB-` (was `TB-`), product name in prose. Earlier revision rows keep the names in use when they were written. |
@@ -36,6 +36,7 @@
 | next | 2026-11-17 | Claude | #362, review round 1 (PR #398): ETB-SIT-05 has no hardware evidence; ETB-SIT-07, -14 and -21 give the verdict of the run they cite; §8.1 counts 18 of 24 with evidence and 6 without; §5.2 cites §8. |
 | next | 2026-11-17 | Claude | #362, review round 2 (PR #398): ETB-SIT-21 lists every QS-09 failure. |
 | next | 2026-11-17 | Claude | #364: ETB-SIT-10 and -12 also support ETB-SYS2-054 and -055, the requirements #364 adds for the advertising profile and firmware update over BLE. |
+| next | 2026-12-02 | Claude | #380: §1 and §2 - the delimiter rows of the identification table and the revision history have four cells, matching their headers; #362 had given them eight. §5 - ETB-SIT-23 no longer cites a #247 bench run, which never took place. |
 
 ---
 
@@ -124,7 +125,7 @@ planned in ETB-MAN3-001 §8.1.
 | ETB-SIT-20 | ETB-SIF-15 | Supplying a target, and in its supply line, the PPK2 measures the current of a known load within the kit's accuracy | SE-PPK, SE-TARGET | ETB-SYS2-026 | PPK2 and a known load; 45 min | Not performed as an integration case (ETB-DEV-004) | None (#344) |
 | ETB-SIT-21 | ETB-SIF-16 | The TTi 1604's stream is decoded, a key press is confirmed from the readings, and an overrange is reported as one | SE-HOST, SE-DMM | ETB-SYS2-051 to -053 | TTi 1604; 30 min | Not performed as an integration case (ETB-DEV-004) | QS-09 (2026-10-04), FAIL: the link, key echo, frame decoding and reading rate passed. Run 1 failed every DC range and the frequency gate; run 2 failed 7 checks after the meter went silent in frequency mode, and open-input overrange was not reported (#181). The #181 findings (2026-10-28) confirm the fix |
 | ETB-SIT-22 | ETB-SIF-17 | The PICO2 Test Board answers its protocol, reports its identity, and its sensor, LEDs and generator do what the commands set | SE-HOST, SE-PICO2 | ETB-SYS2-017 | PICO2 Test Board; 20 min | Not performed as an integration case (ETB-DEV-004) | CON-09: run on a real Pico 2 since 2026-10-03 |
-| ETB-SIT-23 | ETB-SIF-18 | A target's serial output is captured through the adapter, every line recorded, and nothing written to the port | SE-TARGET, SE-SERIAL, SE-HOST | ETB-SYS2-037 | USB serial adapter on a target UART; 15 min | Not performed as an integration case (ETB-DEV-004) | The #247 bench run (ETB-SWE1-001 §16) |
+| ETB-SIT-23 | ETB-SIF-18 | A target's serial output is captured through the adapter, every line recorded, and nothing written to the port | SE-TARGET, SE-SERIAL, SE-HOST | ETB-SYS2-037 | USB serial adapter on a target UART; 15 min | Not performed as an integration case (ETB-DEV-004) | The #247 closing comment (2026-10-29): not tried on hardware, so no bench run exists |
 | ETB-SIT-24 | ETB-SIF-19 | The S2-LP kit on the project's own firmware identifies itself, receives on the interrupt and reports its deaf time | SE-HOST, SE-S2LP | ETB-SYS2-046, -047 | S2-LP kit with the kit firmware; 20 min | Not performed as an integration case (ETB-DEV-004) | The #84 bench run of 2026-11-14 (`docs/aspice/qualification/2026-11-14/84_kit_firmware/`) |
 
 ### 5.1 Why the Status Column Says What It Says

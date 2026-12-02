@@ -41,6 +41,7 @@
 | next | 2026-11-17 | Claude | #379: §4.3 lists Cppcheck, installed from the Ubuntu archive for the MISRA C:2012 check. §7 - the CStyleCheck baseline is gone, so moving the pin means dealing with what the newer version finds. |
 | next | 2026-11-18 | Claude | #385: §4.3 - CPython 3.14 and the `windows-2025` runner image for the Windows test leg. |
 | next | 2026-11-18 | Claude | #382: §4.1 and §4.4 - Pico Technology's licence terms read on 2026-11-18 (the 3000A programmer's guide `ps3000apg.en-15` §1.2, and the software licence on Pico's legal-information page); each condition checked against this project's use, and the use is within them. §6 - the Pico licence review is no longer open. |
+| next | 2026-12-02 | Claude | #380: §4.3 - CPython 3.12 also for `wiki_publish.yml` and `pages_publish.yml`; CStyleCheck v2.0.0 not yet taken. §6 - the Dependabot ignore set on #222 for v1.6.0 was stored as every version above 1.5.1, and hides v2.0.0 (#420). §7 - CStyleCheck#447 is closed and its fix released in v2.0.0; moving the pin and lifting the exclusion is open work (#420). |
 
 ---
 
@@ -103,11 +104,11 @@ addresses, field widths and reset values — written independently
 
 | Supplier | Product | Version | Why pinned |
 |---|---|---|---|
-| Python Software Foundation | CPython | 3.8, 3.9 and 3.12 for the Linux test legs and 3.14 for the Windows leg (`tests.yml`, #385); 3.12 for `pylint`; 3.10 for the dongle firmware job (`firmware.yml`) | 3.8 is the oldest Python the package supports; 3.10 because `nrfutil` 6.1.7 requires it |
+| Python Software Foundation | CPython | 3.8, 3.9 and 3.12 for the Linux test legs and 3.14 for the Windows leg (`tests.yml`, #385); 3.12 for `pylint` and for publishing the wiki and the home page (`wiki_publish.yml`, `pages_publish.yml`); 3.10 for the dongle firmware job (`firmware.yml`) | 3.8 is the oldest Python the package supports; 3.10 because `nrfutil` 6.1.7 requires it |
 | Nordic Semiconductor | `nrfutil` | **6.1.7** | The last Python release packaging for the SDK 17 bootloader; unpinned installs resolve backwards to a Python 2 release that fails on `dict.iteritems` (ETB-RISK-006) |
 | Arm | GNU Arm Embedded toolchain | As pinned in `.github/workflows/firmware.yml` | Flash and RAM figures are toolchain-dependent |
 | PyPI maintainers | `pyvisa`, `pyserial`, `bleak`, `pytest`, `PyYAML` | As declared in `pyproject.toml` | Interface stability |
-| `dermot-murphy` | `CStyleCheck` GitHub Action | `@v1.6.1` | Coding-standard enforcement (ETB-RISK-011); v1.6.0 skipped, §7 |
+| `dermot-murphy` | `CStyleCheck` GitHub Action | `@v1.6.1` | Coding-standard enforcement (ETB-RISK-011); v1.6.0 skipped, §7; v2.0.0 not yet taken, §6 and §7 (#420) |
 | Cppcheck team, through Ubuntu | `cppcheck` and its `misra` addon | Not pinned: the `ubuntu-24.04` archive's package, installed by `style.yml` (#379) | MISRA C:2012 check (ETB-STD-002 §7.4). The version is the runner image's; a new one that reports more fails the style job, and is dealt with as a finding |
 | GitHub | `actions/checkout`, `actions/setup-python`, `actions/upload-artifact` | `@v7` | Major tag: a breaking change arrives only as a new major, read before it is taken (#203) |
 | GitHub | `actions/cache` | `@v6` | As above |
@@ -260,6 +261,17 @@ lists each pin that moved. It does not open the pull request itself, for the
 reason given in the workflow and in ETB-SUP8-001 §5.5. The schedule runs from
 `main`, so it starts with the first release that contains the workflow.
 
+**CStyleCheck: the Dependabot ignore is wider than intended (#420).** On #222,
+Dependabot's proposal of CStyleCheck v1.6.0 (2026-10-05), the comment
+`@dependabot ignore this version` was meant to skip v1.6.0 only. Dependabot
+stored it as an ignore of every version above 1.5.1. The job definition of the
+Dependabot run of 2026-11-30 (run 46489593841) holds the ignore condition
+`dermot-murphy/CStyleCheck`, `> 1.5.1`, with the source `@dependabot ignore
+command` and the date 2026-10-05, and the run logged that all updates for
+CStyleCheck were ignored. The pin reached v1.6.1 by hand (#229), so the ignore
+did not hide that release. It does hide v2.0.0, released on 2026-11-20, which
+Dependabot has never proposed, and any later release.
+
 ---
 
 ## 7. Coding-Standard Checker
@@ -270,9 +282,9 @@ ETB-STY-001. It is a dependency like any other: pinned by tag, its failures
 treated as findings against the firmware source, and its unavailability treated
 as a problem with the style job rather than a licence to merge unchecked C.
 
-The pin is the **exact** version, `@v1.6.1`, not a floating `@v1`. Four things
-are recorded here, all of them found by running it
-rather than by reading about it:
+The pin is the **exact** version, `@v1.6.1`, not a floating `@v1`. Five things
+are recorded here. The first four were found by running it rather than by
+reading about it:
 
 1. **`@v1` does not resolve.** The repository publishes exact version tags only,
    so a workflow referring to `@v1` fails to start. The `@v1` form came from the
@@ -313,11 +325,19 @@ rather than by reading about it:
      `#if (BOARD_I2C_INSTANCE == 0U)` in `firmware/pico2_test_board/src/hal_pico.c`,
      a compile-time board selection. It is a false positive, reported as
      dermot-murphy/CStyleCheck#447, and the rule is disabled for that file in
-     `.cstylecheck-pico-exclusions.yml` until it is fixed. The exclusion cannot
+     `.cstylecheck-pico-exclusions.yml` while the pin is at a version without
+     the fix. The exclusion cannot
      be narrower: CStyleCheck keys an identifier entry on the first quoted text
      of the finding, which for this rule is the operator.
 
    The host unit tests step reported nothing under either version.
+5. **The fix for CStyleCheck#447 is released, but not yet taken.**
+   CStyleCheck#447 was closed on 2026-10-06 by CStyleCheck#448, merged after
+   v1.6.1 was released. The fix first ships in v2.0.0 (2026-11-20), whose
+   release notes say `misc.constant_comparison` no longer reports `#if` and
+   `#elif` conditions. The pin is still v1.6.1, so the exclusion is still in
+   place. Moving the pin to v2.0.0 and lifting the exclusion is open work,
+   tracked on #420, with the Dependabot ignore of §6.
 
 Until #379 the dongle step ran against a baseline, which was written by the
 pinned version and was not portable across versions: the same 113 violations

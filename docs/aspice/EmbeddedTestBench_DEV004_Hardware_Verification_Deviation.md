@@ -2,7 +2,7 @@
 
 # Deviation Record — System Integration and Qualification on Hardware
 
-*Automotive SPICE® PAM v4.0 | SYS.4.BP3, SYS.4.BP5, SYS.5.BP3, SYS.5.BP5*
+*Automotive SPICE® PAM v4.0 | SYS.4.BP3, SYS.4.BP5, SYS.5.BP3, SYS.5.BP5, GP 2.1.4*
 
 ---
 
@@ -25,6 +25,7 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-11-17 | Claude | #362: initial. The SYS.4 integration cases and the SYS.5 qualification of all system requirements on hardware are deferred to `v0.05.0000`, on the owner's decision of 2026-11-17. |
+| next | 2026-12-02 | Claude | #380: §3 - the clauses add GP 2.1.4 (no bench time for SYS.4) and the entry criterion of ETB-SYS5-001 §8, which this deviation also covers; the owner's decision of 2026-12-02 that the gaps it covers are rated F in the re-audit, with this deviation as the evidence. §4 - 73 requirements, not 67, and the nine never qualified on hardware; the bench time and the entry criterion. |
 
 ---
 
@@ -34,10 +35,11 @@
 |---|---|
 | **Deviation ID** | ETB-DEV-004 |
 | **Severity** | SEV-2 Major, because a system requirement may be released without a hardware result |
-| **Standard Clause** | ASPICE PAM v4.0: SYS.4.BP3 (integrate and perform integration verification), SYS.4.BP5 (summarise and communicate results), SYS.5.BP3 (perform verification of the integrated system), SYS.5.BP5 (summarise and communicate results) |
+| **Standard Clause** | ASPICE PAM v4.0: SYS.4.BP3 (integrate and perform integration verification), SYS.4.BP5 (summarise and communicate results), SYS.5.BP3 (perform verification of the integrated system), SYS.5.BP5 (summarise and communicate results), and GP 2.1.4 (resources for the performance of the process), since no bench time is allocated to SYS.4 for `v0.04.0000` (ETB-MAN3-001 §8.1). Also the entry criterion of ETB-SYS5-001 §8: system qualification starts only when every integration case has been performed and passed |
 | **Affected Work Products** | ETB-SYS4-001, ETB-SYS5-001, ETB-SYS5-002 |
 | **Disposition** | **Accepted, time-limited**: until the release `v0.05.0000`, planned for 2027-01-19 (ETB-MAN3-001 §7.1) |
 | **Decided by** | The owner, 2026-11-17, recorded on #380 |
+| **Rating in the re-audit** | F. By the owner's decision of 2026-12-02 (#380), a gap this deviation covers is rated F in the re-audit of #380, and this deviation, not a performance record, is the evidence for that rating |
 
 ---
 
@@ -50,8 +52,16 @@ For the release after `v0.03.0000` (`v0.04.0000`):
   case.
 - **SYS.5:** the qualification scenarios of ETB-SYS5-001 cover every system
   requirement (#363), but they are not rerun on hardware against the current
-  67 requirements. The hardware campaign of record stays the one of
-  2026-10-04 (ETB-SYS5-002), which assessed 64 requirements.
+  73 requirements. The hardware campaign of record stays the one of
+  2026-10-04 (ETB-SYS5-002), which assessed 64 requirements. The nine added
+  since (ETB-SYS2-017, -018, -026, -037, -054, -055, -065, -085 and -086)
+  have never been qualified on hardware (ETB-SYS5-002 §12).
+- **Bench time (GP 2.1.4):** none is allocated to SYS.4 or SYS.5 for
+  `v0.04.0000` (ETB-MAN3-001 §8.1).
+- **Entry criterion (ETB-SYS5-001 §8):** system qualification is to start only
+  when every integration case has been performed and passed. With no case
+  performed, the criterion cannot be met for `v0.04.0000`; this deviation is
+  the record the criterion asks for when it is not met.
 
 What is done instead is the documentation that lets the hardware execution be
 done and recorded properly: cases, traces, resources, selection rules, and a
