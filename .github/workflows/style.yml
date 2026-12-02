@@ -127,12 +127,15 @@ jobs:
             shift
             echo "::group::MISRA C:2012 - $tree"
             report=$(mktemp)
+            # The step runs under bash -e, so the exit code is caught
+            # here; otherwise the shell stops before the report is shown.
+            code=0
             cppcheck --addon=misra --enable=style --std=c11 --platform=unix32 \
               --check-level=exhaustive --error-exitcode=1 --quiet \
               --suppressions-list=.cppcheck-misra-suppressions.txt \
               --template='::error file={file},line={line},col={column}::{id}: {message}' \
-              "$@" "firmware/$tree/src" "firmware/$tree/include" 2> "$report"
-            code=$?
+              "$@" "firmware/$tree/src" "firmware/$tree/include" 2> "$report" || code=$?
+            echo "cppcheck exit code: $code"
             cat "$report"
             if [ "$code" -ne 0 ] || [ -s "$report" ]; then
               status=1
