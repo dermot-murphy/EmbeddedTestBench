@@ -172,9 +172,10 @@ progress review: it covers the schedule only, and no risk review was held.
 | Item | State on 2026-12-02 |
 |---|---|
 | Due date | 2026-12-08, six days away |
-| Issues in the milestone | 22: 20 closed, 2 open |
+| Issues in the milestone | 23: 20 closed, 3 open |
 | Open: #380 | Step 1 done on 2026-11-17: all 17 finding issues closed. The dry-run re-audit of `develop` (§5.2) found documentation to fix before the release; the fixes are being made on `docs/380-pre-release-fixes`. Steps 2 and 3, the re-audit of the release and the final ratings, can only follow the release |
 | Open: #410 | The release itself. Not started: there is no `release/v0.04.0000` branch and no tag |
+| Open: #419 | QA non-conformance: four pull requests merged with no QA review on the PR. Raised 2026-12-02 from the dry-run re-audit; the retrospective reviews are still to be given |
 
 ### 5.2 The Dry-Run Re-Audit
 

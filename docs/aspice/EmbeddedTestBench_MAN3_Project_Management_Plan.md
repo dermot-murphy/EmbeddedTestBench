@@ -33,7 +33,7 @@
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #372: §4 adds ETB-OBJ-006, and §4.1 the process performance objectives and strategy for each process. §5 names the QA reviewer; §5.1 adds the skills and how they are monitored. §6 adds WP8 to WP12 and their monitoring. §7 maps the releases to milestones and restates M5; §7.1 adds the schedule, with GitHub milestones 1 and 2; §7.2 adds the feasibility evaluation. §8 gives the figures at `v0.03.0000`, and §8.1 adds the resource and effort estimates. §9 adds Pico Technology, Aim-TTi, Raspberry Pi and the AI supplier, and §9.1 the agreed commitments. §10.2 adds the release progress review, recorded in ETB-MAN3-002. |
 | next | 2026-11-17 | Claude | #365, review of PR #393: §7 - what each release added, corrected against the tags. |
-| next | 2026-12-02 | Claude | #380: §4.1 - 73 system requirements, not 67. §7.1 - `v0.04.0000` also holds #387 and #410, as GitHub milestone 1 does; `v0.05.0000`'s bench work is #421; the schedule is also checked when a milestone's due date is near, recorded in ETB-MAN3-002. §7.2 - what has and has not been run on the PicoScope, the PPK2 and the serial capture instrument, and what SYS.4 still needs wired. §8.1 - SYS.4 bench time from the 24 cases' own times; SYS.5 has 19 scenarios, 8 of them not yet in the 3-day estimate. |
+| next | 2026-12-02 | Claude | #380: §4.1 - 73 system requirements, not 67. §7.1 - `v0.04.0000` also holds #387, #410 and #419, as GitHub milestone 1 does; `v0.05.0000`'s bench work is #421; the schedule is also checked when a milestone's due date is near, recorded in ETB-MAN3-002. §7.2 - what has and has not been run on the PicoScope, the PPK2 and the serial capture instrument, and what SYS.4 still needs wired. §8.1 - SYS.4 bench time from the 24 cases' own times; SYS.5 has 19 scenarios, 8 of them not yet in the 3-day estimate. |
 
 ---
 
@@ -217,7 +217,7 @@ milestone, and the issues it needs are assigned to it.
 
 | Target | Date | Contents | GitHub milestone |
 |---|---|---|---|
-| `v0.04.0000` | 2026-12-08 | Audit findings #362 to #379 closed; #382, #384, #385, #387; the release itself and the first export of the GitHub-only records (#410); the re-audit (#380); M5 | 1, "v0.04.0000 — audit findings closed" |
+| `v0.04.0000` | 2026-12-08 | Audit findings #362 to #379 closed; #382, #384, #385, #387; the release itself and the first export of the GitHub-only records (#410); the re-audit (#380); the QA non-conformance #419; M5 | 1, "v0.04.0000 — audit findings closed" |
 | `v0.05.0000` | 2027-01-19 | SYS.4 integration cases and SYS.5 qualification performed on the bench (#421); M6 | 2, "v0.05.0000 — hardware qualification" |
 
 Progress against the schedule is checked at each release review (§10.2). It is
@@ -234,7 +234,7 @@ release review.
 
 | Aspect | `v0.04.0000` | `v0.05.0000` |
 |---|---|---|
-| Technical | Feasible. The findings need documents, traces, checks and lint fixes, all of which the project has done before. #379 (lint and C to zero, MISRA) is the largest and least certain | Feasible with the instruments on the bench. The PicoScope (2026-11-13) and the PPK2 (2026-11-14, nothing wired to it) have each been opened and checked on the bench; the serial capture instrument has never been run on hardware (#247), and the TDS3014B has not been on the bench (ETB-SVD-001 §7 item 4). SYS.4 still needs the PPK2 in a target's supply line with a known load (ETB-SIT-20), a USB serial adapter on a target's UART (ETB-SIT-23) and the TDS3014B (ETB-SIT-01, -02, -15) |
+| Technical | Feasible. The findings need documents, traces, checks and lint fixes, all of which the project has done before. #379 (lint and C to zero, MISRA) is the largest and least certain | Feasible with the instruments on the bench. The PicoScope (2026-11-13) and the PPK2 (2026-11-14, nothing wired to it) have each been opened and checked on the bench; the serial capture instrument has never been run on hardware (#247), and the TDS3014B is not yet live on the bench (ETB-SYS5-002 §3.3, ETB-SYS2-060 to -064 out of scope). SYS.4 still needs the PPK2 in a target's supply line with a known load (ETB-SIT-20), a USB serial adapter on a target's UART (ETB-SIT-23) and the TDS3014B (ETB-SIT-01, -02, -15) |
 | Resources | The owner's review of about 20 pull requests; two Claude Code sessions, one authoring and one for QA | At least 4 bench days (§8.1), with the owner on the bench for the safety rules |
 | Schedule | About 15 working days at the pace above | About 4 weeks, depending on whether the bench is available (ETB-RISK-010) |
 | Risks | ETB-RISK-004, ETB-RISK-014 | ETB-RISK-001, ETB-RISK-010 |
