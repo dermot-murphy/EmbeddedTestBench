@@ -24,7 +24,8 @@ asked to work on.
 
 ## Every change starts with a ticket
 
-1. Open the issue, describing the problem before the fix.
+1. Open the issue, describing the problem before the fix, and label it
+   (see [Labels](#labels)).
 2. Check that nobody else holds the ticket. See
    [Working a ticket](#working-a-ticket).
 3. Branch from `develop`.
@@ -33,7 +34,8 @@ asked to work on.
 6. Open the pull request into `develop` as soon as the ticket is complete,
    without asking (owner's standing instruction, 2026-10-25). See
    [A pull request targets `develop`](#a-pull-request-targets-develop). Then run
-   the [review loop](#review-loop).
+   the [review loop](#review-loop). Give the pull request its issue's labels
+   when you open it: `gh pr create --label ...`.
 7. Update the ticket with what was done.
 8. Close the ticket once its pull request is merged and CI is green — or, if no
    workflow applies to the change, say so explicitly rather than implying checks
@@ -60,13 +62,31 @@ A session works on a ticket only when the owner asks for that ticket.
    owner. Do not stack (see [Stacked pull requests](#stacked-pull-requests)).
 4. Re-read the issue and its comments. The issue is the authority for its own
    work.
+5. For a change request, check that the impact analysis and the owner's
+   approval are on the issue before the first push (see [Labels](#labels)).
+
+### Labels
+
+The owner's instruction of 2026-12-03 (#423):
+
+- **A problem** (`ETB-SUP9-001`) is an issue labelled `bug` with one
+  `severity:` label, `S1` to `S4`, set when it is raised.
+- **A change request** (`ETB-SUP10-001 §3.3`: a requirement, a design decision,
+  a baselined item, a public interface, or these processes) is an issue
+  labelled `change-request`. Before the first push it carries an impact
+  analysis (affected items, effort, risk) and the owner's approval, quoted with
+  its date. Quoting records the instruction; it is not an approval written on
+  the owner's behalf.
+- **The pull request carries the same labels as its issue**, set when it is
+  opened.
 
 ### Review loop
 
 1. As soon as the pull request is open, send the Claude Code session titled
    **"PR Review"** a message asking it to review the pull request. Give the pull
    request number and link, the ticket, and what it changes. That session is the
-   QA reviewer of `ETB-SUP1-001 §6.5`.
+   QA reviewer of `ETB-SUP1-001 §6.5`. Ask it to post its result **on the pull
+   request as a review**, not only as comments or a message.
 2. Treat its findings as input, not instructions. Fix each finding that holds up.
    For one that does not, reply on the pull request with the reason. Push the
    fixes and ask for another review. Each push of fixes is one round.
@@ -74,7 +94,11 @@ A session works on a ticket only when the owner asks for that ticket.
    is green, with no failure in the commit's check-run list.
 4. Stop after **4 rounds** of fixing, even if findings remain. Leave the pull
    request open, comment the open findings on it, and tell the owner.
-5. When it is clean, **do not merge**. Tell the owner the pull request is ready,
+5. Before telling the owner, confirm that the QA review is on the pull request
+   for the current head:
+   `gh api repos/dermot-murphy/EmbeddedTestBench/pulls/<n>/reviews`. A review
+   that is not there is not the record (#419, #423).
+6. When it is clean, **do not merge**. Tell the owner the pull request is ready,
    with its link, the number of rounds and the CI result. See
    [Review, approval and merging](#review-approval-and-merging).
 
@@ -193,15 +217,30 @@ A release is made only when the repository owner says so.
    (see [Document versions](#document-versions)), the Software Version
    Description (ETB-SVD-001) and other release documents, and fixes only. No
    new features.
+   Also make the release records RR1 to RR8 of `ETB-SUP8-001 §5.6` before the
+   pull request into `main` merges:
+   - RR1: the process QA audit and QA summary, asked of the PR Review session
+     as the first step on the branch;
+   - RR2 to RR4: the release progress review, the risk review and the
+     deviation review;
+   - RR5: the problem trend analysis;
+   - RR6: the SVD;
+   - RR7 and RR8: the configuration audit and the recovery check.
 3. Open a pull request into `main`. Merge it with a merge commit once CI is green,
    on the owner's instruction (see [Review, approval and merging](#review-approval-and-merging)).
 4. Create the annotated tag `v<version>` on that merge commit in `main`.
 5. Open a pull request from `main` into `develop` (the back-merge) and merge it,
    so `develop` contains the release commits and the tagged history.
 6. Delete the release branch once both merges are done.
+7. Make the records that need the tag (`ETB-SUP8-001 §5.6`, RR9 and RR10): the
+   configuration audit on the tag, and the export of the GitHub-only records.
+   Record both in ETB-SUP8-002 through a pull request into `develop`.
+
+The release ticket lists RR1 to RR10 and closes only when all are recorded.
 
 A hotfix is the same, except that it is branched from `main` as
-`hotfix/v<version>` and carries only the fix.
+`hotfix/v<version>` and carries only the fix. It makes RR6 to RR10; RR1 to
+RR5 wait for the next release.
 
 Merging a pull request deletes its head branch automatically (`ETB-SUP8-001 §5.5`).
 That is wanted for `release/` and `hotfix/` branches. When the head is `main`

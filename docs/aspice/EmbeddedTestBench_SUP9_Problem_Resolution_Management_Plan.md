@@ -33,6 +33,7 @@
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #375: the plan follows the practice. §5 records severity by `severity: S1` to `S4` label and priority by milestone; §5.1 authorises urgent resolution of an S1; §5.2 alert notifications. §6 - a problem is an issue labelled `bug`, its ID the issue number. §7 - each state as the issue shows it. §9 - trend analysis per milestone and release, the first in §9.1. Review round 1 (PR #389): pattern 3 lists #177, #178, #259 and #349; the cause counts are reconciled; the current milestone is defined. |
 | next | 2026-11-17 | Claude | #403: §9.1 records that the `severity:` labels were applied to the 39 closed `bug` issues, matching the table; it no longer says they were not. |
+| next | 2026-12-03 | Claude | #423: §5.1 - a period with no S1 is recorded in the trend analysis, and the S1 and alert rules are then rated on the rule as defined, on the owner's decision of 2026-12-03 (#380). §6 - the fixing pull request carries the problem's labels. |
 
 ---
 
@@ -122,6 +123,12 @@ records that instruction on the issue, quoting it with its date. An S2 problem
 in a released baseline is handled the same way through a hotfix
 (ETB-SUP8-001 §5.6).
 
+**A period with no S1.** When no S1 problem occurs between two releases, the
+release's trend analysis (§9.1) says so. The urgent-resolution rule of this
+section and the alerts of §5.2 are then rated in an audit on the rule as
+defined, with that absence recorded, since there was nothing to act on (the
+owner's decision of 2026-12-03, #380).
+
 ### 5.2 Alert Notifications
 
 | Event | Alert | Who receives it |
@@ -136,7 +143,8 @@ in a released baseline is handled the same way through a hotfix
 ## 6. Problem Record
 
 A problem is recorded as a repository issue labelled `bug`. Its ID is the issue
-number, `#n`; there is no separate ETB-PR-nnn number, and no copy is kept under
+number, `#n`, and the pull request that fixes it carries the same `bug` and
+`severity:` labels (ETB-SUP8-001 §5.9); there is no separate ETB-PR-nnn number, and no copy is kept under
 `docs/aspice/`. A problem found during a review is raised in the review (the QA
 review on the pull request, ETB-SUP1-001 §6.5, or ETB-TMPL-001 §7), and as an
 issue when it is Critical or Major. The issue carries the fields below: in its

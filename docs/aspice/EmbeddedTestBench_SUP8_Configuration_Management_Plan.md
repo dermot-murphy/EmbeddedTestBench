@@ -55,6 +55,7 @@
 | next | 2026-11-18 | Claude | #387, review round 1 (PR #408): §10 - the export also holds the issue events, the GitHub releases and the milestones; what it leaves out, and the `gh` it needs. |
 | next | 2026-11-18 | Claude | #387: §10 - the export is kept in `U:\GitHub\EmbeddedTestBench_Export`, one directory per release, on the owner's decision. |
 | next | 2026-11-20 | Claude | #413: §5.9 added - the rules for working a ticket (ownership check, opening the pull request without asking, the review loop with the *PR Review* session, closing after the merge, new findings), the owner's instructions of 2026-10-25 first recorded in the closed work plan #300. Changed together with CLAUDE.md. |
+| next | 2026-12-03 | Claude | #423: §5.6 - the release records RR1 to RR10 that each release makes, before and after the tag. §5.9 - labels on the issue and on the pull request, and the QA review posted on the pull request, its presence on the current head checked before the owner is told the pull request is ready (#419's corrective action). |
 
 ---
 
@@ -286,6 +287,33 @@ A release is made only on the repository owner's instruction.
 The version is semantic and the tag always has a lowercase `v` (#188). The tag
 together with the SVD is the release baseline (§7).
 
+**Release records.** Each release also makes the records the plans ask for at
+a release, so that no release depends on remembering them (#423). On the
+release branch, before the pull request into `main` is merged:
+
+| # | Record | Plan | Recorded in |
+|---|---|---|---|
+| RR1 | Process QA audit over every pull request merged since the previous tag, and the QA summary for the release. The first step on the release branch: the session preparing the release asks the QA reviewer for it | ETB-SUP1-001 §6.7 | ETB-SUP1-003 |
+| RR2 | Release progress review: milestones and schedule, work packages, measures with effort against the estimates, process objectives, feasibility, skills, actions | ETB-MAN3-001 §10.2 | ETB-MAN3-002 |
+| RR3 | Risk review, as part of RR2 | ETB-MAN5-001 §7 | ETB-MAN3-002 |
+| RR4 | Deviations reviewed: each open deviation confirmed, extended or closed, with its counts (for example ETB-DEV-004's cases and ETB-DEV-005's partial cases) | ETB-MAN3-001 §10.2 | ETB-MAN3-002 |
+| RR5 | Problem trend analysis for the release, stating whether any S1 problem occurred | ETB-SUP9-001 §9 | ETB-SUP9-001 §9.1 |
+| RR6 | ETB-SVD-001 and the other release documents; the `next` revision rows numbered | §6.2 | ETB-SVD-001 |
+| RR7 | Configuration audit CA1 to CA7, with CA7 read back from the live rulesets | §7.1 | ETB-SUP8-002 |
+| RR8 | Recovery check | §10 | ETB-SUP8-002 |
+
+After the tag exists:
+
+| # | Record | Plan | Recorded in |
+|---|---|---|---|
+| RR9 | Configuration audit repeated on the tag | §7.1 | ETB-SUP8-002 |
+| RR10 | Export of the GitHub-only records, checked with `sha256sum -c SHA256SUMS` | §10 | ETB-SUP8-002: the directory, the counts from `manifest.json` and its hash |
+
+RR9 and RR10 reach `develop` through a pull request after the back-merge,
+because the tag does not exist until the release pull request has merged. The
+release ticket lists RR1 to RR10 and is closed only when all are recorded. A
+hotfix makes RR6 to RR10; RR1 to RR5 wait for the next release.
+
 The back-merge keeps `develop` a descendant of every release, so the two
 branches do not diverge. Before gitflow, `main` gained commits that `develop`
 lacked: #106, its revert (#109, #110), and the merge commits of #169 and #189.
@@ -398,8 +426,9 @@ owner asks for that ticket.
 |---|---|
 | Ownership | Before starting, check that no open pull request names the issue, no unmerged branch carries its number, and no other Claude Code session's title names it |
 | Dependencies | A ticket that depends on work not merged into `develop` is stopped and reported to the owner, not stacked (§5.2) |
+| Labels | A problem issue carries `bug` and a `severity:` label (ETB-SUP9-001 §5). A change request carries `change-request`, and has its impact analysis and the owner's approval, quoted with its date, on the issue before the first push (ETB-SUP10-001 §5). The pull request carries the same labels as its issue, set when it is opened (#423) |
 | Pull request | Opened into `develop` as soon as the ticket is complete, without asking |
-| Review loop | The *PR Review* session reviews the pull request (ETB-SUP1-001 §6.5). Each finding is fixed, or answered on the pull request with the reason. At most 4 rounds of fixes; findings still open after that are commented on the pull request and reported to the owner |
+| Review loop | The *PR Review* session reviews the pull request (ETB-SUP1-001 §6.5) and posts its review on the pull request as a review, not only as comments or a message. Each finding is fixed, or answered on the pull request with the reason. At most 4 rounds of fixes; findings still open after that are commented on the pull request and reported to the owner. Before the owner is told the pull request is ready, the session reads the pull request's reviews through the API and confirms that a QA review is there for the current head commit (#419, #423) |
 | Merge | Not made by the session working the ticket. The owner is told the pull request is ready, with its link, the rounds and the CI result (§5.7) |
 | Closing | The ticket is closed after its pull request merges, with green CI (§5.1) |
 | New findings | Small and related: fixed on the ticket in their own commit, listed as "Also fixed". Otherwise an existing issue is looked for first, open or closed. If none exists, a new issue is created and the owner told it is unplanned. At most 4 new issues per ticket; more go to the owner in chat. Findings in `innovateuk-sensor` are reported to the owner, not raised here |

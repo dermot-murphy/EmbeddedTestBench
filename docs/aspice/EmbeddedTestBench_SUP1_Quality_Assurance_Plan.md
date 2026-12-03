@@ -34,6 +34,7 @@
 | next | 2026-11-17 | Claude | #375: §9 - problems are issues labelled `bug`; `docs/aspice/problems/` is not used (ETB-SUP9-001 §6). Review round 1 (PR #389): the two rows the merge with `develop` left behind are removed. |
 | next | 2026-11-17 | Claude | #373: §6.7 added: process QA, with criteria PQ1 to PQ8 checked on each merged pull request before each release, and the QA summary per release, recorded in ETB-SUP1-003. §8 - escalation ends at the lead, recorded as ETB-DEV-003. §9 and §3.2 list ETB-SUP1-003 and ETB-DEV-003. Review round 1 (PR #390): §6.7 says who starts the release audit and when. Round 2: who records the audit (the QA reviewer posts, the release session enters, the QA review checks), and PQ9 for it. |
 | next | 2026-12-02 | Claude | #380: §4 - ETB-QA-002's figure is 95.3 % at `v0.03.0000` (ETB-SUP1-003 §4.3), not 94 %. §6.4 and §6.7 - the activities are held at each release review, as ETB-MAN3-001 §10 says, not at each milestone review. §6.6 - ETB-MAN3-002, ETB-SUP1-003 and ETB-SUP8-002 listed as records, ETB-DEV-003 and ETB-DEV-004 as deviations. |
+| next | 2026-12-03 | Claude | #423: §6.4 - the release activities are release records of ETB-SUP8-001 §5.6. §6.5 - the review must be on the pull request, checked through the API before the owner is told the pull request is ready (#419's corrective action). §6.6 - ETB-DEV-005. §6.7 - PQ10, the pull request carries its issue's labels. |
 
 ---
 
@@ -154,7 +155,9 @@ completed copy of ETB-TMPL-001 is also accepted.
 
 At each release review (ETB-MAN3-001 §10.2), the quality objectives in §4 are
 measured and recorded, risks are reviewed (ETB-MAN5-001 §7), and open
-bench-confirmation items are counted.
+bench-confirmation items are counted. The process QA audit and QA summary of
+§6.7 are made on the release branch. All of these are release records of
+ETB-SUP8-001 §5.6 (RR1 to RR5), which every release makes.
 
 ### 6.5 Review and Approval by Pull Request Merge
 
@@ -197,6 +200,14 @@ merge commit. The Review & Approval table of each document points to that record
 and is not filled in. A merge without a QA review on the pull request is a
 non-conformance, raised under ETB-SUP9-001.
 
+**The review must be on the pull request.** A review given only as comments,
+or sent to the author by message, is not the record. Before the owner is told
+that a pull request is ready, the session that worked it reads the pull
+request's reviews (`gh api repos/<owner>/<repo>/pulls/<n>/reviews`) and confirms
+that a QA review is there for the current head commit. This check is the
+corrective action for #419, where four pull requests were merged with no review
+on them (#423).
+
 ### 6.6 Content Requirements per Work Product Type
 
 What each type of work product must contain (GP 2.2.1). The layout every
@@ -220,7 +231,7 @@ the table.
 | Traceability matrix | ETB-RTM-001 | Trace in both directions for each level, and the mechanical check that keeps it current |
 | Plan | ETB-MAN3-001, ETB-MAN5-001, ETB-SUP1-001, ETB-SUP8-001, ETB-SUP9-001, ETB-SUP10-001, ETB-ACQ4-001 | Objectives and strategy of the process; activities, responsibilities, resources and schedule; the records kept and where |
 | Report or record | ETB-ANA-001, ETB-MAN3-002, ETB-PA2-001, ETB-SUP1-002, ETB-SUP1-003, ETB-SUP8-002, ETB-SVD-001 | The baseline or date it describes; each statement with the evidence it rests on |
-| Deviation | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004 | The clause not met, why, the compensating measures, and what would close it |
+| Deviation | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005 | The clause not met, why, the compensating measures, and what would close it |
 | Standard, guide or template | ETB-STD-001, ETB-STD-002, ETB-STY-001, ETB-TMPL-001, ETB-TMPL-002 | The rules or fields, each with its rationale where it is not obvious |
 
 ### 6.7 Process Quality Assurance
@@ -243,6 +254,7 @@ against these:
 | PQ7 | A problem it fixes carries a `severity:` label; a change request it implements has its approval on the issue before the first push | ETB-SUP9-001 §5; ETB-SUP10-001 §5 | The issue's labels and its timeline |
 | PQ8 | For a release: the configuration audit and recovery check are recorded before the merge into `main` | ETB-SUP8-001 §7.1, §10 | ETB-SUP8-002 |
 | PQ9 | For a release: this process audit is recorded in ETB-SUP1-003, and the entry matches the results the QA reviewer posted | This section | ETB-SUP1-003; the QA reviewer's posted results |
+| PQ10 | The pull request carries its issue's labels: `bug` and a `severity:` label for a problem, `change-request` for a change request | ETB-SUP8-001 §5.9 | The pull request's labels |
 
 A criterion is checked only for pull requests merged after the plan that
 introduced it. Earlier pull requests are marked n/a for it.
