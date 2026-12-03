@@ -27,6 +27,7 @@
 | 0.1 | 2026-11-17 | Claude | #372: initial. The first release progress review and risk review, for `v0.03.0000` (ETB-MAN3-001 §10.2, ETB-MAN5-001 §7). |
 | next | 2026-11-17 | Claude | #372, review round 1 (PR #391): §4.3 counts up to the tag, with the queries; §4.7 - ETB-RISK-001 and -004 answered against their triggers as written, the evidence kept as notes. |
 | next | 2026-12-02 | Claude | #380: §3.1 - the record also holds the schedule checks made between releases. §5 - the schedule check of 2026-12-02: milestone 1, the dry-run re-audit of `develop`, the due date of 2026-12-08 at risk, and milestone 2. Review & Approval is now §6. |
+| next | 2026-12-03 | Claude | #433, review round 1 (PR #434): §3.1 - the headings of a release entry, which `scripts/release_records.py` looks for (ETB-SUP8-001 §5.6): ``Review: `v<version>` ``, holding `Risk Review` and, from `v0.04.0000`, `Deviation Review`. |
 
 ---
 
@@ -39,6 +40,12 @@ risk review (ETB-MAN5-001 §7). There is one entry per release. It also records
 each schedule check made between releases, when a milestone's due date is near
 (ETB-MAN3-001 §7.1). Entries are appended, oldest first, and are not edited
 afterwards. A later finding is recorded in a later entry.
+
+A release entry is headed ``Review: `v<version>` ``, numbered as the next
+section. It holds a heading `Risk Review` (ETB-SUP8-001 §5.6, RR3) and, from
+`v0.04.0000`, a heading `Deviation Review` (RR4), each numbered within the
+entry. `scripts/release_records.py` looks for these headings on the release
+pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 
 ### 3.2 Referenced Documents
 
