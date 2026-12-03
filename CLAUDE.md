@@ -98,7 +98,7 @@ The owner's instruction of 2026-12-03 (#423):
 
    ```sh
    head=$(gh pr view <n> --json headRefOid -q .headRefOid)
-   gh api repos/dermot-murphy/EmbeddedTestBench/pulls/<n>/reviews --jq "[.[] | select(.commit_id == \"$head\" and (.body | contains(\"claude-auto-review\")))] | length"
+   gh api "repos/dermot-murphy/EmbeddedTestBench/pulls/<n>/reviews?per_page=100" --jq "[.[] | select(.commit_id == \"$head\" and (.body | contains(\"claude-auto-review\")))] | length"
    ```
 
    A result of 0 means there is no QA review of this head. A review that is not
