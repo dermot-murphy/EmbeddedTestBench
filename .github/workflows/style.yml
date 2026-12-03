@@ -47,6 +47,7 @@ jobs:
             firmware/nordic_dongle/src/**/*.c
             firmware/nordic_dongle/src/**/*.h
             firmware/nordic_dongle/include/**/*.h
+          exclusions: .cstylecheck-dongle-exclusions.yml
           fail-on: info
 
       # The PICO2 Test Board firmware (PICO-NFR-006), all of it - sources,
