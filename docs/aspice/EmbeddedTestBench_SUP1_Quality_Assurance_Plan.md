@@ -34,7 +34,7 @@
 | next | 2026-11-17 | Claude | #375: §9 - problems are issues labelled `bug`; `docs/aspice/problems/` is not used (ETB-SUP9-001 §6). Review round 1 (PR #389): the two rows the merge with `develop` left behind are removed. |
 | next | 2026-11-17 | Claude | #373: §6.7 added: process QA, with criteria PQ1 to PQ8 checked on each merged pull request before each release, and the QA summary per release, recorded in ETB-SUP1-003. §8 - escalation ends at the lead, recorded as ETB-DEV-003. §9 and §3.2 list ETB-SUP1-003 and ETB-DEV-003. Review round 1 (PR #390): §6.7 says who starts the release audit and when. Round 2: who records the audit (the QA reviewer posts, the release session enters, the QA review checks), and PQ9 for it. |
 | next | 2026-12-02 | Claude | #380: §4 - ETB-QA-002's figure is 95.3 % at `v0.03.0000` (ETB-SUP1-003 §4.3), not 94 %. §6.4 and §6.7 - the activities are held at each release review, as ETB-MAN3-001 §10 says, not at each milestone review. §6.6 - ETB-MAN3-002, ETB-SUP1-003 and ETB-SUP8-002 listed as records, ETB-DEV-003 and ETB-DEV-004 as deviations. |
-| next | 2026-12-03 | Claude | #423: §6.4 - the release activities are release records of ETB-SUP8-001 §5.6. §6.5 - the review must be on the pull request, checked through the API before the owner is told the pull request is ready (#419's corrective action). §6.6 - ETB-DEV-005. §6.7 - PQ10, the pull request carries its issue's labels. |
+| next | 2026-12-03 | Claude | #423: §6.4 - the release activities are release records of ETB-SUP8-001 §5.6. §6.5 - the review must be on the pull request, checked through the API before the owner is told the pull request is ready (#419's corrective action). §6.6 - ETB-DEV-005. §6.7 - PQ10, the pull request carries its issue's labels. Review round 1 (PR #424): §6.4 maps the activities to RR1 to RR3, and a hotfix does not make them. §6.5 names how the QA review is told apart: its `commit_id` and its marker. §6.7 - PQ1 to PQ10 throughout; PQ7 checks the `bug` label and the impact analysis; PQ10 checks the same labels as the issue. |
 
 ---
 
@@ -155,9 +155,11 @@ completed copy of ETB-TMPL-001 is also accepted.
 
 At each release review (ETB-MAN3-001 §10.2), the quality objectives in §4 are
 measured and recorded, risks are reviewed (ETB-MAN5-001 §7), and open
-bench-confirmation items are counted. The process QA audit and QA summary of
-§6.7 are made on the release branch. All of these are release records of
-ETB-SUP8-001 §5.6 (RR1 to RR5), which every release makes.
+bench-confirmation items are counted; the process QA audit and QA summary of
+§6.7 are made on the release branch. In ETB-SUP8-001 §5.6 these are release
+records RR1 (process QA audit and summary), RR2 (the progress review, which
+holds the objectives and the counts) and RR3 (the risk review). Every release
+makes them; a hotfix does not, and they wait for the next release.
 
 ### 6.5 Review and Approval by Pull Request Merge
 
@@ -204,7 +206,12 @@ non-conformance, raised under ETB-SUP9-001.
 or sent to the author by message, is not the record. Before the owner is told
 that a pull request is ready, the session that worked it reads the pull
 request's reviews (`gh api repos/<owner>/<repo>/pulls/<n>/reviews`) and confirms
-that a QA review is there for the current head commit. This check is the
+that a QA review is there for the current head commit. Every review on this
+repository is posted through the owner's account, so a bare listing cannot
+tell the QA review apart, and a review of an earlier round would also count.
+The QA review is the one whose `commit_id` is the head commit
+(`gh pr view <n> --json headRefOid`) and whose body begins with the marker
+`<!-- claude-auto-review head=<sha> -->`. This check is the
 corrective action for #419, where four pull requests were merged with no review
 on them (#423).
 
@@ -251,10 +258,10 @@ against these:
 | PQ4 | A QA review in the §6.5 form was posted before the merge, and each finding was answered | §6.5 | The pull request's reviews and threads |
 | PQ5 | It names its issue, and the issue is closed after the merge with what was done | `CLAUDE.md`; ETB-SUP9-001 §7; ETB-SUP10-001 §5 | The title or body; the issue |
 | PQ6 | Each controlled document it changes has a new revision row, and `scripts/doc_versions.py check` passes | ETB-SUP8-001 §6.2 | The diff; the check on the merge commit |
-| PQ7 | A problem it fixes carries a `severity:` label; a change request it implements has its approval on the issue before the first push | ETB-SUP9-001 §5; ETB-SUP10-001 §5 | The issue's labels and its timeline |
+| PQ7 | A problem it fixes is labelled `bug` with one `severity:` label; a change request it implements is labelled `change-request` and has its impact analysis and its approval on the issue before the first push | ETB-SUP9-001 §5; ETB-SUP10-001 §5 | The issue's labels and its timeline |
 | PQ8 | For a release: the configuration audit and recovery check are recorded before the merge into `main` | ETB-SUP8-001 §7.1, §10 | ETB-SUP8-002 |
 | PQ9 | For a release: this process audit is recorded in ETB-SUP1-003, and the entry matches the results the QA reviewer posted | This section | ETB-SUP1-003; the QA reviewer's posted results |
-| PQ10 | The pull request carries its issue's labels: `bug` and a `severity:` label for a problem, `change-request` for a change request | ETB-SUP8-001 §5.9 | The pull request's labels |
+| PQ10 | The pull request carries the same labels as its issue, including `bug` and its `severity:` label for a problem and `change-request` for a change request | ETB-SUP8-001 §5.9 | The pull request's labels |
 
 A criterion is checked only for pull requests merged after the plan that
 introduced it. Earlier pull requests are marked n/a for it.
@@ -270,7 +277,7 @@ running, the session preparing the release starts one with that title, for the
 audit and the release pull request's QA review.
 
 **Who records it.** The QA reviewer performs the audit and posts its results:
-the table of PQ1 to PQ9 per pull request, the failures and the summary. It
+the table of PQ1 to PQ10 per pull request, the failures and the summary. It
 writes nothing into the repository, so that it does not author what it reviews
 (ETB-DEV-003). The session preparing the release enters the posted results in
 ETB-SUP1-003 on the release branch. The QA review of the release pull request
@@ -280,7 +287,7 @@ request is not merged until that entry is in it.
 **Procedure.**
 
 1. List the pull requests merged since the previous release tag.
-2. Check each against PQ1 to PQ9. Record pass, fail or n/a, with the evidence.
+2. Check each against PQ1 to PQ10. Record pass, fail or n/a, with the evidence.
 3. Summarise the results for the release, together with the measures in §4.
    That summary is the QA summary for the release (SUP.1.BP5), and it is
    recorded in ETB-SUP1-003.

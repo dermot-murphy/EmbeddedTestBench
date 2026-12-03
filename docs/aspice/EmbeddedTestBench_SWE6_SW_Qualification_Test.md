@@ -34,6 +34,7 @@
 | next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #370: §5 - each case names the requirements it qualifies, with no wildcards, and the tests that realise it, with their `v0.03.0000` result; partial cases state their gap. The second ETB-QT-05 is renumbered ETB-QT-21. ETB-QT-13's criterion is restated to match JLINK-FR-054. ETB-QT-01 is realised by a new test. The selection rule is stated. §6 X2 notes the partial cases. §7 gives the release's qualification summary. |
+| next | 2026-12-03 | Claude | #423: §5 - partial cases are accepted by ETB-DEV-005. |
 
 ---
 
@@ -112,7 +113,8 @@ Three properties shape the strategy:
 Each case names the requirements it qualifies and the tests that realise it,
 with their result in the release run of `v0.03.0000` (CI run 44057132180; the
 JUnit is in `docs/aspice/unit_results/v0.03.0000/`). A case marked **Partial**
-is realised in part, and its gap is stated. ETB-QT-21 was the second of two
+is realised in part, and its gap is stated; the partial cases are accepted by
+ETB-DEV-005. ETB-QT-21 was the second of two
 cases numbered ETB-QT-05 before #370. `tests/test_traceability.py` fails if a
 test named here does not exist. Manually performed qualification cases, where
 any are added, are written on ETB-TMPL-002.

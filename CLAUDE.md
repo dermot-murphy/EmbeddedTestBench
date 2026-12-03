@@ -92,12 +92,19 @@ The owner's instruction of 2026-12-03 (#423):
    fixes and ask for another review. Each push of fixes is one round.
 3. Repeat until the review session has no open findings and every required check
    is green, with no failure in the commit's check-run list.
-4. Stop after **4 rounds** of fixing, even if findings remain. Leave the pull
+4. Before telling the owner, confirm that the QA review is on the pull request
+   for the current head. Every review here is posted through the owner's
+   account, so match the head commit and the review marker, not the author:
+
+   ```sh
+   head=$(gh pr view <n> --json headRefOid -q .headRefOid)
+   gh api repos/dermot-murphy/EmbeddedTestBench/pulls/<n>/reviews --jq "[.[] | select(.commit_id == \"$head\" and (.body | contains(\"claude-auto-review\")))] | length"
+   ```
+
+   A result of 0 means there is no QA review of this head. A review that is not
+   on the pull request is not the record (#419, #423).
+5. Stop after **4 rounds** of fixing, even if findings remain. Leave the pull
    request open, comment the open findings on it, and tell the owner.
-5. Before telling the owner, confirm that the QA review is on the pull request
-   for the current head:
-   `gh api repos/dermot-murphy/EmbeddedTestBench/pulls/<n>/reviews`. A review
-   that is not there is not the record (#419, #423).
 6. When it is clean, **do not merge**. Tell the owner the pull request is ready,
    with its link, the number of rounds and the CI result. See
    [Review, approval and merging](#review-approval-and-merging).
@@ -219,22 +226,29 @@ A release is made only when the repository owner says so.
    new features.
    Also make the release records RR1 to RR8 of `ETB-SUP8-001 §5.6` before the
    pull request into `main` merges:
-   - RR1: the process QA audit and QA summary, asked of the PR Review session
+   - RR1: the process QA audit (PQ1 to PQ10) over every pull request merged
+     since the previous tag, and the QA summary, asked of the PR Review session
      as the first step on the branch;
    - RR2 to RR4: the release progress review, the risk review and the
      deviation review;
-   - RR5: the problem trend analysis;
+   - RR5: the problem trend analysis, stating whether any S1 problem occurred;
    - RR6: the SVD;
-   - RR7 and RR8: the configuration audit and the recovery check.
+   - RR7: the configuration audit CA2 to CA7 on the branch head, with CA7 read
+     back from the live rulesets (CA1 needs the tag);
+   - RR8: the recovery check.
 3. Open a pull request into `main`. Merge it with a merge commit once CI is green,
    on the owner's instruction (see [Review, approval and merging](#review-approval-and-merging)).
 4. Create the annotated tag `v<version>` on that merge commit in `main`.
 5. Open a pull request from `main` into `develop` (the back-merge) and merge it,
    so `develop` contains the release commits and the tagged history.
 6. Delete the release branch once both merges are done.
-7. Make the records that need the tag (`ETB-SUP8-001 §5.6`, RR9 and RR10): the
-   configuration audit on the tag, and the export of the GitHub-only records.
-   Record both in ETB-SUP8-002 through a pull request into `develop`.
+7. Make the records that need the tag (`ETB-SUP8-001 §5.6`, RR9 and RR10):
+   - the configuration audit CA1 to CA7 on the tag;
+   - the export of the GitHub-only records, checked with
+     `sha256sum -c SHA256SUMS`.
+
+   Record both in ETB-SUP8-002 through a pull request into `develop`: the
+   export's directory, the counts from `manifest.json` and its hash.
 
 The release ticket lists RR1 to RR10 and closes only when all are recorded.
 

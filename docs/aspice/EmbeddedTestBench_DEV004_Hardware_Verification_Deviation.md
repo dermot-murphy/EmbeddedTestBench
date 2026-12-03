@@ -26,7 +26,7 @@
 |---|---|---|---|
 | 0.1 | 2026-11-17 | Claude | #362: initial. The SYS.4 integration cases and the SYS.5 qualification of all system requirements on hardware are deferred to `v0.05.0000`, on the owner's decision of 2026-11-17. |
 | next | 2026-12-02 | Claude | #380: §3 - the clauses add GP 2.1.4 (no bench time for SYS.4) and the entry criterion of ETB-SYS5-001 §8, which this deviation also covers; the owner's decision of 2026-12-02 that the gaps it covers are rated F in the re-audit, with this deviation as the evidence. §4 - 73 requirements, not 67, and the nine never qualified on hardware; the bench time and the entry criterion. |
-| next | 2026-12-03 | Claude | #423: §3 and §4 - GP 2.1.4 is widened, on the owner's decision of 2026-12-03 (#380), to the three instruments not available on the bench for every process: the PPK2 with a load, a USB serial adapter, and the TDS3014B. §7 - their availability is a closure condition. |
+| next | 2026-12-03 | Claude | #423: §3 and §4 - GP 2.1.4 is widened, on the owner's decision of 2026-12-03 (#380), to the three instruments not available on the bench for every process: the PPK2 with a load, a USB serial adapter, and the TDS3014B. §7 - their availability is a closure condition. Review round 1 (PR #424): §5 and §6 - the justification and a compensating measure for the three instruments; §3 - the disposition names #421. |
 
 ---
 
@@ -38,7 +38,7 @@
 | **Severity** | SEV-2 Major, because a system requirement may be released without a hardware result |
 | **Standard Clause** | ASPICE PAM v4.0: SYS.4.BP3 (integrate and perform integration verification), SYS.4.BP5 (summarise and communicate results), SYS.5.BP3 (perform verification of the integrated system), SYS.5.BP5 (summarise and communicate results), and GP 2.1.4 (resources for the performance of the process), since no bench time is allocated to SYS.4 for `v0.04.0000` (ETB-MAN3-001 §8.1), and, for every process in scope, since three instruments the release supports are not available on the bench (§4). Also the entry criterion of ETB-SYS5-001 §8: system qualification starts only when every integration case has been performed and passed |
 | **Affected Work Products** | ETB-SYS4-001, ETB-SYS5-001, ETB-SYS5-002, ETB-MAN3-001 §7.2 |
-| **Disposition** | **Accepted, time-limited**: until the release `v0.05.0000`, planned for 2027-01-19 (ETB-MAN3-001 §7.1) |
+| **Disposition** | **Accepted, time-limited**: until the release `v0.05.0000`, planned for 2027-01-19 (ETB-MAN3-001 §7.1). The cases, the requalification and wiring the three instruments are #421 |
 | **Decided by** | The owner, 2026-11-17, recorded on #380; widened to the instruments on 2026-12-03 (#380, #423) |
 | **Rating in the re-audit** | F. By the owner's decision of 2026-12-02 (#380), a gap this deviation covers is rated F in the re-audit of #380, and this deviation, not a performance record, is the evidence for that rating |
 
@@ -95,6 +95,14 @@ bench unverified.
 execution as its whole content (ETB-MAN3-001 §7.1, milestone 2). Bench time is
 estimated in ETB-MAN3-001 §8.1.
 
+**The three instruments are needed only by the deferred cases.** The PPK2
+with a load, a USB serial adapter and the TDS3014B are used by ETB-SIT-20,
+ETB-SIT-23 and ETB-SIT-01, -02 and -15, all deferred above. No other process
+needs them to perform: their drivers are verified against simulators on every
+change (ETB-SWE4-002), and the PicoScope and the PPK2 have each been opened and
+checked on the bench (2026-11-13, 2026-11-14). Wiring them is part of the
+`v0.05.0000` bench work (#421).
+
 ---
 
 ## 6. Compensating Measures
@@ -107,6 +115,9 @@ estimated in ETB-MAN3-001 §8.1.
 3. The simulated qualification (ETB-SWE6-001) and the unit verification
    (ETB-SWE4-002) run on every change.
 4. ETB-RISK-001 stays open, and is reviewed at each release (ETB-MAN5-001 §7).
+5. A driver whose instrument is not on the bench says so in its documents,
+   and no bench result is claimed for it (ETB-MAN3-001 §7.2, ETB-SVD-001
+   §7).
 
 ---
 

@@ -24,7 +24,7 @@
 
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
-| 0.1 | 2026-12-03 | Claude | #423: initial. Six software integration cases and six software qualification cases that are realised only in part are accepted, on the owner's decision of 2026-12-03 (#380). |
+| 0.1 | 2026-12-03 | Claude | #423: initial. Six software integration cases and six software qualification cases that are realised only in part are accepted, on the owner's decision of 2026-12-03 (#380): two as bench limits, ten until their tests are written (#431). |
 
 ---
 
@@ -36,25 +36,41 @@
 | **Severity** | SEV-3 Minor, because each gap is stated with its case, and no case that runs fails |
 | **Standard Clause** | ASPICE PAM v4.0: SWE.5.BP3 (integrate software elements and perform integration verification) and SWE.6.BP3 (verify the integrated software), for the cases marked **Partial** in ETB-SWE5-001 §6 and ETB-SWE6-001 §5 |
 | **Affected Work Products** | ETB-SWE5-001, ETB-SWE6-001 |
-| **Disposition** | **Accepted, reviewed at each release**: at each release review (ETB-MAN3-001 §10.2) the partial cases are counted again, and any that can now be realised in full is planned |
-| **Decided by** | The owner, 2026-12-03, recorded on #380 |
-| **Rating in the re-audit** | F. By the owner's decision of 2026-12-03 (#380), the gap this deviation covers is rated F in the re-audit of #380, and this deviation, not a performance record, is the evidence for that rating |
+| **Disposition** | **Accepted in two parts.** ETB-IT-03 and ETB-IT-16: accepted while the limit in §4 stands, reviewed at each release (ETB-MAN3-001 §10.2). The other ten: **time-limited**, until the release `v0.05.0000` (ETB-MAN3-001 §7.1), by when their tests are to be written (#431) |
+| **Decided by** | The owner, 2026-12-03, recorded on #380 (comment of 2026-12-03) |
+| **Rating in the re-audit** | F. By the owner's decision of 2026-12-02 (#380), a gap covered by an accepted deviation is rated F in the re-audit of #380, with the deviation, not a performance record, as the evidence; the owner's decision of 2026-12-03 accepts this deviation |
 
 ---
 
 ## 4. Non-Conformance Description
 
-At develop after #422 (2026-12-03), these cases are realised only in part. The
-gap of each is stated in its own row:
+At develop after #422 (2026-12-03), twelve cases are realised only in part:
+six of the 16 software integration cases (ETB-SWE5-001 §6) and six of the 22
+software qualification cases (ETB-SWE6-001 §5). For each, the tests that exist
+pass, but they do not show the whole of the case's pass criterion. The gap of
+each is stated in its own row. They are of two kinds.
 
-- **Software integration, ETB-SWE5-001 §6:** ETB-IT-02, -03, -07, -08, -09
-  and -16 (6 of 16).
-- **Software qualification, ETB-SWE6-001 §5:** ETB-QT-02, -02a, -03, -16, -17
-  and -21 (6 of 22).
+**Bench limits: two cases.** These need hardware or a second runtime that the
+host suite does not have:
 
-For each, the tests that exist pass, but they do not show the whole of the
-case's pass criterion. ETB-IT-16, for example, reads the dongle firmware
-sources as text. It does not run the firmware's parser.
+| Case | Gap, as its row states it |
+|---|---|
+| ETB-IT-03 | Against simulators and real transports only; equivalence with the instrument itself is ETB-SYS4-001's |
+| ETB-IT-16 | The tests read the firmware's sources as text and do not run its parser; the parser is run by the firmware's own unit tests (SWE4-UT-FWUNIT), and the link over real USB is ETB-SYS4-001's |
+
+**Tests not yet written: ten cases.** These need only host assertions, which
+have not been written:
+
+| Case | Gap, as its row states it |
+|---|---|
+| ETB-IT-02 | No test injects a transport fault into a YAML step run by the runner |
+| ETB-IT-07, ETB-QT-17 | The console summary line is not asserted |
+| ETB-IT-08, ETB-QT-03 | Shown through the script runner, not through `specs/sensor_commands.yaml` and the runner |
+| ETB-IT-09 | No YAML test asserts a later step in the same case after a FAIL step |
+| ETB-QT-02 | No test asserts that the run's report names the specification, the bench and every identity |
+| ETB-QT-02a | Identities are not asserted for this run |
+| ETB-QT-16 | No test shows a measurement returned with its resolution |
+| ETB-QT-21 | That no instrument is opened is shown only by the exit code |
 
 ---
 
@@ -64,20 +80,27 @@ sources as text. It does not run the firmware's parser.
 and what they do not, so no reader takes a partial case for a full one
 (ETB-SUP1-001 §7).
 
-**Most of the gaps need hardware or a second runtime.** For example: the
-firmware's parser running against the host (ETB-IT-16), an instrument behaving
-as its simulator does (ETB-IT-03), and a non-simulated bench with no terminal
-(ETB-QT-21). These are the same bench limits that ETB-DEV-004 records.
+**The two bench limits cannot be closed on the host.** ETB-IT-03 asks whether a
+driver behaves the same against the instrument as against its simulator, and
+ETB-IT-16 whether the dongle firmware's parser accepts what the host sends. On
+the host, the first is shown against simulators and real transports, and the
+second by the firmware's own unit tests run in CI. The rest is hardware work,
+which ETB-DEV-004 defers to `v0.05.0000`.
 
-**The behaviour is covered in other ways.** The unit verification
-(ETB-SWE4-002) and the simulated qualification run on every change. The
-hardware campaigns cited in ETB-SYS5-002 exercised much of the same behaviour.
+**The ten unwritten tests are accepted for a bounded time only.** They are
+host tests that can be written; nothing prevents them except the work. They
+were not written because #370 recorded the cases honestly rather than in full.
+The behaviour each one would assert is exercised by the existing tests of the
+same case, which pass. What is missing is the assertion of the specific
+property named in the row. Their acceptance ends at `v0.05.0000`, and #431
+carries the work.
 
 ---
 
 ## 6. Compensating Measures
 
-1. Every partial case keeps its gap stated in its own row, and the release
+1. Every partial case keeps its gap stated in its own row, citing this
+   deviation, and the release
    summaries (ETB-SWE5-001 §9.1, ETB-SWE6-001 §7.1) count partial cases
    separately from full ones.
 2. A partial case is never reported as passed in full.
@@ -88,10 +111,14 @@ hardware campaigns cited in ETB-SYS5-002 exercised much of the same behaviour.
 
 ## 7. Corrective Action and Closure
 
-This deviation is closed when every case in ETB-SWE5-001 §6 and
-ETB-SWE6-001 §5 is realised in full, or when a case that cannot be is
-rewritten so that its pass criterion is what can be shown. Either change is
-made in the case's own document, with a pull request.
+For the ten unwritten tests, this deviation is narrowed when #431 is done:
+each case is realised in full and marked so in its document. If they are not
+done by `v0.05.0000`, the release review either extends the date with a reason
+or raises the gap as a problem (ETB-SUP9-001).
+
+For ETB-IT-03 and ETB-IT-16, the deviation is closed when the hardware work of
+ETB-DEV-004 shows them on the bench, or when the case is rewritten so that its
+pass criterion is what the host can show.
 
 At each release review, the partial cases are counted again and the count is
 recorded in ETB-MAN3-002.
@@ -119,7 +146,13 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SWE5-001 | Embedded Test Bench Software Integration Test | 0.5 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.5 |
 | ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.7 |
-| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.1 |
+| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.87 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.4 |
+| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.5 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.1 |
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.1 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
