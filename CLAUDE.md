@@ -238,7 +238,7 @@ A release is made only when the repository owner says so.
    - RR8: the recovery check.
 
    The `Release records` check (`scripts/release_records.py`, #433) runs on
-   every pull request into `main`. It is not yet a required check (see
+   every pull request into `main`, and is required there (see
    `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 are filed
    under the headings `ETB-SUP8-001 §5.6` lists, and, from `v0.04.0000`, the
    previous release's RR9 and RR10 are in ETB-SUP8-002. Any other pull request
@@ -347,7 +347,9 @@ recorded in `ETB-SUP8-001 §5.5`:
   change reaches them only through a pull request whose required checks pass:
   `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`,
   `pytest (3.14, Windows)`, `pylint`,
-  `Embedded C standard` and `Simulated bench`.
+  `Embedded C standard` and `Simulated bench`. A pull request into `main`
+  also needs `Release records`, through a ruleset on `main` alone, because
+  that workflow runs only for pull requests into `main` (#433).
 - A pull request needs 0 approvals: the merge itself is the review and approval
   (see [Review, approval and merging](#review-approval-and-merging)).
 - Merge commits are the only merge method. Squash and rebase are switched off.

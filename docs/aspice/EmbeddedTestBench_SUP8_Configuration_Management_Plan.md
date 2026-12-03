@@ -58,6 +58,7 @@
 | next | 2026-12-03 | Claude | #423: §5.6 - the release records RR1 to RR10 that each release makes, before and after the tag. §5.9 - labels on the issue and on the pull request, and the QA review posted on the pull request, its presence on the current head checked before the owner is told the pull request is ready (#419's corrective action). Review round 1 (PR #424): §5.6 - RR7 checks CA2 to CA7 on the branch, CA1 needs the tag (RR9). §5.9 - the label rule and the review check in full, as in `CLAUDE.md`. §7.1 - which checks run on the branch and which on the tag. §10 - the export is made once the tag exists. |
 | next | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
 | next | 2026-12-03 | Claude | #433: §5.5 - the `Release records` check runs on every pull request into `main`; not yet required. §5.6 - what the check looks for, by heading, and that a release is not merged while it fails. Review round 1 (PR #434): §5.5 - making it required needs a ruleset on `main` alone. §5.6 - a hotfix is not checked for the previous release's RR9 and RR10; the headings are those ETB-MAN3-002 and ETB-SUP8-002 §3.1 define, matched from the start of the title; a malformed release or hotfix branch fails. |
+| next | 2026-12-03 | Claude | #433: §5.5 - `Release records` is a required check on `main`, through the ruleset "Release records on main" (28658633), created on the owner's instruction of 2026-12-03 and read back; probe pull requests #435 and #436, opened after it, showed it failing on a release branch without its records and passing on any other branch. |
 
 ---
 
@@ -217,6 +218,7 @@ against the API rather than assumed (ETB-RISK-004).
 | Ruleset | Pull request | Required; 0 approvals, because review and approval are given by the merge itself (§5.7) and the single maintainer cannot approve their own pull request; merge method **merge** only |
 | Ruleset | Required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`; branch need not be up to date |
 | Ruleset | Linear history | Not required: it would block the merge commits §5.2 requires |
+| Ruleset | "Release records on main" | Active, no bypass actors, on `refs/heads/main` only: required status check `Release records`; branch need not be up to date (#433, created and read back 2026-12-03) |
 | Tag ruleset | "Protect release tags" | Active, no bypass actors, on `refs/tags/v*`: deletion and update blocked, so a published release tag cannot be moved (#188) |
 | Merge | Merge commits / squash / rebase | On / off / off |
 | Merge | Automatically delete head branches | On (see below) |
@@ -236,12 +238,14 @@ pull request that does not touch firmware would wait for them indefinitely.
 
 `Release records` (`.github/workflows/release_records.yml`, #433) runs on
 every pull request into `main`. It checks a release or hotfix pull request for
-its release records (§5.6), and passes any other. It is not yet a required
-check: making it one is a change to the rulesets, which is the owner's
-decision. It would need a ruleset on `main` alone: the workflow runs only for
-pull requests into `main`, so in "Protect main and develop" it would leave
-every pull request into `develop` waiting for it. Until then a failure shows on the release pull request, and the
-release is not merged with it failing (§5.6).
+its release records (§5.6), and passes any other. It is a required check on
+`main` through its own ruleset, "Release records on main", on the owner's
+instruction of 2026-12-03. It is not in "Protect main and develop": the
+workflow runs only for pull requests into `main`, so there it would leave
+every pull request into `develop` waiting for it. Once the ruleset was
+created, throwaway pull requests into `main` showed the workflow failing on
+`release/v9.99.9999`, which had none of its records (#435), and passing with
+nothing to check on another branch (#436); both were closed unmerged.
 
 `pytest (3.14, Windows)` runs the suite on Windows at the bench PC's Python
 (#385). It is required because five problems up to v0.03.0000 appeared only on
