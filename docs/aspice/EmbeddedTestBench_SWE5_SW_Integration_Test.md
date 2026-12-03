@@ -34,6 +34,7 @@
 | next | 2026-11-17 | Claude | #370: §4 adds stages I9 to I13 (viewer, plugins, the two firmware protocols, serial capture). §5 adds the matching groups. §6 - each case names its tests and its `v0.03.0000` result, and partial cases state their gap. ETB-IT-04's property is restated; ETB-IT-11 to -15 are added; the selection rule is stated. §9 gives the release's results, and points to ETB-SWE4-002 §15 for defects, not §17. |
 | next | 2026-11-17 | Claude | #370, review round 1 (PR #400): ETB-IT-10 is the runner reaching drivers only through the registry in `runner/bench.py`; its test now resolves relative imports. |
 | next | 2026-12-02 | Claude | #380: §6 - each case names the integration stage of §4 it belongs to and the architecture elements of ETB-SWE2-001 §6 it joins. ETB-IT-16 added for stage I8 (host driver and dongle firmware protocol), realised by `instruments/nordic_dongle/test_firmware_protocol.py`, which ran in the `v0.03.0000` release run. §5 and §9.1 count it. §4 - stage I4 names the bench model `runner.bench`; `core.bench` does not exist. |
+| next | 2026-12-03 | Claude | #423: §6 - partial cases are accepted by ETB-DEV-005. |
 
 ---
 
@@ -135,7 +136,8 @@ The interface properties that integration must establish. Each case names the
 tests that realise it, and its result in the release run of `v0.03.0000` (CI
 run 44057132180; the JUnit is in `docs/aspice/unit_results/v0.03.0000/`).
 Tests added by #370 have no release result yet; their first is the next
-release's. A case marked **Partial** is realised in part, and its gap is stated.
+release's. A case marked **Partial** is realised in part, and its gap is stated;
+the partial cases are accepted by ETB-DEV-005.
 `tests/test_traceability.py` fails if a test named here does not exist (#370).
 
 **Selection (SWE.5.BP2).** Every case is selected on every change. Its tests are
