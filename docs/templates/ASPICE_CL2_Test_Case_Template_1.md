@@ -31,6 +31,7 @@
 | 0.5 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| next | 2026-12-02 | Claude | #380: §5 - the Problem ID of a run is its issue, `#n`, labelled `bug`; the ETB-PR-nnn number was abolished by ETB-SUP9-001 §6. |
 
 ---
 
@@ -124,7 +125,7 @@ One row per execution. Do not overwrite an earlier row.
 
 | Run | Date | Tester | Build / revision | Bench | Result | Problem ID | Note |
 |---|---|---|---|---|---|---|---|
-| 1 | *YYYY-MM-DD* | *name* | *git revision* | *simulated / serial number* | *Pass / Fail / Blocked* | *ETB-PR-nnn* | |
+| 1 | *YYYY-MM-DD* | *name* | *git revision* | *simulated / serial number* | *Pass / Fail / Blocked* | *issue `#n`, labelled `bug` (ETB-SUP9-001 §6)* | |
 
 A failed run is raised as a problem under ETB-SUP9-001 before the test case is
 run again, so that the second run cannot quietly replace the first.

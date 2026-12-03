@@ -44,5 +44,5 @@ jobs:
       - name: Install
         run: pip install --quiet -c constraints/lint.txt -e .[test] pylint
 
-      - name: Run pylint against the baseline
+      - name: Run pylint (any finding fails)
         run: python scripts/lint.py

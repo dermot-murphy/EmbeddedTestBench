@@ -32,6 +32,7 @@
 | 0.6 | 2026-10-25 | Claude | #210: C4 also asks that the Version and Date cells link to the revision history and that a new row is written as `next` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. The QA review posted on each pull request uses checks C1 to C6 and the type checks, in the table form in §3.1. GP 2.2.4 named in place of GP 2.2.3. |
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). C5 names the version of the last numbered row. |
+| next | 2026-12-02 | Claude | #380: §7 - a finding raised as a problem cites its issue, `#n`, labelled `bug`; the ETB-PR-nnn number was abolished by ETB-SUP9-001 §6. |
 
 ---
 
@@ -175,7 +176,7 @@ Tick, cross, or mark n/a. A cross needs a finding in §7.
 
 | # | Location | Severity | Finding | Raised as | Disposition |
 |---|---|---|---|---|---|
-| F1 | *file:line or §* | *Critical / Major / Minor / Editorial* | *what is wrong, and why it matters* | *problem ID (ETB-PR-nnn) or "fixed in review"* | *Accepted / Rejected / Deferred* |
+| F1 | *file:line or §* | *Critical / Major / Minor / Editorial* | *what is wrong, and why it matters* | *problem issue `#n`, labelled `bug` (ETB-SUP9-001 §6), or "fixed in review"* | *Accepted / Rejected / Deferred* |
 
 **Severity:**
 

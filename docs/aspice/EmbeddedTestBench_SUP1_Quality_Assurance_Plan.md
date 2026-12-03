@@ -33,6 +33,7 @@
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #375: §9 - problems are issues labelled `bug`; `docs/aspice/problems/` is not used (ETB-SUP9-001 §6). Review round 1 (PR #389): the two rows the merge with `develop` left behind are removed. |
 | next | 2026-11-17 | Claude | #373: §6.7 added: process QA, with criteria PQ1 to PQ8 checked on each merged pull request before each release, and the QA summary per release, recorded in ETB-SUP1-003. §8 - escalation ends at the lead, recorded as ETB-DEV-003. §9 and §3.2 list ETB-SUP1-003 and ETB-DEV-003. Review round 1 (PR #390): §6.7 says who starts the release audit and when. Round 2: who records the audit (the QA reviewer posts, the release session enters, the QA review checks), and PQ9 for it. |
+| next | 2026-12-02 | Claude | #380: §4 - ETB-QA-002's figure is 95.3 % at `v0.03.0000` (ETB-SUP1-003 §4.3), not 94 %. §6.4 and §6.7 - the activities are held at each release review, as ETB-MAN3-001 §10 says, not at each milestone review. §6.6 - ETB-MAN3-002, ETB-SUP1-003 and ETB-SUP8-002 listed as records, ETB-DEV-003 and ETB-DEV-004 as deviations. |
 
 ---
 
@@ -76,7 +77,7 @@ and `benches/`, and the workflows under `.github/`.
 | ID | Objective | Measure | Target |
 |---|---|---|---|
 | ETB-QA-001 | The suite passes | `pytest` | All tests pass, every change |
-| ETB-QA-002 | Code is exercised, not merely present | `pytest --cov=benchtools` statement coverage | ≥ 90% (currently 94%) |
+| ETB-QA-002 | Code is exercised, not merely present | `pytest --cov=benchtools` statement coverage | ≥ 90% (95.3 % at `v0.03.0000`, ETB-SUP1-003 §4.3) |
 | ETB-QA-003 | Documents and code agree | `tests/test_traceability.py` | Passes, every change |
 | ETB-QA-004 | Every requirement is verified | Traceability check | No requirement without a covering test |
 | ETB-QA-005 | Firmware builds from a clean checkout | `.github/workflows/firmware.yml` | Green, every push |
@@ -149,10 +150,11 @@ Critical and Major findings are closed. There is no separate step from Draft to
 Approved; the merge is that step, for every change. A review recorded on a
 completed copy of ETB-TMPL-001 is also accepted.
 
-### 6.4 At Each Milestone
+### 6.4 At Each Release
 
-Quality objectives in §4 are measured and recorded; risks are reviewed
-(ETB-MAN5-001 §7); open bench-confirmation items are counted.
+At each release review (ETB-MAN3-001 §10.2), the quality objectives in §4 are
+measured and recorded, risks are reviewed (ETB-MAN5-001 §7), and open
+bench-confirmation items are counted.
 
 ### 6.5 Review and Approval by Pull Request Merge
 
@@ -217,8 +219,8 @@ the table.
 | Verification report | ETB-SWE4-002, ETB-SYS5-002 | The baseline tested; the result of each case, with the record it rests on; totals that agree with the case results; open items; whether each result was simulated or on hardware |
 | Traceability matrix | ETB-RTM-001 | Trace in both directions for each level, and the mechanical check that keeps it current |
 | Plan | ETB-MAN3-001, ETB-MAN5-001, ETB-SUP1-001, ETB-SUP8-001, ETB-SUP9-001, ETB-SUP10-001, ETB-ACQ4-001 | Objectives and strategy of the process; activities, responsibilities, resources and schedule; the records kept and where |
-| Report or record | ETB-ANA-001, ETB-PA2-001, ETB-SUP1-002, ETB-SVD-001 | The baseline or date it describes; each statement with the evidence it rests on |
-| Deviation | ETB-DEV-001, ETB-DEV-002 | The clause not met, why, the compensating measures, and what would close it |
+| Report or record | ETB-ANA-001, ETB-MAN3-002, ETB-PA2-001, ETB-SUP1-002, ETB-SUP1-003, ETB-SUP8-002, ETB-SVD-001 | The baseline or date it describes; each statement with the evidence it rests on |
+| Deviation | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004 | The clause not met, why, the compensating measures, and what would close it |
 | Standard, guide or template | ETB-STD-001, ETB-STD-002, ETB-STY-001, ETB-TMPL-001, ETB-TMPL-002 | The rules or fields, each with its rationale where it is not obvious |
 
 ### 6.7 Process Quality Assurance
@@ -245,9 +247,9 @@ against these:
 A criterion is checked only for pull requests merged after the plan that
 introduced it. Earlier pull requests are marked n/a for it.
 
-**When.** On the release branch, before the release pull request is opened, over
-every pull request merged since the previous release. Also at each milestone
-review (ETB-MAN3-001 §10).
+**When.** At each release review (ETB-MAN3-001 §10): on the release branch,
+before the release pull request is opened, over every pull request merged since
+the previous release.
 
 **Who starts it.** The session preparing the release asks the QA reviewer for
 the audit, as the first step on the release branch, and names the previous

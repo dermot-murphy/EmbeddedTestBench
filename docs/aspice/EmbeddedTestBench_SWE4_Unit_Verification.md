@@ -144,6 +144,7 @@
 | next | 2026-11-23 | Claude | #415: SWE4-UT-BLEPROTO - an advertised name holding a space, in `+sensor`, `+adv` and a `select` reply, its spacing, and the part holding `=` that cannot be recovered. SWE4-UT-BLE - a spaced name survives the scan and the selection and is reported once; a name without one is not. |
 | next | 2026-11-23 | Claude | #415, review round 1 (PR #416): SWE4-UT-BLEPROTO - a `+sensor` name holding `=` kept whole, an empty or missing name, a key ending in `name`, a repeated key in `+adv`, a tab. SWE4-UT-BLE - a spaced name holding `=` is kept and reported. |
 | next | 2026-11-23 | Claude | #415, review round 2 (PR #416): SWE4-UT-BLE - the selection of a sensor whose name holds `=` carries the whole name. |
+| next | 2026-12-02 | Claude | #380: §4.1 and §4.8 - `pylint` fails on any finding, since #379 removed the baseline; the Cppcheck MISRA C:2012 check in `style.yml` is listed as a unit verification measure, with its suppression file and ETB-STD-002 §72.5. |
 
 ---
 
@@ -184,9 +185,10 @@ The unit verification measures are:
 | Measure | Applies to | Tool | Where it runs |
 |---|---|---|---|
 | Unit and integration tests | Python | `pytest`, with coverage | `tests.yml`, every push and pull request |
-| Static analysis | Python | `pylint`, against `.pylint-baseline.json` (`scripts/lint.py`) | `lint.yml`, every push and pull request |
+| Static analysis | Python | `pylint` (`scripts/lint.py`), which fails on any finding. There is no baseline: #379 cleared it; a rule decided against is disabled in `pyproject.toml` with its reason | `lint.yml`, every push and pull request |
 | Firmware unit tests | C, all three firmware trees | Unity and CTest; ASan and UBSan for the PICO2 Test Board | `firmware.yml`, path-filtered (§4.8) |
 | Coding standard | C | CStyleCheck against ETB-STD-002 and ETB-STY-001 | `style.yml`, every push and pull request |
+| MISRA C:2012 | C, the `src/` and `include/` of each firmware tree | Cppcheck with its `misra` addon (ETB-STD-002 §7.4), failing on any finding. Each suppression is one rule in one file, with its reason, in `.cppcheck-misra-suppressions.txt`, and is a row of ETB-STD-002 §72.5 | `style.yml`, every push and pull request |
 | Work-product checks | Documents and code | `tests/test_traceability.py`, `tests/test_doc_versions.py` | Part of the `pytest` run |
 
 ### 4.2 Test environment
@@ -429,9 +431,10 @@ against the simulator in the default run (SWE4-UT-PSUPANEL, SWE4-UT-DMMPANEL).
 | Measure | Selected when | Regression |
 |---|---|---|
 | `pytest` (all groups of §5) | Every push and every pull request, on every Python leg: 3.8, 3.9 and 3.12 on Linux, and 3.14 on Windows, the bench PC's platform and Python (#385). Each leg is a required check | The whole suite is the regression set; nothing is deselected. A test skipped on one platform runs on the other |
-| `pylint` | Every push and every pull request | Every module; a finding not in the baseline fails |
+| `pylint` | Every push and every pull request | Every module; any finding fails, since there is no baseline (#379) |
 | Firmware unit tests and builds | A push or pull request that changes `firmware/**` or `.github/workflows/firmware.yml` (the path filter in `firmware.yml`) | All three firmware trees' tests run together whenever any of them changes |
 | CStyleCheck | Every push and every pull request | All project-owned C |
+| Cppcheck MISRA C:2012 | Every push and every pull request | The `src/` and `include/` of all three firmware trees; any finding not suppressed in `.cppcheck-misra-suppressions.txt` fails |
 | Opt-in bench tests (§4.6a) | By hand, at the bench, when a driver's hardware behaviour changes or a bench confirmation item is to be closed | The whole bench test file for that instrument |
 
 **For a release**, the whole `pytest` suite and the firmware jobs run on the

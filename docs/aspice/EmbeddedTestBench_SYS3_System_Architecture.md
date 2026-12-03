@@ -37,6 +37,7 @@
 | next | 2026-11-17 | Claude | #365: §5.1 adds SE-DMM, SE-PICO2 and SE-SERIAL, and SE-S2LP's second firmware; §5.2 adds SE-VIEWER and SE-PLUGINS; §5.3 restated for the kit's own firmware. §6 adds ETB-SIF-16 to -19. §7 allocates ETB-SYS2-017 and -051 to -053. §8 splits into the run (§8.1), its operating modes as a state diagram (§8.2), error paths (§8.3) and timing (§8.4). §9 adds the PicoScope, PPK2, TTi 1604 and kit firmware. §10.0 adds evaluation criteria and the alternatives compared for each decision. SD-05 restated for #84. |
 | next | 2026-11-17 | Claude | #365, review round 1 (PR #393): §8.2 - abort from Paused, and restart refused during setup; §8.3 - the paths for an operator abort, a setup failure and a refused control request. |
 | next | 2026-11-17 | Claude | #364: §7 allocates ETB-SYS2-018, -026, -037, -054, -055, -065, -080 to -086, which had no element, and points to the per-requirement allocation in ETB-RTM-001. |
+| next | 2026-12-02 | Claude | #380: §6 - the ETB-SIF-15 row moved into number order. §6.1 - SE-DMM, SE-PICO2 and SE-SERIAL added to the containerisation. §7 - the allocation restated requirement by requirement, the same as ETB-RTM-001 §24, which disagreed with it for many requirements (for example -002, -048 to -050, -077, -092, -093); a test now checks that the two agree. ETB-SYS2-002 is also allocated to SE-TARGET. |
 
 ---
 
@@ -149,19 +150,21 @@ reply, before it uses either command set.
 | ETB-SIF-12 | SE-HOST ↔ SE-PSCOPE | USB | Pico Technology's `ps3000a` C library, called through `ctypes` | No command text on a wire: the interface is the set of library calls. Specified in ETB-IF-002 |
 | ETB-SIF-13 | SE-TARGET ↔ SE-PSCOPE | Probes, logic leads, BNC | Analogue and logic signals in; the signal generator out | Up to four analogue channels and 16 digital inputs in one acquisition (ETB-SYS2-065). On the bench PC, channel A is wired to the PICO2 Test Board's generator channel 1 |
 | ETB-SIF-14 | SE-HOST ↔ SE-PPK | USB CDC | The PPK2's binary protocol: opcodes out; metadata text and 32-bit samples in, 100 000 a second | Found by USB serial number. The kit answers its metadata once per open, and goes off USB for under a second when its port closes. Specified in `docs/ppk2/PPK2_Notes.md` |
+| ETB-SIF-15 | SE-PPK ↔ SE-TARGET | Wires, logic leads | Power out (source mode, 0.8 V to 5.0 V) or through (ammeter mode); logic signals D0 to D7 in | The voltage is capped by the bench's `voltage_limit` (ETB-SYS2-026). Nothing is wired on the bench PC as of 2026-11-14 |
 | ETB-SIF-16 | SE-HOST ↔ SE-DMM | RS-232, through a USB serial adapter | The 1604's display-frame stream out; single key codes in | DTR on and RTS off power the meter's optical link; the first frame after opening is blank. Read as a stream, not by query (ETB-SWE2-001 AD-26) |
 | ETB-SIF-17 | SE-HOST ↔ SE-PICO2 | USB serial (CDC ACM) | Embedded Test Bench's own line protocol, `RD`/`WR`/`ROUTINE` commands | Specified in `docs/pico2_test_board/PICO2_Test_Board_User_Manual.md` |
 | ETB-SIF-18 | SE-TARGET ↔ SE-SERIAL ↔ SE-HOST | UART, then USB serial | The target's own text output | Listened to only; nothing is written to the port (ETB-SYS2-037) |
 | ETB-SIF-19 | SE-HOST ↔ SE-S2LP, own firmware | USB serial | Embedded Test Bench's kit line protocol (`firmware/s2lp_kit/README.md`) | Used in place of ETB-SIF-06 when the kit runs the project's firmware (#84) |
-| ETB-SIF-15 | SE-PPK ↔ SE-TARGET | Wires, logic leads | Power out (source mode, 0.8 V to 5.0 V) or through (ammeter mode); logic signals D0 to D7 in | The voltage is capped by the bench's `voltage_limit` (ETB-SYS2-026). Nothing is wired on the bench PC as of 2026-11-14 |
 
 ### 6.1 Containerisation
 
 ETB-SAD-03 is satisfied for SE-SCOPE and SE-PROBE, whose links are TCP. SE-PSU,
-SE-DONGLE and SE-S2LP are USB serial and require the device to be passed into
-the container. SE-PSCOPE is USB too, and needs Pico's Linux library inside
-the container as well (ETB-IF-002 §12). SE-PPK is USB CDC, as the serial instruments are. This is a property of the instruments, not a decision, and is
-recorded so that a reader does not expect otherwise.
+SE-DONGLE, SE-S2LP, SE-PICO2 and SE-SERIAL are USB serial, and SE-DMM is RS-232
+through a USB serial adapter; each requires the device to be passed into the
+container. SE-PSCOPE is USB too, and needs Pico's Linux library inside the
+container as well (ETB-IF-002 §12). SE-PPK is USB CDC, as the serial instruments
+are. This is a property of the instruments, not a decision, and is recorded so
+that a reader does not expect otherwise.
 
 ---
 
@@ -169,37 +172,71 @@ recorded so that a reader does not expect otherwise.
 
 | System requirement | Allocated to |
 |---|---|
-| ETB-SYS2-001…004 | SE-CORE, SE-RUNNER |
-| ETB-SYS2-010…016 | SE-CORE (bench model, identity recording, simulation disclosure), all drivers |
-| ETB-SYS2-020…025 | SE-PSU driver, SE-PSU |
-| ETB-SYS2-030…036 | SE-PROBE driver, SE-PROBE, SE-CORE (firmware manifests) |
-| ETB-SYS2-040…045 | SE-DONGLE driver **and** SE-DONGLE firmware |
-| ETB-SYS2-017 | SE-PICO2, SE-DRIVERS (PICO2 Test Board driver) |
-| ETB-SYS2-046, 047 | SE-S2LP driver, SE-S2LP (either firmware) |
-| ETB-SYS2-048…050 | SE-PROBE driver (UICR read), SE-DONGLE driver (name matching) |
-| ETB-SYS2-051…053 | SE-DMM, SE-DRIVERS (TTi 1604 driver) |
-| ETB-SYS2-060…064 | SE-SCOPE driver, SE-ANALYSIS |
-| ETB-SYS2-070…079 | SE-RUNNER, SE-CORE |
-| ETB-SYS2-090 | SE-HOST, SE-CORE |
-| ETB-SYS2-091, 092 | SE-DONGLE firmware, CI workflows |
-| ETB-SYS2-093 | SE-S2LP driver, and every element by rule |
-| ETB-SYS2-094, 095 | All elements |
+| ETB-SYS2-001 | SE-CORE, SE-RUNNER |
+| ETB-SYS2-002 | SE-RUNNER, SE-DRIVERS, SE-PROBE, SE-TARGET |
+| ETB-SYS2-003 | SE-CORE, SE-RUNNER, SE-DRIVERS |
+| ETB-SYS2-004 | SE-CORE, SE-RUNNER, SE-DRIVERS, SE-ANALYSIS |
+| ETB-SYS2-010 | SE-HOST, SE-CORE, SE-DRIVERS, SE-SCOPE, SE-PSCOPE, SE-PSU, SE-PPK, SE-PROBE, SE-DONGLE, SE-S2LP, SE-DMM, SE-PICO2, SE-SERIAL |
+| ETB-SYS2-011, -012 | SE-CORE, SE-DRIVERS, SE-RUNNER |
+| ETB-SYS2-013 | SE-CORE, SE-DRIVERS |
+| ETB-SYS2-014 | SE-CORE, SE-RUNNER |
+| ETB-SYS2-015 | SE-CORE, SE-DRIVERS, SE-RUNNER |
+| ETB-SYS2-016 | SE-CORE, SE-RUNNER |
+| ETB-SYS2-017 | SE-PICO2, SE-DRIVERS |
 | ETB-SYS2-018 | SE-PLUGINS, SE-CORE |
+| ETB-SYS2-020 to -025 | SE-PSU, SE-DRIVERS |
 | ETB-SYS2-026 | SE-PPK, SE-DRIVERS, SE-TARGET |
+| ETB-SYS2-030 to -035 | SE-PROBE, SE-DRIVERS, SE-TARGET |
+| ETB-SYS2-036 | SE-CORE, SE-PROBE, SE-DRIVERS, SE-DONGLE, SE-PICO2 |
 | ETB-SYS2-037 | SE-SERIAL, SE-DRIVERS, SE-TARGET |
+| ETB-SYS2-040 | SE-DONGLE, SE-DRIVERS |
+| ETB-SYS2-041 | SE-DONGLE, SE-DRIVERS, SE-TARGET |
+| ETB-SYS2-042 to -044 | SE-DONGLE, SE-DRIVERS |
+| ETB-SYS2-045 | SE-DONGLE, SE-DRIVERS, SE-PROBE, SE-RUNNER |
+| ETB-SYS2-046, -047 | SE-S2LP, SE-DRIVERS |
+| ETB-SYS2-048 | SE-PROBE, SE-DRIVERS, SE-TARGET |
+| ETB-SYS2-049 | SE-PROBE, SE-DRIVERS, SE-RUNNER |
+| ETB-SYS2-050 | SE-RUNNER, SE-DRIVERS, SE-DONGLE |
+| ETB-SYS2-051 to -053 | SE-DMM, SE-DRIVERS |
 | ETB-SYS2-054 | SE-DONGLE, SE-DRIVERS |
 | ETB-SYS2-055 | SE-DONGLE, SE-DRIVERS, SE-TARGET |
+| ETB-SYS2-060 | SE-SCOPE, SE-DRIVERS |
+| ETB-SYS2-061 | SE-SCOPE, SE-DRIVERS, SE-CORE |
+| ETB-SYS2-062 | SE-ANALYSIS, SE-DRIVERS, SE-SCOPE, SE-PSCOPE |
+| ETB-SYS2-063 | SE-ANALYSIS |
+| ETB-SYS2-064 | SE-ANALYSIS, SE-DRIVERS, SE-CORE |
 | ETB-SYS2-065 | SE-PSCOPE, SE-DRIVERS, SE-ANALYSIS, SE-TARGET |
+| ETB-SYS2-070 | SE-RUNNER, SE-CORE |
+| ETB-SYS2-071, -072 | SE-RUNNER |
+| ETB-SYS2-073 to -076 | SE-RUNNER, SE-DRIVERS |
+| ETB-SYS2-077 | SE-DRIVERS, SE-DONGLE |
+| ETB-SYS2-078 | SE-RUNNER, SE-CORE |
+| ETB-SYS2-079 | SE-RUNNER |
 | ETB-SYS2-080 | SE-DRIVERS, SE-DONGLE |
 | ETB-SYS2-081 | SE-DRIVERS, SE-DONGLE, SE-RUNNER |
-| ETB-SYS2-082 | SE-DRIVERS, SE-DONGLE |
-| ETB-SYS2-083 | SE-DRIVERS, SE-DONGLE |
+| ETB-SYS2-082, -083 | SE-DRIVERS, SE-DONGLE |
 | ETB-SYS2-084 | SE-DRIVERS, SE-RUNNER, SE-CORE, SE-VIEWER |
 | ETB-SYS2-085 | SE-VIEWER, SE-RUNNER, SE-CORE |
 | ETB-SYS2-086 | SE-RUNNER |
+| ETB-SYS2-090 | SE-HOST, SE-CORE, SE-DRIVERS |
+| ETB-SYS2-091 | SE-DONGLE |
+| ETB-SYS2-092 | SE-DONGLE, SE-PICO2, SE-S2LP |
+| ETB-SYS2-093 | SE-S2LP, SE-DMM, SE-DRIVERS |
+| ETB-SYS2-094 | SE-CORE, SE-DRIVERS, SE-RUNNER, SE-ANALYSIS, SE-VIEWER |
+| ETB-SYS2-095 | SE-CORE, SE-RUNNER, SE-DRIVERS, SE-ANALYSIS, SE-VIEWER, SE-PLUGINS |
 
-The allocation of every system requirement, one row each, is in ETB-RTM-001,
-section "System Requirements to Elements and Software Requirements" (#364).
+Where a row names an instrument element, SE-DRIVERS is that instrument's host
+driver; where it names none, SE-DRIVERS is the drivers in general. SE-DONGLE
+includes its firmware, designed with its host driver as one element (§5.3), and
+SE-S2LP includes either firmware the kit runs. ETB-SYS2-092 is checked by the CI
+workflows on every push; CI is an external system (ETB-SIF-11), not an element.
+
+This table and ETB-RTM-001, section "System Requirements to Elements and Software
+Requirements", give the same elements for every system requirement;
+`tests/test_traceability.py` checks that they agree (#380).
+
+ETB-RTM-001 adds, for each system requirement, the software requirements that
+refine it (#364).
 
 ---
 

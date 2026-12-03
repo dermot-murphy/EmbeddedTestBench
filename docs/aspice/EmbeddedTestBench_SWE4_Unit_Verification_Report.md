@@ -130,6 +130,7 @@
 | next | 2026-11-18 | Claude | #387, review round 1 (PR #408): SWE4-UT-EXPORT 18 → 19, pass, from a run of `test_export_github_records.py` on this branch on 2026-11-18 (19 passed). The §5 total is still the `v0.03.0000` release run's. |
 | next | 2026-11-19 | Claude | #411: SWE4-UT-TIMING 29 → 30, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (30 passed). The §5 total is still the `v0.03.0000` release run's. |
 | next | 2026-11-19 | Claude | #411, review round 1 (PR #412): SWE4-UT-TIMING 30 → 31, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (31 passed). The §5 total is still the `v0.03.0000` release run's. |
+| next | 2026-12-02 | Claude | #380: §5 - the three rows changed after the release (SWE4-UT-EXPORT, -TIMING, -INTEGRATION) are marked with the pull request and run they come from, SWE4-UT-INTEGRATION 8 → 9 from a run on this branch on 2026-12-02, and the totals are given separately: the release run's 4 557 and the table's 4 587. §16 - PC-7, PC-8, PC-9, PC-10, PC-11 and PC-12 cite the sections that hold their evidence. §15 - D-52 and D-53 have their regression tests in their own cell, so each row has the table's five cells. |
 
 ---
 
@@ -313,8 +314,10 @@ Behaviour on silicon remains BLE-OPEN-02 to -04.
 Regenerated for the release `v0.03.0000` (#369) from the release CI run's JUnit
 XML (§4.0): the Python 3.12 leg for the pytest groups, and the firmware jobs for
 the CTest groups. There is one row for each test group in ETB-SWE4-001, in that
-document's order. The pytest rows sum to 4 557, which is the run's total. A
-firmware row counts CTest binaries, not Unity cases. Revision 1.32 (#286) first
+document's order. A firmware row counts CTest binaries, not Unity cases. Three
+rows were changed after the release and are marked with the pull request and
+run they come from; the totals below give the release run and the table as it
+now stands separately. Revision 1.32 (#286) first
 generated this table from a branch run; earlier revisions added rows by hand.
 `tests/test_traceability.py` fails when a group in ETB-SWE4-001 has no row here.
 
@@ -327,7 +330,7 @@ generated this table from a branch run; earlier revisions added rows by hand.
 | SWE4-UT-PUBLISH | `test_publish_docs.py` | 48 | Pass |
 | SWE4-UT-PLUGINS | `core/test_plugins.py` | 74 | Pass, 1 skipped |
 | SWE4-UT-DOCVER | `test_doc_versions.py` | 63 | Pass |
-| SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass |
+| SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass (after the release: added by #387, PR #408; 19 passed on its branch on 2026-11-18 and on this branch on 2026-12-02 (Windows, Python 3.14); not in the release run) |
 | SWE4-UT-TRACE | `test_traceability.py` | 31 | Pass |
 | SWE4-UT-SCPI | `core/test_scpi.py` | 28 | Pass |
 | SWE4-UT-INSTRUMENT | `core/test_instrument.py` | 20 | Pass |
@@ -351,7 +354,7 @@ generated this table from a branch run; earlier revisions added rows by hand.
 | SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_variable_address.py` | 132 | Pass |
 | SWE4-UT-RTT | `instruments/jlink/test_rtt.py` | 22 | Pass |
 | SWE4-UT-SWO | `instruments/jlink/test_swo.py` | 20 | Pass |
-| SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 31 | Pass |
+| SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 31 | Pass (after the release: #411, PR #412; 31 passed on its branch on 2026-11-19 and on this branch on 2026-12-02 (Windows, Python 3.14). The release run had 29, all passed) |
 | SWE4-UT-JLINKSERVER | `instruments/jlink/test_server.py` | 45 | Pass |
 | SWE4-UT-JLINKSOCKETS | `instruments/jlink/test_sockets.py` | 16 | Pass |
 | SWE4-UT-JLINKSIM | `instruments/jlink/test_simulator.py` | 32 | Pass |
@@ -375,7 +378,7 @@ generated this table from a branch run; earlier revisions added rows by hand.
 | SWE4-UT-LIMITS | `runner/test_limits.py` | 45 | Pass |
 | SWE4-UT-COMPARE | `runner/test_compare_steps.py` | 62 | Pass |
 | SWE4-UT-RESOLVE | `runner/test_resolve.py` | 27 | Pass |
-| SWE4-UT-INTEGRATION | `runner/test_integration_cases.py` | 8 | Pass (added in #370, after the release run; 8 passed on its branch) |
+| SWE4-UT-INTEGRATION | `runner/test_integration_cases.py` | 9 | Pass (after the release: added by #370, PR #400, whose review round 1 took it from 8 to 9 tests; 9 passed on this branch on 2026-12-02 (Windows, Python 3.14); not in the release run) |
 | SWE4-UT-BRINGUP | `runner/test_sensor_bringup.py` | 18 | Pass |
 | SWE4-UT-KEPLERSIM | `runner/test_kepler_simulated.py`, `instruments/s2lp/test_simulated_air.py` | 132 | Pass |
 | SWE4-UT-SELFCHECK | `runner/test_bench_self_check.py` | 7 | Pass |
@@ -455,12 +458,23 @@ generated this table from a branch run; earlier revisions added rows by hand.
 | SWE4-UT-REPORT | `runner/test_report.py` | 24 | Pass |
 | SWE4-UT-RUNCLI | `runner/test_cli.py` | 25 | Pass |
 | SWE4-UT-PATHS | `core/test_paths.py`, `runner/test_input_paths.py` | 75 | Pass |
-| **Total (pytest)** | | **4 557** (4 555 passed, 2 skipped) | **Pass** |
+| **Total (pytest), release run of `v0.03.0000`** | | **4 557** (4 555 passed, 2 skipped) | **Pass** |
+| **Total (pytest), the rows above as they now stand** | | **4 587** | Not the result of any one run: see below |
 
-Every row is from the release run of `v0.03.0000` (§4.0): the pytest rows from
-the Python 3.12 leg, which they sum to, and the firmware rows from the
-`firmware.yml` jobs on the same commit, counted in CTest binaries and not in the
-pytest total. `SWE4-UT-DMMBENCH` needs the real meter and is not part of the
+Every row not marked as changed after the release is from the release run of
+`v0.03.0000` (§4.0): the pytest rows from the Python 3.12 leg (`tests.yml` run
+44057132180), and the firmware rows from the `firmware.yml` jobs on the same
+commit, counted in CTest binaries and not in the pytest total. Those rows sum to
+the release run's 4 557, less the 29 of SWE4-UT-TIMING's release count.
+
+The three rows marked as changed after the release add 30 tests to the table
+(19 for SWE4-UT-EXPORT, 2 more for SWE4-UT-TIMING and 9 for
+SWE4-UT-INTEGRATION), so the rows now sum to 4 587. That figure mixes the
+release run with later branch runs and is not the result of any one run. Other
+groups gained tests after the release whose rows were not updated, for example
+SWE4-UT-BLE and SWE4-UT-BLEPROTO (#396, #415) and SWE4-UT-JLINK, which gained
+`test_gdb_view.py` (#396); their rows still give the release run's counts. The
+next release run regenerates the whole table from one run. `SWE4-UT-DMMBENCH` needs the real meter and is not part of the
 default run.
 
 ## 6. Coverage detail
@@ -2056,8 +2070,8 @@ SDK to provide it transitively.
 | D-49 | Registers read straight after `JLinkProbe.reset()` were the ones GDB had cached before the reset. `monitor reset` and `monitor halt` go to the GDB Server, and GDB never sees them change the core. Found in the hardware qualification (#176, QS-01b, where the first PC read was `0x00000000`), ticketed as #178. The simulator hid it: it answered every register read from the core | **Major**: a register read after a reset, a common first step of a debug test, returned a value the core did not hold (ETB-SYS2-004) | **Closed** - `reset` sends `maintenance flush register-cache` after the reset; the simulator models GDB's register cache. Cause and fix confirmed on hardware 2026-10-05 (§9.4) | `test_registers_read_after_a_reset_are_the_reset_s`, `test_a_reset_flushes_gdb_s_register_cache`, `test_gdb_s_registers_are_stale_after_a_monitor_reset`, `test_gdb_reads_the_registers_again_when_the_target_stops` |
 | D-50 | `NordicDongle.sample_command` timed its interval with `time.monotonic()`, which before Python 3.13 on Windows is `GetTickCount64()` at 15.6 ms. A command could be sent up to one tick before it was due and the recorded times were quantised to a tick. Found by `test_readings_are_spaced_by_the_interval` failing intermittently on the bench PC (CPython 3.11.1), ticketed as #214 | **Minor**: commands spaced up to 15.6 ms closer than the `interval` documented as the minimum, and times coarser than they appear | **Closed** - timed with `time.perf_counter()`, and the sleep repeated until the command is due (§10.4) | `test_readings_are_spaced_by_the_interval`, `test_no_command_is_sent_before_it_is_due_when_a_sleep_ends_early` |
 | D-51 | `NordicDongle.open_link` made one attempt. A link the dongle ended with HCI reason 0x3E ("connection failed to be established") errored the step, although a command document's `connect` step tried the link up to three times. Found in the hardware qualification (#176): 2 of about 10 `open_link` calls failed so, each within a minute of `ECURESET HARD`, and the next attempt linked each time. Ticketed as #180 | **Minor**: a rerun succeeds, but a specification step errors for a reason that has nothing to do with the target | **Closed** in the simulator - `open_link` tries a link that fails to establish again, up to `CONNECT_ATTEMPTS` (3) in all, logging each failed attempt as a warning and a `ble_connect_attempt` record and in the session log; no other failure is retried; a `connect` step asks for one attempt per try, so the two retries do not multiply, and logs each failed try. `SimulatedSensor.not_established` reproduces the failure. Confirmed on hardware 2026-10-06 (§10.5): 6 of 18 links made just after `ECURESET HARD` ended with 0x3E, and each linked on the next attempt | `TestLinkNotEstablished` (7), `test_each_failed_connect_attempt_is_logged`, `test_a_connect_step_makes_no_more_attempts_than_it_is_allowed` |
-| D-52 | `send_package` read an object's CRC only after writing all of it, and on a mismatch raised. 5C1712's SDK 15.2 bootloader, at a 30 ms interval with 20-byte pieces, lost one piece of each image's first data object, said so in its next Packet Receipt Notification (offset 0, CRC 0), and refused the object created again. Found in Kepler TX-1184 on bootloader V1.01.0000, which every V10 field unit runs. Ticketed as #271 | **Major**: no package could be sent to a V10 unit, so Kepler's field-upgrade test could not pass | **Closed** on hardware (§10.7) - every receipt is checked; at the first loss the image is sent again from its init packet, 0.15 s after each data create, doubled on each retry, up to 3 retries, each logged. Regression tests in `test_dfu.py` (`TestLostData`) |
-| D-53 | `send_package` opened each bootloader link with one attempt, so a link the dongle ended with HCI 0x3E (failed to establish) errored the step; `open_link` had retried that since D-51 (#180), and #244 added the DFU link without it. Found in Kepler TX-1184 on `v0.02.0001`: both bootloader links in one run linked and were lost with 0x3E 0.15 s later. Ticketed as #275 | **Major**: an intermittent link failure ended a firmware update before any data was sent | **Closed** - each bootloader link that fails to establish is tried again through the loop `open_link` uses, up to `CONNECT_ATTEMPTS` (3), each attempt logged; tests in `test_dfu.py`; a regression run on hardware (§10.8), where no bootloader link happened to fail |
+| D-52 | `send_package` read an object's CRC only after writing all of it, and on a mismatch raised. 5C1712's SDK 15.2 bootloader, at a 30 ms interval with 20-byte pieces, lost one piece of each image's first data object, said so in its next Packet Receipt Notification (offset 0, CRC 0), and refused the object created again. Found in Kepler TX-1184 on bootloader V1.01.0000, which every V10 field unit runs. Ticketed as #271 | **Major**: no package could be sent to a V10 unit, so Kepler's field-upgrade test could not pass | **Closed** on hardware (§10.7) - every receipt is checked; at the first loss the image is sent again from its init packet, 0.15 s after each data create, doubled on each retry, up to 3 retries, each logged | `test_dfu.py` (`TestLostData`) |
+| D-53 | `send_package` opened each bootloader link with one attempt, so a link the dongle ended with HCI 0x3E (failed to establish) errored the step; `open_link` had retried that since D-51 (#180), and #244 added the DFU link without it. Found in Kepler TX-1184 on `v0.02.0001`: both bootloader links in one run linked and were lost with 0x3E 0.15 s later. Ticketed as #275 | **Major**: an intermittent link failure ended a firmware update before any data was sent | **Closed** - each bootloader link that fails to establish is tried again through the loop `open_link` uses, up to `CONNECT_ATTEMPTS` (3), each attempt logged; a regression run on hardware (§10.8), where no bootloader link happened to fail | `test_a_bootloader_link_that_fails_to_establish_is_tried_again`, `test_each_failed_bootloader_link_is_in_the_session_log`, `test_a_bootloader_link_gives_up_after_the_attempts_allowed` (`test_dfu.py`, `TestSendPackage`) |
 
 No open defects.
 
@@ -2133,12 +2147,12 @@ Notes on process effectiveness:
 | PC-4 | Injected skews recovered to < 0.1 sample interval | **Pass** — worst case 0.055 |
 | PC-5 | Layering constraints hold | **Pass** |
 | PC-6 | Work-product consistency checks hold | **Pass** |
-| PC-7 | Every timing method recovers the injected 1.000 ms interval, except the host clock, which flags itself | **Pass** — §6.1 |
-| PC-8 | No test requires a probe, target, debugger or GDB server | **Pass** for the default suite (§1). The opt-in bench tests under `tests/bench` (SWE4-UT-DMMBENCH) need a meter and are outside it, by design |
-| PC-9 | No module imports a third-party package at module level | **Pass** — §4.2 |
-| PC-10 | Firmware and driver agree; firmware hygiene holds | **Pass** — §4.3 |
-| PC-12 | Firmware unit tests pass; the firmware still compiles | **Pass** — §4.4, §4.5 |
-| PC-11 | A simulated 100 ms sensor reads as 105 ms mean, 10 ms spread; a sensor that skips beacons is reported as missing them | **Pass** — §7.1 |
+| PC-7 | Every timing method recovers the injected 1.000 ms interval, except the host clock, which flags itself | **Pass** — §9.1 |
+| PC-8 | No test requires a probe, target, debugger or GDB server | **Pass** for the default suite (§4.0, §4.1). The opt-in bench tests under `tests/bench` (SWE4-UT-DMMBENCH) need a meter and are outside it, by design |
+| PC-9 | No module imports a third-party package at module level | **Pass** — §7.2 |
+| PC-10 | Firmware and driver agree; firmware hygiene holds | **Pass** — §7.3 |
+| PC-12 | Firmware unit tests pass; the firmware still compiles | **Pass** — §7.4, §7.5 |
+| PC-11 | A simulated 100 ms sensor reads as 105 ms mean, 10 ms spread; a sensor that skips beacons is reported as missing them | **Pass** — §10.1 |
 
 **Overall verdict: PASS**, subject to the bench confirmation items that cannot be
 discharged without physical hardware:

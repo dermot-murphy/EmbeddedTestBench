@@ -35,6 +35,7 @@
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #363: every system requirement is now named by a scenario. QS-01 adds -071 and -072; QS-02 adds -080 to -083; QS-08 adds -090. QS-11 (inspection: -013, -093, -095), QS-12 (PPK2, -026), QS-13 (serial capture, -037), QS-14 (PicoScope, -065) and QS-15 (PICO2 Test Board, -017) are added. QS-15 reads the temperature only: #131 removed humidity. §4.1 states the selection and regression rule. §8 records that the entry criterion was not met for the 2026-10-04 campaign. X2 counts against the 68 requirements. |
 | next | 2026-11-17 | Claude | #364: QS-16 (advertising profile and firmware update over BLE: -054, -055), QS-17 (watch, control and warn: -085, -086) and QS-18 (a device plugin: -018) added for the system requirements #364 adds. |
+| next | 2026-12-02 | Claude | #380: §5.1 names the scenarios whose hardware configuration is in `specs/qualification/`, and says where the others are or that they are not written yet. §6 lists QS-11 to QS-18, which have no recorded result in either configuration. §8 X2 counts against the 73 requirements: nine added since the campaign, never qualified. |
 
 ---
 
@@ -283,17 +284,36 @@ plugin and its version.
 
 ### 5.1 Hardware specifications
 
-The hardware configuration of each scenario is in `specs/qualification/`, run
-against `benches/bench_pc.yaml`. `specs/qualification/README.md` is the
-procedure, including the owner's limits on the supply while a sensor is wired
-to it.
+The hardware configurations written so far are in `specs/qualification/`, run
+against `benches/bench_pc.yaml`: QS-01 (`qs01_bringup.yaml`), QS-01b
+(`qs01b_debug.yaml`), QS-02 (`qs02_kepler_commands.yaml` and `.md`), QS-03
+(`qs03_supply.yaml`), QS-06 (`qs06a_missing_instrument.yaml`,
+`qs06b_refusals.yaml`), QS-07 (`qs07_subghz_link.yaml`) and QS-10
+(`qs10_bench_identity.yaml`). `specs/qualification/README.md` is the procedure,
+including the owner's limits on the supply while a sensor is wired to it.
+
+The other scenarios have no file there:
+- QS-08 is the CI workflows in `.github/workflows/`, and QS-09 is the opt-in
+  bench test `tests/bench/tti1604`;
+- QS-11 is an inspection and has no specification;
+- QS-12, QS-13, QS-15, QS-16, QS-17 and QS-18 name the specification in
+  `specs/` they run, in their sections above;
+- QS-04, QS-05 and QS-14 have no specification yet. QS-04's instrument was
+  out of scope in the 2026-10-04 campaign, QS-05 is a reproduction by another
+  engineer, and QS-14 was added after the campaign.
+
+The hardware configurations still missing are to be written before the hardware
+campaign of `v0.05.0000` (ETB-DEV-004).
 
 ---
 
 ## 6. Results
 
 The hardware column is from the 2026-10-04 campaign; ETB-SYS5-002 has the
-details and the evidence.
+details and the evidence. QS-11 to QS-18 were added on 2026-11-17, after the
+campaign, and have no recorded result in either configuration. Where the suite
+runs a scenario's specification on the simulated bench, the table names the
+test; that run is not recorded as a scenario result.
 
 | Scenario | Simulated | Hardware (ETB-SYS5-002) |
 |---|---|---|
@@ -308,6 +328,14 @@ details and the evidence.
 | QS-08 Build and standards | **Pass** | **Pass** |
 | QS-09 Multimeter | Dry run only | **Fail** (#181) |
 | QS-10 Bench identity | **Pass** | **Pass** |
+| QS-11 Inspection and analysis | Not applicable: an inspection, with no run | Not performed as a scenario; added after the campaign. The campaign's inspections of -013 and -093 are in ETB-SYS5-002 §7 |
+| QS-12 Current drawn by the target | No scenario result recorded. The suite runs `specs/ppk2.yaml` on the simulated bench (`tests/instruments/ppk2/test_cli.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-13 Serial output | No scenario result recorded. The suite runs `specs/serial_capture.yaml` on the simulated bench (`tests/runner/test_integration_cases.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-14 Analogue and logic | No scenario result recorded; no specification yet | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-15 Reference test board | No scenario result recorded. The suite runs `specs/pico2_test_board.yaml` on the simulated bench (`tests/instruments/pico2_test_board/test_spec.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-16 Advertising and update over BLE | No scenario result recorded. The suite does not run `specs/sensor_ble.yaml` | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-17 Watch, control and warn | No scenario result recorded. The suite runs `specs/bench_self_check.yaml` on the simulated bench (`tests/runner/test_bench_self_check.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-18 A device plugin | No scenario result recorded. The suite runs `specs/kepler_version.yaml` with the Kepler plugin on the simulated bench (`tests/runner/test_kepler_simulated.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 
 **44 of the 64 system requirements are qualified** (ETB-SYS5-002 §7). Before
 this campaign, only ETB-SYS2-091 and -092 were.
@@ -350,7 +378,7 @@ recorded first (ETB-DEV-004 covers `v0.04.0000`).
 | # | Criterion | State |
 |---|---|---|
 | X1 | Every scenario in §5 passes in the hardware configuration | Not met. QS-01b, QS-07 and QS-09 fail on hardware; QS-04 is out of scope; QS-05 was not performed (ETB-SYS5-002 §10) |
-| X2 | Every system requirement traces to a passing scenario | Not met. 44 of the 64 requirements of 2026-10-04 were qualified (ETB-SYS5-002 §7). Against the 68 of 2026-11-17, the four added since (-017, -026, -037, -065) have no qualification run (ETB-SYS5-002 §11) |
+| X2 | Every system requirement traces to a passing scenario | Not met. 44 of the 64 requirements of 2026-10-04 were qualified (ETB-SYS5-002 §7). ETB-SYS2-001 now holds 73: the nine added since the campaign (-017, -018, -026, -037, -054, -055, -065, -085, -086) have never been qualified (ETB-SYS5-002 §12, ETB-DEV-004) |
 | X3 | Every item in §7 is closed by a recorded run | Not met |
 | X4 | No open Critical or Major problem against a qualified requirement | Met |
 
