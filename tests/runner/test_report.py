@@ -59,6 +59,16 @@ class TestSummary:
         line = summary_line(run)
         assert "Mixed suite" in line and "1 passed" in line and "1 errored" in line
 
+    def test_a_simulated_run_says_so_on_the_console_line(self, run):
+        """ETB-IT-07, ETB-QT-17: the console line is an output too (#431)."""
+        assert run.simulated
+        assert summary_line(run).startswith("Mixed suite: ERROR (simulated) - ")
+
+    def test_a_hardware_run_does_not(self, run):
+        hardware = copy.copy(run)
+        hardware.simulated = False
+        assert "simulated" not in summary_line(hardware)
+
 
 class TestJson:
     def test_round_trips(self, run, tmp_path):

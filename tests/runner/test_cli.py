@@ -11,6 +11,7 @@ import pathlib
 import pytest
 
 from benchtools.cli import main as top_level_main
+from benchtools.runner.bench import Bench
 from benchtools.runner.cli import main
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -119,6 +120,28 @@ class TestSafetyWarning:
         assert "--acknowledge" in err
         # Nothing ran: no result line was printed for the specification.
         assert "Bench self-check:" not in capsys.readouterr().out
+
+    def test_a_refused_run_opens_no_instrument(self, tmp_path, monkeypatch):
+        """ETB-QT-21: the refusal comes before any instrument is opened (#431).
+
+        The bench is watched where it opens an instrument, so the assertion
+        does not rest on the exit code alone.
+        """
+        opened = []
+        original = Bench.get
+
+        def watched(bench, alias):
+            opened.append(alias)
+            return original(bench, alias)
+
+        monkeypatch.setattr(Bench, "get", watched)
+        monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+        assert main([self.SELF_CHECK, "--bench", self.hardware_bench(tmp_path)]) == 3
+        assert not opened
+        # The watch is live: the same specification on a bench that is let
+        # through (the simulated one) does open the supply this way.
+        assert main([self.SELF_CHECK, "--bench", self.SIMULATED]) == 0
+        assert "psu" in opened
 
     def test_acknowledge_lets_an_unattended_hardware_run_proceed(
         self, tmp_path, capsys, monkeypatch

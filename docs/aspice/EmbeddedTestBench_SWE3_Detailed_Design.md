@@ -133,6 +133,7 @@
 | next | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-DD-PROTOCOL - a `+sensor` name takes the rest of the line, so a part holding `=` is kept; trailing spaces lost and not reported; `name_has_space` tests any whitespace. BLE-DD-DONGLE - why the report is still needed. |
 | next | 2026-11-23 | Claude | #415, review round 2 (PR #416): BLE-DD-DONGLE - `select()` takes the name from the sensor table entry when it has one. |
 | next | 2026-12-03 | Claude | #430: BLE-DD-PROTOCOL - a name before the last field of `+adv`, `select` or `selected` is sliced up to that field, so a part holding `=` overwrites no field; a repeated key is listed in `repeated`; only the line terminator comes off a line, so trailing spaces are kept; `TestFirmwareFieldOrder` pins the order; the `connect` reply carries no name; how the firmware behaviour was established. BLE-DD-SESSION - a `ble_repeated_field` warning. BLE-DD-DONGLE - why a spaced name is still reported. |
+| next | 2026-12-03 | Claude | #431: RUN-DD-REPORT - `summary_line` says `(simulated)` after the verdict of a simulated run. |
 
 ---
 
@@ -4457,7 +4458,8 @@ nor saved earlier in that walk. An abort in setup becomes the setup error.
 requirements, then problems, then all measurements; simulation disclosed), and
 `write_junit` (a limit failure is `<failure>`, an execution error is `<error>`, the
 requirement is the classname). `summary_line` gives a one-line console or commit
-status.
+status; a simulated run's line says `(simulated)` after the verdict, as every
+report file does (RUN-FR-006, #431).
 
 The markdown report carries an **Instruments** table - alias, driver, model,
 firmware, resource - from `RunRecord.instruments`, omitted when the run recorded
