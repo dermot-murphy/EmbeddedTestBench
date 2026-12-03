@@ -32,6 +32,7 @@
 | next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #375: the plan follows the practice. §5 says where each step is recorded on the issue, and that approval is on the issue before work starts. §5 step 3 - one instruction covering several issues is quoted once on their umbrella issue. §6 - the ID is the issue number, the `change-request` label exists, and the issue headings map to the record's fields. |
+| next | 2026-12-03 | Claude | #423: §5 - an audit rates this process on the change requests raised from 2026-12-03, on the owner's decision of that date (#380). §6 - the implementing pull request carries the `change-request` label. |
 
 ---
 
@@ -98,6 +99,12 @@ instruction and its date. It is not an approval written on the owner's behalf:
 the instruction is the approval, as a merge instruction is for a pull request
 (ETB-SUP8-001 §5.7).
 
+**Records before and after 2026-12-03.** Steps 2 and 3 were not always
+recorded before work started (#385, #387, #413 and #415, found by the dry-run
+re-audit for #380). On the owner's decision of 2026-12-03, an audit rates this
+process on the change requests raised from 2026-12-03. Earlier ones are listed
+as predating the rule, and are not corrected after the fact.
+
 ### 5.1 Impact Analysis Is the Point
 
 The step that earns this process its place is step 2. Embedded Test Bench's traceability
@@ -110,7 +117,8 @@ it, and the traceability check will fail the build if the answer was incomplete.
 ## 6. Change Request Record
 
 Change requests are recorded as repository issues labelled `change-request`, and
-referenced from the pull request that implements them. The ID is the issue
+referenced from the pull request that implements them, which carries the same
+label (ETB-SUP8-001 §5.9). The ID is the issue
 number, `#n`; there is no separate ETB-CR-nnn number. Traceability runs through
 it: the revision history row of each document the change touches names the
 issue, the commits and pull request name it, and the issue names the affected

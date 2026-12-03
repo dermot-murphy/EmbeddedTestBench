@@ -34,6 +34,7 @@
 | next | 2026-11-17 | Claude | #372: §4 adds ETB-OBJ-006, and §4.1 the process performance objectives and strategy for each process. §5 names the QA reviewer; §5.1 adds the skills and how they are monitored. §6 adds WP8 to WP12 and their monitoring. §7 maps the releases to milestones and restates M5; §7.1 adds the schedule, with GitHub milestones 1 and 2; §7.2 adds the feasibility evaluation. §8 gives the figures at `v0.03.0000`, and §8.1 adds the resource and effort estimates. §9 adds Pico Technology, Aim-TTi, Raspberry Pi and the AI supplier, and §9.1 the agreed commitments. §10.2 adds the release progress review, recorded in ETB-MAN3-002. |
 | next | 2026-11-17 | Claude | #365, review of PR #393: §7 - what each release added, corrected against the tags. |
 | next | 2026-12-02 | Claude | #380: §4.1 - 73 system requirements, not 67. §7.1 - `v0.04.0000` also holds #387, #410 and #419, as GitHub milestone 1 does; `v0.05.0000`'s bench work is #421; the schedule is also checked when a milestone's due date is near, recorded in ETB-MAN3-002. §7.2 - what has and has not been run on the PicoScope, the PPK2 and the serial capture instrument, and what SYS.4 still needs wired. §8.1 - SYS.4 bench time from the 24 cases' own times; SYS.5 has 19 scenarios, 8 of them not yet in the 3-day estimate. |
+| next | 2026-12-03 | Claude | #423: §10.2 - the release review also reviews each open deviation, and is one of the release records of ETB-SUP8-001 §5.6. |
 
 ---
 
@@ -334,7 +335,12 @@ entry in ETB-MAN3-002. It covers:
 5. feasibility: §7.2 evaluated again for the next target;
 6. skills: §5.1 confirmed again;
 7. risks: the risk review of ETB-MAN5-001 §7;
-8. actions: each corrective action, with the issue that tracks it.
+8. actions: each corrective action, with the issue that tracks it;
+9. deviations: each open deviation confirmed, extended or closed, with its
+   counts (for example the cases ETB-DEV-004 defers and the partial cases
+   ETB-DEV-005 accepts).
+
+The review is one of the release records of ETB-SUP8-001 §5.6 (RR2 to RR4).
 
 When the review finds that the plan no longer describes the project, the plan
 is revised in the same pull request (MAN.3.BP9).
