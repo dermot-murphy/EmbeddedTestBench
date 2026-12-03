@@ -56,6 +56,7 @@
 | next | 2026-11-18 | Claude | #387: §10 - the export is kept in `U:\GitHub\EmbeddedTestBench_Export`, one directory per release, on the owner's decision. |
 | next | 2026-11-20 | Claude | #413: §5.9 added - the rules for working a ticket (ownership check, opening the pull request without asking, the review loop with the *PR Review* session, closing after the merge, new findings), the owner's instructions of 2026-10-25 first recorded in the closed work plan #300. Changed together with CLAUDE.md. |
 | next | 2026-12-03 | Claude | #423: §5.6 - the release records RR1 to RR10 that each release makes, before and after the tag. §5.9 - labels on the issue and on the pull request, and the QA review posted on the pull request, its presence on the current head checked before the owner is told the pull request is ready (#419's corrective action). Review round 1 (PR #424): §5.6 - RR7 checks CA2 to CA7 on the branch, CA1 needs the tag (RR9). §5.9 - the label rule and the review check in full, as in `CLAUDE.md`. §7.1 - which checks run on the branch and which on the tag. §10 - the export is made once the tag exists. |
+| next | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
 
 ---
 
@@ -107,7 +108,7 @@ physical bench instruments whose identity affects a result.
 | C rule configuration | `.cstylecheck.yml` and its per-step `.cstylecheck-*` aliases and exclusions; `.cppcheck-misra-suppressions.txt` | Filename | git — an exclusion or suppression changes only with a recorded reason; each MISRA suppression is a row of ETB-STD-002 §72.5. No C baseline since #379 |
 | Python rule configuration | `[tool.pylint]` in `pyproject.toml`; no baseline, any finding fails (#379) | Filename | git — a rule is switched off only with its reason beside it |
 | Build tools | Python, `nrfutil`, GNU Arm toolchain, nRF5 SDK | Name + exact version | Pinned in the workflow; recorded in ETB-SVD-001 |
-| External actions | `dermot-murphy/CStyleCheck@v1.6.1` | Repository + tag | Pinned in the workflow |
+| External actions | `dermot-murphy/CStyleCheck@v2.0.0` | Repository + tag | Pinned in the workflow |
 | Bench instruments | Scope, supply, J-Link, dongle | Model + serial + firmware revision | Queried at run time and written into every report |
 
 ### 4.1 Instruments Are Configuration Items

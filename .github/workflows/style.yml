@@ -11,7 +11,7 @@
 #
 #   CStyleCheck  naming, structure and formatting (ETB-STY-001, and the parts
 #                of ETB-STD-002 a pattern can see). Pinned to the exact tag
-#                v1.6.1 (#229). v1.6.0 was skipped: it wrote its version banner
+#                v2.0.0 (#420). v1.6.0 was skipped: it wrote its version banner
 #                into the results file its own action parses as JSON, so every
 #                run failed (dermot-murphy/CStyleCheck#439, fixed in v1.6.1).
 #                See ETB-ACQ4-001 §7.
@@ -40,13 +40,14 @@ jobs:
 
       - name: Run CStyleCheck
         id: cstylecheck
-        uses: dermot-murphy/CStyleCheck@v1.6.1
+        uses: dermot-murphy/CStyleCheck@v2.0.0
         with:
           config: .cstylecheck.yml
           include: |
             firmware/nordic_dongle/src/**/*.c
             firmware/nordic_dongle/src/**/*.h
             firmware/nordic_dongle/include/**/*.h
+          exclusions: .cstylecheck-dongle-exclusions.yml
           fail-on: info
 
       # The PICO2 Test Board firmware (PICO-NFR-006), all of it - sources,
@@ -55,7 +56,7 @@ jobs:
       # the check clean, so it has no baseline and fails on any finding at all.
       - name: Run CStyleCheck (PICO2 Test Board)
         id: cstylecheck-pico
-        uses: dermot-murphy/CStyleCheck@v1.6.1
+        uses: dermot-murphy/CStyleCheck@v2.0.0
         with:
           config: .cstylecheck.yml
           include: |
@@ -72,7 +73,7 @@ jobs:
       # its own step for the same reason.
       - name: Run CStyleCheck (S2-LP kit firmware)
         id: cstylecheck-s2lp-kit
-        uses: dermot-murphy/CStyleCheck@v1.6.1
+        uses: dermot-murphy/CStyleCheck@v2.0.0
         with:
           config: .cstylecheck.yml
           include: |
@@ -91,7 +92,7 @@ jobs:
       # the SDK's names and are vendor API, outside ETB-STD-002 (section 1.3).
       - name: Run CStyleCheck (dongle unit tests)
         id: cstylecheck-dongle-tests
-        uses: dermot-murphy/CStyleCheck@v1.6.1
+        uses: dermot-murphy/CStyleCheck@v2.0.0
         with:
           config: .cstylecheck.yml
           include: |
