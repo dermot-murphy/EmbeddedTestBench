@@ -25,7 +25,7 @@ import time
 from collections import deque
 from typing import Callable, Deque, List, Optional, Tuple, Union
 
-from ...core.events import SourceLogger
+from ...core.events import SourceLogger, log_event
 from ...core.errors import (
     ConnectionFailedError,
     InstrumentError,
@@ -169,6 +169,21 @@ class DongleSession:  # pylint: disable=too-many-instance-attributes
     def note(self, text: str) -> None:
         """Write a comment into the log, for whoever reads it later."""
         self._write_log("#", text)
+
+    def _report_repeated(self, parsed: Union[Event, Reply]) -> None:
+        """Warn that *parsed* carried a key more than once (#430).
+
+        The usual cause is a part of an advertised name that holds an ``=``
+        in a line the parser does not know the shape of: it is read as a
+        field and replaces the real one. The line is reported, not trusted.
+        """
+        text = ("the dongle's line %r carries %s more than once; the last value "
+                "was kept, and a part of an advertised name holding '=' may have "
+                "replaced a field" % (parsed.raw, ", ".join(sorted(set(parsed.repeated)))))
+        log_event(self._logger, "ble_repeated_field", text,
+                  {"line": parsed.raw, "keys": sorted(set(parsed.repeated))},
+                  level=logging.WARNING)
+        self.note(text)
 
     def _write_log(self, direction: str, text: str) -> None:
         self._logger.debug("%s %s", direction, text)
@@ -353,8 +368,10 @@ class DongleSession:  # pylint: disable=too-many-instance-attributes
         finally:
             self._transport.timeout = previous
 
-        text = raw.decode("utf-8", errors="replace").strip()
-        if not text:
+        # Only the line end comes off: a name's own trailing spaces are part
+        # of it (#430).
+        text = raw.decode("utf-8", errors="replace").rstrip("\r\n")
+        if not text.strip():
             return None
 
         self._write_log("<", text)
@@ -362,6 +379,8 @@ class DongleSession:  # pylint: disable=too-many-instance-attributes
         if parsed is None:
             self._logger.debug("ignoring non-protocol line from the dongle: %r", text)
             return None
+        if parsed.repeated:
+            self._report_repeated(parsed)
         if isinstance(parsed, Event):
             parsed.host_time = time.time()
             parsed.monotonic_s = time.perf_counter()

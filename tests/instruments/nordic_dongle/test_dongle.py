@@ -508,6 +508,19 @@ class TestNameAndManufacturer:
         finally:
             dongle.close()
 
+    @pytest.mark.parametrize("spaced", ["KAPPA ", "   "])
+    def test_a_trailing_space_survives_the_scan_and_is_reported(self, caplog, spaced):
+        """BLE-FR-001 keeps the whole name, a trailing space too (F3, #430)."""
+        dongle = self.kepler(advertised=spaced)
+        try:
+            with caplog.at_level("WARNING"):
+                sensor = dongle.scan(1.0, active=True)[0]
+            assert sensor.name == spaced
+            assert dongle.select(self.KEPLER_ADDRESS).name == spaced
+            assert len(self.spaced_name_warnings(caplog)) == 1
+        finally:
+            dongle.close()
+
     def test_a_name_without_a_space_is_not_reported(self, caplog):
         dongle = self.kepler()
         try:

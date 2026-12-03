@@ -132,6 +132,7 @@
 | next | 2026-11-23 | Claude | #415: BLE-DD-PROTOCOL - a token with no `=` after `name=` is joined back onto the name, spacing kept; `name_has_space`. BLE-DD-DONGLE - `refresh_sensors` reports a sensor whose name holds a space (`_report_spaced_name`). |
 | next | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-DD-PROTOCOL - a `+sensor` name takes the rest of the line, so a part holding `=` is kept; trailing spaces lost and not reported; `name_has_space` tests any whitespace. BLE-DD-DONGLE - why the report is still needed. |
 | next | 2026-11-23 | Claude | #415, review round 2 (PR #416): BLE-DD-DONGLE - `select()` takes the name from the sensor table entry when it has one. |
+| next | 2026-12-03 | Claude | #430: BLE-DD-PROTOCOL - a name before the last field of `+adv`, `select` or `selected` is sliced up to that field, so a part holding `=` overwrites no field; a repeated key is listed in `repeated`; only the line terminator comes off a line, so trailing spaces are kept; `TestFirmwareFieldOrder` pins the order; the `connect` reply carries no name; how the firmware behaviour was established. BLE-DD-SESSION - a `ble_repeated_field` warning. BLE-DD-DONGLE - why a spaced name is still reported. |
 
 ---
 
@@ -1439,16 +1440,33 @@ Points that matter:
   kept under its own name, which is how the positional words of
   `ok Nordic PCA10059 proto=1.0` survive.
 - The advertised name is the one value that may hold a space: the firmware
-  writes it as received, last in `+sensor` but before `data=` in `+adv` and
-  before `known=` or `connected=` in the `select` and `connect` replies. A
-  token with no `=` that follows `name=` is joined back onto the name with
-  the spacing it arrived with, sliced from the line rather than re-joined
-  (#415). In a `+sensor` line, whose name is last, everything after the
-  first `name=` token is the name, so a part holding `=` is kept too
-  (`_split_name_last`). Elsewhere a part that holds `=` cannot be told from
-  a field and is read as one, overwriting a field of the same key. Spaces at
-  the end of a name are lost with the line's trailing space and are not
-  reported. `name_has_space` tests for any whitespace, matching the split.
+  writes it as received, last in `+sensor` (`cmd_parser.c`), and before the
+  last field of its line elsewhere: `data=` in `+adv` (`ble_scanner.c`),
+  `known=` in the `select` reply and `connected=` in the `selected` reply
+  (`cmd_parser.c`); the `connect` reply carries no name. The name is sliced
+  from the line, never re-joined, so its spacing is kept (#415):
+  - in a `+sensor` line everything after the first `name=` token is the
+    name, a part holding `=` included (`_NAME_LAST_EVENTS`);
+  - in a line that ends in one of the fields of `_FIELDS_AFTER_NAME`, the
+    name is everything between `name=` and the single space before that
+    field, so a part holding `=` is kept and overwrites no field (#430);
+  - in a line where no later token holds `=`, the name is the rest of the
+    line;
+  - only in a line of some other shape, which the firmware does not write,
+    is each word with no `=` joined onto the name and a part holding `=`
+    read as a field. Each key that a line carries more than once is listed
+    in the line's `repeated`, so an overwrite is reported, not silent
+    (BLE-DD-SESSION).
+
+  `test_protocol.py` `TestFirmwareFieldOrder` reads the firmware's format
+  strings and fails if `+sensor` stops ending in `name=%s` or another line
+  stops ending in one field of `_FIELDS_AFTER_NAME` after the name (#430).
+  The firmware behaviour is taken from its sources and the simulator; no
+  spaced name has yet been seen from a real dongle or sensor.
+- Only the line terminator (`\r`, `\n`) comes off the end of a line, here
+  and in `DongleSession`, so a name's own trailing spaces are kept and a
+  name of spaces only is not read as no name (#430). `name_has_space` tests
+  for any whitespace, matching the split.
 - Addresses are validated and upper-cased, and carry an optional `/<type>`
   suffix. The type travels with the address everywhere because connecting with
   the wrong one fails by never finding the device - the least diagnosable
@@ -1473,6 +1491,10 @@ Points that matter:
 - Each event gets `host_time` (wall clock) and `monotonic_s`
   (`time.perf_counter`, the clock S2-LP packets are stamped with) as its line
   is read, and the latest `+disc`'s is kept as `last_disconnect_s` (#243).
+- A line whose `repeated` is not empty is logged as a `ble_repeated_field`
+  warning, with the line and the keys, and noted in the session log, because
+  one of its fields may have been replaced by a part of an advertised name
+  (#430).
 - Session logging lives here because this is the only place that sees the whole
   conversation, including lines the driver ignored. A log that omits what the
   tooling discarded cannot explain why it discarded it. Flushed per line.
@@ -1636,11 +1658,13 @@ reply; None when a group took no part). A command that fails is counted
 
 `refresh_sensors()` passes each sensor of the table to `_report_spaced_name`,
 which logs a `ble_name_with_space` warning, with the address and the name, and
-notes it in the session log for a name that holds a space (#415): the table's
-`+sensor` lines keep the name whole, but `+adv` and the `select` and `connect`
-replies cut it where a part holds `=`, so it is reported rather than trusted
-silently. `select()` takes the name from the table entry when it has one, not
-from the reply, so a selected sensor carries the whole name too.
+notes it in the session log for a name that holds a space (#415), a trailing
+space or a name of spaces only included (#430): the host parses such a name
+whole, but it breaks the rule that a name holds no space, and a line of a
+shape the parser does not know could still cut it, so it is reported rather
+than trusted silently (BLE-FR-001). `select()` takes the name from the table
+entry when it has one, not from the reply, so a selected sensor carries the
+name the scan reported.
 
 `NordicDongle`, the façade: an `Instrument` (CORE-DD-INSTRUMENT) whose transport
 is a serial port or a simulator.
