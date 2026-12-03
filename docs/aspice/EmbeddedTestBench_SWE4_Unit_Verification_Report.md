@@ -132,6 +132,7 @@
 | next | 2026-11-19 | Claude | #411, review round 1 (PR #412): SWE4-UT-TIMING 30 → 31, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (31 passed). The §5 total is still the `v0.03.0000` release run's. |
 | next | 2026-12-02 | Claude | #380: §5 - the three rows changed after the release (SWE4-UT-EXPORT, -TIMING, -INTEGRATION) are marked with the pull request and run they come from, SWE4-UT-INTEGRATION 8 → 9 from a run on this branch on 2026-12-02, and the totals are given separately: the release run's 4 557 and the table's 4 587. §16 - PC-7, PC-8, PC-9, PC-10, PC-11 and PC-12 cite the sections that hold their evidence. §15 - D-52 and D-53 have their regression tests in their own cell, so each row has the table's five cells. |
 | next | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, 33 tests, added after the release; the table's total is 4 620. Review round 1 (PR #434): SWE4-UT-RELREC 33 → 49, the total 4 636; the intro says four rows changed after the release. |
+| next | 2026-12-03 | Claude | #430, review round 1 (PR #438): §5 - SWE4-UT-BLE, -BLEPROTO and -BLESESSION gained tests after the release (#430); their rows keep the release run's counts. |
 
 ---
 
@@ -474,7 +475,7 @@ The four rows marked as changed after the release add 79 tests to the table
 SWE4-UT-INTEGRATION and 49 for SWE4-UT-RELREC), so the rows now sum to 4 636. That figure mixes the
 release run with later branch runs and is not the result of any one run. Other
 groups gained tests after the release whose rows were not updated, for example
-SWE4-UT-BLE and SWE4-UT-BLEPROTO (#396, #415) and SWE4-UT-JLINK, which gained
+SWE4-UT-BLE, SWE4-UT-BLEPROTO and SWE4-UT-BLESESSION (#396, #415, #430) and SWE4-UT-JLINK, which gained
 `test_gdb_view.py` (#396); their rows still give the release run's counts. The
 next release run regenerates the whole table from one run. `SWE4-UT-DMMBENCH` needs the real meter and is not part of the
 default run.
