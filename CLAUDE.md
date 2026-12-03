@@ -238,9 +238,12 @@ A release is made only when the repository owner says so.
    - RR8: the recovery check.
 
    The `Release records` check (`scripts/release_records.py`, #433) runs on
-   the pull request into `main`. It fails until RR1 to RR8 are filed under the
-   headings `ETB-SUP8-001 §5.6` lists, and the previous release's RR9 and RR10
-   are in ETB-SUP8-002. Run it locally first:
+   every pull request into `main`. It is not yet a required check (see
+   `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 are filed
+   under the headings `ETB-SUP8-001 §5.6` lists, and, from `v0.04.0000`, the
+   previous release's RR9 and RR10 are in ETB-SUP8-002. Any other pull request
+   passes, except one from a malformed `release/` or `hotfix/` branch name.
+   Run it locally first:
    `python scripts/release_records.py check --branch release/v<version>`.
    Do not merge the release while it fails.
 3. Open a pull request into `main`. Merge it with a merge commit once CI is green,
@@ -261,7 +264,9 @@ The release ticket lists RR1 to RR10 and closes only when all are recorded.
 
 A hotfix is the same, except that it is branched from `main` as
 `hotfix/v<version>` and carries only the fix. It makes RR6 to RR10; RR1 to
-RR5 wait for the next release.
+RR5 wait for the next release. The `Release records` check on a hotfix pull
+request looks for RR6 to RR8 only: the previous release's RR9 and RR10 went
+to `develop`, not `main`, and the next release confirms them.
 
 Merging a pull request deletes its head branch automatically (`ETB-SUP8-001 §5.5`).
 That is wanted for `release/` and `hotfix/` branches. When the head is `main`

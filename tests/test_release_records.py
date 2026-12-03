@@ -183,11 +183,60 @@ class TestCheck:
         assert rr.problems("0.04.0000", root=write(tmp_path, files),
                            tags=["v0.02.0002", "v0.03.0000"]) == []
 
+    def test_a_hotfix_is_not_checked_for_the_previous_rr9_and_rr10(self, tmp_path):
+        # A hotfix branches from main, and RR9 and RR10 go to develop only.
+        files = records(tag_audit=False, export=False)
+        assert rr.problems(VERSION, root=write(tmp_path, files), hotfix=True, tags=TAGS) == []
+
+    def test_no_previous_tag_checks_no_rr9_or_rr10(self, tmp_path):
+        files = records(tag_audit=False, export=False)
+        assert rr.problems(VERSION, root=write(tmp_path, files), tags=[]) == []
+
+    @pytest.mark.parametrize("path,record", [
+        (rr.SUP1_003, "RR1"), (rr.MAN3_002, "RR2"), (rr.SUP9_001, "RR5"), (rr.SUP8_002, "RR7")])
+    def test_a_heading_for_another_version_is_not_the_record(self, tmp_path, path, record):
+        files = records()
+        files[path] = files[path].replace("`v%s`" % VERSION, "`v0.05.0001`")
+        found = rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS)
+        assert [message for message in found if message.startswith(record)]
+
+    def test_a_heading_that_only_contains_the_text_is_not_the_record(self, tmp_path):
+        files = records()
+        files[rr.SUP1_003] = files[rr.SUP1_003].replace("QA Summary", "Draft QA Summary")
+        found = rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS)
+        assert len(found) == 1 and found[0].startswith("RR1")
+
+    def test_a_part_heading_must_be_exact(self, tmp_path):
+        files = records()
+        files[rr.MAN3_002] = files[rr.MAN3_002].replace("Deviation Review", "Deviations")
+        found = rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS)
+        assert len(found) == 1 and found[0].startswith("RR4")
+
+
+class TestPreviousNote:
+    def test_it_names_the_previous_release_checked(self):
+        assert "v%s; RR9 and RR10 checked" % PREVIOUS in rr.previous_note(VERSION, tags=TAGS)
+
+    def test_it_says_when_no_previous_release_is_found(self):
+        assert "none found" in rr.previous_note(VERSION, tags=[])
+
+    def test_it_says_a_release_before_the_rule_is_not_checked(self):
+        assert "not checked" in rr.previous_note("0.04.0000", tags=["v0.03.0000"])
+
+    def test_it_says_a_hotfix_is_not_checked(self):
+        assert "hotfix" in rr.previous_note(VERSION, hotfix=True, tags=TAGS)
+
 
 class TestCommand:
     def test_another_branch_passes_with_nothing_to_check(self, capsys):
         assert rr.main(["check", "--branch", "develop"]) == 0
         assert "nothing to check" in capsys.readouterr().out
+
+    @pytest.mark.parametrize("branch", ["release/0.04.0000", "Release/v0.04.0000",
+                                        "release/v0.04.0000-rc1", "hotfix/0.04.0001"])
+    def test_a_malformed_release_or_hotfix_branch_fails(self, branch, capsys):
+        assert rr.main(["check", "--branch", branch]) == 1
+        assert "is not of the form" in capsys.readouterr().out
 
     def test_missing_records_exit_1_and_are_listed(self, tmp_path, capsys):
         files = records(risk=False)
@@ -206,4 +255,6 @@ class TestCommand:
         code = rr.main(["check", "--branch", "release/v" + VERSION,
                         "--root", str(write(tmp_path, records()))])
         assert code == 0
-        assert "present for release v%s" % VERSION in capsys.readouterr().out
+        out = capsys.readouterr().out
+        assert "present for release v%s" % VERSION in out
+        assert "Previous release: v%s" % PREVIOUS in out

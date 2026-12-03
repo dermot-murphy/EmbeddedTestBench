@@ -28,6 +28,7 @@
 | next | 2026-11-17 | Claude | #374, review round 1 (PR #386): §4.2 - the gap in what a clone holds is carried by #387 and ETB-RISK-016; R2 is a completeness check, not a backup check. |
 | next | 2026-11-18 | Claude | #387: §4.2 - from the next release, the recovery check records the export of the GitHub-only records: where it is kept, its counts and its manifest hash. |
 | next | 2026-11-18 | Claude | #387: §4.2 - the export's directory is `U:\GitHub\EmbeddedTestBench_Export\v<version>`. |
+| next | 2026-12-03 | Claude | #433, review round 1 (PR #434): §3.1 - the headings of a baseline entry, which `scripts/release_records.py` looks for (ETB-SUP8-001 §5.6, RR7 to RR10): the audit on the tag and the export, made after the tag, have headings of their own. §4.2 - the export's record is in that heading, not a row of the recovery check. |
 
 ---
 
@@ -40,6 +41,22 @@ configuration audit of ETB-SUP8-001 §7.1 and the recovery check of
 ETB-SUP8-001 §10, with the commands that were run and what they returned, so
 that someone else can repeat them. Entries are appended, oldest first, and are
 not edited afterwards.
+
+From `v0.04.0000`, a baseline entry has these headings, numbered within it
+(ETB-SUP8-001 §5.6). `scripts/release_records.py` looks for them on the release
+pull request: RR7 and RR8 for the release itself, RR9 and RR10 for the
+release before it.
+
+| Heading | Record | Made |
+|---|---|---|
+| ``Baseline `v<version>` `` | The entry | On the release or hotfix branch |
+| `Configuration Audit` | RR7: CA2 to CA7 on the branch head | On the release or hotfix branch |
+| `Recovery Check` | RR8 | On the release or hotfix branch |
+| `Configuration Audit on the Tag` | RR9: CA1 to CA7 on the tag | After the tag, through a pull request into `develop` |
+| `Export of the GitHub-only Records` | RR10: the export's directory, the counts from `manifest.json`, its SHA-256, and the `sha256sum -c` result | After the tag, through a pull request into `develop` |
+
+The two headings made after the tag are added to an entry already merged. That
+is the one addition allowed to an entry after it is merged.
 
 ### 3.2 Referenced Documents
 
@@ -98,7 +115,7 @@ approval records (ETB-SUP8-001 §5.7), and the QA reviews (ETB-SUP1-001 §6.5). 
 
 R2 compares two clones of the same remote, so it shows that a clone is complete, not that a copy exists off GitHub. The export in #387 is what makes this a backup check.
 
-From the next release, the recovery check includes the export of the GitHub-only records (ETB-SUP8-001 §10, `scripts/export_github_records.py`, #387). Its record is a row in that baseline's recovery check: the export's directory, `U:\GitHub\EmbeddedTestBench_Export\v<version>` on the bench PC, the record counts from its manifest, and the SHA-256 of `manifest.json`. `v0.03.0000` has no export; the script did not exist when it was released.
+From the next release, the recovery check includes the export of the GitHub-only records (ETB-SUP8-001 §10, `scripts/export_github_records.py`, #387). Its record is the baseline's `Export of the GitHub-only Records` heading (§3.1): the export's directory, `U:\GitHub\EmbeddedTestBench_Export\v<version>` on the bench PC, the record counts from its manifest, and the SHA-256 of `manifest.json`. `v0.03.0000` has no export; the script did not exist when it was released.
 
 ---
 

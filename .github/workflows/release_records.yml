@@ -5,7 +5,8 @@
 # request from release/v<version> into main fails here when any of them is
 # missing. A hotfix is checked for RR6 to RR8. RR9 and RR10 need the tag; the
 # next release's check confirms the previous release's. On any other pull
-# request into main there is nothing to check, and the job passes.
+# request into main there is nothing to check, and the job passes, except
+# one from a release/ or hotfix/ branch with a malformed name, which fails.
 #
 # scripts/release_records.py does the checking; its docstring lists the
 # heading each record is looked for under.
@@ -22,7 +23,9 @@ on:
         required: true
 
 concurrency:
-  group: release-records-${{ github.ref }}
+  # Keyed on the branch checked, so that manual runs for two branches do not
+  # cancel each other.
+  group: release-records-${{ github.event_name == 'pull_request' && github.head_ref || inputs.branch }}
   cancel-in-progress: true
 
 jobs:
@@ -37,6 +40,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          # A manual run checks the branch it names; a pull request run its
+          # merge ref, the default.
+          ref: ${{ inputs.branch || '' }}
 
       - name: Set up Python
         uses: actions/setup-python@v7

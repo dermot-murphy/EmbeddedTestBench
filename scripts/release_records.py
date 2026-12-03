@@ -8,33 +8,41 @@ Every release makes the records RR1 to RR10 of ETB-SUP8-001 §5.6 (#423). RR1
 to RR8 are made on the release branch, before its pull request into ``main``
 merges. RR9 and RR10 need the tag, so they reach ``develop`` through a later
 pull request; the next release's check confirms them. A hotfix makes RR6 to
-RR10 only.
+RR10, and is checked for RR6 to RR8 only: it branches from ``main``, which
+never holds the RR9 and RR10 that went to ``develop``.
 
-``check`` looks for each record by the heading it is filed under:
+``check`` looks for each record by the heading it is filed under, as the
+record documents define them (ETB-MAN3-002 and ETB-SUP8-002 section 3.1). A
+heading's title, less its section number, must start with the text below; a
+heading inside a section must equal it.
 
 ======  ==================  =====================================================
 Record  Document            Heading
 ======  ==================  =====================================================
 RR1     ETB-SUP1-003        ``QA Summary: `v<version>```
 RR2     ETB-MAN3-002        ``Review: `v<version>```, holding RR3 and RR4
-RR3     ETB-MAN3-002        a heading with ``Risk Review`` in the RR2 section
-RR4     ETB-MAN3-002        a heading with ``Deviation`` in the RR2 section
+RR3     ETB-MAN3-002        ``Risk Review`` in the RR2 section
+RR4     ETB-MAN3-002        ``Deviation Review`` in the RR2 section
 RR5     ETB-SUP9-001        ``Release `v<version>```
-RR6     ETB-SVD-001         ``Release baseline `v<version>```, and no ``next``
-                            revision row left in any controlled document
-RR7     ETB-SUP8-002        ``Baseline `v<version>```, holding a heading with
+RR6     ETB-SVD-001         the text ``Release baseline `v<version>```, and no
+                            ``next`` revision row left in any controlled document
+RR7     ETB-SUP8-002        ``Baseline `v<version>```, holding
                             ``Configuration Audit``
-RR8     ETB-SUP8-002        a heading with ``Recovery Check`` in that section
-RR9     ETB-SUP8-002        the previous release's section holds a heading with
-                            ``on the Tag``
-RR10    ETB-SUP8-002        the previous release's section holds a heading with
-                            ``Export``
+RR8     ETB-SUP8-002        ``Recovery Check`` in that section
+RR9     ETB-SUP8-002        ``Configuration Audit on the Tag`` in the previous
+                            release's section
+RR10    ETB-SUP8-002        ``Export of the GitHub-only Records`` in the previous
+                            release's section
 ======  ==================  =====================================================
 
 RR9 and RR10 are checked for the previous release only from ``v0.04.0000``
-onwards; earlier releases predate the rule. With ``--branch``, a branch that
-is not ``release/v<version>`` or ``hotfix/v<version>`` has nothing to check,
-and the command passes. It exits 1 and lists each record it did not find.
+onwards; earlier releases predate the rule. The output names the previous
+release it checked, or says none was found.
+
+With ``--branch``, a branch outside ``release/`` and ``hotfix/`` has nothing to
+check, and the command passes. A branch inside them whose name is not
+``release/v<version>`` or ``hotfix/v<version>`` fails. The command exits 1 and
+lists each record it did not find.
 
 ``.github/workflows/release_records.yml`` runs it on every pull request into
 ``main``.
@@ -66,6 +74,8 @@ FIRST_CHECKED = (0, 4, 0)
 
 _VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 _BRANCH = re.compile(r"^(release|hotfix)/v(\d+\.\d+\.\d+)$")
+_GITFLOW = re.compile(r"^(release|hotfix)/", re.IGNORECASE)
+_NUMBER = re.compile(r"^\d+(\.\d+)*\.?\s+")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 _FENCE = re.compile(r"^\s*(```|~~~)")
 
@@ -89,12 +99,18 @@ def parse_version(text):
 def parse_branch(branch):
     """``(kind, version)`` for ``release/v<version>`` or ``hotfix/v<version>``.
 
-    ``kind`` is ``release`` or ``hotfix``. Any other branch gives None.
+    ``kind`` is ``release`` or ``hotfix``. Any other branch gives None; see
+    ``is_gitflow`` for a malformed release or hotfix branch.
     """
     match = _BRANCH.match(branch.strip())
     if match is None:
         return None
     return match.group(1), match.group(2)
+
+
+def is_gitflow(branch):
+    """True for any branch under ``release/`` or ``hotfix/``, in any case."""
+    return _GITFLOW.match(branch.strip()) is not None
 
 
 def headings(text):
@@ -119,24 +135,26 @@ def headings(text):
 def section(text, needle):
     """The headings inside the first section whose title contains ``needle``.
 
-    Returns the section's own title and the titles of the headings below it,
-    up to the next heading at its level or above, or None when no heading
-    contains ``needle``.
+    A title matches when, less its section number, it starts with
+    ``needle``. Returns the section's own title and the titles of the headings
+    below it, less their section numbers, up to the next heading at its level
+    or above; or None when no heading matches.
     """
     found = headings(text)
     for position, (_, level, title) in enumerate(found):
-        if needle in title:
+        if bare(title).startswith(needle):
             inner = []
             for _, other_level, other_title in found[position + 1:]:
                 if other_level <= level:
                     break
-                inner.append(other_title)
+                inner.append(bare(other_title))
             return title, inner
     return None
 
 
-def _has(titles, word):
-    return any(word.lower() in title.lower() for title in titles)
+def bare(title):
+    """A heading title less its leading section number, e.g. ``4.3 ``."""
+    return _NUMBER.sub("", title, count=1)
 
 
 def _tag(version):
@@ -178,14 +196,14 @@ def git_tags(root):
 def _section_problems(text, document, needle, record, parts):
     """The messages for a section that is missing, or lacks a part.
 
-    ``parts`` is a list of (record, word): a heading inside the section must
-    contain each word.
+    ``parts`` is a list of (record, title): a heading inside the section must
+    have each title.
     """
     found = section(text, needle)
     if found is None:
         return ["%s: %s has no heading '%s'" % (record, document, needle)]
-    return ["%s: %s '%s' has no '%s' heading" % (part_record, document, needle, word)
-            for part_record, word in parts if not _has(found[1], word)]
+    return ["%s: %s '%s' has no '%s' heading" % (part_record, document, needle, title)
+            for part_record, title in parts if title not in found[1]]
 
 
 def _next_rows(root):
@@ -200,7 +218,11 @@ def _next_rows(root):
 
 
 def problems(version, root=ROOT, hotfix=False, tags=None):
-    """Every release record missing for ``version``, as a list of messages."""
+    """Every release record missing for ``version``, as a list of messages.
+
+    ``tags`` defaults to the repository's tags. The previous release's RR9 and
+    RR10 are checked for a release, not for a hotfix.
+    """
     texts = {path: _read(root, path)
              for path in (SUP1_003, MAN3_002, SUP9_001, SVD_001, SUP8_002)}
     missing = ["%s: file not found" % path for path, text in texts.items() if text is None]
@@ -213,7 +235,7 @@ def problems(version, root=ROOT, hotfix=False, tags=None):
         found += _section_problems(texts[SUP1_003], "ETB-SUP1-003", "QA Summary: " + tag,
                                    "RR1", [])
         found += _section_problems(texts[MAN3_002], "ETB-MAN3-002", "Review: " + tag, "RR2",
-                                   [("RR3", "Risk Review"), ("RR4", "Deviation")])
+                                   [("RR3", "Risk Review"), ("RR4", "Deviation Review")])
         found += _section_problems(texts[SUP9_001], "ETB-SUP9-001", "Release " + tag,
                                    "RR5", [])
     if ("Release baseline " + tag) not in texts[SVD_001]:
@@ -223,11 +245,25 @@ def problems(version, root=ROOT, hotfix=False, tags=None):
                                [("RR7", "Configuration Audit"), ("RR8", "Recovery Check")])
 
     previous = previous_release(version, git_tags(root) if tags is None else tags)
-    if previous is not None and parse_version(previous) >= FIRST_CHECKED:
+    if not hotfix and previous is not None and parse_version(previous) >= FIRST_CHECKED:
         found += _section_problems(texts[SUP8_002], "ETB-SUP8-002",
                                    "Baseline " + _tag(previous), "RR9",
-                                   [("RR9", "on the Tag"), ("RR10", "Export")])
+                                   [("RR9", "Configuration Audit on the Tag"),
+                                    ("RR10", "Export of the GitHub-only Records")])
     return found
+
+
+def previous_note(version, root=ROOT, hotfix=False, tags=None):
+    """One line saying which previous release's RR9 and RR10 were checked."""
+    if hotfix:
+        return "Previous release: not checked for a hotfix."
+    previous = previous_release(version, git_tags(root) if tags is None else tags)
+    if previous is None:
+        return "Previous release: none found in the tags; RR9 and RR10 not checked."
+    if parse_version(previous) < FIRST_CHECKED:
+        return ("Previous release: v%s, before v0.04.0000; RR9 and RR10 not checked."
+                % previous)
+    return "Previous release: v%s; RR9 and RR10 checked." % previous
 
 
 def main(argv=None):
@@ -244,6 +280,10 @@ def main(argv=None):
 
     if args.branch is not None:
         parsed = parse_branch(args.branch)
+        if parsed is None and is_gitflow(args.branch):
+            print("%s is not of the form release/v0.04.0000 or hotfix/v0.04.0001"
+                  % args.branch)
+            return 1
         if parsed is None:
             print("%s is not a release or hotfix branch: nothing to check" % args.branch)
             return 0
@@ -255,7 +295,9 @@ def main(argv=None):
         version = args.version.lstrip("v")
         hotfix = args.hotfix
 
-    missing = problems(version, root=args.root, hotfix=hotfix)
+    tags = git_tags(args.root)
+    missing = problems(version, root=args.root, hotfix=hotfix, tags=tags)
+    print(previous_note(version, hotfix=hotfix, tags=tags))
     kind = "hotfix" if hotfix else "release"
     if missing:
         print("Release records missing for %s v%s (ETB-SUP8-001 section 5.6):" % (kind, version))
