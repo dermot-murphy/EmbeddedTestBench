@@ -111,6 +111,23 @@ class TestEventsAroundCommands:
         scripted.script["ver"] = "SEGGER J-Link banner\nok"
         assert session.execute("ver").ok
 
+    def test_a_line_repeating_a_key_is_reported(self, session, scripted, caplog):
+        """A name part that would overwrite a field is not silent (F2, #430)."""
+        scripted.stream = ["+adv t=1 name=A t=99 rssi=-60", "+adv t=2 name=B data=ff"]
+        with caplog.at_level("WARNING"):
+            session.collect(0.2)
+        records = [record for record in caplog.records
+                   if getattr(record, "event_kind", "") == "ble_repeated_field"]
+        assert len(records) == 1
+        assert records[0].event_data == {"line": "+adv t=1 name=A t=99 rssi=-60",
+                                         "keys": ["t"]}
+
+    def test_a_trailing_space_reaches_the_parser(self, session, scripted):
+        """Only the line end comes off a line, so a name keeps its own (F3, #430)."""
+        scripted.script["list"] = "+sensor t=1 idx=0 addr=E4:1C:7B:02:9A:11 name=A \nok sensors=1"
+        session.execute("list")
+        assert session.take_events("sensor")[0].get("name") == "A "
+
     def test_host_time_is_recorded_on_every_event(self, session, scripted):
         scripted.stream = ["+adv t=1000 addr=A"]
         events = session.collect(0.2)

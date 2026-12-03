@@ -132,6 +132,7 @@
 | next | 2026-11-23 | Claude | #415: BLE-FR-001 row gains BLE-DD-DONGLE, `dongle.py` and the spaced-name tests; `SWE4-UT-BLEPROTO` counts 46, not 34. |
 | next | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-FR-001 row counts 52 protocol tests and 3 spaced-name driver tests. |
 | next | 2026-12-02 | Claude | #380: §18 - the dongle firmware has run on the bench dongle since 2026-10-04, and STK-18 has run against the physical meter (CON-07, CON-10); §19 - OPEN-05 and OPEN-06 narrowed to what is still open, since the probe and the dongle firmware have been used on the bench (CON-04, CON-07). §24 - ETB-SYS2-002 is also allocated to SE-TARGET, so that §24 and ETB-SYS3-001 §7 give the same elements for every system requirement, which a test now checks. §22 - each integration case traces to its stage in ETB-SWE5-001 §4 and to the architecture elements it joins, in a table, with ETB-IT-16 (stage I8, the dongle's host driver and firmware protocol) added. §13 - a duplicate SER-ARC-001 row removed from the PICO table; §25 - the VIEW-FR-035 note about a split cell removed, since ETB-SWE1-001 no longer splits it. |
+| next | 2026-12-03 | Claude | #430: BLE-FR-001 row gains BLE-DD-SESSION, `session.py` and `SWE4-UT-BLESESSION` (2); `SWE4-UT-BLEPROTO` counts 67, not 52; `SWE4-UT-BLE` counts 5, not 3. |
 
 ---
 
@@ -376,7 +377,7 @@ where the firmware implements the requirement.
 
 | Requirement | Architecture | Design unit | Source | Verifying test(s) |
 |---|---|---|---|---|
-| BLE-FR-001 | BLE-ARC-001 | BLE-DD-PROTOCOL, BLE-DD-DONGLE | `firmware/include/protocol.h`, `protocol.py`, `dongle.py` | `SWE4-UT-BLEPROTO` (52), `SWE4-UT-BLEFW` (17), `SWE4-UT-BLE` (3: the spaced-name cases of `TestNameAndManufacturer`) |
+| BLE-FR-001 | BLE-ARC-001 | BLE-DD-PROTOCOL, BLE-DD-SESSION, BLE-DD-DONGLE | `firmware/include/protocol.h`, `protocol.py`, `session.py`, `dongle.py` | `SWE4-UT-BLEPROTO` (67), `SWE4-UT-BLEFW` (17), `SWE4-UT-BLESESSION` (2: the repeated key and the trailing space), `SWE4-UT-BLE` (5: the spaced-name cases of `TestNameAndManufacturer`) |
 | BLE-FR-002 | BLE-ARC-001 | BLE-DD-CMD, BLE-DD-SESSION, BLE-DD-TEST | `firmware/src/cmd_parser.c`, `session.py` | `TestCommands` (6), `test_every_command_has_a_handler_in_the_firmware`; firmware side: `SWE4-UT-FWUNIT` `test_cmd_parser` (47) |
 | BLE-FR-003 | BLE-ARC-001 | BLE-DD-CDC, BLE-DD-TEST | `firmware/src/cdc_acm.c` | `test_a_dropping_dongle_says_so`, `test_drop_notices_are_counted`, `test_drop_notices_add_up_to_the_dongle_s_own_count`; firmware side: `test_a_full_queue_drops_whole_lines_and_counts_them`, `test_dropped_lines_are_reported_once_the_queue_has_room`, `test_each_report_counts_only_the_lines_since_the_last`, `test_writes_are_serialised_one_at_a_time`, `test_the_tail_of_an_over_long_command_is_not_a_command` |
 | BLE-FR-004 | BLE-ARC-001 | BLE-DD-PROFILE, BLE-DD-SCANNER | `AdvertisingProfile.is_complete`, `ble_scanner_report_advertising` | `test_a_lossy_capture_is_declared`, `test_a_lossy_link_is_declared_rather_than_averaged`; firmware side: `test_a_dropped_line_is_counted_as_not_reported`, `test_the_counters_reconcile_what_was_seen_and_sent` |

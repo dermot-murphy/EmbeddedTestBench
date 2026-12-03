@@ -874,9 +874,11 @@ class NordicDongle(Instrument):  # pylint: disable=too-many-instance-attributes,
     def _report_spaced_name(self, sensor: Sensor) -> None:
         """Warn when *sensor*'s advertised name holds a space (#415).
 
-        The ``+sensor`` line keeps the name whole, but the same name is cut
-        where it holds an ``=`` in ``+adv`` and in the ``select`` and
-        ``connect`` replies, so it is reported rather than trusted silently.
+        The host parses such a name whole, but the line protocol splits on
+        spaces, so the name breaks the rule that it holds none, and a line of
+        a shape the parser does not know could still cut it. It is reported
+        rather than trusted silently (BLE-FR-001). A name of spaces only, or
+        with a trailing space, is reported too (#430).
         """
         if not name_has_space(sensor.name):
             return
@@ -977,8 +979,8 @@ class NordicDongle(Instrument):  # pylint: disable=too-many-instance-attributes,
         )
         known = self.find_sensor(chosen.address) if chosen.address else None
         if known is not None:
-            # The +sensor line keeps the whole name; the select reply cuts a
-            # name at a part holding '=' (#415).
+            # The +sensor line keeps the whole name; the table entry is the
+            # one the scan reported (#415).
             if known.name:
                 chosen.name = known.name
             chosen.rssi = known.rssi
