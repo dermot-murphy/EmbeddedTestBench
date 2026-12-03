@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Check that a release carries its release records (ETB-SUP8-001 §5.6).
+
+    python scripts/release_records.py check --branch release/v0.04.0000
+    python scripts/release_records.py check --version 0.04.0000 [--hotfix]
+
+Every release makes the records RR1 to RR10 of ETB-SUP8-001 §5.6 (#423). RR1
+to RR8 are made on the release branch, before its pull request into ``main``
+merges. RR9 and RR10 need the tag, so they reach ``develop`` through a later
+pull request; the next release's check confirms them. A hotfix makes RR6 to
+RR10 only.
+
+``check`` looks for each record by the heading it is filed under:
+
+======  ==================  =====================================================
+Record  Document            Heading
+======  ==================  =====================================================
+RR1     ETB-SUP1-003        ``QA Summary: `v<version>```
+RR2     ETB-MAN3-002        ``Review: `v<version>```, holding RR3 and RR4
+RR3     ETB-MAN3-002        a heading with ``Risk Review`` in the RR2 section
+RR4     ETB-MAN3-002        a heading with ``Deviation`` in the RR2 section
+RR5     ETB-SUP9-001        ``Release `v<version>```
+RR6     ETB-SVD-001         ``Release baseline `v<version>```, and no ``next``
+                            revision row left in any controlled document
+RR7     ETB-SUP8-002        ``Baseline `v<version>```, holding a heading with
+                            ``Configuration Audit``
+RR8     ETB-SUP8-002        a heading with ``Recovery Check`` in that section
+RR9     ETB-SUP8-002        the previous release's section holds a heading with
+                            ``on the Tag``
+RR10    ETB-SUP8-002        the previous release's section holds a heading with
+                            ``Export``
+======  ==================  =====================================================
+
+RR9 and RR10 are checked for the previous release only from ``v0.04.0000``
+onwards; earlier releases predate the rule. With ``--branch``, a branch that
+is not ``release/v<version>`` or ``hotfix/v<version>`` has nothing to check,
+and the command passes. It exits 1 and lists each record it did not find.
+
+``.github/workflows/release_records.yml`` runs it on every pull request into
+``main``.
+
+Standard library only, Python 3.8 and later.
+
+Traces to: ETB-SUP8-001 §5.6, issues #423 and #433.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+SUP1_003 = "docs/aspice/EmbeddedTestBench_SUP1_003_Process_QA_Record.md"
+MAN3_002 = "docs/aspice/EmbeddedTestBench_MAN3_002_Progress_and_Risk_Review_Record.md"
+SUP9_001 = "docs/aspice/EmbeddedTestBench_SUP9_Problem_Resolution_Management_Plan.md"
+SVD_001 = "docs/aspice/EmbeddedTestBench_SVD_Software_Version_Description.md"
+SUP8_002 = "docs/aspice/EmbeddedTestBench_SUP8_002_Configuration_Audit_Record.md"
+
+#: The first release whose RR9 and RR10 are checked, by the release after it.
+FIRST_CHECKED = (0, 4, 0)
+
+_VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+_BRANCH = re.compile(r"^(release|hotfix)/v(\d+\.\d+\.\d+)$")
+_HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+_FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def _load_doc_versions():
+    spec = importlib.util.spec_from_file_location(
+        "doc_versions_for_release_records", Path(__file__).with_name("doc_versions.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def parse_version(text):
+    """``0.04.0000`` or ``v0.04.0000`` as a tuple of ints, or None."""
+    match = _VERSION.match(text.strip())
+    if match is None:
+        return None
+    return tuple(int(part) for part in match.groups())
+
+
+def parse_branch(branch):
+    """``(kind, version)`` for ``release/v<version>`` or ``hotfix/v<version>``.
+
+    ``kind`` is ``release`` or ``hotfix``. Any other branch gives None.
+    """
+    match = _BRANCH.match(branch.strip())
+    if match is None:
+        return None
+    return match.group(1), match.group(2)
+
+
+def headings(text):
+    """The headings of a Markdown text as (line index, level, title).
+
+    Lines inside fenced code blocks are not headings.
+    """
+    found = []
+    fenced = False
+    for index, line in enumerate(text.split("\n")):
+        if _FENCE.match(line):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        match = _HEADING.match(line)
+        if match:
+            found.append((index, len(match.group(1)), match.group(2)))
+    return found
+
+
+def section(text, needle):
+    """The headings inside the first section whose title contains ``needle``.
+
+    Returns the section's own title and the titles of the headings below it,
+    up to the next heading at its level or above, or None when no heading
+    contains ``needle``.
+    """
+    found = headings(text)
+    for position, (_, level, title) in enumerate(found):
+        if needle in title:
+            inner = []
+            for _, other_level, other_title in found[position + 1:]:
+                if other_level <= level:
+                    break
+                inner.append(other_title)
+            return title, inner
+    return None
+
+
+def _has(titles, word):
+    return any(word.lower() in title.lower() for title in titles)
+
+
+def _tag(version):
+    return "`v%s`" % version
+
+
+def _read(root, path):
+    file = Path(root) / path
+    if not file.is_file():
+        return None
+    return file.read_text(encoding="utf-8")
+
+
+def previous_release(version, tags):
+    """The highest tag in ``tags`` below ``version``, as its text, or None."""
+    wanted = parse_version(version)
+    below = []
+    for tag in tags:
+        parsed = parse_version(tag)
+        if parsed is not None and parsed < wanted:
+            below.append((parsed, tag.lstrip("v")))
+    if not below:
+        return None
+    return max(below)[1]
+
+
+def git_tags(root):
+    """The repository's ``v*`` tags, or an empty list when git cannot say."""
+    try:
+        result = subprocess.run(["git", "tag", "--list", "v*"], cwd=str(root),
+                                capture_output=True, text=True, check=False)
+    except OSError:
+        return []
+    if result.returncode != 0:
+        return []
+    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def _section_problems(text, document, needle, record, parts):
+    """The messages for a section that is missing, or lacks a part.
+
+    ``parts`` is a list of (record, word): a heading inside the section must
+    contain each word.
+    """
+    found = section(text, needle)
+    if found is None:
+        return ["%s: %s has no heading '%s'" % (record, document, needle)]
+    return ["%s: %s '%s' has no '%s' heading" % (part_record, document, needle, word)
+            for part_record, word in parts if not _has(found[1], word)]
+
+
+def _next_rows(root):
+    """A message for each controlled document that still has a ``next`` row."""
+    dv = _load_doc_versions()
+    found = []
+    for path in dv.controlled_documents(root):
+        if any(row[1] == dv.NEXT for row in dv.history(dv.read_text(Path(root) / path))):
+            found.append("RR6: %s still has a 'next' revision row "
+                         "(run scripts/doc_versions.py number)" % path)
+    return found
+
+
+def problems(version, root=ROOT, hotfix=False, tags=None):
+    """Every release record missing for ``version``, as a list of messages."""
+    texts = {path: _read(root, path)
+             for path in (SUP1_003, MAN3_002, SUP9_001, SVD_001, SUP8_002)}
+    missing = ["%s: file not found" % path for path, text in texts.items() if text is None]
+    if missing:
+        return missing
+
+    tag = _tag(version)
+    found = []
+    if not hotfix:
+        found += _section_problems(texts[SUP1_003], "ETB-SUP1-003", "QA Summary: " + tag,
+                                   "RR1", [])
+        found += _section_problems(texts[MAN3_002], "ETB-MAN3-002", "Review: " + tag, "RR2",
+                                   [("RR3", "Risk Review"), ("RR4", "Deviation")])
+        found += _section_problems(texts[SUP9_001], "ETB-SUP9-001", "Release " + tag,
+                                   "RR5", [])
+    if ("Release baseline " + tag) not in texts[SVD_001]:
+        found.append("RR6: ETB-SVD-001 does not name 'Release baseline %s'" % tag)
+    found += _next_rows(root)
+    found += _section_problems(texts[SUP8_002], "ETB-SUP8-002", "Baseline " + tag, "RR7",
+                               [("RR7", "Configuration Audit"), ("RR8", "Recovery Check")])
+
+    previous = previous_release(version, git_tags(root) if tags is None else tags)
+    if previous is not None and parse_version(previous) >= FIRST_CHECKED:
+        found += _section_problems(texts[SUP8_002], "ETB-SUP8-002",
+                                   "Baseline " + _tag(previous), "RR9",
+                                   [("RR9", "on the Tag"), ("RR10", "Export")])
+    return found
+
+
+def main(argv=None):
+    """The command line: ``check``. Returns the exit status."""
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", maxsplit=1)[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("check", help="check the release records for a version")
+    which = check.add_mutually_exclusive_group(required=True)
+    which.add_argument("--branch", help="a pull request's head branch, e.g. release/v0.04.0000")
+    which.add_argument("--version", help="the version being released, e.g. 0.04.0000")
+    check.add_argument("--hotfix", action="store_true", help="check a hotfix's records only")
+    check.add_argument("--root", default=str(ROOT), help="the repository root")
+    args = parser.parse_args(argv)
+
+    if args.branch is not None:
+        parsed = parse_branch(args.branch)
+        if parsed is None:
+            print("%s is not a release or hotfix branch: nothing to check" % args.branch)
+            return 0
+        kind, version = parsed
+        hotfix = kind == "hotfix"
+    else:
+        if parse_version(args.version) is None:
+            parser.error("version %r is not of the form 0.04.0000" % args.version)
+        version = args.version.lstrip("v")
+        hotfix = args.hotfix
+
+    missing = problems(version, root=args.root, hotfix=hotfix)
+    kind = "hotfix" if hotfix else "release"
+    if missing:
+        print("Release records missing for %s v%s (ETB-SUP8-001 section 5.6):" % (kind, version))
+        for message in missing:
+            print("  " + message)
+        return 1
+    print("Release records present for %s v%s." % (kind, version))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

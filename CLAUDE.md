@@ -236,6 +236,13 @@ A release is made only when the repository owner says so.
    - RR7: the configuration audit CA2 to CA7 on the branch head, with CA7 read
      back from the live rulesets (CA1 needs the tag);
    - RR8: the recovery check.
+
+   The `Release records` check (`scripts/release_records.py`, #433) runs on
+   the pull request into `main`. It fails until RR1 to RR8 are filed under the
+   headings `ETB-SUP8-001 §5.6` lists, and the previous release's RR9 and RR10
+   are in ETB-SUP8-002. Run it locally first:
+   `python scripts/release_records.py check --branch release/v<version>`.
+   Do not merge the release while it fails.
 3. Open a pull request into `main`. Merge it with a merge commit once CI is green,
    on the owner's instruction (see [Review, approval and merging](#review-approval-and-merging)).
 4. Create the annotated tag `v<version>` on that merge commit in `main`.

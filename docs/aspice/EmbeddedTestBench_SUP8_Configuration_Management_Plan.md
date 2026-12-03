@@ -57,6 +57,7 @@
 | next | 2026-11-20 | Claude | #413: §5.9 added - the rules for working a ticket (ownership check, opening the pull request without asking, the review loop with the *PR Review* session, closing after the merge, new findings), the owner's instructions of 2026-10-25 first recorded in the closed work plan #300. Changed together with CLAUDE.md. |
 | next | 2026-12-03 | Claude | #423: §5.6 - the release records RR1 to RR10 that each release makes, before and after the tag. §5.9 - labels on the issue and on the pull request, and the QA review posted on the pull request, its presence on the current head checked before the owner is told the pull request is ready (#419's corrective action). Review round 1 (PR #424): §5.6 - RR7 checks CA2 to CA7 on the branch, CA1 needs the tag (RR9). §5.9 - the label rule and the review check in full, as in `CLAUDE.md`. §7.1 - which checks run on the branch and which on the tag. §10 - the export is made once the tag exists. |
 | next | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
+| next | 2026-12-03 | Claude | #433: §5.5 - the `Release records` check runs on every pull request into `main`; not yet required. §5.6 - what the check looks for, by heading, and that a release is not merged while it fails. |
 
 ---
 
@@ -233,6 +234,13 @@ The required checks are the jobs that run on every push and pull request. The
 firmware workflow's jobs are path-filtered and are therefore not required: a
 pull request that does not touch firmware would wait for them indefinitely.
 
+`Release records` (`.github/workflows/release_records.yml`, #433) runs on
+every pull request into `main`. It checks a release or hotfix pull request for
+its release records (§5.6), and passes any other. It is not yet a required
+check: making it one is a change to the ruleset, which is the owner's
+decision. Until then a failure shows on the release pull request, and the
+release is not merged with it failing (§5.6).
+
 `pytest (3.14, Windows)` runs the suite on Windows at the bench PC's Python
 (#385). It is required because five problems up to v0.03.0000 appeared only on
 Windows (ETB-SUP9-001 §9.1), and a check that may fail without blocking the
@@ -312,7 +320,24 @@ After the tag exists:
 
 RR9 and RR10 reach `develop` through a pull request after the back-merge,
 because the tag does not exist until the release pull request has merged. The
-release ticket lists RR1 to RR10 and is closed only when all are recorded. A
+release ticket lists RR1 to RR10 and is closed only when all are recorded.
+
+**The check.** `scripts/release_records.py`, run by the `Release records`
+workflow on the release pull request (§5.5, #433), fails when a record made on
+the release branch is missing, and when the previous release's RR9 or RR10 is
+missing (from `v0.04.0000`). It finds each record by its heading:
+
+| Record | Document | Heading |
+|---|---|---|
+| RR1 | ETB-SUP1-003 | ``QA Summary: `v<version>` `` |
+| RR2 | ETB-MAN3-002 | ``Review: `v<version>` ``, holding a `Risk Review` heading (RR3) and a heading with `Deviation` (RR4) |
+| RR5 | ETB-SUP9-001 §9.1 | ``Release `v<version>` `` |
+| RR6 | ETB-SVD-001 | The text ``Release baseline `v<version>` ``; and no `next` revision row left in any controlled document |
+| RR7, RR8 | ETB-SUP8-002 | ``Baseline `v<version>` ``, holding a heading with `Configuration Audit` and one with `Recovery Check` |
+| RR9, RR10 | ETB-SUP8-002 | The previous release's `Baseline` section, holding a heading with `on the Tag` and one with `Export` |
+
+A hotfix pull request is checked for RR6 to RR8, and for the previous
+release's RR9 and RR10. The release is not merged while the check fails. A
 hotfix makes RR6 to RR10; RR1 to RR5 wait for the next release.
 
 The back-merge keeps `develop` a descendant of every release, so the two

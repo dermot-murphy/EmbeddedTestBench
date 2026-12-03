@@ -131,6 +131,7 @@
 | next | 2026-11-19 | Claude | #411: SWE4-UT-TIMING 29 → 30, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (30 passed). The §5 total is still the `v0.03.0000` release run's. |
 | next | 2026-11-19 | Claude | #411, review round 1 (PR #412): SWE4-UT-TIMING 30 → 31, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (31 passed). The §5 total is still the `v0.03.0000` release run's. |
 | next | 2026-12-02 | Claude | #380: §5 - the three rows changed after the release (SWE4-UT-EXPORT, -TIMING, -INTEGRATION) are marked with the pull request and run they come from, SWE4-UT-INTEGRATION 8 → 9 from a run on this branch on 2026-12-02, and the totals are given separately: the release run's 4 557 and the table's 4 587. §16 - PC-7, PC-8, PC-9, PC-10, PC-11 and PC-12 cite the sections that hold their evidence. §15 - D-52 and D-53 have their regression tests in their own cell, so each row has the table's five cells. |
+| next | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, 33 tests, added after the release; the table's total is 4 620. |
 
 ---
 
@@ -330,6 +331,7 @@ generated this table from a branch run; earlier revisions added rows by hand.
 | SWE4-UT-PUBLISH | `test_publish_docs.py` | 48 | Pass |
 | SWE4-UT-PLUGINS | `core/test_plugins.py` | 74 | Pass, 1 skipped |
 | SWE4-UT-DOCVER | `test_doc_versions.py` | 63 | Pass |
+| SWE4-UT-RELREC | `test_release_records.py` | 33 | Pass (after the release: added by #433; 33 passed on its branch on 2026-12-03 (Windows, Python 3.14); not in the release run) |
 | SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass (after the release: added by #387, PR #408; 19 passed on its branch on 2026-11-18 and on this branch on 2026-12-02 (Windows, Python 3.14); not in the release run) |
 | SWE4-UT-TRACE | `test_traceability.py` | 31 | Pass |
 | SWE4-UT-SCPI | `core/test_scpi.py` | 28 | Pass |
@@ -459,7 +461,7 @@ generated this table from a branch run; earlier revisions added rows by hand.
 | SWE4-UT-RUNCLI | `runner/test_cli.py` | 25 | Pass |
 | SWE4-UT-PATHS | `core/test_paths.py`, `runner/test_input_paths.py` | 75 | Pass |
 | **Total (pytest), release run of `v0.03.0000`** | | **4 557** (4 555 passed, 2 skipped) | **Pass** |
-| **Total (pytest), the rows above as they now stand** | | **4 587** | Not the result of any one run: see below |
+| **Total (pytest), the rows above as they now stand** | | **4 620** | Not the result of any one run: see below |
 
 Every row not marked as changed after the release is from the release run of
 `v0.03.0000` (§4.0): the pytest rows from the Python 3.12 leg (`tests.yml` run
@@ -467,9 +469,9 @@ Every row not marked as changed after the release is from the release run of
 commit, counted in CTest binaries and not in the pytest total. Those rows sum to
 the release run's 4 557, less the 29 of SWE4-UT-TIMING's release count.
 
-The three rows marked as changed after the release add 30 tests to the table
-(19 for SWE4-UT-EXPORT, 2 more for SWE4-UT-TIMING and 9 for
-SWE4-UT-INTEGRATION), so the rows now sum to 4 587. That figure mixes the
+The four rows marked as changed after the release add 63 tests to the table
+(19 for SWE4-UT-EXPORT, 2 more for SWE4-UT-TIMING, 9 for
+SWE4-UT-INTEGRATION and 33 for SWE4-UT-RELREC), so the rows now sum to 4 620. That figure mixes the
 release run with later branch runs and is not the result of any one run. Other
 groups gained tests after the release whose rows were not updated, for example
 SWE4-UT-BLE and SWE4-UT-BLEPROTO (#396, #415) and SWE4-UT-JLINK, which gained
