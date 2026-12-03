@@ -341,7 +341,7 @@ reading about it:
    v1.6.1 was released. v2.0.0's release notes say `misc.constant_comparison`
    no longer reports `#if` and `#elif` conditions.
 6. **v2.0.0 is taken, on 2026-12-03 (#420).** It is a major release. Run in CI
-   on every step of `style.yml` (run 47093353753), it differed from v1.6.1 in
+   on every step of `style.yml` (run 47093353753, on commit 155d5d1), it differed from v1.6.1 in
    two ways, both dealt with in the same change:
    - **The `hal_pico.c` exclusion is lifted.** With it removed from
      `.cstylecheck-pico-exclusions.yml`, the PICO2 Test Board step reports 0
