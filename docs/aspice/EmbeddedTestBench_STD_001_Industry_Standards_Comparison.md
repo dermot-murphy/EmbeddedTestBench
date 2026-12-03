@@ -33,6 +33,7 @@
 | next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
 | next | 2026-11-17 | Claude | #379: §6.1, §7, §7.1 and §9: a Cppcheck MISRA C:2012 check runs in CI and the compiler adds `-Wextra` on the project's sources. The gap is narrower, not closed: the addon is not certified and does not check every rule or any directive. |
+| next | 2026-12-03 | Claude | #420: the CStyleCheck pin is v2.0.0. |
 
 ---
 
@@ -156,7 +157,7 @@ inheriting a claim Embedded Test Bench never made.
 | Layer | Enforces | Runs |
 |---|---|---|
 | Compiler (`-Wall -Wextra -Werror` on the project's sources) | The overlap between MISRA's type and control-flow rules and what GCC diagnoses | Every build, locally and in CI |
-| **CStyleCheck** `@v1.6.1` | The mechanically checkable subset of ETB-STY-001 and the naming, structure and sign-compatibility rules of ETB-STD-002 — see CSC-STD-001 for its matrix | Every push, `.github/workflows/style.yml`, no baseline |
+| **CStyleCheck** `@v2.0.0` | The mechanically checkable subset of ETB-STY-001 and the naming, structure and sign-compatibility rules of ETB-STD-002 — see CSC-STD-001 for its matrix | Every push, `.github/workflows/style.yml`, no baseline |
 | **Cppcheck** `misra` addon | The MISRA C:2012 rules the addon implements, over `src/` and `include/` of each firmware tree, with Cppcheck's own style checks; deviations in ETB-STD-002 §72.5 | Every push, `.github/workflows/style.yml` (#379) |
 | AStyle configuration | Formatting, where a file is reformatted | On demand |
 | Review | Everything the tools cannot see: whether a rule was followed in substance, and whether a deviation is justified | ETB-TMPL-001 §6.5 |

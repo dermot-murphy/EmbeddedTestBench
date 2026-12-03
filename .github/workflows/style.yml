@@ -11,7 +11,7 @@
 #
 #   CStyleCheck  naming, structure and formatting (ETB-STY-001, and the parts
 #                of ETB-STD-002 a pattern can see). Pinned to the exact tag
-#                v1.6.1 (#229). v1.6.0 was skipped: it wrote its version banner
+#                v2.0.0 (#420). v1.6.0 was skipped: it wrote its version banner
 #                into the results file its own action parses as JSON, so every
 #                run failed (dermot-murphy/CStyleCheck#439, fixed in v1.6.1).
 #                See ETB-ACQ4-001 §7.

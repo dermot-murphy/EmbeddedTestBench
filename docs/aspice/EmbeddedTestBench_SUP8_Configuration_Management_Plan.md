@@ -55,6 +55,7 @@
 | next | 2026-11-18 | Claude | #387, review round 1 (PR #408): §10 - the export also holds the issue events, the GitHub releases and the milestones; what it leaves out, and the `gh` it needs. |
 | next | 2026-11-18 | Claude | #387: §10 - the export is kept in `U:\GitHub\EmbeddedTestBench_Export`, one directory per release, on the owner's decision. |
 | next | 2026-11-20 | Claude | #413: §5.9 added - the rules for working a ticket (ownership check, opening the pull request without asking, the review loop with the *PR Review* session, closing after the merge, new findings), the owner's instructions of 2026-10-25 first recorded in the closed work plan #300. Changed together with CLAUDE.md. |
+| next | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
 
 ---
 
@@ -106,7 +107,7 @@ physical bench instruments whose identity affects a result.
 | C rule configuration | `.cstylecheck.yml` and its per-step `.cstylecheck-*` aliases and exclusions; `.cppcheck-misra-suppressions.txt` | Filename | git — an exclusion or suppression changes only with a recorded reason; each MISRA suppression is a row of ETB-STD-002 §72.5. No C baseline since #379 |
 | Python rule configuration | `[tool.pylint]` in `pyproject.toml`; no baseline, any finding fails (#379) | Filename | git — a rule is switched off only with its reason beside it |
 | Build tools | Python, `nrfutil`, GNU Arm toolchain, nRF5 SDK | Name + exact version | Pinned in the workflow; recorded in ETB-SVD-001 |
-| External actions | `dermot-murphy/CStyleCheck@v1.6.1` | Repository + tag | Pinned in the workflow |
+| External actions | `dermot-murphy/CStyleCheck@v2.0.0` | Repository + tag | Pinned in the workflow |
 | Bench instruments | Scope, supply, J-Link, dongle | Model + serial + firmware revision | Queried at run time and written into every report |
 
 ### 4.1 Instruments Are Configuration Items

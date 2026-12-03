@@ -42,6 +42,7 @@
 | next | 2026-11-18 | Claude | #385: §4.3 - CPython 3.14 and the `windows-2025` runner image for the Windows test leg. |
 | next | 2026-11-18 | Claude | #382: §4.1 and §4.4 - Pico Technology's licence terms read on 2026-11-18 (the 3000A programmer's guide `ps3000apg.en-15` §1.2, and the software licence on Pico's legal-information page); each condition checked against this project's use, and the use is within them. §6 - the Pico licence review is no longer open. |
 | next | 2026-12-02 | Claude | #380: §4.3 - CPython 3.12 also for `wiki_publish.yml` and `pages_publish.yml`; CStyleCheck v2.0.0 not yet taken. §6 - the Dependabot ignore set on #222 for v1.6.0 was stored as every version above 1.5.1, and hides v2.0.0 (#420). §7 - CStyleCheck#447 is closed and its fix released in v2.0.0; moving the pin and lifting the exclusion is open work (#420). |
+| next | 2026-12-03 | Claude | #420: §4.3 and §7 - CStyleCheck pinned at v2.0.0, the `hal_pico.c` exclusion lifted, and the dongle's X-macro exclusion added, with what v2.0.0 found. §6 - the Dependabot ignore asked to be removed on #222. |
 
 ---
 
@@ -108,7 +109,7 @@ addresses, field widths and reset values — written independently
 | Nordic Semiconductor | `nrfutil` | **6.1.7** | The last Python release packaging for the SDK 17 bootloader; unpinned installs resolve backwards to a Python 2 release that fails on `dict.iteritems` (ETB-RISK-006) |
 | Arm | GNU Arm Embedded toolchain | As pinned in `.github/workflows/firmware.yml` | Flash and RAM figures are toolchain-dependent |
 | PyPI maintainers | `pyvisa`, `pyserial`, `bleak`, `pytest`, `PyYAML` | As declared in `pyproject.toml` | Interface stability |
-| `dermot-murphy` | `CStyleCheck` GitHub Action | `@v1.6.1` | Coding-standard enforcement (ETB-RISK-011); v1.6.0 skipped, §7; v2.0.0 not yet taken, §6 and §7 (#420) |
+| `dermot-murphy` | `CStyleCheck` GitHub Action | `@v2.0.0` | Coding-standard enforcement (ETB-RISK-011); v1.6.0 skipped, §7; v2.0.0 taken on 2026-12-03 (#420) |
 | Cppcheck team, through Ubuntu | `cppcheck` and its `misra` addon | Not pinned: the `ubuntu-24.04` archive's package, installed by `style.yml` (#379) | MISRA C:2012 check (ETB-STD-002 §7.4). The version is the runner image's; a new one that reports more fails the style job, and is dealt with as a finding |
 | GitHub | `actions/checkout`, `actions/setup-python`, `actions/upload-artifact` | `@v7` | Major tag: a breaking change arrives only as a new major, read before it is taken (#203) |
 | GitHub | `actions/cache` | `@v6` | As above |
@@ -270,19 +271,23 @@ Dependabot run of 2026-11-30 (run 46489593841) holds the ignore condition
 command` and the date 2026-10-05, and the run logged that all updates for
 CStyleCheck were ignored. The pin reached v1.6.1 by hand (#229), so the ignore
 did not hide that release. It does hide v2.0.0, released on 2026-11-20, which
-Dependabot has never proposed, and any later release.
+Dependabot has never proposed, and any later release. On 2026-12-03 the pin
+was moved to v2.0.0 by hand (#420), and `@dependabot unignore
+dermot-murphy/CStyleCheck` was commented on #222 to remove the ignore. Whether
+Dependabot dropped it is checked in the log of its next run, and recorded on
+#420.
 
 ---
 
 ## 7. Coding-Standard Checker
 
-`dermot-murphy/CStyleCheck@v1.6.1` is run by `.github/workflows/style.yml` against
+`dermot-murphy/CStyleCheck@v2.0.0` is run by `.github/workflows/style.yml` against
 `firmware/nordic_dongle`, its host unit tests and `firmware/pico2_test_board`. It is the mechanical enforcement of ETB-STD-002 and
 ETB-STY-001. It is a dependency like any other: pinned by tag, its failures
 treated as findings against the firmware source, and its unavailability treated
 as a problem with the style job rather than a licence to merge unchecked C.
 
-The pin is the **exact** version, `@v1.6.1`, not a floating `@v1`. Five things
+The pin is the **exact** version, `@v2.0.0`, not a floating `@v2`. Six things
 are recorded here. The first four were found by running it rather than by
 reading about it:
 
@@ -331,13 +336,26 @@ reading about it:
      of the finding, which for this rule is the operator.
 
    The host unit tests step reported nothing under either version.
-5. **The fix for CStyleCheck#447 is released, but not yet taken.**
+5. **The fix for CStyleCheck#447 shipped in v2.0.0 (2026-11-20).**
    CStyleCheck#447 was closed on 2026-10-06 by CStyleCheck#448, merged after
-   v1.6.1 was released. The fix first ships in v2.0.0 (2026-11-20), whose
-   release notes say `misc.constant_comparison` no longer reports `#if` and
-   `#elif` conditions. The pin is still v1.6.1, so the exclusion is still in
-   place. Moving the pin to v2.0.0 and lifting the exclusion is open work,
-   tracked on #420, with the Dependabot ignore of §6.
+   v1.6.1 was released. v2.0.0's release notes say `misc.constant_comparison`
+   no longer reports `#if` and `#elif` conditions.
+6. **v2.0.0 is taken, on 2026-12-03 (#420).** It is a major release. Run in CI
+   on every step of `style.yml` (run 47093353753), it differed from v1.6.1 in
+   two ways, both dealt with in the same change:
+   - **The `hal_pico.c` exclusion is lifted.** With it removed from
+     `.cstylecheck-pico-exclusions.yml`, the PICO2 Test Board step reports 0
+     findings, so the #447 fix holds for this code.
+   - **One new dongle finding.** v2.0.0 checks an enum's last member
+     (CStyleCheck#423), and reads the X-macro invocation
+     `PROTOCOL_ERROR_TABLE(...)` in `firmware/nordic_dongle/include/protocol.h`
+     as that member. That is a macro name, not a member, so the finding is
+     excluded for that identifier only, in the new
+     `.cstylecheck-dongle-exclusions.yml`. The generated members
+     (`PROTO_ERR_*`) are not seen by the check at all; that their prefix
+     differs from the one `proto_error_t` implies is #425.
+
+   With these, every CStyleCheck step reports 0 findings.
 
 Until #379 the dongle step ran against a baseline, which was written by the
 pinned version and was not portable across versions: the same 113 violations
