@@ -58,7 +58,7 @@
 | next | 2026-12-03 | Claude | #423: §5.6 - the release records RR1 to RR10 that each release makes, before and after the tag. §5.9 - labels on the issue and on the pull request, and the QA review posted on the pull request, its presence on the current head checked before the owner is told the pull request is ready (#419's corrective action). Review round 1 (PR #424): §5.6 - RR7 checks CA2 to CA7 on the branch, CA1 needs the tag (RR9). §5.9 - the label rule and the review check in full, as in `CLAUDE.md`. §7.1 - which checks run on the branch and which on the tag. §10 - the export is made once the tag exists. |
 | next | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
 | next | 2026-12-03 | Claude | #433: §5.5 - the `Release records` check runs on every pull request into `main`; not yet required. §5.6 - what the check looks for, by heading, and that a release is not merged while it fails. Review round 1 (PR #434): §5.5 - making it required needs a ruleset on `main` alone. §5.6 - a hotfix is not checked for the previous release's RR9 and RR10; the headings are those ETB-MAN3-002 and ETB-SUP8-002 §3.1 define, matched from the start of the title; a malformed release or hotfix branch fails. |
-| next | 2026-12-03 | Claude | #433: §5.5 - `Release records` is a required check on `main`, through the ruleset "Release records on main" (28658633), created on the owner's instruction of 2026-12-03 and read back; probe pull requests #435 and #436 showed it failing on a release branch without its records and passing on any other branch. |
+| next | 2026-12-03 | Claude | #433: §5.5 - `Release records` is a required check on `main`, through the ruleset "Release records on main" (28658633), created on the owner's instruction of 2026-12-03 and read back; probe pull requests #435 and #436, opened after it, showed it failing on a release branch without its records and passing on any other branch. |
 
 ---
 
@@ -242,7 +242,7 @@ its release records (§5.6), and passes any other. It is a required check on
 `main` through its own ruleset, "Release records on main", on the owner's
 instruction of 2026-12-03. It is not in "Protect main and develop": the
 workflow runs only for pull requests into `main`, so there it would leave
-every pull request into `develop` waiting for it. Before the ruleset was
+every pull request into `develop` waiting for it. Once the ruleset was
 created, throwaway pull requests into `main` showed the workflow failing on
 `release/v9.99.9999`, which had none of its records (#435), and passing with
 nothing to check on another branch (#436); both were closed unmerged.
