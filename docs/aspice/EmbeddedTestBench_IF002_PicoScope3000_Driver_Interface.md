@@ -27,6 +27,7 @@
 | 0.1 | 2026-11-13 | Claude | #200: first issue. How Embedded Test Bench drives the PicoScope 3000D MSO, and everything that has to be present for it to do so. |
 | next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
 | next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| next | 2026-12-04 | Claude | #447: the `set_signal_generator` row escapes the two pipes around `offset` in its limit cell, which split the cell. |
 
 ---
 
@@ -239,7 +240,7 @@ the unit resets the generator was not observed.
 | `configure_edge_trigger(src, level, slope, auto_ms, delay)` | `ps3000aSetSimpleTrigger(h, 1, src, threshold, direction, delay, auto_ms)` | The level, plus the channel's offset, within the channel's range |
 | `configure_digital_trigger({bit: cond}, auto_ms)` | `ps3000aSetSimpleTrigger(h, 0, …)` (clears the analogue trigger); `ps3000aSetTriggerChannelConditionsV2(h, &c, 1)` with only `digital` TRUE; `ps3000aSetTriggerDigitalPortProperties(h, dirs, n)`; `ps3000aSetTriggerChannelProperties(h, NULL, 0, 0, auto_ms)` | Bits 0 to 15, each in a port that is on. Unverified on the unit (§11) |
 | `disable_trigger()` | `ps3000aSetSimpleTrigger(h, 0, 0, 0, 2, 0, 0)` | — |
-| `set_signal_generator(wave, f, vpp, offset)` | `ps3000aSetSigGenBuiltInV2(h, offset µV, vpp µV, wave, f, f, 0, 0, 0, 0, 0, 0, 0, 0, 0)` | `|offset| + vpp/2` ≤ 2 V, 0 ≤ f ≤ 1 MHz (spec page). Unverified on the unit (§11) |
+| `set_signal_generator(wave, f, vpp, offset)` | `ps3000aSetSigGenBuiltInV2(h, offset µV, vpp µV, wave, f, f, 0, 0, 0, 0, 0, 0, 0, 0, 0)` | `\|offset\| + vpp/2` ≤ 2 V, 0 ≤ f ≤ 1 MHz (spec page). Unverified on the unit (§11) |
 | `signal_generator_off()` | `ps3000aSetSigGenBuiltInV2` with 0 µV, 0 µV, `DC_VOLTAGE`, 0 Hz | — |
 
 ### 7.3 Capture
