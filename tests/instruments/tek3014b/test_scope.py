@@ -444,9 +444,14 @@ class TestHostSideMeasurements:
     @pytest.mark.parametrize("measure", ["spread", "period"])
     def test_a_measurement_comes_with_its_resolution(self, configured_scope, measure):
         """ETB-QT-16: a host-side measurement is returned with the records it
-        was taken from, and each record states its resolution and units: the
-        time between points (200 ns/div x 10 div / 10000 points = 200 ps) and
-        the volts per digitiser code at 1 V/div (#431)."""
+        was taken from, and each record states its resolution: the time
+        between points (200 ns/div x 10 div / 10000 points = 200 ps) and the
+        volts per digitiser code at 1 V/div (#431).
+
+        Units are not asserted here: the driver does not query ``XUNIT`` or
+        ``YUNIT``, so the preamble's units are its defaults and could not
+        fail. The units of a measurement are covered by
+        ``TestInstrumentMeasurements::test_units_are_reported``."""
         if measure == "spread":
             records, result = configured_scope.measure_channel_spread([1, 2, 3, 4])
             assert sorted(records) == [1, 2, 3, 4]
@@ -459,10 +464,8 @@ class TestHostSideMeasurements:
             preamble = record.preamble
             assert preamble is not None
             assert preamble.x_increment == pytest.approx(200.0e-9 * 10 / 10000)
-            assert preamble.x_unit == "s"
             # 1 V/div over the TDS3000's 25 codes per division.
             assert preamble.y_multiplier == pytest.approx(1.0 / 25.0)
-            assert preamble.y_unit == "V"
 
 
 class TestScreenshot:

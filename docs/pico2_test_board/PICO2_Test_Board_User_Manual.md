@@ -566,7 +566,7 @@ On the simulated bench, with no hardware:
 
 ```
 > python -m benchtools run specs/pico2_test_board.yaml --bench benches/simulated_bench.yaml
-PICO2 Test Board check: PASS - 5 passed, 0 failed, 0 errored, 0 skipped in 1.00 s
+PICO2 Test Board check: PASS (simulated) - 5 passed, 0 failed, 0 errored, 0 skipped in 1.00 s
 ```
 
 On the bench PC, the board on COM14:
@@ -766,3 +766,4 @@ The event-log name is still `TEMP`.
 | 0.1 | 2026-11-13 | Claude | #330: first issue. |
 | 0.2 | 2026-11-13 | Claude | #200: §5.3 measured accuracy, resolution and limits of the generator, channel 1 on the PicoScope 3405D MSO; §5.2 and §10 updated to match. |
 | next | 2026-11-17 | Claude | #379: the firmware is V1.00.0001, a patch: MISRA C:2012 conformance; unused helpers removed; no protocol or behaviour change for valid commands. |
+| next | 2026-12-04 | Claude | #431: §8 - the simulated run's console line reads `PASS (simulated) - ...`, as the runner now prints it. |

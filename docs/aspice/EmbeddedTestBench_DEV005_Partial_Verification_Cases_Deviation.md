@@ -92,13 +92,12 @@ second by the firmware's own unit tests run in CI. The rest is hardware work,
 which ETB-DEV-004 defers to `v0.05.0000`.
 
 **The ten unwritten tests were accepted for a bounded time only, and are now
-written (#431).** They are
-host tests that can be written; nothing prevents them except the work. They
-were not written because #370 recorded the cases honestly rather than in full.
-The behaviour each one would assert is exercised by the existing tests of the
-same case, which pass. What is missing is the assertion of the specific
-property named in the row. Their acceptance ends at `v0.05.0000`, and #431
-carries the work.
+written (#431).** They were host tests that could be written; nothing
+prevented them except the work. They were not written because #370 recorded
+the cases honestly rather than in full. The behaviour each one would assert was
+exercised by the existing tests of the same case, which passed. What was
+missing was the assertion of the specific property named in the row. Their
+acceptance was to end at `v0.05.0000`; #431 wrote them before then.
 
 ---
 
@@ -117,7 +116,7 @@ carries the work.
 ## 7. Corrective Action and Closure
 
 For the ten unwritten tests, this deviation was narrowed by #431: each case is
-realised in full and marked so in its document. One of them, ETB-IT-07 and
+realised in full and marked so in its document. Two of them, ETB-IT-07 and
 ETB-QT-17, needed a change to the software as well as a test: the console
 summary line did not say that a run was simulated, and now does.
 

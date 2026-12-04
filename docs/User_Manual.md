@@ -278,7 +278,7 @@ python -m benchtools run specs/sensor_bringup.yaml \
 `\`.)
 
 ```
-Sensor bring-up: PASS - 7 passed, 0 failed, 0 errored, 0 skipped in 0.05 s
+Sensor bring-up: PASS (simulated) - 7 passed, 0 failed, 0 errored, 0 skipped in 0.05 s
   JSON    : out/run.json
   Markdown: out/run.md
   JUnit   : out/run.xml
@@ -308,7 +308,7 @@ To run a single test case, name it exactly; the others are reported as skipped:
 
 ```
 > python -m benchtools run specs/sensor_bringup.yaml --bench benches/simulated_bench.yaml --test "The board identifies itself"
-Sensor bring-up: PASS - 1 passed, 0 failed, 0 errored, 6 skipped in 0.01 s
+Sensor bring-up: PASS (simulated) - 1 passed, 0 failed, 0 errored, 6 skipped in 0.01 s
 ```
 
 Several specifications in one command write one report each, suffixed `_1`,
@@ -316,9 +316,9 @@ Several specifications in one command write one report each, suffixed `_1`,
 
 ```
 > python -m benchtools run specs/sensor_bringup.yaml specs/dongle_firmware.yaml --bench benches/simulated_bench.yaml --markdown out/multi.md
-Sensor bring-up: PASS - 7 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
+Sensor bring-up: PASS (simulated) - 7 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
   Markdown: out/multi_1.md
-BLE dongle firmware identity: PASS - 3 passed, 0 failed, 0 errored, 0 skipped in 0.00 s
+BLE dongle firmware identity: PASS (simulated) - 3 passed, 0 failed, 0 errored, 0 skipped in 0.00 s
   Markdown: out/multi_2.md
 ```
 
@@ -587,7 +587,7 @@ SAFETY WARNING - Bench self-check
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 DISCONNECT EVERYTHING FROM THE INSTRUMENTS BEFORE RUNNING THIS TEST.
 ...
-Bench self-check: PASS - 5 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
+Bench self-check: PASS (simulated) - 5 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
 ```
 
 `--acknowledge` is an operator's statement that the warning has been acted on.
@@ -748,7 +748,7 @@ prints its port:
 ```
 > python -m benchtools run specs/sensor_bringup.yaml --bench benches/simulated_bench.yaml --event-log out/ev.jsonl --control 0
 control channel on 127.0.0.1:50250
-Sensor bring-up: PASS - 7 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
+Sensor bring-up: PASS (simulated) - 7 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
 ```
 
 The viewer attaches to it (Start / attach, or `view --event-log out/ev.jsonl`)
