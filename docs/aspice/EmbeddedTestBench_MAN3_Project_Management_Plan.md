@@ -37,6 +37,7 @@
 | next | 2026-12-03 | Claude | #423: §10.2 - the release review also reviews each open deviation, and is one of the release records of ETB-SUP8-001 §5.6. |
 | next | 2026-12-04 | Claude | #445: §4.1 - the SUP.9 and SUP.10 target counts from the 2026-12-03 cut-off (#380), not from #375. §7.1 - `v0.04.0000` holds the issues delivered in it, as GitHub milestone 1 now does; the re-audit and M5 follow the release. §7.2 and §8.1 - at least 5 bench days: QS-11 to QS-18 estimated per scenario, 1 day. |
 | next | 2026-12-04 | Claude | #445, review round 1 (PR #448): §8.1 - the bench day for the new scenarios covers QS-12 to QS-18 (300 minutes); QS-11, an inspection, is not bench time. GitHub milestone 1 no longer holds #380, so it matches §7.1: the re-audit follows the release. |
+| next | 2026-12-04 | Claude | #449: §7.1 - `v0.04.0000` also holds #447 and #449, as GitHub milestone 1 does. |
 
 ---
 
@@ -220,7 +221,7 @@ milestone, and the issues it needs are assigned to it.
 
 | Target | Date | Contents | GitHub milestone |
 |---|---|---|---|
-| `v0.04.0000` | 2026-12-08 | Audit findings #362 to #379 closed; #382, #384, #385, #387; the release itself and the first export of the GitHub-only records (#410); the QA non-conformance #419 and its findings #427 to #430; #420, #423, #425, #431, #432, #433; the pre-release audit #444 and its fixes #445 and #446. The re-audit (#380) and M5 follow the release, on its tag (ETB-MAN3-002 §5.3) | 1, "v0.04.0000 — audit findings closed" |
+| `v0.04.0000` | 2026-12-08 | Audit findings #362 to #379 closed; #382, #384, #385, #387; the release itself and the first export of the GitHub-only records (#410); the QA non-conformance #419 and its findings #427 to #430; #420, #423, #425, #431, #432, #433; the pre-release audit #444 and its fixes #445, #446, #447 and #449. The re-audit (#380) and M5 follow the release, on its tag (ETB-MAN3-002 §5.3) | 1, "v0.04.0000 — audit findings closed" |
 | `v0.05.0000` | 2027-01-19 | SYS.4 integration cases and SYS.5 qualification performed on the bench (#421); M6 | 2, "v0.05.0000 — hardware qualification" |
 
 Progress against the schedule is checked at each release review (§10.2). It is

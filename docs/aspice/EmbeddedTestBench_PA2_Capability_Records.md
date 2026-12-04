@@ -36,6 +36,7 @@
 | next | 2026-11-17 | Claude | #362: GP 2.1.4 says the instruments have been available since 2026-10-04 and that the integration cases' bench time is deferred by ETB-DEV-004; §8 lists ETB-DEV-004. The rating is not changed here (#380). |
 | next | 2026-12-02 | Claude | #380: GP 2.1.2 - the schedule of ETB-MAN3-001 §7.1 exists. GP 2.1.3 - human resource is estimated in ETB-MAN3-001 §8.1, with no actuals yet. GP 2.1.5 - the release progress review of `v0.03.0000` was held and recorded in ETB-MAN3-002. Text only: no rating changed; the final ratings follow the re-audit (#380). |
 | next | 2026-12-04 | Claude | #445: §8 - the Deviations row lists ETB-DEV-005 and SWE.5, SWE.6. |
+| next | 2026-12-04 | Claude | #449: §8 - the Deviations row lists ETB-DEV-006 and SUP.9. |
 
 ---
 
@@ -281,7 +282,7 @@ Neither is a documentation exercise. That is the point of rating them P.
 | SUP.1 | Repository Analysis Report | ETB-ANA-001 |
 | GP 2.2.4 | Review and test case templates | ETB-TMPL-001, ETB-TMPL-002 |
 | SUP.1 | Process QA Record | ETB-SUP1-003 |
-| GP 2.1, GP 2.2, SUP.1, SYS.4, SYS.5, SWE.5, SWE.6 | Deviations | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005 |
+| GP 2.1, GP 2.2, SUP.1, SUP.9, SYS.4, SYS.5, SWE.5, SWE.6 | Deviations | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005, ETB-DEV-006 |
 
 ---
 

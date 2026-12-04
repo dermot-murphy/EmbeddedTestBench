@@ -35,6 +35,7 @@
 | next | 2026-11-17 | Claude | #373: §6.7 added: process QA, with criteria PQ1 to PQ8 checked on each merged pull request before each release, and the QA summary per release, recorded in ETB-SUP1-003. §8 - escalation ends at the lead, recorded as ETB-DEV-003. §9 and §3.2 list ETB-SUP1-003 and ETB-DEV-003. Review round 1 (PR #390): §6.7 says who starts the release audit and when. Round 2: who records the audit (the QA reviewer posts, the release session enters, the QA review checks), and PQ9 for it. |
 | next | 2026-12-02 | Claude | #380: §4 - ETB-QA-002's figure is 95.3 % at `v0.03.0000` (ETB-SUP1-003 §4.3), not 94 %. §6.4 and §6.7 - the activities are held at each release review, as ETB-MAN3-001 §10 says, not at each milestone review. §6.6 - ETB-MAN3-002, ETB-SUP1-003 and ETB-SUP8-002 listed as records, ETB-DEV-003 and ETB-DEV-004 as deviations. |
 | next | 2026-12-03 | Claude | #423: §6.4 - the release activities are release records of ETB-SUP8-001 §5.6. §6.5 - the review must be on the pull request, checked through the API before the owner is told the pull request is ready (#419's corrective action). §6.6 - ETB-DEV-005. §6.7 - PQ10, the pull request carries its issue's labels. Review round 1 (PR #424): §6.4 maps the activities to RR1 to RR3, and a hotfix does not make them. §6.5 names how the QA review is told apart: its `commit_id` and its marker. §6.7 - PQ1 to PQ10 throughout; PQ7 checks the `bug` label and the impact analysis; PQ10 checks the same labels as the issue. Round 2: the review listing asks for 100 to a page. |
+| next | 2026-12-04 | Claude | #449: §6.6 - the Deviation row lists ETB-DEV-006. |
 
 ---
 
@@ -238,7 +239,7 @@ the table.
 | Traceability matrix | ETB-RTM-001 | Trace in both directions for each level, and the mechanical check that keeps it current |
 | Plan | ETB-MAN3-001, ETB-MAN5-001, ETB-SUP1-001, ETB-SUP8-001, ETB-SUP9-001, ETB-SUP10-001, ETB-ACQ4-001 | Objectives and strategy of the process; activities, responsibilities, resources and schedule; the records kept and where |
 | Report or record | ETB-ANA-001, ETB-MAN3-002, ETB-PA2-001, ETB-SUP1-002, ETB-SUP1-003, ETB-SUP8-002, ETB-SVD-001 | The baseline or date it describes; each statement with the evidence it rests on |
-| Deviation | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005 | The clause not met, why, the compensating measures, and what would close it |
+| Deviation | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005, ETB-DEV-006 | The clause not met, why, the compensating measures, and what would close it |
 | Standard, guide or template | ETB-STD-001, ETB-STD-002, ETB-STY-001, ETB-TMPL-001, ETB-TMPL-002 | The rules or fields, each with its rationale where it is not obvious |
 
 ### 6.7 Process Quality Assurance
