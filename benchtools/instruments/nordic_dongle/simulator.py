@@ -222,13 +222,18 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
     :param drop_every: Drop outgoing events in cycles of this many, to model a
         USB queue that could not keep up. 0 never drops.
     :param drop_burst: How many events in a row each cycle drops, the last
-        ones of the cycle: a full queue loses lines in runs, not singly. At
-        most *drop_every*.
+        ones of the cycle: a full queue loses lines in runs, not singly.
+        Taken as 1 when below 1 and as *drop_every* when above it.
 
     As the firmware does (``cdc_acm_report_drops``, #396, #429), the lost
     lines are reported in one ``+drop`` once the queue has room again, not one
-    per line: before the next line that is sent, or before the next command
-    reply. Each report counts the lines lost since the previous one.
+    per line, each report counting the lines lost since the previous one. The
+    firmware sends it from its main loop, so it usually, but not always, goes
+    before the next line: a line an event handler queues first goes ahead of
+    it, and the report carries the time of that main-loop pass. The simulator
+    always puts the report first, before the next line sent or the next
+    command's reply, and stamps it with that line's time or the time of the
+    command.
     """
 
     #: What ``ver`` reports, in the same shape the firmware uses.
@@ -348,8 +353,8 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
         return line
 
     def _owed_drop_report(self) -> List[str]:
-        """The ``+drop`` owed since the last report, if any, as the firmware
-        sends it once its queue has room: one line for the whole run."""
+        """The ``+drop`` owed since the last report, if any: one line for the
+        whole run, stamped with the simulator's clock now."""
         if self.dropped == self._drop_reported:
             return []
         report = "+drop t=%d count=%d" % (self.clock_us, self.dropped - self._drop_reported)
@@ -395,8 +400,9 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
             self._profile_received += 1
             line = self._emit(self._advertising_line(sensor, when_us))
             if line is not None:
-                # The queue has room again: the report of the run just lost
-                # goes first, then the line (#396, #429).
+                # The queue has room again: the report of the run just lost,
+                # then the line. The firmware usually sends them in this order,
+                # though an event handler can put a line first (#396, #429).
                 lines.extend(self._owed_drop_report())
                 self._profile_reported += 1
                 lines.append(line)
