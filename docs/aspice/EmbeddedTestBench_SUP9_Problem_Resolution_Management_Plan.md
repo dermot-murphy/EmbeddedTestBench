@@ -35,6 +35,7 @@
 | next | 2026-11-17 | Claude | #403: §9.1 records that the `severity:` labels were applied to the 39 closed `bug` issues, matching the table; it no longer says they were not. |
 | next | 2026-12-03 | Claude | #423: §5.1 - a period with no S1 is recorded in the trend analysis, and the S1 and alert rules are then rated on the rule as defined, on the owner's decision of 2026-12-03 (#380). §6 - the fixing pull request carries the problem's labels. |
 | next | 2026-12-04 | Claude | #427: §9.1 pattern 2 - #384 was raised after the tag, and its cause was load timing in the test, not Windows (PR #409). |
+| next | 2026-12-04 | Claude | #449: §5.2 - the S2 alert not raised for #419, #427 and #432 is accepted by ETB-DEV-006, and recorded in the `v0.04.0000` trend analysis; the rule applies in full from 2026-12-04. |
 
 ---
 
@@ -138,6 +139,10 @@ owner's decision of 2026-12-03, #380).
 | `severity: S1` or `severity: S2` is applied | The issue is pinned, and a comment states the severity and what is affected | The owner, and every session that reads the open issues |
 | A required check fails on `develop` or `main` | GitHub's failed-workflow notification for the run | The owner |
 | A problem is found in a released baseline | The issue names the tag; ETB-SVD-001 lists it as a known problem in the next release | Readers of the release |
+
+The S2 alert was not raised for #419, #427 and #432. Those three misses are
+accepted by ETB-DEV-006 and recorded in the trend analysis of `v0.04.0000`
+(§9.1). The rule applies in full from 2026-12-04 (#446).
 
 ---
 
