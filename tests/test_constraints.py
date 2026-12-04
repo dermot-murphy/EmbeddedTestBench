@@ -77,7 +77,7 @@ def test_each_workflow_leg_has_its_file():
 
 
 #: The Linux legs' files; py3.14.txt is the Windows leg's (#385).
-LINUX_FILES = ("py3.8.txt", "py3.9.txt", "py3.12.txt", "lint.txt")
+LINUX_FILES = tuple(name for name in FILES if name != "py3.14.txt")
 
 
 def test_the_windows_leg_is_resolved_for_windows():

@@ -60,6 +60,7 @@
 | next | 2026-12-03 | Claude | #433: §5.5 - the `Release records` check runs on every pull request into `main`; not yet required. §5.6 - what the check looks for, by heading, and that a release is not merged while it fails. Review round 1 (PR #434): §5.5 - making it required needs a ruleset on `main` alone. §5.6 - a hotfix is not checked for the previous release's RR9 and RR10; the headings are those ETB-MAN3-002 and ETB-SUP8-002 §3.1 define, matched from the start of the title; a malformed release or hotfix branch fails. |
 | next | 2026-12-03 | Claude | #433: §5.5 - `Release records` is a required check on `main`, through the ruleset "Release records on main" (28658633), created on the owner's instruction of 2026-12-03 and read back; probe pull requests #435 and #436, opened after it, showed it failing on a release branch without its records and passing on any other branch. |
 | next | 2026-12-04 | Claude | #427: §3.2 - ETB-SUP9-001 added. §5.5 - `pytest (3.14, Windows)` is required because of four Windows-only problems, not five: #384 came after the tag and its cause was the test's load timing (PR #409); the Windows leg matches the bench PC in OS family and minor version only; the owner's decision of 2026-11-17 is recorded only by #385's closing comment; the ruleset read back on 2026-12-04 (#406 review F1, F3 to F5). |
+| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
 
 ---
 
@@ -257,8 +258,8 @@ the next one through. #384, raised after the v0.03.0000 tag, was first counted
 with them; its cause was load timing in the test, not Windows (PR #409). The
 check was made required on the owner's decision of 2026-11-17. That decision
 is not written on #385 or PR #406; the only record is #385's closing comment,
-which cites it. The ruleset was updated through the API at 11:54Z on 2026-11-18
-and read back, as that comment records.
+which cites it. The ruleset was updated through the API on 2026-11-18 and read
+back, as that comment records; the time, 11:54Z, is the ruleset's `updated_at`.
 Read back again on 2026-12-04 (#427): "Protect main and develop" (24468152),
 last updated 2026-11-18T11:54:26Z, requires `pytest (3.14, Windows)` with the
 six checks listed above, on `main` and `develop`.

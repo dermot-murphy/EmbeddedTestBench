@@ -65,6 +65,7 @@
 | next | 2026-11-17 | Claude | #396: §8.9 rule J1 - `monitor()` flushes GDB's register cache after every command, and `_halted` follows `*running` and `*stopped` records; the two remaining exceptions (`close()`, a caller's `monitor go`) are documented in their methods. §8.10 and §9: the dongle reports dropped lines in `+drop`. |
 | next | 2026-12-02 | Claude | #380: §9 - resource rows for SER-ARC-001, the serial capture instrument: its link, the two threads that read the port and show lines during a capture, its timeouts, and its bounds on lines and memory. §6 - the pipe in PICO-ARC-001's `on\|off` is escaped, so the row no longer splits the table. |
 | next | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
+| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
 
 ---
 
@@ -255,7 +256,7 @@ the row names the alternative the decision rules out, and says so with
 | AD-31 PPK2 driven by this project's code | Depend on `ppk2-api` (IRNAS); drive Nordic's Power Profiler app. | C7, C3, C2 | `ppk2-api` is GPL-2.0 and brings its own threads and buffering in place of the transport and simulator seam. Nordic's app is a desktop program with no remote interface. |
 | AD-32 The S2-LP kit gets firmware of its own | Keep ST's firmware (AD-20); change ST's firmware. | C4, C5, C7 | ST's receive is armed per packet from the host and is deaf for 26-27 ms (#293), against 20 ms between Kepler repeats (#84). ST's source is under SLA0072, which forbids publishing it, and this repository is public. |
 | AD-33 The dongle reports its dropped lines in the stream | The firmware keeps the count in `ver` and `adv stats` only, and the simulator and the notes are changed to match (#396). | C5 | A host that does not ask for the counters loses lines with no sign in the stream, and even one that asks cannot tell where in the stream the loss fell. A timed `+drop` marks it. |
-| AD-34 `monitor()` flushes GDB's register cache after every command | Leave the flush to the caller, and say so in the method's docstring (#396). | C5, C9 | A caller's command that changes the core would leave GDB reading registers from before it, with no sign (#178). The flush costs one MI command per `monitor` command. |
+| AD-34 `monitor()` flushes GDB's register cache after every command | Leave the flush to the caller, and say so in the method's docstring (#396). | C5 | A caller's command that changes the core would leave GDB reading registers from before it, with no sign (#178). The flush costs one MI command per `monitor` command. |
 
 
 ### AD-01 — Implement VXI-11 rather than depend on VISA
@@ -991,7 +992,7 @@ sends, whatever the command, and raises if GDB refuses. Decided in PR #405 for
 
 **Alternatives.** Leave the flush to the caller, and say so in the method's
 docstring. Not taken: a caller's command that changes the core would leave GDB
-reading registers from before it, with no sign (#178) (C5, C9).
+reading registers from before it, with no sign (#178) (C5).
 
 **Consequences.** Every `monitor` command costs one more MI command. The flush
 does not tell GDB the core is running: a caller's own `monitor("go")` still

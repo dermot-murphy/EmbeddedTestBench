@@ -148,6 +148,7 @@
 | next | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, the release records check. Review round 1 (PR #434): the row has the table's four cells, and covers the hotfix rule, exact headings, the previous-release note and malformed branch names. |
 | next | 2026-12-03 | Claude | #430: SWE4-UT-BLEPROTO - a name part holding `=` overwrites no field of `+adv`, `select` or `selected`, a repeated key is listed, trailing spaces and a name of spaces only are kept, and `TestFirmwareFieldOrder` pins where the firmware writes the name. SWE4-UT-BLESESSION - a line repeating a key is reported, and a trailing space reaches the parser. SWE4-UT-BLE - a name with a trailing space, or of spaces only, survives the scan and the selection and is reported. |
 | next | 2026-12-04 | Claude | #427: §4.2 and §4.8 - the Windows leg shares the bench PC's OS family and minor version, not its Windows edition or patch release (#406 review F5). SWE4-UT-CONSTRAINTS checks that `py3.14.txt` is resolved for Windows: it pins `colorama` and no Linux leg's file does (#406 review F2). SWE4-UT-FWUNIT 192 → 195 cases, and traces to BLE-FR-005 (#405 review F2). |
+| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): §4.2 - `setup-python` chooses the patch release; it is not pinned and need not be the newest. |
 
 ---
 
@@ -198,7 +199,7 @@ The unit verification measures are:
 
 | Item | Value |
 |---|---|
-| Language / runtime | CPython 3.8, 3.9 and 3.12 on Linux and 3.14 on Windows Server 2025 (`windows-2025`) in CI (`tests.yml`), each at the newest patch release `setup-python` finds; CPython 3.14.7 on Windows 10 on the bench PC. The Windows leg shares the OS family and the minor version with the bench PC, not the Windows edition or the patch release; minimum supported 3.8 |
+| Language / runtime | CPython 3.8, 3.9 and 3.12 on Linux and 3.14 on Windows Server 2025 (`windows-2025`) in CI (`tests.yml`), each at a patch release `setup-python` chooses, not pinned; CPython 3.14.7 on Windows 10 on the bench PC. The Windows leg shares the OS family and the minor version with the bench PC, not the Windows edition or the patch release; minimum supported 3.8 |
 | Framework | `pytest` with `pytest-cov` |
 | Instrument substitute | `benchtools.core.simulator.SimulatedInstrument` and its subclasses, behind `MockTransport` |
 | VXI-11 substitute | `tests/core/transport/vxi11_server.py` — an ONC-RPC server on a loopback socket |
