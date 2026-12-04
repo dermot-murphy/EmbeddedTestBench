@@ -302,6 +302,19 @@ class GdbMiSession:  # pylint: disable=too-many-instance-attributes  # the run s
         state, self._exec_state = self._exec_state, None
         return state
 
+    def take_buffered_stop(self) -> Optional[Dict[str, Any]]:
+        """Return the latest ``*stopped`` results already received, or ``None``.
+
+        Does not wait. Every buffered ``*stopped`` record is discarded, so a
+        stop is reported once (#428). Records already received are read first.
+        """
+        if self._transport.is_open:
+            self._drain()
+        stops = [record for record in self._async if record.message == "stopped"]
+        for record in stops:
+            self._async.remove(record)
+        return dict(stops[-1].results) if stops else None
+
     def clear_async(self) -> None:
         """Discard buffered asynchronous records.
 
