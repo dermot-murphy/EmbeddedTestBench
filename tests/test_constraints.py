@@ -74,3 +74,20 @@ def test_each_workflow_leg_has_its_file():
     assert "constraints/py${{ matrix.python-version }}.txt" in workflow
     lint = (ROOT / ".github" / "workflows" / "lint.yml").read_text(encoding="utf-8")
     assert "constraints/lint.txt" in lint
+
+
+#: The Linux legs' files; py3.14.txt is the Windows leg's (#385).
+LINUX_FILES = tuple(name for name in FILES if name != "py3.14.txt")
+
+
+def test_the_windows_leg_is_resolved_for_windows():
+    # pytest needs colorama on Windows only (sys_platform == "win32"). Without
+    # its pin, a lock that lost --python-platform would leave the Windows leg
+    # installing colorama unpinned, and every other test here would pass (#427).
+    assert "colorama" in _pins("py3.14.txt"), "py3.14.txt is not resolved for Windows"
+
+
+@pytest.mark.parametrize("name", LINUX_FILES)
+def test_a_linux_leg_is_not_resolved_for_windows(name):
+    """A Linux leg's file pins nothing that only Windows needs."""
+    assert "colorama" not in _pins(name), "%s is resolved for Windows" % name

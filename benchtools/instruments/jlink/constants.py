@@ -118,8 +118,12 @@ class TimingMethod(ScpiEnum):
         stop-start timing. Needs the SWO pin wired and the firmware
         instrumented.
     :cvar TARGET_TIMER: The target samples its own timer into a variable at each
-        point and the driver reads the variable. Needs firmware cooperation, and
-        is the most faithful to real execution.
+        point and the driver reads the variable. Needs firmware cooperation. It
+        halts the core at the end breakpoint to read the variables. When the
+        firmware fills in both itself, the interval between them ran freely and
+        only the read is a halt; read at both breakpoints, it is stop-to-stop
+        like :attr:`CYCLE_COUNTER` and :attr:`HOST_CLOCK`. Only :attr:`SWO_ITM`
+        never stops the core (#396, #427).
     """
 
     CYCLE_COUNTER = "CYCLE_COUNTER"

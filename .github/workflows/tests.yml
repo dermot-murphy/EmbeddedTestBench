@@ -56,9 +56,11 @@ jobs:
           - python-version: '3.12'
             runs-on: ubuntu-24.04
           # The bench PC, where every hardware run is made, runs Windows at
-          # Python 3.14. Five problems up to v0.03.0000 appeared only on Windows
-          # (#79, #81, #214, #305, #384; ETB-SUP9-001 9.1), so this leg runs the
-          # suite there (#385). The runner is pinned by name like the others.
+          # Python 3.14. Four problems up to v0.03.0000 appeared only on Windows
+          # (#79, #81, #214, #305; ETB-SUP9-001 9.1), so this leg runs the suite
+          # there (#385). It shares the OS family and the minor version with the
+          # bench PC, not the Windows edition or the patch release. The runner is
+          # pinned by name like the others.
           # Its constraints are resolved for Windows: see etb-ci lock.
           - python-version: '3.14'
             runs-on: windows-2025

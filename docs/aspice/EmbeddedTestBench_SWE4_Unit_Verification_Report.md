@@ -134,6 +134,7 @@
 | next | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, 33 tests, added after the release; the table's total is 4 620. Review round 1 (PR #434): SWE4-UT-RELREC 33 → 49, the total 4 636; the intro says four rows changed after the release. |
 | next | 2026-12-03 | Claude | #430, review round 1 (PR #438): §5 - SWE4-UT-BLE, -BLEPROTO and -BLESESSION gained tests after the release (#430); their rows keep the release run's counts. |
 | next | 2026-12-03 | Claude | #431: §5 - SWE4-UT-INTEGRATION 9 → 25, from a run on its branch on 2026-12-03, and the table's sum 4 636 → 4 652. SWE4-UT-RUNCLI, -REPORT and -SCOPE gained tests (#431); their rows keep the release run's counts. |
+| next | 2026-12-04 | Claude | #427: §5 - SWE4-UT-CONSTRAINTS gained tests after the release (#385, #427); its row keeps the release run's count. |
 
 ---
 
@@ -477,7 +478,8 @@ SWE4-UT-INTEGRATION and 49 for SWE4-UT-RELREC), so the rows now sum to 4 652. Th
 release run with later branch runs and is not the result of any one run. Other
 groups gained tests after the release whose rows were not updated, for example
 SWE4-UT-BLE, SWE4-UT-BLEPROTO and SWE4-UT-BLESESSION (#396, #415, #430),
-SWE4-UT-RUNCLI, SWE4-UT-REPORT and SWE4-UT-SCOPE (#431) and SWE4-UT-JLINK, which gained
+SWE4-UT-RUNCLI, SWE4-UT-REPORT and SWE4-UT-SCOPE (#431), SWE4-UT-CONSTRAINTS
+(#385, #427) and SWE4-UT-JLINK, which gained
 `test_gdb_view.py` (#396); their rows still give the release run's counts. The
 next release run regenerates the whole table from one run. `SWE4-UT-DMMBENCH` needs the real meter and is not part of the
 default run.

@@ -2,7 +2,7 @@
  * @file cdc_acm.c
  * @brief USB CDC ACM line transport.
  *
- * Traces to: BLE-FR-003, BLE-FR-004, BLE-DD-CDC.
+ * Traces to: BLE-FR-003, BLE-FR-004, BLE-FR-005, BLE-DD-CDC.
  */
 
 #include "cdc_acm.h"

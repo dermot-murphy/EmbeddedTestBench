@@ -175,10 +175,11 @@ and [J-Link Integration Notes](jlink/JLink_Integration_Notes.md).
 ### 2.6 Running CI's Python legs before pushing
 
 CI runs the suite on Python 3.8, 3.9 and 3.12 on Linux and 3.14 on Windows
-(`tests.yml`, #385), and pylint on 3.12 (`lint.yml`). A change that passes on your Python can still fail on one of
-those: #281 passed on 3.14 and failed collection on 3.8 and 3.9. The CI image,
-`docker/ci/Dockerfile`, holds all four legs, each with the library versions
-CI installs, so you can run them first. It needs Docker (Docker Desktop on
+(`tests.yml`, #385), and pylint on 3.12 (`lint.yml`). A change that passes on
+your Python can still fail on one of those: #281 passed on 3.14 and failed
+collection on 3.8 and 3.9. The CI image, `docker/ci/Dockerfile`, holds the
+four Linux legs, each with the library versions CI installs, so you can run
+them first. It needs Docker (Docker Desktop on
 Windows). The Windows leg is not in the image; the bench PC runs it natively.
 
 Build it once, and again when `constraints/` or `docker/ci/` changes. It takes
@@ -341,7 +342,7 @@ BLE dongle firmware identity: PASS (simulated) - 3 passed, 0 failed, 0 errored, 
 
 | Alias | Event | Driver | Model | Firmware | Resource |
 |---|---|---|---|---|---|
-| dongle | BLE | NordicDongle | PCA10059 | 1.8.0 (built 2026-10-28T12:00:00Z) | sim:// |
+| dongle | BLE | NordicDongle | PCA10059 | 1.9.0 (built 2026-11-18T12:00:00Z) | sim:// |
 | probe | JLINK | JLinkProbe | J-Link V11 | V7.94e | sim:// |
 | psu | PSU | Gpd3303D | GPD-3303D | V1.09 | sim:// |
 ...

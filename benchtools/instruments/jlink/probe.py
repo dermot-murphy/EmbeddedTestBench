@@ -1117,10 +1117,12 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
     def _sync_run_state(self) -> None:
         """Take the run state from the ``*running`` and ``*stopped`` records.
 
-        GDB reports every change it makes or sees, including a resume the
-        driver did not ask for, so :attr:`is_halted` follows those records
-        rather than only the driver's own calls (#396). A probe with no GDB
-        session (the SEGGER library driver) has no records to follow.
+        GDB sends a record for each run-state change it makes or sees, so
+        :attr:`is_halted` follows those records rather than only the driver's
+        own calls (#396). That was checked against the simulated GDB only, not
+        on hardware (#427). GDB does not see ``monitor go``, so no record
+        follows it. A probe with no GDB session (the SEGGER library driver) has
+        no records to follow.
         """
         session = getattr(self, "_session", None)
         state = session.take_exec_state() if session is not None else None

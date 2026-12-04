@@ -59,6 +59,8 @@
 | next | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
 | next | 2026-12-03 | Claude | #433: §5.5 - the `Release records` check runs on every pull request into `main`; not yet required. §5.6 - what the check looks for, by heading, and that a release is not merged while it fails. Review round 1 (PR #434): §5.5 - making it required needs a ruleset on `main` alone. §5.6 - a hotfix is not checked for the previous release's RR9 and RR10; the headings are those ETB-MAN3-002 and ETB-SUP8-002 §3.1 define, matched from the start of the title; a malformed release or hotfix branch fails. |
 | next | 2026-12-03 | Claude | #433: §5.5 - `Release records` is a required check on `main`, through the ruleset "Release records on main" (28658633), created on the owner's instruction of 2026-12-03 and read back; probe pull requests #435 and #436, opened after it, showed it failing on a release branch without its records and passing on any other branch. |
+| next | 2026-12-04 | Claude | #427: §3.2 - ETB-SUP9-001 added. §5.5 - `pytest (3.14, Windows)` is required because of four Windows-only problems, not five: #384 came after the tag and its cause was the test's load timing (PR #409); the Windows leg matches the bench PC in OS family and minor version only; the owner's decision of 2026-11-17 is recorded only by #385's closing comment; the ruleset read back on 2026-12-04 (#406 review F1, F3 to F5). |
+| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
 
 ---
 
@@ -81,6 +83,7 @@ input to the run is an identified configuration item.
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.5 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
 | ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.10 |
 
@@ -247,11 +250,19 @@ created, throwaway pull requests into `main` showed the workflow failing on
 `release/v9.99.9999`, which had none of its records (#435), and passing with
 nothing to check on another branch (#436); both were closed unmerged.
 
-`pytest (3.14, Windows)` runs the suite on Windows at the bench PC's Python
-(#385). It is required because five problems up to v0.03.0000 appeared only on
-Windows (ETB-SUP9-001 §9.1), and a check that may fail without blocking the
-merge would let the next one through. The owner decided it is required
-(2026-11-17); the ruleset was updated through the API and read back with it.
+`pytest (3.14, Windows)` runs the suite on Windows at Python 3.14, the bench
+PC's OS family and minor version (#385). It is required because four problems up
+to v0.03.0000 appeared only on Windows: #79, #81, #214 and #305
+(ETB-SUP9-001 §9.1). A check that may fail without blocking the merge would let
+the next one through. #384, raised after the v0.03.0000 tag, was first counted
+with them; its cause was load timing in the test, not Windows (PR #409). The
+check was made required on the owner's decision of 2026-11-17. That decision
+is not written on #385 or PR #406; the only record is #385's closing comment,
+which cites it. The ruleset was updated through the API on 2026-11-18 and read
+back, as that comment records; the time, 11:54Z, is the ruleset's `updated_at`.
+Read back again on 2026-12-04 (#427): "Protect main and develop" (24468152),
+last updated 2026-11-18T11:54:26Z, requires `pytest (3.14, Windows)` with the
+six checks listed above, on `main` and `develop`.
 
 **Enforcement observed, 2026-10-05.** With the ruleset temporarily extended to
 a probe branch, a direct push, a force push and a deletion were each rejected

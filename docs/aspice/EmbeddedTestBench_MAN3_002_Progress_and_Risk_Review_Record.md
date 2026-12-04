@@ -28,6 +28,7 @@
 | next | 2026-11-17 | Claude | #372, review round 1 (PR #391): §4.3 counts up to the tag, with the queries; §4.7 - ETB-RISK-001 and -004 answered against their triggers as written, the evidence kept as notes. |
 | next | 2026-12-02 | Claude | #380: §3.1 - the record also holds the schedule checks made between releases. §5 - the schedule check of 2026-12-02: milestone 1, the dry-run re-audit of `develop`, the due date of 2026-12-08 at risk, and milestone 2. Review & Approval is now §6. |
 | next | 2026-12-03 | Claude | #433, review round 1 (PR #434): §3.1 - the headings of a release entry, which `scripts/release_records.py` looks for (ETB-SUP8-001 §5.6): ``Review: `v<version>` ``, holding `Risk Review` and, from `v0.04.0000`, `Deviation Review`. |
+| next | 2026-12-04 | Claude | #427: §4.7 - ETB-RISK-017 fired on four Windows-only problems (#79, #81, #214, #305), not five, as ETB-SUP9-001 §9.1 lists (#406 review F1). |
 
 ---
 
@@ -149,7 +150,7 @@ review.
 | ETB-RISK-014 | New: identified at this review | P2 | I2 | 4 | Raised | — | Revisit when #240 resumes |
 | ETB-RISK-015 | New: identified at this review | P2 | I2 | 4 | Raised | — | None |
 | ETB-RISK-016 | New: identified by the recovery check (ETB-SUP8-002) | P1 | I3 | 3 | Raised | — | Export the GitHub records (#387) |
-| ETB-RISK-017 | New, and already fired: five Windows-only problems | P3 | I2 | 6 | Raised | — | Windows leg in CI (#385) |
+| ETB-RISK-017 | New, and already fired: four Windows-only problems (#79, #81, #214, #305; ETB-SUP9-001 §9.1) | P3 | I2 | 6 | Raised | — | Windows leg in CI (#385) |
 
 New risks were looked for in the release's changes: three new instruments, the
 plugin interface, the AI supplier as a listed supplier, and the GitHub records.
