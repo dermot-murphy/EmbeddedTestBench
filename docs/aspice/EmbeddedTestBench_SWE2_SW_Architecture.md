@@ -66,6 +66,7 @@
 | next | 2026-12-02 | Claude | #380: §9 - resource rows for SER-ARC-001, the serial capture instrument: its link, the two threads that read the port and show lines during a capture, its timeouts, and its bounds on lines and memory. §6 - the pipe in PICO-ARC-001's `on\|off` is escaped, so the row no longer splits the table. |
 | next | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
 | next | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
+| next | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
 
 ---
 
@@ -995,8 +996,8 @@ docstring. Not taken: a caller's command that changes the core would leave GDB
 reading registers from before it, with no sign (#178) (C5).
 
 **Consequences.** Every `monitor` command costs one more MI command. The flush
-does not tell GDB the core is running: a caller's own `monitor("go")` still
-leaves `is_halted` True, as rule J1 records.
+does not tell GDB the core is running, so `monitor()` refuses `go` and `g`
+(#428), as rule J1 records.
 
 AD-34 → `SWE4-UT-JLINK`, notably `test_every_monitor_command_flushes_gdb_s_register_cache`.
 
@@ -1335,8 +1336,9 @@ core:
 Two exceptions remain, each documented in the method it affects (#396).
 `close()` resumes with `monitor go` and detaches straight after, so GDB is
 never asked about that core again; rule 4 covers it at the next attach. A
-caller's own `monitor("go")` leaves GDB, and `is_halted`, taking the core for
-stopped; `monitor()` says to resume with `run()` instead.
+caller's own `monitor("go")` would leave GDB, and `is_halted`, taking the core
+for stopped, so `monitor()` refuses it and says to resume with `run()` instead
+(#428).
 
 ### 8.10 BLE-ARC-001, BLE dongle (host and firmware)
 

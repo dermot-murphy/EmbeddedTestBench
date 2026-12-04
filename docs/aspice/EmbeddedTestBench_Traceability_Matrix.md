@@ -136,6 +136,7 @@
 | next | 2026-12-04 | Claude | #427: BLE-NFR-006 - `SWE4-UT-FWUNIT` 192 → 195 cases (#405 review F2). BLE-FR-005, the `+drop` clause moved out of BLE-FR-003, in §9, §24 and §25. §18 - AD-33 and AD-34 traced to their tests. |
 | next | 2026-12-04 | Claude | #427, review round 1 (PR #440): BLE-FR-005 cites only tests in groups that trace it; `test_a_dropping_dongle_says_so` and `test_drop_notices_are_counted` removed from it. |
 | next | 2026-12-04 | Claude | #429: BLE-FR-003 and BLE-FR-005 gain the firmware send-fail tests (a refused write, a report that loses its slot) and the host test of a `+drop` counting a run (#405 review F5, F7). BLE-FR-080 - `SWE4-UT-BLESIM` 27 → 37 cases, the number collected. BLE-NFR-006 - `SWE4-UT-FWUNIT` 195 → 197 cases. |
+| next | 2026-12-04 | Claude | #428: JLINK-FR-031 gains `test_monitor_go_is_refused`; JLINK-FR-032 gains the buffered-stop tests of `halt()` (#405 review F3, F4). |
 
 ---
 
@@ -331,8 +332,8 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 | JLINK-FR-024 | JLINK-ARC-001 | JLINK-DD-PROBE | `JLinkProbe.image_build`, over CORE-DD-FIRMWARE | `TestWhatWasFlashed` (5), `test_the_reported_version_is_recorded_as_text` |
 | JLINK-FR-025 | JLINK-ARC-001 | JLINK-DD-PROBE | `JLinkProbe.restore`, `RestoreResult`, `NRF52_UICR`, `resolve_arguments` (lists) | `TestRestore` (7), `test_a_list_of_images_beside_the_specification_is_found`, `test_a_list_of_files_is_resolved_item_by_item` |
 | JLINK-FR-030 | JLINK-ARC-001 | JLINK-DD-PROBE | `reset`, `run`, `halt`, `step` | `test_reset_halts_by_default`, `test_reset_can_leave_it_running`, `test_a_reset_without_halting_resumes_the_core`, `test_every_reset_type_leaves_the_core_halted` (2), `test_step`, `test_run_to_a_location` |
-| JLINK-FR-031 | JLINK-ARC-001 | JLINK-DD-PROBE | `is_halted`, `program_counter`, `registers` | `test_program_counter_and_registers`, `test_registers_read_after_a_reset_are_the_reset_s`, `test_a_reset_flushes_gdb_s_register_cache`, `test_gdb_s_registers_are_stale_after_a_monitor_reset`, `test_halt_reports_where` |
-| JLINK-FR-032 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-CONST | `wait_for_halt`, `HaltReason` | `test_never_reaching_a_breakpoint_times_out`, `test_unknown_halt_reason_does_not_break_the_driver` |
+| JLINK-FR-031 | JLINK-ARC-001 | JLINK-DD-PROBE | `is_halted`, `program_counter`, `registers` | `test_program_counter_and_registers`, `test_registers_read_after_a_reset_are_the_reset_s`, `test_a_reset_flushes_gdb_s_register_cache`, `test_gdb_s_registers_are_stale_after_a_monitor_reset`, `test_halt_reports_where`, `test_monitor_go_is_refused` |
+| JLINK-FR-032 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-CONST | `wait_for_halt`, `HaltReason` | `test_never_reaching_a_breakpoint_times_out`, `test_unknown_halt_reason_does_not_break_the_driver`, `test_a_halt_after_a_buffered_breakpoint_stop_reports_the_breakpoint`, `test_a_buffered_stop_is_reported_once`, `test_a_monitor_command_discards_a_buffered_stop` |
 | JLINK-FR-033 | JLINK-ARC-001 | JLINK-DD-PROBE | `set_breakpoint`, `list_breakpoints`, `delete_breakpoint`, `clear_breakpoints` | `TestBreakpoints` (8), notably `test_conditional_breakpoint`, `test_temporary_breakpoint_is_marked` |
 | JLINK-FR-034 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-CONST | `set_breakpoint(hardware=True)` | `test_hardware_breakpoint_limit_is_enforced` |
 | JLINK-FR-035 | JLINK-ARC-001 | JLINK-DD-PROBE | `set_watchpoint` | `test_watchpoints` |

@@ -809,12 +809,22 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
         otherwise return what the core held before. ``monitor halt`` also
         marks the core halted.
 
-        ``monitor go`` is the one command GDB cannot be brought back in step
-        with: the core runs, but GDB still takes it for stopped and
-        :attr:`is_halted` stays ``True``. Use :meth:`run` to resume a core
-        that will be used again.
+        A ``*stopped`` record still buffered describes the core before the
+        command, so it is discarded and :meth:`halt` does not report it (#428).
+
+        ``monitor go`` (or ``g``) is refused (#428): the core would run while
+        GDB still takes it for stopped, so :attr:`is_halted` would stay
+        ``True``. Use :meth:`run` to resume the core.
+
+        :raises ConfigurationError: for ``go`` or ``g``.
         """
+        if command.strip().lower() in ("go", "g"):
+            raise ConfigurationError(
+                "monitor %r is refused: GDB does not see it, so the driver would "
+                "still take the core for halted. Use run() to resume it." % command.strip()
+            )
         text = self._session.execute_console("monitor %s" % command, timeout=timeout).text
+        self._session.take_buffered_stop()
         self._flush_register_cache(timeout=timeout)
         if command.strip().lower() == "halt":
             self._halted = True
@@ -1156,9 +1166,17 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
 
         A core already halted - as every attach leaves it (#349) - is reported
         where it is, from its innermost frame, rather than at address 0.
+
+        A core that stopped by itself since :meth:`run`, at a breakpoint for
+        example, is reported with that stop's own reason and breakpoint number,
+        taken from GDB's buffered ``*stopped`` record (#428). Each such stop is
+        reported once.
         """
         self._sync_run_state()
         if self._halted:
+            stop = self._session.take_buffered_stop()
+            if stop is not None:
+                return self._halt_info(stop)
             return self._halt_info({"reason": "signal-received", "frame": self._innermost_frame()})
         self._session.execute("-exec-interrupt", timeout=timeout, allow_error=True)
         info = self.wait_for_halt(timeout=timeout)
