@@ -219,8 +219,21 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
     :meth:`poll`.
 
     :param sensors: The population it can hear.
-    :param drop_every: Drop one outgoing event in this many, to model a USB
-        queue that could not keep up. 0 never drops.
+    :param drop_every: Drop outgoing events in cycles of this many, to model a
+        USB queue that could not keep up. 0 never drops.
+    :param drop_burst: How many events in a row each cycle drops, the last
+        ones of the cycle: a full queue loses lines in runs, not singly.
+        Taken as 1 when below 1 and as *drop_every* when above it.
+
+    As the firmware does (``cdc_acm_report_drops``, #396, #429), the lost
+    lines are reported in one ``+drop`` once the queue has room again, not one
+    per line, each report counting the lines lost since the previous one. The
+    firmware sends it from its main loop, so it usually, but not always, goes
+    before the next line: a line an event handler queues first goes ahead of
+    it, and the report carries the time of that main-loop pass. The simulator
+    always puts the report first, before the next line sent or the next
+    command's reply, and stamps it with that line's time or the time of the
+    command.
     """
 
     #: What ``ver`` reports, in the same shape the firmware uses.
@@ -236,6 +249,7 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
         self,
         sensors: Optional[Tuple[SimulatedSensor, ...]] = None,
         drop_every: int = 0,
+        drop_burst: int = 1,
     ) -> None:
         # Copied, not shared. DEFAULT_SENSORS is a module-level tuple of
         # dataclasses holding mutable dicts: a test that changed one sensor's
@@ -246,6 +260,7 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
             for sensor in (sensors if sensors is not None else DEFAULT_SENSORS)
         ]
         self.drop_every = int(drop_every)
+        self.drop_burst = int(drop_burst)
 
         self.clock_us = 1_000_000              # a dongle that has been up a second
         self.command_log: List[str] = []
@@ -300,6 +315,8 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
             return None
 
         lines = self._flush_queue()
+        # The firmware's main loop reports drops before it reads a command.
+        lines.extend(self._owed_drop_report())
         lines.extend(self._dispatch(line))
         return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -327,10 +344,22 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
     def _emit(self, line: str) -> Optional[str]:
         """Apply the drop model to one outgoing event line."""
         self._emitted += 1
-        if self.drop_every and (self._emitted % self.drop_every == 0):
-            self.dropped += 1
-            return None
+        if self.drop_every:
+            burst = max(1, min(self.drop_burst, self.drop_every))
+            position = (self._emitted - 1) % self.drop_every
+            if position >= self.drop_every - burst:
+                self.dropped += 1
+                return None
         return line
+
+    def _owed_drop_report(self) -> List[str]:
+        """The ``+drop`` owed since the last report, if any: one line for the
+        whole run, stamped with the simulator's clock now."""
+        if self.dropped == self._drop_reported:
+            return []
+        report = "+drop t=%d count=%d" % (self.clock_us, self.dropped - self._drop_reported)
+        self._drop_reported = self.dropped
+        return [report]
 
     def _advance(self) -> List[str]:
         """Advance to the next advertising event and report it."""
@@ -370,14 +399,11 @@ class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirror
         if self._profiling and self._wants(sensor):
             self._profile_received += 1
             line = self._emit(self._advertising_line(sensor, when_us))
-            if line is None:
-                # As the firmware does (#396): the lines lost since the last
-                # report, so the counts sum to the total in ver and adv stats.
-                lines.append(
-                    "+drop t=%d count=%d" % (when_us, self.dropped - self._drop_reported)
-                )
-                self._drop_reported = self.dropped
-            else:
+            if line is not None:
+                # The queue has room again: the report of the run just lost,
+                # then the line. The firmware usually sends them in this order,
+                # though an event handler can put a line first (#396, #429).
+                lines.extend(self._owed_drop_report())
                 self._profile_reported += 1
                 lines.append(line)
         return lines

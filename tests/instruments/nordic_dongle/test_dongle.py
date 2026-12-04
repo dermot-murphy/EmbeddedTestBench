@@ -727,6 +727,20 @@ class TestAdvertisingProfile:
         assert dongle.session.dropped_notices == responder.dropped
         assert profile.dongle_dropped == responder.dropped
 
+    def test_drop_notices_of_whole_runs_add_up_too(self, dongle):
+        """A notice counting a run of lost lines, as the firmware sends after a
+        burst, is added in full, not taken as one line (#429)."""
+        responder = dongle.session.transport.responder
+        responder.drop_every = 5
+        responder.drop_burst = 3
+        dongle.scan(1.0)
+        dongle.select(SENSOR_NAME)
+        profile = dongle.measure_advertising_profile(2.0, expected_interval=0.1)
+        assert responder.dropped >= 6                 # two runs at least
+        assert dongle.session.dropped_notices == responder.dropped
+        assert profile.dongle_dropped == responder.dropped
+        assert profile.is_complete is False
+
     def test_duration_must_be_positive(self, scanned):
         with pytest.raises(ConfigurationError, match="must be positive"):
             scanned.measure_advertising_profile(0.0)

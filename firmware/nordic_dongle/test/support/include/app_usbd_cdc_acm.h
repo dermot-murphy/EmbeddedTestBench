@@ -62,7 +62,7 @@ const char * fake_cdc_written(void);
 /** Bytes written, and writes issued. */
 uint32_t     fake_cdc_written_length(void);
 uint32_t     fake_cdc_write_count(void);
-/** Make the next write fail with this code (0 restores success). */
+/** Make every write fail with this code until it is set back to 0. */
 void         fake_cdc_set_write_result(uint32_t result);
 /** Feed one byte to the firmware's receive path, as the driver would. */
 void         fake_cdc_receive_byte(char byte);

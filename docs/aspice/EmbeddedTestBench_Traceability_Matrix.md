@@ -135,6 +135,7 @@
 | next | 2026-12-03 | Claude | #430: BLE-FR-001 row gains BLE-DD-SESSION, `session.py` and `SWE4-UT-BLESESSION` (2); `SWE4-UT-BLEPROTO` counts 67, not 52; `SWE4-UT-BLE` counts 5, not 3. |
 | next | 2026-12-04 | Claude | #427: BLE-NFR-006 - `SWE4-UT-FWUNIT` 192 → 195 cases (#405 review F2). BLE-FR-005, the `+drop` clause moved out of BLE-FR-003, in §9, §24 and §25. §18 - AD-33 and AD-34 traced to their tests. |
 | next | 2026-12-04 | Claude | #427, review round 1 (PR #440): BLE-FR-005 cites only tests in groups that trace it; `test_a_dropping_dongle_says_so` and `test_drop_notices_are_counted` removed from it. |
+| next | 2026-12-04 | Claude | #429: BLE-FR-003 and BLE-FR-005 gain the firmware send-fail tests (a refused write, a report that loses its slot) and the host test of a `+drop` counting a run (#405 review F5, F7). BLE-FR-080 - `SWE4-UT-BLESIM` 27 → 37 cases, the number collected. BLE-NFR-006 - `SWE4-UT-FWUNIT` 195 → 197 cases. |
 
 ---
 
@@ -381,9 +382,9 @@ where the firmware implements the requirement.
 |---|---|---|---|---|
 | BLE-FR-001 | BLE-ARC-001 | BLE-DD-PROTOCOL, BLE-DD-SESSION, BLE-DD-DONGLE | `firmware/include/protocol.h`, `protocol.py`, `session.py`, `dongle.py` | `SWE4-UT-BLEPROTO` (67), `SWE4-UT-BLEFW` (17), `SWE4-UT-BLESESSION` (2: the repeated key and the trailing space), `SWE4-UT-BLE` (5: the spaced-name cases of `TestNameAndManufacturer`) |
 | BLE-FR-002 | BLE-ARC-001 | BLE-DD-CMD, BLE-DD-SESSION, BLE-DD-TEST | `firmware/src/cmd_parser.c`, `session.py` | `TestCommands` (6), `test_every_command_has_a_handler_in_the_firmware`; firmware side: `SWE4-UT-FWUNIT` `test_cmd_parser` (47) |
-| BLE-FR-003 | BLE-ARC-001 | BLE-DD-CDC, BLE-DD-TEST | `firmware/src/cdc_acm.c` | firmware side: `test_a_full_queue_drops_whole_lines_and_counts_them`, `test_writes_are_serialised_one_at_a_time`, `test_the_tail_of_an_over_long_command_is_not_a_command` |
+| BLE-FR-003 | BLE-ARC-001 | BLE-DD-CDC, BLE-DD-TEST | `firmware/src/cdc_acm.c` | firmware side: `test_a_full_queue_drops_whole_lines_and_counts_them`, `test_writes_are_serialised_one_at_a_time`, `test_the_tail_of_an_over_long_command_is_not_a_command`, `test_a_refused_write_is_counted_and_reported_as_a_drop` |
 | BLE-FR-004 | BLE-ARC-001 | BLE-DD-PROFILE, BLE-DD-SCANNER | `AdvertisingProfile.is_complete`, `ble_scanner_report_advertising` | `test_a_lossy_capture_is_declared`, `test_a_lossy_link_is_declared_rather_than_averaged`; firmware side: `test_a_dropped_line_is_counted_as_not_reported`, `test_the_counters_reconcile_what_was_seen_and_sent` |
-| BLE-FR-005 | BLE-ARC-001, AD-33 | BLE-DD-CDC, BLE-DD-TEST | `firmware/src/cdc_acm.c` | `test_drop_notices_add_up_to_the_dongle_s_own_count`; firmware side: `test_dropped_lines_are_reported_once_the_queue_has_room`, `test_each_report_counts_only_the_lines_since_the_last` |
+| BLE-FR-005 | BLE-ARC-001, AD-33 | BLE-DD-CDC, BLE-DD-TEST | `firmware/src/cdc_acm.c` | `test_drop_notices_add_up_to_the_dongle_s_own_count`, `test_drop_notices_of_whole_runs_add_up_too`; firmware side: `test_dropped_lines_are_reported_once_the_queue_has_room`, `test_each_report_counts_only_the_lines_since_the_last`, `test_a_refused_write_is_counted_and_reported_as_a_drop`, `test_a_report_losing_its_slot_is_counted_and_reported_next` |
 | BLE-FR-010 | BLE-ARC-001 | BLE-DD-TIMESTAMP, BLE-DD-TEST | `firmware/src/timestamp.c` | `test_events_arrive_on_the_nominal_interval`, `test_the_clock_advances_monotonically`; firmware side: `test_timestamp` (11), notably `test_the_counter_is_extended_past_thirty_two_bits` |
 | BLE-FR-011 | BLE-ARC-001 | BLE-DD-SESSION, BLE-DD-LATENCY | `Event.host_time`, `LatencySource` | `test_host_time_is_recorded_on_every_event`, `test_both_clocks_are_recorded` |
 | BLE-FR-012 | BLE-ARC-001 | BLE-DD-VERSION, BLE-DD-CMD, BLE-DD-FIRMWARE | `firmware_version.h`, `Makefile` (`manifest`), `cmd_parser_command_ver` | `TestTheDongleReportsItsBuild` (3); `firmware_version.c`'s local fallback: `test_firmware_version` (3); firmware side: `test_ver_reports_which_build_is_on_the_dongle`, `test_the_build_date_carries_no_spaces` |
@@ -423,7 +424,7 @@ where the firmware implements the requirement.
 | BLE-FR-062 | BLE-ARC-001 | BLE-DD-SESSION | `note`, `log_note` | `test_a_note_can_be_written`, `test_a_note_lands_in_the_log` |
 | BLE-FR-070 | BLE-ARC-001 | BLE-DD-CLI | `nordic_dongle/cli.py` | `SWE4-UT-BLECLI` (18) |
 | BLE-FR-071 | BLE-ARC-001 | BLE-DD-CLI | `_choose`, `_select`, `_cmd_cmd`, the `--addr`/`--select` exclusive groups in `nordic_dongle/cli.py` | `TestChoosingASensor` (16) |
-| BLE-FR-080 | BLE-ARC-001, RUN-ARC-001 | BLE-DD-SIM, RUN-DD-BENCH | `simulator.py`, `register_driver("ble-dongle", …)` | `SWE4-UT-BLESIM` (27), `test_the_top_level_command_dispatches` |
+| BLE-FR-080 | BLE-ARC-001, RUN-ARC-001 | BLE-DD-SIM, RUN-DD-BENCH | `simulator.py`, `register_driver("ble-dongle", …)` | `SWE4-UT-BLESIM` (37), `test_the_top_level_command_dispatches` |
 | BLE-FR-100 | BLE-ARC-001, AD-23 | BLE-DD-SCRIPT | `parse_script`, `load_script`, `CommandScript` | `TestReadingTheDocument` (11), `TestTheShippedDocument` (2) |
 | BLE-FR-101 | BLE-ARC-001, AD-23 | BLE-DD-SCRIPT | `ScriptStep.matches`, `ScriptStep.pattern` | `TestMatching` (6), `test_a_matching_reply_passes`, `test_a_reply_that_does_not_match_fails_and_shows_both` |
 | BLE-FR-102 | BLE-ARC-001, AD-23 | BLE-DD-SCRIPTRUN | `_run_step`, `_is_no_reply` | `test_a_step_that_expected_a_reply_is_an_error`, `test_a_step_that_expected_none_is_still_only_skipped`, `test_nothing_is_recorded_as_a_response` |
@@ -455,7 +456,7 @@ where the firmware implements the requirement.
 | Requirement | Evidence |
 |---|---|
 | BLE-NFR-001 | `test_no_dynamic_allocation` parses every firmware source; buffers are `PROTO_MAX_*` sized; no recursion by inspection; `compile_check.sh` compiles the whole firmware with `-Wall -Wextra` and no warnings; `SWE4-UT-FWUNIT` exercises the bounded buffers at their limits. |
-| BLE-NFR-006 | `SWE4-UT-FWUNIT`: 195 cases run the firmware's own sources on a host, with no dongle, SDK or toolchain; `firmware/nordic_dongle/Makefile` builds it headlessly, and `.github/workflows/firmware.yml` does both on every push touching `firmware/**`. |
+| BLE-NFR-006 | `SWE4-UT-FWUNIT`: 197 cases run the firmware's own sources on a host, with no dongle, SDK or toolchain; `firmware/nordic_dongle/Makefile` builds it headlessly, and `.github/workflows/firmware.yml` does both on every push touching `firmware/**`. |
 | BLE-NFR-002 | `BLE-DD-CDC`: the radio event handler queues and returns. `test_cdc_acm` proves the queue never blocks and that every path leaves its critical region; behaviour under load on the part is a bench confirmation item (BLE-OPEN-02). |
 | BLE-NFR-003 | `SWE4-UT-BLEFW`: the header is parsed and compared with the driver's constants - commands, argument bounds, handlers, events, error codes, limits, version. |
 | BLE-NFR-004 | `test_no_mandatory_third_party_imports`; pyserial is the `serial` extra, imported inside `_open_link`. |
