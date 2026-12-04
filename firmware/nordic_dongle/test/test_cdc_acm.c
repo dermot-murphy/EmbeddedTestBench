@@ -258,7 +258,7 @@ static void test_event_takes_the_free_slot(void)
 	(void)cdc_acm_send_line("event");
 }
 
-static void test_a_report_that_loses_its_slot_is_counted_and_reported_next(void)
+static void test_a_report_losing_its_slot_is_counted_and_reported_next(void)
 {
 	/* F7 of #419, #429: the report sees one free slot, then a radio event
 	 * takes it while the report is being formatted. The report is lost like
@@ -441,7 +441,7 @@ int main(void)
 	RUN_TEST(test_an_over_long_line_is_truncated_not_overrun);
 	RUN_TEST(test_a_refused_write_releases_the_slot);
 	RUN_TEST(test_a_refused_write_is_counted_and_reported_as_a_drop);
-	RUN_TEST(test_a_report_that_loses_its_slot_is_counted_and_reported_next);
+	RUN_TEST(test_a_report_losing_its_slot_is_counted_and_reported_next);
 	RUN_TEST(test_nothing_is_written_before_the_port_opens);
 	RUN_TEST(test_nothing_is_written_once_the_port_closes);
 	RUN_TEST(test_a_line_is_assembled_from_bytes);
