@@ -137,6 +137,7 @@
 | next | 2026-12-04 | Claude | #427: BLE-DD-PROTOCOL - the host-only decision of #415 recorded with the alternatives it rules out, firmware escaping with a protocol version change and `name=` last in every line, and why neither was taken (#416 review F7). |
 | next | 2026-12-04 | Claude | #429: BLE-DD-SIM - the simulated dongle reports a run of lost lines in one `+drop` once there is room, as `cdc_acm_report_drops` does, and `drop_burst` loses lines in runs (#405 review F5). |
 | next | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
+| next | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | next | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
 
 ---
@@ -4967,7 +4968,14 @@ the core halted (#396). `_halted` also follows GDB's `*running` and
 `*stopped` records: `GdbMiSession.take_exec_state()` returns the last one seen
 since it was last read, and `_sync_run_state()` applies it in `is_halted`,
 `halt()`, `run()` and `_stop_if_running()`. GDB cannot be brought back in step
-after a caller's `monitor("go")`; the method's docstring says to use `run()`.
+after a `monitor go`, so `monitor()` refuses `go` and `g` with a
+`ConfigurationError` that says to use `run()` (#428). `halt()` on a core
+already halted reports the latest buffered `*stopped` record, with its reason
+and breakpoint number, when the core stopped by itself since `run()`
+(`GdbMiSession.take_buffered_stop()`, #428); with none buffered it reports
+`signal-received` at the innermost frame, as after an attach (#349). Each
+buffered stop is reported once, and `monitor()` discards any still buffered,
+because the command may have changed the core since.
 `close()` sends `monitor go` without telling GDB, because it detaches straight
 after; the next `attach()` re-synchronises (#349).
 
