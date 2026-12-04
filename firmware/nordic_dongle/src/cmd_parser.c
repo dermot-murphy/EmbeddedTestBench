@@ -39,18 +39,18 @@ static ble_gap_addr_t	m_selected;
 static bool		m_have_selected;
 static char		m_selected_name[PROTOCOL_MAX_NAME];
 
-/** One row of the error text table, from a row of PROTO_ERROR_TABLE. */
+/** One row of the error text table, from a row of PROTOCOL_ERROR_TABLE. */
 #define CMD_PARSER_ERROR_ENTRY(symbol, code, text)	{ (symbol), (text) },
 
-const char * proto_error_text(proto_error_t error)
+const char * proto_error_text(protocol_error_t error)
 {
 	static const struct
 	{
-		proto_error_t	code;
+		protocol_error_t	code;
 		const char *	text;
 	} texts[] =
 	{
-		PROTO_ERROR_TABLE(CMD_PARSER_ERROR_ENTRY)
+		PROTOCOL_ERROR_TABLE(CMD_PARSER_ERROR_ENTRY)
 	};
 	const char *	text = "unspecified";
 	uint32_t	index;
@@ -71,7 +71,7 @@ const char * proto_error_text(proto_error_t error)
 /**
  * @brief Send the failure reply for a command.
  */
-static void cmd_parser_reply_error(proto_error_t error)
+static void cmd_parser_reply_error(protocol_error_t error)
 {
 	(void)cdc_acm_send_format("err %u %s", (unsigned)error, proto_error_text(error));
 }
@@ -161,7 +161,7 @@ static void cmd_parser_command_scan(const char * const tokens[], uint32_t count)
 {
 	ble_scanner_filter_t	filter;
 	uint32_t		duration_ms = 0U;
-	proto_error_t		refusal     = PROTO_ERROR_NONE;
+	protocol_error_t		refusal     = PROTOCOL_ERROR_NONE;
 
 	if (strcmp(tokens[1], "stop") == 0)
 	{
@@ -172,27 +172,27 @@ static void cmd_parser_command_scan(const char * const tokens[], uint32_t count)
 	{
 		if (strcmp(tokens[1], "start") != 0)
 		{
-			refusal = PROTO_ERROR_VALUE;
+			refusal = PROTOCOL_ERROR_VALUE;
 		}
 		else if (count < 3U)
 		{
-			refusal = PROTO_ERROR_ARGS;
+			refusal = PROTOCOL_ERROR_ARGS;
 		}
 		else if (!cmd_args_unsigned(tokens[2], &duration_ms) ||
 			 !cmd_args_scan_filter(tokens, count, &filter))
 		{
-			refusal = PROTO_ERROR_VALUE;
+			refusal = PROTOCOL_ERROR_VALUE;
 		}
 		else
 		{
 			ble_scanner_clear();
 			if (ble_scanner_start(&filter, duration_ms) != NRF_SUCCESS)
 			{
-				refusal = PROTO_ERROR_BLE;
+				refusal = PROTOCOL_ERROR_BLE;
 			}
 		}
 
-		if (refusal == PROTO_ERROR_NONE)
+		if (refusal == PROTOCOL_ERROR_NONE)
 		{
 			cmd_parser_reply_ok("scanning=1 ms=%lu", (unsigned long)duration_ms);
 		}
@@ -315,7 +315,7 @@ static void cmd_parser_command_select(const char * const tokens[], uint32_t coun
 	}
 	else
 	{
-		cmd_parser_reply_error(PROTO_ERROR_VALUE);
+		cmd_parser_reply_error(PROTOCOL_ERROR_VALUE);
 	}
 }
 
@@ -326,7 +326,7 @@ static void cmd_parser_command_selected(const char * const tokens[], uint32_t co
 
 	if (!m_have_selected)
 	{
-		cmd_parser_reply_error(PROTO_ERROR_NO_SENSOR);
+		cmd_parser_reply_error(PROTOCOL_ERROR_NO_SENSOR);
 	}
 	else
 	{
@@ -356,8 +356,8 @@ static void cmd_parser_connect_to(const ble_gap_addr_t * p_target, uint32_t time
 	if (error != NRF_SUCCESS)
 	{
 		(void)cdc_acm_send_format("err %u %s nrf=0x%lx",
-					  (unsigned)PROTO_ERROR_BLE,
-					  proto_error_text(PROTO_ERROR_BLE),
+					  (unsigned)PROTOCOL_ERROR_BLE,
+					  proto_error_text(PROTOCOL_ERROR_BLE),
 					  (unsigned long)error);
 	}
 	else
@@ -375,26 +375,26 @@ static void cmd_parser_command_connect(const char * const tokens[], uint32_t cou
 	ble_gap_addr_t	target;
 	bool		have_target = false;
 	uint32_t	timeout_ms  = PROTOCOL_CONNECT_DEFAULT_MS;
-	proto_error_t	refusal     = PROTO_ERROR_NONE;
+	protocol_error_t	refusal     = PROTOCOL_ERROR_NONE;
 
 	(void)memset(&target, 0, sizeof(target));
 	if (!cmd_args_connect(tokens, count, &target, &have_target, &timeout_ms))
 	{
-		refusal = PROTO_ERROR_VALUE;
+		refusal = PROTOCOL_ERROR_VALUE;
 	}
 	else if (!have_target && !m_have_selected)
 	{
-		refusal = PROTO_ERROR_NO_SENSOR;
+		refusal = PROTOCOL_ERROR_NO_SENSOR;
 	}
 	else if (nus_client_is_connected())
 	{
-		refusal = PROTO_ERROR_STATE;
+		refusal = PROTOCOL_ERROR_STATE;
 	}
 	else if (nus_client_is_connecting())
 	{
 		/* Said plainly rather than left to the stack, whose refusal read as
 		 * "the BLE stack refused the request" (#251). disconnect ends it. */
-		refusal = PROTO_ERROR_BUSY;
+		refusal = PROTOCOL_ERROR_BUSY;
 	}
 	else
 	{
@@ -405,7 +405,7 @@ static void cmd_parser_command_connect(const char * const tokens[], uint32_t cou
 		cmd_parser_connect_to(&target, timeout_ms);
 	}
 
-	if (refusal != PROTO_ERROR_NONE)
+	if (refusal != PROTOCOL_ERROR_NONE)
 	{
 		cmd_parser_reply_error(refusal);
 	}
@@ -418,7 +418,7 @@ static void cmd_parser_command_disconnect(const char * const tokens[], uint32_t 
 
 	if (nus_client_disconnect() != NRF_SUCCESS)
 	{
-		cmd_parser_reply_error(PROTO_ERROR_NOT_CONN);
+		cmd_parser_reply_error(PROTOCOL_ERROR_NOT_CONN);
 	}
 	else
 	{
@@ -429,17 +429,17 @@ static void cmd_parser_command_disconnect(const char * const tokens[], uint32_t 
 /**
  * @brief The refusal a failed write or command to the sensor is reported as.
  */
-static proto_error_t cmd_parser_link_refusal(uint32_t error)
+static protocol_error_t cmd_parser_link_refusal(uint32_t error)
 {
-	proto_error_t refusal = PROTO_ERROR_NONE;
+	protocol_error_t refusal = PROTOCOL_ERROR_NONE;
 
 	if (error == NRF_ERROR_INVALID_STATE)
 	{
-		refusal = PROTO_ERROR_NOT_CONN;
+		refusal = PROTOCOL_ERROR_NOT_CONN;
 	}
 	else if (error != NRF_SUCCESS)
 	{
-		refusal = PROTO_ERROR_BLE;
+		refusal = PROTOCOL_ERROR_BLE;
 	}
 	else
 	{
@@ -455,7 +455,7 @@ static void cmd_parser_command_uart(const char * const tokens[], uint32_t count)
 	const char *	argument = tokens[1];
 	uint8_t		payload[PROTOCOL_MAX_PAYLOAD];
 	uint16_t	length  = 0U;
-	proto_error_t	refusal = PROTO_ERROR_TOO_LONG;
+	protocol_error_t	refusal = PROTOCOL_ERROR_TOO_LONG;
 
 	UNUSED_PARAMETER(count);
 
@@ -464,7 +464,7 @@ static void cmd_parser_command_uart(const char * const tokens[], uint32_t count)
 		refusal = cmd_parser_link_refusal(nus_client_write(payload, length));
 	}
 
-	if (refusal != PROTO_ERROR_NONE)
+	if (refusal != PROTOCOL_ERROR_NONE)
 	{
 		cmd_parser_reply_error(refusal);
 	}
@@ -503,7 +503,7 @@ static void cmd_parser_command_cmd(const char * const tokens[], uint32_t count)
 	uint16_t	length     = 0U;
 	uint32_t	timeout_ms = PROTOCOL_CMD_DEFAULT_MS;
 	bool		valid      = false;
-	proto_error_t	refusal    = PROTO_ERROR_NONE;
+	protocol_error_t	refusal    = PROTOCOL_ERROR_NONE;
 
 	(void)memset(&response, 0, sizeof(response));
 
@@ -511,26 +511,26 @@ static void cmd_parser_command_cmd(const char * const tokens[], uint32_t count)
 	if ((count > 2U) && (!cmd_args_timeout(tokens[2], PROTOCOL_CMD_MIN_MS,
 					       PROTOCOL_CMD_MAX_MS, &timeout_ms, &valid) || !valid))
 	{
-		refusal = PROTO_ERROR_VALUE;
+		refusal = PROTOCOL_ERROR_VALUE;
 	}
 	else if (!cmd_args_decode_hex(tokens[1], payload, sizeof(payload), &length))
 	{
-		refusal = PROTO_ERROR_TOO_LONG;
+		refusal = PROTOCOL_ERROR_TOO_LONG;
 	}
 	else
 	{
 		refusal = cmd_parser_link_refusal(nus_client_command(payload, length,
 								     timeout_ms, &response));
-		if ((refusal == PROTO_ERROR_NONE) && !response.replied)
+		if ((refusal == PROTOCOL_ERROR_NONE) && !response.replied)
 		{
 			/* A timeout is reported as an error rather than as a round
 			 * trip of the timeout length, which would enter the log as a
 			 * measurement. */
-			refusal = PROTO_ERROR_TIMEOUT;
+			refusal = PROTOCOL_ERROR_TIMEOUT;
 		}
 	}
 
-	if (refusal != PROTO_ERROR_NONE)
+	if (refusal != PROTOCOL_ERROR_NONE)
 	{
 		cmd_parser_reply_error(refusal);
 	}
@@ -577,7 +577,7 @@ static void cmd_parser_command_adv(const char * const tokens[], uint32_t count)
 	}
 	else if (strcmp(tokens[1], "start") != 0)
 	{
-		cmd_parser_reply_error(PROTO_ERROR_VALUE);
+		cmd_parser_reply_error(PROTOCOL_ERROR_VALUE);
 	}
 	else if (count > 2U)
 	{
@@ -587,7 +587,7 @@ static void cmd_parser_command_adv(const char * const tokens[], uint32_t count)
 		}
 		else
 		{
-			cmd_parser_reply_error(PROTO_ERROR_VALUE);
+			cmd_parser_reply_error(PROTOCOL_ERROR_VALUE);
 		}
 	}
 	else if (m_have_selected)
@@ -596,7 +596,7 @@ static void cmd_parser_command_adv(const char * const tokens[], uint32_t count)
 	}
 	else
 	{
-		cmd_parser_reply_error(PROTO_ERROR_NO_SENSOR);
+		cmd_parser_reply_error(PROTOCOL_ERROR_NO_SENSOR);
 	}
 }
 
@@ -779,16 +779,16 @@ void cmd_parser_handle(char * line)
 
 		if (!matched)
 		{
-			cmd_parser_reply_error(PROTO_ERROR_UNKNOWN);
+			cmd_parser_reply_error(PROTOCOL_ERROR_UNKNOWN);
 		}
 		else if ((arguments < m_commands[found].min_args) ||
 			 (arguments > m_commands[found].max_args))
 		{
-			cmd_parser_reply_error(PROTO_ERROR_ARGS);
+			cmd_parser_reply_error(PROTOCOL_ERROR_ARGS);
 		}
 		else if (m_commands[found].handler == NULL)
 		{
-			cmd_parser_reply_error(PROTO_ERROR_UNKNOWN);
+			cmd_parser_reply_error(PROTOCOL_ERROR_UNKNOWN);
 		}
 		else
 		{

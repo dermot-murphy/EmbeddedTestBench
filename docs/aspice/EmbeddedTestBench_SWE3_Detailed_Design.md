@@ -137,7 +137,7 @@
 | next | 2026-12-04 | Claude | #427: BLE-DD-PROTOCOL - the host-only decision of #415 recorded with the alternatives it rules out, firmware escaping with a protocol version change and `name=` last in every line, and why neither was taken (#416 review F7). |
 | next | 2026-12-04 | Claude | #429: BLE-DD-SIM - the simulated dongle reports a run of lost lines in one `+drop` once there is room, as `cdc_acm_report_drops` does, and `drop_burst` loses lines in runs (#405 review F5). |
 | next | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
-| next | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies; the dongle's table is `PROTO_ERROR_TABLE` too. |
+| next | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
 
 ---
 
