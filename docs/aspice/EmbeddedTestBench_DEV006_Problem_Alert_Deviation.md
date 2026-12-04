@@ -25,6 +25,7 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-12-04 | Claude | #449: initial. The ETB-SUP9-001 §5.2 alert not raised for the S2 problems #419, #427 and #432 is accepted, on the owner's instruction of 2026-12-04. |
+| next | 2026-12-04 | Claude | #449, review round 1 (PR #450): §5 does not rely on GitHub's new-issue notification, which no record shows reached the owner; §4 says that a severity label added to an already-closed issue, as under #403, raises no alert. |
 
 ---
 
@@ -61,6 +62,16 @@ All times are UTC, read from GitHub on 2026-12-04. Each issue has its
 `severity: S2` label from the moment it was raised, so the severity itself was
 recorded. What is missing is the pin and the comment.
 
+**Labels added to closed issues raise no alert.** §5.2 took effect when PR
+#389 merged (2026-11-17, 16:53 UTC). Later that day, from 19:31 UTC, the
+problems already closed were labelled with their severity under #403, among
+them S1 on
+#76, #178, #256, #349 and #352 (for example, #76 was closed on 2026-09-27 and
+labelled S1 at 19:32). The alert keeps an open problem in front of the people
+who must act on it. A closed problem has no one to alert, so a label added to
+an already-closed issue raises no alert, and those issues are not misses that
+this deviation needs to cover.
+
 ---
 
 ## 5. Justification
@@ -73,8 +84,11 @@ and every session that reads the open issues, knows of a serious problem.
   to be done.
 - #427 holds the findings of the retrospective QA reviews that #419 asked for.
 - #432 was raised from the QA review of the pull request that fixed it.
-- GitHub's new-issue notification, the first alert of §5.2, went to the owner
-  as the repository's watcher.
+
+GitHub's new-issue notification, the first alert of §5.2, is not relied on
+here. The three issues were opened through the owner's own account, and GitHub
+does not notify a user of their own activity, so no record shows that the
+notification reached the owner.
 
 **None stayed open for long.** #432 was closed 26 minutes after it was
 raised, #427 after 18 hours, and #419 after 20 hours and a half. A pin keeps an
