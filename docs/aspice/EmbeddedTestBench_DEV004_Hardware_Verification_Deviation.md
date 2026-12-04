@@ -27,6 +27,7 @@
 | 0.1 | 2026-11-17 | Claude | #362: initial. The SYS.4 integration cases and the SYS.5 qualification of all system requirements on hardware are deferred to `v0.05.0000`, on the owner's decision of 2026-11-17. |
 | next | 2026-12-02 | Claude | #380: §3 - the clauses add GP 2.1.4 (no bench time for SYS.4) and the entry criterion of ETB-SYS5-001 §8, which this deviation also covers; the owner's decision of 2026-12-02 that the gaps it covers are rated F in the re-audit, with this deviation as the evidence. §4 - 73 requirements, not 67, and the nine never qualified on hardware; the bench time and the entry criterion. |
 | next | 2026-12-03 | Claude | #423: §3 and §4 - GP 2.1.4 is widened, on the owner's decision of 2026-12-03 (#380), to the three instruments not available on the bench for every process: the PPK2 with a load, a USB serial adapter, and the TDS3014B. §7 - their availability is a closure condition. Review round 1 (PR #424): §5 and §6 - the justification and a compensating measure for the three instruments; §3 - the disposition names #421. |
+| next | 2026-12-04 | Claude | #445: §5 - 17 of the 24 integration cases have evidence from other bench runs, not 18 (ETB-SIT-23). |
 
 ---
 
@@ -85,7 +86,7 @@ cases incomplete, untraced and unplanned. Running them on the bench before
 that is fixed would have produced results that trace to nothing.
 
 **Much of the behaviour has hardware evidence already.** The qualification
-campaign of 2026-10-04 and the bench runs since then gave evidence for 18 of
+campaign of 2026-10-04 and the bench runs since then gave evidence for 17 of
 the 24 integration cases, two of them only in part (ETB-SYS4-001 §5, last column), and qualified or
 partly qualified most system requirements (ETB-SYS5-002 §7). That evidence is
 not a substitute for the cases. It is why deferring them does not leave the

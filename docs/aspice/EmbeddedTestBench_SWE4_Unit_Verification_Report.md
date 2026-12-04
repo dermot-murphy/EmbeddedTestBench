@@ -135,6 +135,7 @@
 | next | 2026-12-03 | Claude | #430, review round 1 (PR #438): §5 - SWE4-UT-BLE, -BLEPROTO and -BLESESSION gained tests after the release (#430); their rows keep the release run's counts. |
 | next | 2026-12-03 | Claude | #431: §5 - SWE4-UT-INTEGRATION 9 → 25, from a run on its branch on 2026-12-03, and the table's sum 4 636 → 4 652. SWE4-UT-RUNCLI, -REPORT and -SCOPE gained tests (#431); their rows keep the release run's counts. |
 | next | 2026-12-04 | Claude | #427: §5 - SWE4-UT-CONSTRAINTS gained tests after the release (#385, #427); its row keeps the release run's count. |
+| next | 2026-12-04 | Claude | #445: §4.1, §7.5, §15, §16 and §17 cite the current sections (§4.1, §7.2 to §7.6), not the old §1 and §4.2 to §4.6; §17 gives 4 557 as the suite at `v0.03.0000`, not the current one. |
 
 ---
 
@@ -309,8 +310,8 @@ module (PICO-OPEN-02).
 
 **The dongle firmware is built but not executed** (CON-07): no dongle is
 available. It is verified against the driver it must agree with, against the
-hygiene rules of §4.3, by its own unit tests (§4.4), and by a real
-cross-compile, link and DFU package against nRF5 SDK 17.1.0 in CI (§4.6).
+hygiene rules of §7.3, by its own unit tests (§7.4), and by a real
+cross-compile, link and DFU package against nRF5 SDK 17.1.0 in CI (§7.6).
 Behaviour on silicon remains BLE-OPEN-02 to -04.
 
 ## 5. Results by test group
@@ -691,7 +692,7 @@ removed - both then compile with 0 warnings.
 **What this establishes:** syntax, types, every SDK API this firmware calls that
 exists in both versions, and the `sdk_config.h` keys the SDK's own headers
 static-assert on. **What it does not:** that the firmware links, fits in flash,
-or runs. That is §4.6, which is where BLE-OPEN-01 is discharged.
+or runs. That is §7.6, which is where BLE-OPEN-01 is discharged.
 
 It found seven defects (D-20 to D-26), one of which was a concurrency error that
 no amount of reading had caught.
@@ -2096,8 +2097,8 @@ Notes on process effectiveness:
 - **D-07 was found by actually running the suite with the extras removed**, rather
   than assuming the skip markers were complete. CORE-NFR-001 and CORE-NFR-003 are
   claims about a configuration nobody develops in, so they are only credible if
-  that configuration is exercised. It now is, and the figures are in §1. The same
-  reasoning produced the parsed check described in §4.2, since the extras-blocked
+  that configuration is exercised. It now is, and the figures are in §4.1. The same
+  reasoning produced the parsed check described in §7.2, since the extras-blocked
   run cannot see a module no test imports.
 - **D-08, D-09 and D-10 are the same defect in three places**: a figure or a log
   that is wrong in a way nothing visibly fails on. Each was caught by writing the
@@ -2171,8 +2172,8 @@ discharged without physical hardware:
 - `docs/dmm/TTi1604_Notes.md` §5, for the multimeter (DMM-OPEN-01 … -08), by
   running `tests/bench/tti1604` and the front-panel check with a meter attached;
 - `docs/ble/BLE_Dongle_Notes.md` §5, for the dongle. The firmware has unit
-  tests (§4.0), **compiles** against real SDK headers (§4.5), and **builds,
-  links and packages** against nRF5 SDK 17.1.0 in CI (§4.6). Since 2026-10-04 it
+  tests (§7.4), **compiles** against real SDK headers (§7.5), and **builds,
+  links and packages** against nRF5 SDK 17.1.0 in CI (§7.6). Since 2026-10-04 it
   has also **run on the bench dongle**: QS-01 over BLE (ETB-SYS5-002 §6.1), and
   the bench runs in §10.5 to §10.8. The items still open on silicon are those in
   the notes' §5.
@@ -2182,8 +2183,8 @@ discharged without physical hardware:
 These checks were made by hand on earlier revisions, up to 1.32. Their results
 are those of that time, and they were not repeated for `v0.03.0000`. The
 release's results are in §4.0 and §5. The extras-blocked run, for example, last
-gave 1 807 passed with the suite of that time; the current suite is 4 557
-tests.
+gave 1 807 passed with the suite of that time; the suite at `v0.03.0000` had
+4 557 tests (§4.0).
 
 | Check | Result |
 |---|---|
@@ -2205,7 +2206,7 @@ tests.
 | `python -m benchtools` | Runs |
 | `benchtools` console script after `pip install -e .` | Installs and runs |
 | Full suite with `matplotlib`, `pyvisa`, `pyyaml` and `pyserial` blocked | 1 807 passed, 40 skipped, 0 failed |
-| `firmware/nordic_dongle/scripts/compile_check.sh` in `canembed/canembed-arm` | All six firmware units compile, 0 warnings, apart from four listed SDK 17-only lines (§4.5) |
+| `firmware/nordic_dongle/scripts/compile_check.sh` in `canembed/canembed-arm` | All six firmware units compile, 0 warnings, apart from four listed SDK 17-only lines (§7.5) |
 | `ctest --test-dir build/firmware-tests` | 5 binaries, 131 cases, all pass in 0.01 s |
 | `make SDK_ROOT=…` against SDK 15.2 | Drives a real build to the compile stage; stops only on files SDK 15.2 places elsewhere or lacks, which is the expected result for an SDK 17 project |
 | Import with those extras blocked | Package imports; only the plot, VISA and YAML paths raise, each naming its extra |

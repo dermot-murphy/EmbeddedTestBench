@@ -35,6 +35,7 @@
 | next | 2026-11-17 | Claude | #379: §6.3, §6.4 and §6.12 resolved: a Cppcheck MISRA C:2012 check runs in `style.yml`, the dongle Makefile states `-std=gnu11` and enables `-Wextra` on the project's sources (it was C99 through Nordic's `Makefile.common`), and the CStyleCheck baseline is fixed and deleted. §6.11 - the MISRA check's deviations are in ETB-STD-002 §72.5. §5 and §8 updated to match. |
 | next | 2026-11-17 | Claude | #379: §6.13 resolved - the 416 pylint findings left in the baseline fixed, or disabled inline with their reason where the shape is required, and `.pylint-baseline.json` deleted; `scripts/lint.py` fails on any finding. Scorecard: 7 warnings (1 resolved). |
 | next | 2026-11-17 | Claude | #373: §3.1 says this report is a dated snapshot, and that the QA summary per release is ETB-SUP1-003. §6.3 and §6.4 actions point to #379. |
+| next | 2026-12-04 | Claude | #445: §6.10 - revisited at each release review, the term ETB-MAN3-001 §10 uses. |
 
 ---
 
@@ -256,7 +257,7 @@ thing a new user executes.
 
 This document goes stale by design. Nothing causes it to be revisited.
 
-**Action:** revisit it at each milestone review, per ETB-MAN3-001 §10.
+**Action:** revisit it at each release review, per ETB-MAN3-001 §10.
 
 ### 6.11 🔵 Improvement — The deviation register directory does not exist
 

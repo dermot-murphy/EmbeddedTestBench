@@ -37,6 +37,7 @@
 | next | 2026-11-17 | Claude | #362, review round 2 (PR #398): ETB-SIT-21 lists every QS-09 failure. |
 | next | 2026-11-17 | Claude | #364: ETB-SIT-10 and -12 also support ETB-SYS2-054 and -055, the requirements #364 adds for the advertising profile and firmware update over BLE. |
 | next | 2026-12-02 | Claude | #380: §1 and §2 - the delimiter rows of the identification table and the revision history have four cells, matching their headers; #362 had given them eight. §5 - ETB-SIT-23 no longer cites a #247 bench run, which never took place. |
+| next | 2026-12-04 | Claude | #445: §8.1 - 17 of 24 cases have evidence from other bench runs and 7 have none: ETB-SIT-23 added, after #380 found that its #247 run never took place. §6 E3 - not met for the three instruments of ETB-DEV-004 §4. |
 
 ---
 
@@ -160,7 +161,7 @@ The selection for each release is stated in its integration report (§8).
 |---|---|---|
 | E1 | The software configuration passes integration against simulators | Met — ETB-SWE5-001 §9 |
 | E2 | The firmware builds and fits | Met — ETB-SWE4-002 §4.6 |
-| E3 | The instruments are available, with their model, serial and firmware revision recorded | Met for every instrument but the TDS3014B: each run records the identities (QS-10, 2026-10-04; CON-09 to CON-12) |
+| E3 | The instruments are available, with their model, serial and firmware revision recorded | Not met for three instruments (ETB-DEV-004 §4): the TDS3014B is not live on the bench, no USB serial adapter is on a target's UART, and the PPK2 has no load in a target's supply line. Met for the others: each run records the identities (QS-10, 2026-10-04; CON-09 to CON-12) |
 | E4 | A safe power-up procedure for the target is agreed | Met: `docs/User_Manual.md` §8, and the supply limits with a sensor wired |
 
 **Exit:** every case in §5 performed and passed, each with an execution record;
@@ -187,8 +188,8 @@ suite asserting a behaviour the instrument does not have, which is ETB-RISK-007.
 |---|---|
 | Cases selected | All 24: none had been performed (§5.2) |
 | Cases performed as integration cases | 0. Deferred to `v0.05.0000` by the owner's decision of 2026-11-17 (ETB-DEV-004) |
-| Cases with evidence from other bench runs | 18 of 24 cite some (the last column of §5); in ETB-SIT-11 and -18 it covers only part of the case. Where a run did not pass, its verdict is given |
-| Cases with no hardware evidence at all | 6: ETB-SIT-01, -02, -15 (TDS3014B not on the bench); ETB-SIT-05 (supply tracking refusals); ETB-SIT-16 (CI consuming hardware results); ETB-SIT-20 (PPK2 against a known load, #344) |
+| Cases with evidence from other bench runs | 17 of 24 cite some (the last column of §5); in ETB-SIT-11 and -18 it covers only part of the case. Where a run did not pass, its verdict is given |
+| Cases with no hardware evidence at all | 7: ETB-SIT-01, -02, -15 (TDS3014B not on the bench); ETB-SIT-05 (supply tracking refusals); ETB-SIT-16 (CI consuming hardware results); ETB-SIT-20 (PPK2 against a known load, #344); ETB-SIT-23 (serial capture through a USB serial adapter, #247) |
 | Problems raised by integration | None, since no case was performed. The problems found by the other bench runs are in ETB-SUP9-001 §9.1 |
 | Exit criteria (§6) | Not met |
 
