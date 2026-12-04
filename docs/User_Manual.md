@@ -342,7 +342,7 @@ BLE dongle firmware identity: PASS (simulated) - 3 passed, 0 failed, 0 errored, 
 
 | Alias | Event | Driver | Model | Firmware | Resource |
 |---|---|---|---|---|---|
-| dongle | BLE | NordicDongle | PCA10059 | 1.9.0 (built 2026-11-18T12:00:00Z) | sim:// |
+| dongle | BLE | NordicDongle | PCA10059 | 1.9.1 (built 2026-11-18T12:00:00Z) | sim:// |
 | probe | JLINK | JLinkProbe | J-Link V11 | V7.94e | sim:// |
 | psu | PSU | Gpd3303D | GPD-3303D | V1.09 | sim:// |
 ...

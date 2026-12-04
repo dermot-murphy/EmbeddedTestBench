@@ -182,7 +182,7 @@ class TestStatusAndControl:
         simulator.sensor_present = False
         with pytest.raises(SensorError) as caught:
             thermometer.status()
-        assert caught.value.symbol == "PROTO_ERR_NO_SENSOR"
+        assert caught.value.symbol == "PROTO_ERROR_NO_SENSOR"
 
     def test_soft_reset(self, simulator, thermometer):
         thermometer.soft_reset_sensor()

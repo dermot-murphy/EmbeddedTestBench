@@ -22,7 +22,7 @@
  *
  *   rd name         ACK rd name = PICO2 Test Board
  *   rd copyright    ACK rd copyright = (c) 2026 Dermot Murphy
- *   rd version      ACK rd version = V1.00.0001
+ *   rd version      ACK rd version = V1.00.0002
  *   rd sha          ACK rd sha = <short commit SHA, or unknown>
  *   rd temperature  ACK rd temperature = <degC, 2 dp>, e.g. 22.85 or -1.23
  *                   ACK rd temperature = Error   when no reading was possible
@@ -139,13 +139,13 @@ extern "C" {
  * person reading a terminal.
  */
 #define PROTO_ERROR_TABLE(X) \
-	X(PROTO_ERR_NONE,	0U, "ok") \
-	X(PROTO_ERR_UNKNOWN,	1U, "unknown command") \
-	X(PROTO_ERR_ARGS,	2U, "wrong number of arguments") \
-	X(PROTO_ERR_TOO_LONG,	3U, "line too long") \
-	X(PROTO_ERR_NO_SENSOR,	4U, "the sensor did not acknowledge") \
-	X(PROTO_ERR_CRC,	5U, "the sensor checksum did not match") \
-	X(PROTO_ERR_BUS,	6U, "I2C bus timeout")
+	X(PROTO_ERROR_NONE,	0U, "ok") \
+	X(PROTO_ERROR_UNKNOWN,	1U, "unknown command") \
+	X(PROTO_ERROR_ARGS,	2U, "wrong number of arguments") \
+	X(PROTO_ERROR_TOO_LONG,	3U, "line too long") \
+	X(PROTO_ERROR_NO_SENSOR,	4U, "the sensor did not acknowledge") \
+	X(PROTO_ERROR_CRC,	5U, "the sensor checksum did not match") \
+	X(PROTO_ERROR_BUS,	6U, "I2C bus timeout")
 
 /** One enumerator of proto_error_t, from a row of PROTO_ERROR_TABLE. */
 #define PROTO_ERROR_ENUMERATOR(symbol, code, text)	symbol = (code),
@@ -154,7 +154,7 @@ extern "C" {
 typedef enum
 {
 	PROTO_ERROR_TABLE(PROTO_ERROR_ENUMERATOR)
-	PROTO_ERR_LIMIT
+	PROTO_ERROR_LIMIT
 } proto_error_t;
 
 /**

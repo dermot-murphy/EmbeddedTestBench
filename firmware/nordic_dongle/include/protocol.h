@@ -139,27 +139,27 @@ extern "C" {
  * the host matches on; the text is for whoever is reading the log.
  */
 #define PROTOCOL_ERROR_TABLE(X) \
-	X(PROTO_ERR_NONE,	0U, "ok") \
-	X(PROTO_ERR_UNKNOWN,	1U, "unknown command") \
-	X(PROTO_ERR_ARGS,	2U, "wrong number of arguments") \
-	X(PROTO_ERR_VALUE,	3U, "bad argument value") \
-	X(PROTO_ERR_STATE,	4U, "not valid in this state") \
-	X(PROTO_ERR_NO_SENSOR,	5U, "no sensor selected") \
-	X(PROTO_ERR_NOT_CONN,	6U, "not connected") \
-	X(PROTO_ERR_BUSY,	7U, "busy") \
-	X(PROTO_ERR_TIMEOUT,	8U, "the sensor did not reply") \
-	X(PROTO_ERR_TOO_LONG,	9U, "payload too long") \
-	X(PROTO_ERR_BLE,	10U, "the BLE stack refused the request")
+	X(PROTOCOL_ERROR_NONE,	0U, "ok") \
+	X(PROTOCOL_ERROR_UNKNOWN,	1U, "unknown command") \
+	X(PROTOCOL_ERROR_ARGS,	2U, "wrong number of arguments") \
+	X(PROTOCOL_ERROR_VALUE,	3U, "bad argument value") \
+	X(PROTOCOL_ERROR_STATE,	4U, "not valid in this state") \
+	X(PROTOCOL_ERROR_NO_SENSOR,	5U, "no sensor selected") \
+	X(PROTOCOL_ERROR_NOT_CONN,	6U, "not connected") \
+	X(PROTOCOL_ERROR_BUSY,	7U, "busy") \
+	X(PROTOCOL_ERROR_TIMEOUT,	8U, "the sensor did not reply") \
+	X(PROTOCOL_ERROR_TOO_LONG,	9U, "payload too long") \
+	X(PROTOCOL_ERROR_BLE,	10U, "the BLE stack refused the request")
 
-/** One enumerator of proto_error_t, from a row of PROTOCOL_ERROR_TABLE. */
+/** One enumerator of protocol_error_t, from a row of PROTOCOL_ERROR_TABLE. */
 #define PROTOCOL_ERROR_ENUMERATOR(symbol, code, text)	symbol = (code),
 
 /** Error codes, generated from the table above. */
 typedef enum
 {
 	PROTOCOL_ERROR_TABLE(PROTOCOL_ERROR_ENUMERATOR)
-	PROTO_ERR_LIMIT
-} proto_error_t;
+	PROTOCOL_ERROR_LIMIT
+} protocol_error_t;
 
 /**
  * @brief The human-readable text for an error code.
@@ -167,7 +167,7 @@ typedef enum
  * @param[in] error  Code to describe.
  * @return Static string; never NULL, so a caller cannot print a null pointer.
  */
-const char * proto_error_text(proto_error_t error);
+const char * proto_error_text(protocol_error_t error);
 
 #ifdef __cplusplus
 }

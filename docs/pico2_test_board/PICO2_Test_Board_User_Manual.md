@@ -6,7 +6,7 @@
 | **Version** | [latest, §13](#13-revision-history) |
 | **Date** | [latest, §13](#13-revision-history) |
 | **Element** | `PICO-` — `benchtools.instruments.pico2_test_board` and `firmware/pico2_test_board` |
-| **Applies to** | Firmware `V1.00.0001` (protocol 2.2) and `develop` after #330 |
+| **Applies to** | Firmware `V1.00.0002` (protocol 2.2) and `develop` after #330 |
 | **Issue** | #330 |
 
 How to use the PICO2 Test Board: what it does, how it is wired, how to flash
@@ -53,7 +53,7 @@ Temperature Sensor** until #330 ([§12](#12-earlier-names)).
 
 | Function | Hardware | Commands | Range |
 |---|---|---|---|
-| Identity | the firmware | `rd name`, `rd copyright`, `rd version`, `rd sha` | `PICO2 Test Board`, `(c) 2026 Dermot Murphy`, `V1.00.0001`, the 7-character commit SHA of the build |
+| Identity | the firmware | `rd name`, `rd copyright`, `rd version`, `rd sha` | `PICO2 Test Board`, `(c) 2026 Dermot Murphy`, `V1.00.0002`, the 7-character commit SHA of the build |
 | Temperature | Sensirion SHT30-DIS on a DollaTek SHT30-D module, I2C0, address 0x44 | `rd temperature`, `status`, `sreset` | °C to two decimal places; ±0.2 °C typical from 0 to 65 °C (Sensirion datasheet) |
 | Indicator LEDs | red, yellow and green LEDs, each lit when its pin is high | `wr led-<colour> on\|off`, `rd led-<colour>` | on or off, read back from the pin |
 | Frequency generator, channels 1 and 2 | Adafruit UDA1334A I2S DAC: channel 1 the left output, channel 2 the right | `wr`, `rd`, `routine` | 10 Hz to 12 kHz; `sine`, `square`, `triangle`, `sawtooth`, `sine2` (two sines summed); amplitude 0 to 100 % of full scale; duty 1 to 99 %; a set number of cycles or continuous |
@@ -112,7 +112,7 @@ Check it with:
   "copyright": "(c) 2026 Dermot Murphy",
   "name": "PICO2 Test Board",
   "sha": "<7-character commit SHA>",
-  "version": "V1.00.0001"
+  "version": "V1.00.0002"
 }
 ```
 
@@ -125,7 +125,7 @@ Type `help` for the command list.
 
 ```
 python -m benchtools pico2 -r COM14 flash pico2_test_board.uf2
-python -m benchtools pico2 -r COM14 flash build\pico2_test_board.uf2 --expect-version V1.00.0001
+python -m benchtools pico2 -r COM14 flash build\pico2_test_board.uf2 --expect-version V1.00.0002
 python -m benchtools pico2 -r "" flash pico2_test_board.uf2      # a blank board; the port is found afterwards
 ```
 
@@ -194,7 +194,7 @@ which send several. Reply forms:
 |---|---|---|
 | `rd name` | `ACK rd name = PICO2 Test Board` | |
 | `rd copyright` | `ACK rd copyright = (c) 2026 Dermot Murphy` | |
-| `rd version` | `ACK rd version = V1.00.0001` | |
+| `rd version` | `ACK rd version = V1.00.0002` | |
 | `rd sha` | `ACK rd sha = 1a2b3c4` | `unknown` for a build outside a git checkout |
 | `rd temperature` | `ACK rd temperature = 22.85` | one new measurement each time, °C rounded half away from zero to two places (`-1.24`; never `-0.00`). `ACK rd temperature = Error` when the sensor could not be read |
 | `rd led-red` (`led-yellow`, `led-green`) | `ACK rd led-red = off` | read from the pin's output latch |
@@ -404,7 +404,7 @@ as `error: ...`. `pico2-test-board`, and the names before #330 (`thermo`,
 
 | Sub-command | Does | Example and output (simulated board) |
 |---|---|---|
-| `info` | `rd name`, `copyright`, `version`, `sha` | `pico2 -r sim:// info` → `{"copyright": "(c) 2026 Dermot Murphy", "name": "PICO2 Test Board", "sha": "0c0ffee", "version": "V1.00.0001"}` |
+| `info` | `rd name`, `copyright`, `version`, `sha` | `pico2 -r sim:// info` → `{"copyright": "(c) 2026 Dermot Murphy", "name": "PICO2 Test Board", "sha": "0c0ffee", "version": "V1.00.0002"}` |
 | `rd <option> [channel]` | one `rd`; the option is checked before sending | `pico2 -r sim:// rd freq 2` → `{"channel": 2, "option": "freq", "value": "1000.00"}` |
 | `wr <led> on\|off` | switch an LED; exit 1 if it does not read back | `pico2 -r sim:// wr led-red on` → `{"option": "led-red", "value": "on"}` |
 | `wr <setting> [channel] value` | store a generator setting | `pico2 -r sim:// wr amp 2 50` → `{"channel": 2, "setting": "amp", "value": "50.00"}` |
@@ -767,3 +767,4 @@ The event-log name is still `TEMP`.
 | 0.2 | 2026-11-13 | Claude | #200: §5.3 measured accuracy, resolution and limits of the generator, channel 1 on the PicoScope 3405D MSO; §5.2 and §10 updated to match. |
 | next | 2026-11-17 | Claude | #379: the firmware is V1.00.0001, a patch: MISRA C:2012 conformance; unused helpers removed; no protocol or behaviour change for valid commands. |
 | next | 2026-12-04 | Claude | #431: §8 - the simulated run's console line reads `PASS (simulated) - ...`, as the runner now prints it. |
+| next | 2026-12-04 | Claude | #425: the firmware is V1.00.0002, a patch: the error codes are renamed `PROTO_ERROR_*` in the source; no protocol or behaviour change. |

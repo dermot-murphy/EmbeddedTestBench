@@ -138,6 +138,7 @@
 | next | 2026-12-04 | Claude | #429: BLE-DD-SIM - the simulated dongle reports a run of lost lines in one `+drop` once there is room, as `cdc_acm_report_drops` does, and `drop_burst` loses lines in runs (#405 review F5). |
 | next | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
 | next | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
+| next | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
 
 ---
 
@@ -3340,12 +3341,12 @@ two or three and `routine` two or three. `help` lists `help`, `rd`, `wr`,
 
 | Code | Symbol | Meaning |
 |---|---|---|
-| 1 | `PROTO_ERR_UNKNOWN` | unknown command |
-| 2 | `PROTO_ERR_ARGS` | wrong number of arguments |
-| 3 | `PROTO_ERR_TOO_LONG` | line too long |
-| 4 | `PROTO_ERR_NO_SENSOR` | the sensor did not acknowledge |
-| 5 | `PROTO_ERR_CRC` | the sensor checksum did not match |
-| 6 | `PROTO_ERR_BUS` | I2C bus timeout |
+| 1 | `PROTO_ERROR_UNKNOWN` | unknown command |
+| 2 | `PROTO_ERROR_ARGS` | wrong number of arguments |
+| 3 | `PROTO_ERROR_TOO_LONG` | line too long |
+| 4 | `PROTO_ERROR_NO_SENSOR` | the sensor did not acknowledge |
+| 5 | `PROTO_ERROR_CRC` | the sensor checksum did not match |
+| 6 | `PROTO_ERROR_BUS` | I2C bus timeout |
 
 #### PICO-DD-VERSION — `firmware/pico2_test_board/include/firmware_version.h`, `src/firmware_version.c`
 
@@ -3478,7 +3479,7 @@ because it is measured: `cmd_rd_temperature` calls `sht30_measure` and writes
 `text_centi` of the milli-degrees, or `Error` on any sensor failure, still as an
 `ACK` - the command was understood, and it is the reading that failed
 (PICO-FR-027). Any other option is answered `NAK rd <option> = Error`, the option
-echoed as received (PICO-FR-007). `rd` always returns `PROTO_ERR_NONE`; an
+echoed as received (PICO-FR-007). `rd` always returns `PROTO_ERROR_NONE`; an
 option count other than one is refused by the generic argument check with
 `err 2`. *(Revised by #328:)* an option not in `cmd_rd_fields` is then looked
 up in `cmd_leds` (below) and answered with `cmd_led_state`, also without
@@ -3506,7 +3507,7 @@ and `hal_led_set` is not called, so nothing changes. Any option that is not an
 LED goes to the generator's `cmd_fgen_wr` (PICO-DD-FGEN), which NAKs one it does
 not know: `wr led-blue on` answers `NAK wr led-blue = Error`. `routine` is passed
 to `cmd_fgen_routine`. `rd` of a plain option and `wr` of an LED return
-`PROTO_ERR_ARGS` for a wrong count and `PROTO_ERR_NONE` otherwise.
+`PROTO_ERROR_ARGS` for a wrong count and `PROTO_ERROR_NONE` otherwise.
 `cmd_value_begin` writes the `<ACK|NAK> <rd|wr> <option> = ` prefix that every
 `rd` and `wr` reply shares; `cmd_rd_begin` is a wrapper on it for `rd`.
 
