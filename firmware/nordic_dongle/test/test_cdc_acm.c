@@ -19,6 +19,8 @@
 #include "app_usbd_cdc_acm.h"
 #include "app_util_platform.h"
 #include "cdc_acm.h"
+#include "nrfx_timer.h"
+#include "timestamp.h"
 
 /* The queue is module state with no reset - as on the dongle, where the only
  * reset is a reset. So each test starts by draining whatever the last one left
@@ -230,6 +232,61 @@ static void test_a_refused_write_releases_the_slot(void)
 	TEST_ASSERT_TRUE(fake_cdc_write_count() > 0U);
 }
 
+static void test_a_refused_write_is_counted_and_reported_as_a_drop(void)
+{
+	/* The send-fail path (#429): a line the endpoint refuses is lost as surely
+	 * as one the full queue turned away, so it is counted in the same total and
+	 * reported in the next +drop, or the host's sum would not reconcile. */
+	uint32_t before = cdc_acm_dropped();
+
+	fake_cdc_set_write_result(NRF_ERROR_BUSY);
+	TEST_ASSERT_TRUE(cdc_acm_send_line("lost"));
+	TEST_ASSERT_EQUAL_UINT32(before + 1U, cdc_acm_dropped());
+	TEST_ASSERT_EQUAL_UINT32(0U, fake_cdc_write_count());
+	TEST_ASSERT_TRUE(cdc_acm_tx_idle());
+
+	fake_cdc_set_write_result(NRF_SUCCESS);
+	TEST_ASSERT_TRUE(cdc_acm_send_line("kept"));
+	test_drain();
+	TEST_ASSERT_EQUAL_STRING("kept\n+drop t=0 count=1\n", fake_cdc_written());
+	TEST_ASSERT_EQUAL_UINT32(before + 1U, cdc_acm_dropped());
+}
+
+/** An event handler that queues a line, as a radio event would. */
+static void test_event_takes_the_free_slot(void)
+{
+	(void)cdc_acm_send_line("event");
+}
+
+static void test_a_report_that_loses_its_slot_is_counted_and_reported_next(void)
+{
+	/* F7 of #419, #429: the report sees one free slot, then a radio event
+	 * takes it while the report is being formatted. The report is lost like
+	 * any other line, its count does not move, and the next report carries
+	 * the earlier lines plus the lost report. The clock read inside the
+	 * report is where the event is made to arrive. */
+	char		expected[32];
+	uint32_t	before;
+	uint32_t	lost = test_fill_until_lines_drop(8U);
+
+	TEST_ASSERT_GREATER_THAN_UINT32(0U, lost);
+	TEST_ASSERT_EQUAL_UINT32(NRF_SUCCESS, timestamp_init());
+
+	/* One write completes: exactly one slot is free. */
+	fake_cdc_complete_write();
+	before = cdc_acm_dropped();
+	fake_timer_set_capture_hook(test_event_takes_the_free_slot);
+	cdc_acm_process();
+
+	TEST_ASSERT_EQUAL_UINT32(before + 1U, cdc_acm_dropped());
+	test_drain();
+	TEST_ASSERT_NOT_NULL(strstr(fake_cdc_written(), "event\n"));
+	(void)snprintf(expected, sizeof(expected), "+drop t=0 count=%lu\n", (unsigned long)(lost + 1U));
+	TEST_ASSERT_NOT_NULL_MESSAGE(strstr(fake_cdc_written(), expected), fake_cdc_written());
+	/* One report: the lost one is not sent late as well. */
+	TEST_ASSERT_NULL(strstr(strstr(fake_cdc_written(), "+drop") + 1, "+drop"));
+}
+
 static void test_nothing_is_written_before_the_port_opens(void)
 {
 	fake_cdc_reset();
@@ -383,6 +440,8 @@ int main(void)
 	RUN_TEST(test_each_report_counts_only_the_lines_since_the_last);
 	RUN_TEST(test_an_over_long_line_is_truncated_not_overrun);
 	RUN_TEST(test_a_refused_write_releases_the_slot);
+	RUN_TEST(test_a_refused_write_is_counted_and_reported_as_a_drop);
+	RUN_TEST(test_a_report_that_loses_its_slot_is_counted_and_reported_next);
 	RUN_TEST(test_nothing_is_written_before_the_port_opens);
 	RUN_TEST(test_nothing_is_written_once_the_port_closes);
 	RUN_TEST(test_a_line_is_assembled_from_bytes);

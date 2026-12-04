@@ -86,6 +86,9 @@ uint32_t nrfx_timer_capture(const nrfx_timer_t * p_instance, nrf_timer_cc_channe
 
 /** Set the value the next capture returns. */
 void     fake_timer_set_counter(uint32_t ticks);
+/** Run @p hook once, inside the next capture, as an interrupt arriving while
+ *  the firmware reads the clock would. */
+void     fake_timer_set_capture_hook(void (*hook)(void));
 /** Fire the registered compare handler, as a hardware wrap would. */
 void     fake_timer_fire_compare(void);
 /** Configuration the firmware asked for, so a test can check the rate. */

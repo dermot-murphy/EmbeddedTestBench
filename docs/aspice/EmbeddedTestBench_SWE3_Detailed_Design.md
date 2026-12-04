@@ -135,6 +135,7 @@
 | next | 2026-12-03 | Claude | #430: BLE-DD-PROTOCOL - a name before the last field of `+adv`, `select` or `selected` is sliced up to that field, so a part holding `=` overwrites no field; a repeated key is listed in `repeated`; only the line terminator comes off a line, so trailing spaces are kept; `TestFirmwareFieldOrder` pins the order; the `connect` reply carries no name; how the firmware behaviour was established. BLE-DD-SESSION - a `ble_repeated_field` warning. BLE-DD-DONGLE - why a spaced name is still reported. |
 | next | 2026-12-03 | Claude | #431: RUN-DD-REPORT - `summary_line` says `(simulated)` after the verdict of a simulated run. |
 | next | 2026-12-04 | Claude | #427: BLE-DD-PROTOCOL - the host-only decision of #415 recorded with the alternatives it rules out, firmware escaping with a protocol version change and `name=` last in every line, and why neither was taken (#416 review F7). |
+| next | 2026-12-04 | Claude | #429: BLE-DD-SIM - the simulated dongle reports a run of lost lines in one `+drop` once there is room, as `cdc_acm_report_drops` does, and `drop_burst` loses lines in runs (#405 review F5). |
 
 ---
 
@@ -1836,7 +1837,11 @@ identifier as six hex digits because that is how these boards name themselves,
 and `SENS-0A1B2C` is the identity record the simulated part carries (JLINK-DD-SIM)
 - the two have to agree or the bring-up specification could not be run without
 hardware. `drop_every` models a dongle
-whose USB queue could not keep up, which is what `is_complete` exists to detect.
+whose USB queue could not keep up, which is what `is_complete` exists to detect;
+`drop_burst` makes each cycle lose a run of lines rather than one. As the
+firmware does (`cdc_acm_report_drops`, BLE-DD-CDC), the lost lines are reported
+in one `+drop` once there is room: before the next line sent, or before the
+next command's reply, each counting the lines lost since the previous one (#429).
 `SimulatedSensor.not_established` makes that many connection attempts link and
 then end with reason 0x3e, as seen on hardware after a sensor reset (#180).
 `connect_outcome="pending"` leaves a connection being made (`connecting`), so
