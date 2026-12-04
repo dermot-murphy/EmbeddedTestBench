@@ -38,6 +38,7 @@
 | next | 2026-11-17 | Claude | #364: ETB-SIT-10 and -12 also support ETB-SYS2-054 and -055, the requirements #364 adds for the advertising profile and firmware update over BLE. |
 | next | 2026-12-02 | Claude | #380: §1 and §2 - the delimiter rows of the identification table and the revision history have four cells, matching their headers; #362 had given them eight. §5 - ETB-SIT-23 no longer cites a #247 bench run, which never took place. |
 | next | 2026-12-04 | Claude | #445: §8.1 - 17 of 24 cases have evidence from other bench runs and 7 have none: ETB-SIT-23 added, after #380 found that its #247 run never took place. §6 E3 - not met for the three instruments of ETB-DEV-004 §4. |
+| next | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
 
 ---
 
@@ -160,7 +161,7 @@ The selection for each release is stated in its integration report (§8).
 | # | Criterion | State |
 |---|---|---|
 | E1 | The software configuration passes integration against simulators | Met — ETB-SWE5-001 §9 |
-| E2 | The firmware builds and fits | Met — ETB-SWE4-002 §4.6 |
+| E2 | The firmware builds and fits | Met — ETB-SWE4-002 §7.6 |
 | E3 | The instruments are available, with their model, serial and firmware revision recorded | Not met for three instruments (ETB-DEV-004 §4): the TDS3014B is not live on the bench, no USB serial adapter is on a target's UART, and the PPK2 has no load in a target's supply line. Met for the others: each run records the identities (QS-10, 2026-10-04; CON-09 to CON-12) |
 | E4 | A safe power-up procedure for the target is agreed | Met: `docs/User_Manual.md` §8, and the supply limits with a sensor wired |
 
