@@ -134,6 +134,7 @@
 | next | 2026-11-23 | Claude | #415, review round 2 (PR #416): BLE-DD-DONGLE - `select()` takes the name from the sensor table entry when it has one. |
 | next | 2026-12-03 | Claude | #430: BLE-DD-PROTOCOL - a name before the last field of `+adv`, `select` or `selected` is sliced up to that field, so a part holding `=` overwrites no field; a repeated key is listed in `repeated`; only the line terminator comes off a line, so trailing spaces are kept; `TestFirmwareFieldOrder` pins the order; the `connect` reply carries no name; how the firmware behaviour was established. BLE-DD-SESSION - a `ble_repeated_field` warning. BLE-DD-DONGLE - why a spaced name is still reported. |
 | next | 2026-12-03 | Claude | #431: RUN-DD-REPORT - `summary_line` says `(simulated)` after the verdict of a simulated run. |
+| next | 2026-12-04 | Claude | #427: BLE-DD-PROTOCOL - the host-only decision of #415 recorded with the alternatives it rules out, firmware escaping with a protocol version change and `name=` last in every line, and why neither was taken (#416 review F7). |
 
 ---
 
@@ -1464,6 +1465,18 @@ Points that matter:
   stops ending in one field of `_FIELDS_AFTER_NAME` after the name (#430).
   The firmware behaviour is taken from its sources and the simulator; no
   spaced name has yet been seen from a real dongle or sensor.
+
+  **Decision: host side only** (the owner's choice on #415). Alternatives,
+  named by what #415 rules out ("no dongle firmware change and no protocol
+  version change"), not listed in the decision itself:
+  - the firmware escapes or quotes the name, with a protocol version change;
+  - the firmware writes `name=` last in every line, as it does in `+sensor`.
+
+  Neither was taken: each needs every dongle reflashed, and a host that also
+  reads the older protocol still needs this parser. The host can recover the
+  name from the field order the firmware already writes, and
+  `TestFirmwareFieldOrder` fails if that order changes. No Kepler sensor
+  advertises a name with a space (#415). Recorded by #427.
 - Only the line terminator (`\r`, `\n`) comes off the end of a line, here
   and in `DongleSession`, so a name's own trailing spaces are kept and a
   name of spaces only is not read as no name (#430). `name_has_space` tests

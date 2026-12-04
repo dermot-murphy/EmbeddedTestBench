@@ -230,7 +230,7 @@ class TestFirmwareCommand:
 
     def test_a_stale_dongle_fails_and_says_why(self, capsys, tmp_path):
         """Exit 1 so a build step stops rather than publishing the numbers."""
-        build = self.manifest(tmp_path / "b", "2.0.0", "2026-11-01T00:00:00Z")
+        build = self.manifest(tmp_path / "b", "2.0.0", "2026-12-01T00:00:00Z")
         status, payload, _ = run(capsys, *SIM, "firmware", build)
         assert status == 1
         assert payload["matches"] is False
@@ -257,7 +257,7 @@ class TestFirmwareCommand:
         attempts = []
         monkeypatch.setattr(module.NordicDongle, "update_firmware",
                             lambda self, *a, **k: attempts.append(a) or self.check_firmware())
-        build = self.manifest(tmp_path / "b", "2.0.0", "2026-11-01T00:00:00Z")
+        build = self.manifest(tmp_path / "b", "2.0.0", "2026-12-01T00:00:00Z")
         run(capsys, *SIM, "firmware", build)
         assert not attempts
         run(capsys, *SIM, "firmware", build, "--update")

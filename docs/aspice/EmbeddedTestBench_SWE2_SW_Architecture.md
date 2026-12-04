@@ -64,6 +64,7 @@
 | next | 2026-11-17 | Claude | #364: §6 - each element traces to the system elements it realises, in ETB-RTM-001, checked by the suite. |
 | next | 2026-11-17 | Claude | #396: §8.9 rule J1 - `monitor()` flushes GDB's register cache after every command, and `_halted` follows `*running` and `*stopped` records; the two remaining exceptions (`close()`, a caller's `monitor go`) are documented in their methods. §8.10 and §9: the dongle reports dropped lines in `+drop`. |
 | next | 2026-12-02 | Claude | #380: §9 - resource rows for SER-ARC-001, the serial capture instrument: its link, the two threads that read the port and show lines during a capture, its timeouts, and its bounds on lines and memory. §6 - the pipe in PICO-ARC-001's `on\|off` is escaped, so the row no longer splits the table. |
+| next | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
 
 ---
 
@@ -253,6 +254,8 @@ the row names the alternative the decision rules out, and says so with
 | AD-30 SEGGER tools as a second J-Link backend | Drive `JLinkARM.dll`; one long-lived Commander process; RTT through Commander's telnet port; Nordic's `nrfjprog`. | C3, C2, C7 | The DLL is rejected for AD-12's reasons. A long-lived Commander needs a prompt-driven dialogue that cannot be checked without a probe, and RTT over telnet needs that process too. `nrfjprog` is not SEGGER's, and it is nRF-specific. |
 | AD-31 PPK2 driven by this project's code | Depend on `ppk2-api` (IRNAS); drive Nordic's Power Profiler app. | C7, C3, C2 | `ppk2-api` is GPL-2.0 and brings its own threads and buffering in place of the transport and simulator seam. Nordic's app is a desktop program with no remote interface. |
 | AD-32 The S2-LP kit gets firmware of its own | Keep ST's firmware (AD-20); change ST's firmware. | C4, C5, C7 | ST's receive is armed per packet from the host and is deaf for 26-27 ms (#293), against 20 ms between Kepler repeats (#84). ST's source is under SLA0072, which forbids publishing it, and this repository is public. |
+| AD-33 The dongle reports its dropped lines in the stream | The firmware keeps the count in `ver` and `adv stats` only, and the simulator and the notes are changed to match (#396). | C5 | A host that does not ask for the counters loses lines with no sign in the stream, and even one that asks cannot tell where in the stream the loss fell. A timed `+drop` marks it. |
+| AD-34 `monitor()` flushes GDB's register cache after every command | Leave the flush to the caller, and say so in the method's docstring (#396). | C5, C9 | A caller's command that changes the core would leave GDB reading registers from before it, with no sign (#178). The flush costs one MI command per `monitor` command. |
 
 
 ### AD-01 — Implement VXI-11 rather than depend on VISA
@@ -949,6 +952,53 @@ firmware the board runs on connecting and changes session, so a caller of
 
 AD-32 → `SWE4-UT-S2LPKITFW` (21), notably `test_a_frame_is_queued_with_time_and_registers_then_rearmed` and `test_the_longest_deaf_time_is_kept`; `SWE4-UT-S2LPKITHOST` (35), notably `test_the_kit_firmware_is_found_by_asking` and `test_frames_with_their_registers_and_decode`; and the bench runs in `docs/aspice/qualification/2026-11-14/84_kit_firmware/` and `84_kit_driver/`.
 
+### AD-33 — The dongle reports its dropped lines in the stream
+
+**Context.** The dongle firmware counted the lines it dropped when its queue
+to the host was full, and reported the count only in the `ver` and
+`adv stats` replies. The simulated dongle sent a `+drop` event, and the notes
+called it the important one, so the two disagreed about the firmware (#396).
+
+**Decision.** The firmware sends `+drop t=<us> count=<n>`, where `n` is the
+lines lost since the previous report, as soon as the queue has a free slot for
+it (dongle firmware 1.9.0). The simulator and `docs/ble/BLE_Dongle_Notes.md`
+follow the firmware. The host takes the larger of the sum of the reports and
+the dongle's own `dropped=` count. Decided in PR #405 for #396; recorded here
+with its alternative by #427.
+
+**Alternatives.** Keep the count in `ver` and `adv stats` only, and change the
+simulator and the notes to say no `+drop` is sent. Not taken: a host that does
+not ask for the counters would lose lines with no sign in the stream, and a
+host that asks could not tell where in the stream the loss fell (C5).
+
+**Consequences.** The report waits for a free slot, so one report covers every
+line lost while the queue was full, and it arrives after the lines it counts.
+Its count and `dropped=` agree on hardware (2026-11-17, one `+drop count=164`
+and `dropped=164`).
+
+AD-33 → `SWE4-UT-BLE`, notably `test_drop_notices_add_up_to_the_dongle_s_own_count`; `SWE4-UT-FWUNIT`, notably `test_dropped_lines_are_reported_once_the_queue_has_room`; and the hardware run in `docs/aspice/qualification/2026-11-17/396_dongle_drop/`.
+
+### AD-34 — `monitor()` flushes GDB's register cache after every command
+
+**Context.** J-Link GDB Server acts on a `monitor` command, but GDB does not
+see it, and keeps the registers it had before (rule J1, §8.9). `attach()` and
+`reset()` flushed the cache; `close()`, `monitor("flash erase")` and a
+caller's own `monitor()` did not (#396).
+
+**Decision.** `monitor()` flushes GDB's register cache after every command it
+sends, whatever the command, and raises if GDB refuses. Decided in PR #405 for
+#396; recorded here with its alternative by #427.
+
+**Alternatives.** Leave the flush to the caller, and say so in the method's
+docstring. Not taken: a caller's command that changes the core would leave GDB
+reading registers from before it, with no sign (#178) (C5, C9).
+
+**Consequences.** Every `monitor` command costs one more MI command. The flush
+does not tell GDB the core is running: a caller's own `monitor("go")` still
+leaves `is_halted` True, as rule J1 records.
+
+AD-34 → `SWE4-UT-JLINK`, notably `test_every_monitor_command_flushes_gdb_s_register_cache`.
+
 ---
 
 ## 8. Dynamic behaviour
@@ -1276,7 +1326,10 @@ core:
 
 5. **Follow GDB's own run-state records.** `_halted` is set from every
    `*running` and `*stopped` record GDB sends, as well as from the driver's
-   own calls (`_sync_run_state`, #396).
+   own calls (`_sync_run_state`, #396). That GDB sends a record for every
+   run-state change it makes or sees was checked against the simulated GDB
+   only; the #396 changes were not run on hardware (#427). GDB does not see
+   `monitor go`, so no record follows it.
 
 Two exceptions remain, each documented in the method it affects (#396).
 `close()` resumes with `monitor go` and detaches straight after, so GDB is

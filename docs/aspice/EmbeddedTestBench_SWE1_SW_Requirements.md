@@ -114,6 +114,7 @@
 | next | 2026-11-23 | Claude | #415: BLE-FR-001 - an advertised name should hold no space; the host joins a spaced name back together where its parts hold no `=`, and reports each sensor whose name holds a space. |
 | next | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-FR-001 - a `+sensor` line keeps the whole name, a part holding `=` included. |
 | next | 2026-12-02 | Claude | #380: CON-04 - #177 and #178 are closed, fixed by PRs #212 and #213. CON-10 - #181 is closed, fixed by PR #317. VIEW-FR-035 - the pipes in `\|X(k)\|` are escaped, so the row no longer splits the table. §22.1 and §22.2 - the re-analysis and operating-environment impact of the #396 change to BLE-FR-003 and the #415 change to BLE-FR-001. |
+| next | 2026-12-04 | Claude | #427: BLE-FR-003 split: the report of lost lines in a `+drop` event is now BLE-FR-005, so each holds one "shall" (#405 review F11). §22.1 re-analysis and §22.2 impact rows for the split. |
 
 ---
 
@@ -528,8 +529,9 @@ implements them; §11.6 says which.
 |---|---|---|---|---|
 | BLE-FR-001 | The dongle and the host shall communicate over USB CDC with a line protocol in which a command is one line, a reply is one line beginning ``ok`` or ``err``, and an unsolicited event is one line beginning ``+``. The protocol shall be defined in a single artefact that both halves are built from. An advertised name should hold no space, because the protocol splits fields on spaces; the host shall keep the whole name of a `+sensor` line, where the name is last, shall join each part of a name that holds no `=` back onto it in other lines, keeping its spacing, and shall report each sensor whose name holds a space, because elsewhere a part that holds `=` cannot be told from a field (#415). | STK-14, STK-15 | Test, Inspection | `v0.01.0000` |
 | BLE-FR-002 | Every command shall produce exactly one reply, including when it fails, so that a lost reply is detectable rather than appearing as a hang. A failure shall carry a numeric code and text. | STK-14 | Test | `v0.01.0000` |
-| BLE-FR-003 | The firmware shall queue outgoing lines rather than block a radio event handler on the USB endpoint, shall count lines it could not send, and shall report them to the host in a `+drop` event, once the queue has room, carrying the number lost since the previous one (#396). | STK-15 | Test, Inspection | `v0.01.0000` |
+| BLE-FR-003 | The firmware shall queue outgoing lines rather than block a radio event handler on the USB endpoint. | STK-15 | Test, Inspection | `v0.01.0000` |
 | BLE-FR-004 | The host shall be able to reconcile what it received against what the dongle sent, and a capture that lost lines shall be reported as incomplete rather than analysed as if complete. | STK-15, STK-17 | Test | `v0.01.0000` |
+| BLE-FR-005 | The firmware shall report the lines it could not queue to the host in a `+drop` event, sent once the queue has room, carrying the number lost since the previous one (#396; split from BLE-FR-003 by #427). | STK-15 | Test | `v0.04.0000` |
 | BLE-FR-010 | Every event shall carry a timestamp taken on the dongle, resolving one microsecond, taken as close to the radio event as the stack allows. The timestamp shall not wrap within a measurement session. | STK-14, STK-15 | Test | `v0.01.0000` |
 | BLE-FR-011 | The host shall record its own arrival time beside the dongle's timestamp, and shall not present the host figure as the measurement. | STK-14 | Test | `v0.01.0000` |
 | BLE-FR-012 | The firmware shall report, on request, the version and the build date of the image it is running. The build date shall be the instant the image was built, in UTC, and shall be produced from a single source shared with the build. | STK-14, STK-16 | Test, Inspection | `v0.01.0000` |
@@ -1487,6 +1489,7 @@ Re-analyses after a change to a requirement:
 |---|---|---|---|---|---|
 | BLE-FR-001 | #415, PR #416 (merged 2026-11-24): an advertised name should hold no space; the host keeps the whole name of a `+sensor` line, joins the parts of a spaced name back together in other lines, and reports each sensor whose name holds a space | Consistent with STK-14 and STK-15; the firmware is unchanged, and `cmd_parser.c` already puts `name=` last in `+sensor` | Implemented on the host only, with no firmware or protocol version change | By test: the `test_protocol.py` and `test_dongle.py` cases added by PR #416 for `+sensor`, `+adv` and a `select` reply, and the unrecoverable case | None. PR #416 recorded the impact (host parsing only) but not this analysis, which is added here by #380 |
 | BLE-FR-003 | #396, PR #405 (merged 2026-11-18): the firmware reports the lines it could not send in a `+drop` event, each counting those lost since the previous one | Consistent with STK-15 and with the `+drop` event already in the protocol table; the host's simulator now counts in the same way, so the notes, the simulator and the firmware agree | Implemented in dongle firmware 1.9.0; shown on hardware on 2026-11-17 (`docs/aspice/qualification/2026-11-17/396_dongle_drop/`) | By test: the firmware unit test `test_cdc_acm` and the host test `test_drop_notices_add_up_to_the_dongle_s_own_count` | None. This re-analysis was not recorded in PR #405 and is added here by #380 |
+| BLE-FR-003, BLE-FR-005 | #427: BLE-FR-003 held three "shall" clauses, so the report of lost lines is split out as BLE-FR-005. The count stays part of the report it carries. What is required does not change | Consistent with STK-15 and with each other: BLE-FR-003 queues, BLE-FR-005 reports what the queue could not take | Implemented, as in the row above | By test: BLE-FR-003 by the queue tests, BLE-FR-005 by the `+drop` tests, as ETB-RTM-001 names them | None |
 
 ### 22.2 Impact on the Operating Environment (SWE.1.BP4)
 
@@ -1515,6 +1518,7 @@ Changes to these demands since the analysis of 2026-11-17:
 |---|---|---|---|---|
 | BLE-FR-001 | #415, PR #416 | Parses a spaced advertised name and reports it; a name without a space parses as before | No change | No change. PR #416 recorded this as "host parsing only" |
 | BLE-FR-003 | #396, PR #405 | No change | No change | The `+drop` report needs dongle firmware 1.9.0 or later. The protocol stays at 1.8, so a host works with either build. This impact was not recorded in PR #405 and is added here by #380 |
+| BLE-FR-003, BLE-FR-005 | #427 | No change | No change | No change: the split changes the wording only |
 
 ## 23. Review & Approval
 

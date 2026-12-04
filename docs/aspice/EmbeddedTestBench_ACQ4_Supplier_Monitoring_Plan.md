@@ -43,6 +43,7 @@
 | next | 2026-11-18 | Claude | #382: §4.1 and §4.4 - Pico Technology's licence terms read on 2026-11-18 (the 3000A programmer's guide `ps3000apg.en-15` §1.2, and the software licence on Pico's legal-information page); each condition checked against this project's use, and the use is within them. §6 - the Pico licence review is no longer open. |
 | next | 2026-12-02 | Claude | #380: §4.3 - CPython 3.12 also for `wiki_publish.yml` and `pages_publish.yml`; CStyleCheck v2.0.0 not yet taken. §6 - the Dependabot ignore set on #222 for v1.6.0 was stored as every version above 1.5.1, and hides v2.0.0 (#420). §7 - CStyleCheck#447 is closed and its fix released in v2.0.0; moving the pin and lifting the exclusion is open work (#420). |
 | next | 2026-12-03 | Claude | #420: §4.3 and §7 - CStyleCheck pinned at v2.0.0, the `hal_pico.c` exclusion lifted, and the dongle's X-macro exclusion added, with what v2.0.0 found. §6 - the Dependabot ignore asked to be removed on #222. |
+| next | 2026-12-04 | Claude | #427: §4.4 - the bench-PC installation is dated 2026-11-17, apart from the reading of the terms on 2026-11-18; the copyright row says what `ps3000apg.en-15` §1.2 says; the 6000A and 4000A sources are recorded as not identified, and the outcome rests on the first two sources only (#407 review F1 to F3). |
 
 ---
 
@@ -139,16 +140,17 @@ or the PicoSDK, and found there at run time.
   bench unit on 2026-11-13 (ETB-SWE1-001 §17). Some enumeration values were not
   measured and are taken from the SDK's header; they are marked unverified in
   `constants.py` and listed as PSCOPE-OPEN-05 (ETB-RTM-001 §19).
-- **Licence (#382).** Read on 2026-11-18, from Pico Technology's own
-  publications. The installation on the bench PC holds third-party licence
-  files (Austra, NotoSans, OpenCV, Roboto) and a `LICENSES` file, none of which
-  is Pico's own terms, so the terms were taken from these sources:
+- **Licence (#382).** The installation on the bench PC was checked on
+  2026-11-17 (#382): it holds third-party licence files (Austra, NotoSans,
+  OpenCV, Roboto) and a `LICENSES` file, none of which is Pico's own terms. The
+  terms were therefore read on 2026-11-18 from Pico Technology's own
+  publications:
 
   | Source | What it covers |
   |---|---|
   | *PicoScope 3000 Series (A API) Programmer's Guide*, `ps3000apg.en-15` (© 2011-2022), §1.2 "License agreement", from `https://www.picotech.com/download/manuals/picoscope-3000-series-a-api-programmers-guide.pdf` | The `ps3000a` SDK, the API this driver calls |
   | "Software license" on `https://www.picotech.com/about/legal-information` (page © 2026) | Pico software in general. No PicoScope 7 specific licence was found on Pico's site |
-  | The 6000A and 4000A programmer's guide licence pages on `picotech.com/helpfiles/` | Read to compare: the same conditions as the 3000A guide |
+  | The 6000A and 4000A programmer's guide licence pages on `picotech.com/helpfiles/` | Read to compare, and found to have the same conditions as the 3000A guide. Their URLs and editions were not recorded (#382), so the comparison cannot be checked from this record; the outcome below rests on the first two sources only (#427) |
 
   The conditions, and this project's use against each:
 
@@ -157,7 +159,7 @@ or the PicoSDK, and found there at run time.
   | Licensed, not sold, to the person who installs the software | The owner installed PicoScope 7 on the bench PC; this project installs nothing of Pico's |
   | Access only for persons informed of the conditions who agree to them | Those who use the bench PC. This section is where the conditions are stated for them |
   | Use only with Pico products or data collected with them | The library drives the PicoScope 3405D MSO only. The simulator (`sim://`) does not load it |
-  | Pico keeps copyright in the SDK; it may be copied and distributed without restriction if Pico's copyright statements are kept | Nothing of Pico's is copied into the repository, the wheel or any image. The few enumeration values taken from the SDK header are numbers, marked as such in `constants.py` |
+  | Copyright: the SDK may be copied and distributed without restriction, provided Pico's copyright statements are kept (`ps3000apg.en-15` §1.2) | Nothing of Pico's is copied into the repository, the wheel or any image. The few enumeration values taken from the SDK header are numbers, marked as such in `constants.py` |
   | No liability unless statute excludes it; the user must make sure the product suits the application | The ranges and timebases the driver relies on were measured on the bench unit (above); values not measured are marked unverified (PSCOPE-OPEN-05) |
   | No use in mission-critical applications, for example life support | The bench tests sensors in development. It is not a mission-critical application |
   | The user virus-checks the software once installed | The bench PC's own protection; not checked by this project |

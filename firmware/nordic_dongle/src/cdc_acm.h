@@ -12,7 +12,7 @@
  * because a profile computed from a lossy stream is wrong in a way that looks
  * plausible. The main loop tells the host with a @c +drop event.
  *
- * Traces to: BLE-FR-003, BLE-FR-004, BLE-DD-CDC.
+ * Traces to: BLE-FR-003, BLE-FR-004, BLE-FR-005, BLE-DD-CDC.
  */
 
 #ifndef CDC_ACM_H__
@@ -41,7 +41,7 @@ uint32_t cdc_acm_init(void);
  * @brief Service USB. Call from the main loop; never from an event handler.
  *
  * Also reports lines dropped since the last report as one @c +drop event,
- * once the queue has room for it (BLE-FR-003, #396).
+ * once the queue has room for it (BLE-FR-005, #396).
  */
 void cdc_acm_process(void);
 

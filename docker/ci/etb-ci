@@ -108,7 +108,7 @@ lock() {
         # Paths are made relative to /src; say what they are relative to.
         echo "etb-ci: wrote ${out#"$SRC"/}"
     done
-    # The Windows leg (#385): resolved for Windows at the bench PC's Python,
+    # The Windows leg (#385): resolved for Windows at Python 3.14, as on the bench PC,
     # which this image has no interpreter for, so uv fetches one to resolve
     # with. Windows needs packages Linux does not, colorama for pytest.
     out="$SRC/constraints/py3.14.txt"

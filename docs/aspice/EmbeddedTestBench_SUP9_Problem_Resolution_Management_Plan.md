@@ -34,6 +34,7 @@
 | next | 2026-11-17 | Claude | #375: the plan follows the practice. §5 records severity by `severity: S1` to `S4` label and priority by milestone; §5.1 authorises urgent resolution of an S1; §5.2 alert notifications. §6 - a problem is an issue labelled `bug`, its ID the issue number. §7 - each state as the issue shows it. §9 - trend analysis per milestone and release, the first in §9.1. Review round 1 (PR #389): pattern 3 lists #177, #178, #259 and #349; the cause counts are reconciled; the current milestone is defined. |
 | next | 2026-11-17 | Claude | #403: §9.1 records that the `severity:` labels were applied to the 39 closed `bug` issues, matching the table; it no longer says they were not. |
 | next | 2026-12-03 | Claude | #423: §5.1 - a period with no S1 is recorded in the trend analysis, and the S1 and alert rules are then rated on the rule as defined, on the owner's decision of 2026-12-03 (#380). §6 - the fixing pull request carries the problem's labels. |
+| next | 2026-12-04 | Claude | #427: §9.1 pattern 2 - #384 was raised after the tag, and its cause was load timing in the test, not Windows (PR #409). |
 
 ---
 
@@ -254,9 +255,10 @@ severity was assigned.
    the one that finds these. No change to this plan follows; the SYS.4 and
    SYS.5 hardware runs (#362, #363) are where it acts.
 2. **Windows only.** Four problems appeared only on Windows: #79, #81, #214 and
-   #305. A fifth, #384, was raised on 2026-11-17. CI runs on Linux only, and the
-   bench PC runs Windows. Corrective action: a Windows leg in CI is proposed on
-   #385.
+   #305. A fifth, #384, was raised on 2026-11-17, after the tag; its cause was
+   later found to be load timing in the test, not Windows (PR #409, #427). CI
+   runs on Linux only, and the bench PC runs Windows. Corrective action: a
+   Windows leg in CI is proposed on #385.
 3. **GDB Server state hidden from GDB.** #177, #178, #259 and #349 are each the
    J-Link driver trusting GDB's view of the target after a `monitor` command, or
    an attach, that GDB does not see. They are fixed one at a time. ETB-SWE3-001's J-Link design is

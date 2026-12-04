@@ -8,7 +8,7 @@
  * because half a line would reach the host as a protocol error rather than as
  * congestion. Both behaviours are pinned here.
  *
- * Traces to: BLE-FR-003, BLE-FR-004, BLE-DD-CDC, SWE4-UT-FWUNIT.
+ * Traces to: BLE-FR-003, BLE-FR-004, BLE-FR-005, BLE-DD-CDC, SWE4-UT-FWUNIT.
  */
 
 #include <stdio.h>
