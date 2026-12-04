@@ -630,3 +630,148 @@ class TestRevisionHistoryOrder:
         assert not offenders, (
             "revision history not listed oldest first:\n  " + "\n  ".join(offenders)
         )
+
+
+#: A pipe that ends a cell; an escaped one (backslash-pipe) does not, in GFM.
+_CELL_PIPE = re.compile(r"(?<!\\)\|")
+_TABLE_SEPARATOR = re.compile(r"^\|[\s:|-]+\|\s*$")
+
+
+def _table_faults(text: str) -> list:
+    """The broken tables in a Markdown text, as (line, reason) pairs (#447).
+
+    A table is a run of lines that start with a pipe. Its second line must be
+    the separator, and every row must have as many cells as the header. Rows
+    cut off by a blank line, or by a paragraph, start a run with no header:
+    GitHub renders them as text. Fenced code blocks are skipped.
+    """
+    faults = []
+    lines = text.splitlines()
+    in_fence = False
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            index += 1
+            continue
+        if in_fence or not line.startswith("|"):
+            index += 1
+            continue
+        start = index
+        while index < len(lines) and lines[index].startswith("|"):
+            index += 1
+        block = lines[start:index]
+        if len(block) < 2 or not _TABLE_SEPARATOR.match(block[1]):
+            faults.append((start + 1, "table rows with no header row and separator above them"))
+            continue
+        width = len(_CELL_PIPE.findall(block[0].strip())) - 1
+        for offset, row in enumerate(block):
+            cells = len(_CELL_PIPE.findall(row.strip())) - 1
+            if cells != width:
+                faults.append((start + offset + 1, "%d cells, header has %d" % (cells, width)))
+    return faults
+
+
+class TestDocumentTables:
+    """Every table in ``docs/`` renders as a table (#447).
+
+    A blank line inside a table, or a row with one cell too many, breaks it
+    without breaking anything else: ETB-SYS4-001 §1 and §2 (#380) and
+    ETB-RTM-001 §19 (#342, found by #444) were each found by reading.
+    """
+
+    def test_the_check_finds_each_kind_of_fault(self):
+        header = "| A | B |\n|---|---|\n"
+        assert not _table_faults(header + "| 1 | 2 |\n")
+        assert _table_faults(header + "| 1 | 2 |\n\n| 3 | 4 |\n") == [
+            (5, "table rows with no header row and separator above them")]
+        assert _table_faults(header + "| 1 | 2 | 3 |\n") == [(3, "3 cells, header has 2")]
+        assert not _table_faults(header + "| `a\\|b` | 2 |\n")
+        assert _table_faults(header + "| `a|b` | 2 |\n") == [(3, "3 cells, header has 2")]
+        assert not _table_faults("```\n| not | a table\n```\n")
+
+    def test_every_table_is_intact(self):
+        faults = []
+        for path in sorted((ROOT / "docs").rglob("*.md")):
+            for line, reason in _table_faults(_text(path)):
+                faults.append("%s:%d: %s" % (path.relative_to(ROOT).as_posix(), line, reason))
+        assert not faults, "broken table(s):\n  " + "\n  ".join(faults)
+
+
+class TestMatrixFigures:
+    """ETB-RTM-001 §18 states how many requirements trace to a test. The
+    figures are read from ETB-SWE1-001 here, so that a requirement added or
+    withdrawn without them is caught (#447: BLE-FR-005, #427)."""
+
+    _STATEMENT = re.compile(
+        r"All (\d+) functional requirements in force \((\d+) declared; [^)]*\) "
+        r"and (\d+) non-functional requirements")
+
+    @staticmethod
+    def _withdrawn() -> set:
+        return set(re.findall(r"^\| (%s) \| \*\*Withdrawn\*\*" % _REQUIREMENT,
+                              _text(REQUIREMENTS_DOC), re.M))
+
+    def _figures(self) -> tuple:
+        match = self._STATEMENT.search(_text(MATRIX_DOC))
+        assert match, "ETB-RTM-001 §18 no longer states the requirement figures"
+        return tuple(int(group) for group in match.groups())
+
+    def test_the_functional_figures_match_the_requirements(self):
+        in_force, declared, _ = self._figures()
+        functional = {req for req in _declared_requirements() if "-FR-" in req}
+        assert declared == len(functional)
+        assert in_force == len(functional - self._withdrawn())
+
+    def test_the_non_functional_figure_matches_the_requirements(self):
+        _, _, non_functional = self._figures()
+        assert non_functional == len({req for req in _declared_requirements() if "-NFR-" in req})
+
+
+class TestCaseMirrors:
+    """ETB-RTM-001 §22 repeats, for each integration case, the stage and the
+    architecture elements ETB-SWE5-001 §6 gives it, and for each
+    qualification case the requirements ETB-SWE6-001 §5 gives it (#447)."""
+
+    SWE5_DOC = DOCS / "EmbeddedTestBench_SWE5_SW_Integration_Test.md"
+    SWE6_DOC = DOCS / "EmbeddedTestBench_SWE6_SW_Qualification_Test.md"
+
+    @staticmethod
+    def _rows(text: str, prefix: str) -> dict:
+        rows = {}
+        for line in text.splitlines():
+            if re.match(r"^\| %s-\d+a? \|" % prefix, line):
+                cells = [cell.strip() for cell in _CELL_PIPE.split(line.strip())[1:-1]]
+                rows[cells[0]] = cells
+        return rows
+
+    @staticmethod
+    def _matrix_section() -> str:
+        text = _text(MATRIX_DOC)
+        start = text.index("## 22. Integration and Qualification Cases")
+        return text[start:text.index("\n## ", start + 1)]
+
+    def test_the_matrix_mirrors_the_integration_cases(self):
+        source = self._rows(_text(self.SWE5_DOC), "ETB-IT")
+        mirror = self._rows(self._matrix_section(), "ETB-IT")
+        assert source and set(mirror) == set(source)
+        differ = []
+        for case, cells in source.items():
+            stages = set(re.findall(r"I\d+", cells[2]))
+            elements = set(re.findall(r"[A-Z0-9]+-ARC-\d{3}", cells[3]))
+            if (set(re.findall(r"I\d+", mirror[case][1])) != stages
+                    or set(re.findall(r"[A-Z0-9]+-ARC-\d{3}", mirror[case][2])) != elements):
+                differ.append(case)
+        assert not differ, "ETB-RTM-001 §22 differs from ETB-SWE5-001 §6: " + ", ".join(differ)
+
+    def test_the_matrix_mirrors_the_qualification_cases(self):
+        source = self._rows(_text(self.SWE6_DOC), "ETB-QT")
+        mirror = self._rows(self._matrix_section(), "ETB-QT")
+        assert source and set(mirror) == set(source)
+        differ = [
+            case for case, cells in source.items()
+            if set(re.findall(_REQUIREMENT, cells[1]))
+            != set(re.findall(_REQUIREMENT, mirror[case][1]))
+        ]
+        assert not differ, "ETB-RTM-001 §22 differs from ETB-SWE6-001 §5: " + ", ".join(differ)
