@@ -56,10 +56,16 @@ def _format_value(value: Union[float, str, None], unit: str) -> str:
 
 
 def summary_line(run: RunRecord) -> str:
-    """One-line summary, for a console or a commit status."""
-    return "%s: %s - %d passed, %d failed, %d errored, %d skipped in %.2f s" % (
+    """One-line summary, for a console or a commit status.
+
+    A simulated run says so here as in every other output (RUN-FR-006, #431):
+    the console line is what most people read, and a simulated PASS that reads
+    as a hardware PASS is the mistake the flag exists to prevent.
+    """
+    return "%s: %s%s - %d passed, %d failed, %d errored, %d skipped in %.2f s" % (
         run.suite,
         run.status.value,
+        " (simulated)" if run.simulated else "",
         run.passed,
         run.failed,
         run.errored,

@@ -236,7 +236,7 @@ python -m benchtools run specs/bench_self_check.yaml \
 ```
 
 A simulated run is never gated, because nothing is energised. It should report
-`PASS - 5 passed`.
+`PASS (simulated) - 5 passed`.
 
 ### Keep the record
 

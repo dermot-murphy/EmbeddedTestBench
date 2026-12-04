@@ -133,6 +133,7 @@
 | next | 2026-12-02 | Claude | #380: §5 - the three rows changed after the release (SWE4-UT-EXPORT, -TIMING, -INTEGRATION) are marked with the pull request and run they come from, SWE4-UT-INTEGRATION 8 → 9 from a run on this branch on 2026-12-02, and the totals are given separately: the release run's 4 557 and the table's 4 587. §16 - PC-7, PC-8, PC-9, PC-10, PC-11 and PC-12 cite the sections that hold their evidence. §15 - D-52 and D-53 have their regression tests in their own cell, so each row has the table's five cells. |
 | next | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, 33 tests, added after the release; the table's total is 4 620. Review round 1 (PR #434): SWE4-UT-RELREC 33 → 49, the total 4 636; the intro says four rows changed after the release. |
 | next | 2026-12-03 | Claude | #430, review round 1 (PR #438): §5 - SWE4-UT-BLE, -BLEPROTO and -BLESESSION gained tests after the release (#430); their rows keep the release run's counts. |
+| next | 2026-12-03 | Claude | #431: §5 - SWE4-UT-INTEGRATION 9 → 25, from a run on its branch on 2026-12-03, and the table's sum 4 636 → 4 652. SWE4-UT-RUNCLI, -REPORT and -SCOPE gained tests (#431); their rows keep the release run's counts. |
 
 ---
 
@@ -381,7 +382,7 @@ generated this table from a branch run; earlier revisions added rows by hand.
 | SWE4-UT-LIMITS | `runner/test_limits.py` | 45 | Pass |
 | SWE4-UT-COMPARE | `runner/test_compare_steps.py` | 62 | Pass |
 | SWE4-UT-RESOLVE | `runner/test_resolve.py` | 27 | Pass |
-| SWE4-UT-INTEGRATION | `runner/test_integration_cases.py` | 9 | Pass (after the release: added by #370, PR #400, whose review round 1 took it from 8 to 9 tests; 9 passed on this branch on 2026-12-02 (Windows, Python 3.14); not in the release run) |
+| SWE4-UT-INTEGRATION | `runner/test_integration_cases.py` | 25 | Pass (after the release: added by #370, PR #400, whose review round 1 took it from 8 to 9 tests; #431 took it from 9 to 25; 25 passed on its branch on 2026-12-03 (Windows, Python 3.14); not in the release run) |
 | SWE4-UT-BRINGUP | `runner/test_sensor_bringup.py` | 18 | Pass |
 | SWE4-UT-KEPLERSIM | `runner/test_kepler_simulated.py`, `instruments/s2lp/test_simulated_air.py` | 132 | Pass |
 | SWE4-UT-SELFCHECK | `runner/test_bench_self_check.py` | 7 | Pass |
@@ -462,7 +463,7 @@ generated this table from a branch run; earlier revisions added rows by hand.
 | SWE4-UT-RUNCLI | `runner/test_cli.py` | 25 | Pass |
 | SWE4-UT-PATHS | `core/test_paths.py`, `runner/test_input_paths.py` | 75 | Pass |
 | **Total (pytest), release run of `v0.03.0000`** | | **4 557** (4 555 passed, 2 skipped) | **Pass** |
-| **Total (pytest), the rows above as they now stand** | | **4 636** | Not the result of any one run: see below |
+| **Total (pytest), the rows above as they now stand** | | **4 652** | Not the result of any one run: see below |
 
 Every row not marked as changed after the release is from the release run of
 `v0.03.0000` (§4.0): the pytest rows from the Python 3.12 leg (`tests.yml` run
@@ -470,12 +471,13 @@ Every row not marked as changed after the release is from the release run of
 commit, counted in CTest binaries and not in the pytest total. Those rows sum to
 the release run's 4 557, less the 29 of SWE4-UT-TIMING's release count.
 
-The four rows marked as changed after the release add 79 tests to the table
-(19 for SWE4-UT-EXPORT, 2 more for SWE4-UT-TIMING, 9 for
-SWE4-UT-INTEGRATION and 49 for SWE4-UT-RELREC), so the rows now sum to 4 636. That figure mixes the
+The four rows marked as changed after the release add 95 tests to the table
+(19 for SWE4-UT-EXPORT, 2 more for SWE4-UT-TIMING, 25 for
+SWE4-UT-INTEGRATION and 49 for SWE4-UT-RELREC), so the rows now sum to 4 652. That figure mixes the
 release run with later branch runs and is not the result of any one run. Other
 groups gained tests after the release whose rows were not updated, for example
-SWE4-UT-BLE, SWE4-UT-BLEPROTO and SWE4-UT-BLESESSION (#396, #415, #430) and SWE4-UT-JLINK, which gained
+SWE4-UT-BLE, SWE4-UT-BLEPROTO and SWE4-UT-BLESESSION (#396, #415, #430),
+SWE4-UT-RUNCLI, SWE4-UT-REPORT and SWE4-UT-SCOPE (#431) and SWE4-UT-JLINK, which gained
 `test_gdb_view.py` (#396); their rows still give the release run's counts. The
 next release run regenerates the whole table from one run. `SWE4-UT-DMMBENCH` needs the real meter and is not part of the
 default run.
