@@ -44,6 +44,7 @@
 | next | 2026-12-02 | Claude | #380: §4.3 - CPython 3.12 also for `wiki_publish.yml` and `pages_publish.yml`; CStyleCheck v2.0.0 not yet taken. §6 - the Dependabot ignore set on #222 for v1.6.0 was stored as every version above 1.5.1, and hides v2.0.0 (#420). §7 - CStyleCheck#447 is closed and its fix released in v2.0.0; moving the pin and lifting the exclusion is open work (#420). |
 | next | 2026-12-03 | Claude | #420: §4.3 and §7 - CStyleCheck pinned at v2.0.0, the `hal_pico.c` exclusion lifted, and the dongle's X-macro exclusion added, with what v2.0.0 found. §6 - the Dependabot ignore asked to be removed on #222. |
 | next | 2026-12-04 | Claude | #427: §4.4 - the bench-PC installation is dated 2026-11-17, apart from the reading of the terms on 2026-11-18; the copyright row says what `ps3000apg.en-15` §1.2 says; the 6000A and 4000A sources are recorded as not identified, and the outcome rests on the first two sources only (#407 review F1 to F3). |
+| next | 2026-12-04 | Claude | #425: §7 item 6 - the dongle's X-macro exclusion is lifted: the error codes are `PROTO_ERROR_*` and the table `PROTO_ERROR_TABLE`, so `.cstylecheck-dongle-exclusions.yml` is removed. |
 
 ---
 
@@ -356,6 +357,12 @@ reading about it:
      `.cstylecheck-dongle-exclusions.yml`. The generated members
      (`PROTO_ERR_*`) are not seen by the check at all; that their prefix
      differs from the one `proto_error_t` implies is #425.
+   - **#425 lifts the dongle exclusion.** The members are renamed
+     `PROTO_ERROR_*` in both firmware trees, and the dongle's table
+     `PROTO_ERROR_TABLE`, as the PICO2 Test Board's already was. The macro
+     name now carries the prefix the check expects, so
+     `.cstylecheck-dongle-exclusions.yml` is removed and the dongle step runs
+     with no exclusions.
 
    With these, every CStyleCheck step reports 0 findings.
 

@@ -106,7 +106,7 @@ class SensorError(InstrumentError):
 
     @property
     def symbol(self) -> str:
-        """The protocol.h name of the error, e.g. ``PROTO_ERR_NO_SENSOR``."""
+        """The protocol.h name of the error, e.g. ``PROTO_ERROR_NO_SENSOR``."""
         return ERRORS.get(self.code, "unknown")
 
 

@@ -61,8 +61,8 @@ def firmware_events():
 def firmware_errors():
     return {
         symbol: int(code)
-        for symbol, code in re.findall(r"X\((PROTO_ERR_\w+),\s*(\d+)U?,",
-                                       _table("PROTOCOL_ERROR_TABLE"))
+        for symbol, code in re.findall(r"X\((PROTO_ERROR_\w+),\s*(\d+)U?,",
+                                       _table("PROTO_ERROR_TABLE"))
     }
 
 
@@ -113,7 +113,7 @@ class TestEventsAndErrors:
         firmware = firmware_errors()
         assert len(firmware) >= 10
         for symbol, code in firmware.items():
-            name = symbol.replace("PROTO_ERR_", "")
+            name = symbol.replace("PROTO_ERROR_", "")
             name = {"NOT_CONN": "NOT_CONNECTED"}.get(name, name)
             if name == "LIMIT":
                 continue

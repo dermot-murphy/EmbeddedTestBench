@@ -139,13 +139,13 @@ COMMANDS: Dict[str, Tuple[int, int]] = {
 
 #: ``{code: symbol}`` from PROTO_ERROR_TABLE.
 ERRORS: Dict[int, str] = {
-    0: "PROTO_ERR_NONE",
-    1: "PROTO_ERR_UNKNOWN",
-    2: "PROTO_ERR_ARGS",
-    3: "PROTO_ERR_TOO_LONG",
-    4: "PROTO_ERR_NO_SENSOR",
-    5: "PROTO_ERR_CRC",
-    6: "PROTO_ERR_BUS",
+    0: "PROTO_ERROR_NONE",
+    1: "PROTO_ERROR_UNKNOWN",
+    2: "PROTO_ERROR_ARGS",
+    3: "PROTO_ERROR_TOO_LONG",
+    4: "PROTO_ERROR_NO_SENSOR",
+    5: "PROTO_ERROR_CRC",
+    6: "PROTO_ERROR_BUS",
 }
 
 ERROR_NO_SENSOR = 4

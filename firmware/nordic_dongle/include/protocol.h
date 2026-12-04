@@ -138,27 +138,27 @@ extern "C" {
  * A reply of "err <code> <text>" is a refusal by the firmware. The code is what
  * the host matches on; the text is for whoever is reading the log.
  */
-#define PROTOCOL_ERROR_TABLE(X) \
-	X(PROTO_ERR_NONE,	0U, "ok") \
-	X(PROTO_ERR_UNKNOWN,	1U, "unknown command") \
-	X(PROTO_ERR_ARGS,	2U, "wrong number of arguments") \
-	X(PROTO_ERR_VALUE,	3U, "bad argument value") \
-	X(PROTO_ERR_STATE,	4U, "not valid in this state") \
-	X(PROTO_ERR_NO_SENSOR,	5U, "no sensor selected") \
-	X(PROTO_ERR_NOT_CONN,	6U, "not connected") \
-	X(PROTO_ERR_BUSY,	7U, "busy") \
-	X(PROTO_ERR_TIMEOUT,	8U, "the sensor did not reply") \
-	X(PROTO_ERR_TOO_LONG,	9U, "payload too long") \
-	X(PROTO_ERR_BLE,	10U, "the BLE stack refused the request")
+#define PROTO_ERROR_TABLE(X) \
+	X(PROTO_ERROR_NONE,	0U, "ok") \
+	X(PROTO_ERROR_UNKNOWN,	1U, "unknown command") \
+	X(PROTO_ERROR_ARGS,	2U, "wrong number of arguments") \
+	X(PROTO_ERROR_VALUE,	3U, "bad argument value") \
+	X(PROTO_ERROR_STATE,	4U, "not valid in this state") \
+	X(PROTO_ERROR_NO_SENSOR,	5U, "no sensor selected") \
+	X(PROTO_ERROR_NOT_CONN,	6U, "not connected") \
+	X(PROTO_ERROR_BUSY,	7U, "busy") \
+	X(PROTO_ERROR_TIMEOUT,	8U, "the sensor did not reply") \
+	X(PROTO_ERROR_TOO_LONG,	9U, "payload too long") \
+	X(PROTO_ERROR_BLE,	10U, "the BLE stack refused the request")
 
-/** One enumerator of proto_error_t, from a row of PROTOCOL_ERROR_TABLE. */
-#define PROTOCOL_ERROR_ENUMERATOR(symbol, code, text)	symbol = (code),
+/** One enumerator of proto_error_t, from a row of PROTO_ERROR_TABLE. */
+#define PROTO_ERROR_ENUMERATOR(symbol, code, text)	symbol = (code),
 
 /** Error codes, generated from the table above. */
 typedef enum
 {
-	PROTOCOL_ERROR_TABLE(PROTOCOL_ERROR_ENUMERATOR)
-	PROTO_ERR_LIMIT
+	PROTO_ERROR_TABLE(PROTO_ERROR_ENUMERATOR)
+	PROTO_ERROR_LIMIT
 } proto_error_t;
 
 /**

@@ -121,8 +121,8 @@ static void test_extra_spaces_are_tolerated(void)
 
 static void test_the_error_text_matches_the_table(void)
 {
-	TEST_ASSERT_EQUAL_STRING("unknown command", proto_error_text(PROTO_ERR_UNKNOWN));
-	TEST_ASSERT_EQUAL_STRING("the sensor did not reply", proto_error_text(PROTO_ERR_TIMEOUT));
+	TEST_ASSERT_EQUAL_STRING("unknown command", proto_error_text(PROTO_ERROR_UNKNOWN));
+	TEST_ASSERT_EQUAL_STRING("the sensor did not reply", proto_error_text(PROTO_ERROR_TIMEOUT));
 	TEST_ASSERT_EQUAL_STRING("unspecified", proto_error_text((proto_error_t)99));
 }
 

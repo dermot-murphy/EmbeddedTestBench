@@ -33,30 +33,30 @@ void cmd_dfu_control(const char * const tokens[], uint32_t count)
 	uint32_t	timeout_ms   = PROTOCOL_CMD_DEFAULT_MS;
 	bool		valid        = false;
 	uint16_t	length       = 0U;
-	proto_error_t	refusal      = PROTO_ERR_NONE;
+	proto_error_t	refusal      = PROTO_ERROR_NONE;
 
 	if ((count > 2U) && (!cmd_args_timeout(tokens[2], PROTOCOL_CMD_MIN_MS,
 					       PROTOCOL_CMD_MAX_MS, &timeout_ms, &valid) || !valid))
 	{
-		refusal = PROTO_ERR_VALUE;
+		refusal = PROTO_ERROR_VALUE;
 	}
 	else if (!cmd_args_decode_hex(tokens[1], request, sizeof(request), &length) || (length == 0U))
 	{
-		refusal = PROTO_ERR_TOO_LONG;
+		refusal = PROTO_ERROR_TOO_LONG;
 	}
 	else if (!dfu_client_is_ready())
 	{
-		refusal = PROTO_ERR_STATE;
+		refusal = PROTO_ERROR_STATE;
 	}
 	else if (dfu_client_control(request, length, timeout_ms,
 				    response, &response_len) != NRF_SUCCESS)
 	{
-		refusal = PROTO_ERR_BLE;
+		refusal = PROTO_ERROR_BLE;
 	}
 	else if (response_len == 0U)
 	{
 		/* No response is a failure of the target, not an empty answer. */
-		refusal = PROTO_ERR_TIMEOUT;
+		refusal = PROTO_ERROR_TIMEOUT;
 	}
 	else
 	{
@@ -66,7 +66,7 @@ void cmd_dfu_control(const char * const tokens[], uint32_t count)
 		(void)cdc_acm_send_format("ok len=%u data=%s", (unsigned)response_len, hex);
 	}
 
-	if (refusal != PROTO_ERR_NONE)
+	if (refusal != PROTO_ERROR_NONE)
 	{
 		cmd_dfu_refuse(refusal);
 	}
@@ -77,19 +77,19 @@ void cmd_dfu_control(const char * const tokens[], uint32_t count)
  */
 static proto_error_t cmd_dfu_packet_refusal(uint32_t error)
 {
-	proto_error_t refusal = PROTO_ERR_BLE;
+	proto_error_t refusal = PROTO_ERROR_BLE;
 
 	if (error == NRF_SUCCESS)
 	{
-		refusal = PROTO_ERR_NONE;
+		refusal = PROTO_ERROR_NONE;
 	}
 	else if (error == NRF_ERROR_RESOURCES)
 	{
-		refusal = PROTO_ERR_BUSY;
+		refusal = PROTO_ERROR_BUSY;
 	}
 	else if (error == NRF_ERROR_TIMEOUT)
 	{
-		refusal = PROTO_ERR_TIMEOUT;
+		refusal = PROTO_ERROR_TIMEOUT;
 	}
 	else
 	{
@@ -105,16 +105,16 @@ void cmd_dfu_packet(const char * const tokens[], uint32_t count)
 	uint16_t	length  = 0U;
 	uint16_t	piece   = 0U;
 	uint16_t	pieces  = 0U;
-	proto_error_t	refusal = PROTO_ERR_NONE;
+	proto_error_t	refusal = PROTO_ERROR_NONE;
 
 	(void)count;
 	if (!cmd_args_decode_hex(tokens[1], data, sizeof(data), &length) || (length == 0U))
 	{
-		refusal = PROTO_ERR_TOO_LONG;
+		refusal = PROTO_ERROR_TOO_LONG;
 	}
 	else if (!dfu_client_is_ready())
 	{
-		refusal = PROTO_ERR_STATE;
+		refusal = PROTO_ERROR_STATE;
 	}
 	else
 	{
@@ -122,7 +122,7 @@ void cmd_dfu_packet(const char * const tokens[], uint32_t count)
 								   &piece, &pieces));
 	}
 
-	if (refusal != PROTO_ERR_NONE)
+	if (refusal != PROTO_ERROR_NONE)
 	{
 		cmd_dfu_refuse(refusal);
 	}
