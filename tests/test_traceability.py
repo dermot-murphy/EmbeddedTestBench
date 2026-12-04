@@ -640,18 +640,19 @@ _TABLE_SEPARATOR = re.compile(r"^\|[\s:|-]+\|\s*$")
 def _table_faults(text: str) -> list:
     """The broken tables in a Markdown text, as (line, reason) pairs (#447).
 
-    A table is a run of lines that start with a pipe. Its second line must be
-    the separator, and every row must have as many cells as the header. Rows
-    cut off by a blank line, or by a paragraph, start a run with no header:
+    A table is a run of lines that start with a pipe, after any indent (a
+    table inside a list item is indented). Its second line must be the
+    separator, and every row must have as many cells as the header. Rows cut
+    off by a blank line, or by a paragraph, start a run with no header:
     GitHub renders them as text. Fenced code blocks are skipped.
     """
     faults = []
-    lines = text.splitlines()
+    lines = [line.strip() for line in text.splitlines()]
     in_fence = False
     index = 0
     while index < len(lines):
         line = lines[index]
-        if line.lstrip().startswith("```"):
+        if line.startswith("```"):
             in_fence = not in_fence
             index += 1
             continue
@@ -690,6 +691,8 @@ class TestDocumentTables:
         assert not _table_faults(header + "| `a\\|b` | 2 |\n")
         assert _table_faults(header + "| `a|b` | 2 |\n") == [(3, "3 cells, header has 2")]
         assert not _table_faults("```\n| not | a table\n```\n")
+        indented = "- item\n\n  | A | B |\n  |---|---|\n  | 1 | 2 | 3 |\n"
+        assert _table_faults(indented) == [(5, "3 cells, header has 2")]
 
     def test_every_table_is_intact(self):
         faults = []
@@ -760,7 +763,9 @@ class TestCaseMirrors:
         for case, cells in source.items():
             stages = set(re.findall(r"I\d+", cells[2]))
             elements = set(re.findall(r"[A-Z0-9]+-ARC-\d{3}", cells[3]))
-            if (set(re.findall(r"I\d+", mirror[case][1])) != stages
+            # An empty set would mean a column moved, in the source or in both.
+            if (not stages or not elements
+                    or set(re.findall(r"I\d+", mirror[case][1])) != stages
                     or set(re.findall(r"[A-Z0-9]+-ARC-\d{3}", mirror[case][2])) != elements):
                 differ.append(case)
         assert not differ, "ETB-RTM-001 §22 differs from ETB-SWE5-001 §6: " + ", ".join(differ)
@@ -771,7 +776,8 @@ class TestCaseMirrors:
         assert source and set(mirror) == set(source)
         differ = [
             case for case, cells in source.items()
-            if set(re.findall(_REQUIREMENT, cells[1]))
+            if not re.findall(_REQUIREMENT, cells[1])
+            or set(re.findall(_REQUIREMENT, cells[1]))
             != set(re.findall(_REQUIREMENT, mirror[case][1]))
         ]
         assert not differ, "ETB-RTM-001 §22 differs from ETB-SWE6-001 §5: " + ", ".join(differ)
