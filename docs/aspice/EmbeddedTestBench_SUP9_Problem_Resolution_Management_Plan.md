@@ -36,6 +36,7 @@
 | next | 2026-12-03 | Claude | #423: §5.1 - a period with no S1 is recorded in the trend analysis, and the S1 and alert rules are then rated on the rule as defined, on the owner's decision of 2026-12-03 (#380). §6 - the fixing pull request carries the problem's labels. |
 | next | 2026-12-04 | Claude | #427: §9.1 pattern 2 - #384 was raised after the tag, and its cause was load timing in the test, not Windows (PR #409). |
 | next | 2026-12-04 | Claude | #449: §5.2 - the S2 alert not raised for #419, #427 and #432 is accepted by ETB-DEV-006, and recorded in the `v0.04.0000` trend analysis; the rule applies in full from 2026-12-04. |
+| next | 2026-12-04 | Claude | #449, on the owner's instruction of 2026-12-04 ("Adjust the wording"): §5.2 - a raised problem is alerted by the session that raises it telling the owner, with the issue number. GitHub's new-issue notification is not counted: sessions open issues through the owner's account, and whether GitHub notifies a user of their own issue is not verified. |
 
 ---
 
@@ -135,7 +136,7 @@ owner's decision of 2026-12-03, #380).
 
 | Event | Alert | Who receives it |
 |---|---|---|
-| A problem is raised | GitHub notifies the repository's watchers of the new issue | The owner, who watches the repository |
+| A problem is raised | The issue is open in the repository's issue list. The session that raises it tells the owner, in the session, with the issue number. GitHub's own new-issue notification is not counted as the alert: Claude Code sessions open issues through the owner's account, and GitHub's notification settings list email for "Your own updates" as an option, so whether it reaches the owner is not verified (2026-12-04) | The owner |
 | `severity: S1` or `severity: S2` is applied | The issue is pinned, and a comment states the severity and what is affected | The owner, and every session that reads the open issues |
 | A required check fails on `develop` or `main` | GitHub's failed-workflow notification for the run | The owner |
 | A problem is found in a released baseline | The issue names the tag; ETB-SVD-001 lists it as a known problem in the next release | Readers of the release |

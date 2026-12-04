@@ -26,6 +26,7 @@
 |---|---|---|---|
 | 0.1 | 2026-12-04 | Claude | #449: initial. The ETB-SUP9-001 §5.2 alert not raised for the S2 problems #419, #427 and #432 is accepted, on the owner's instruction of 2026-12-04. |
 | next | 2026-12-04 | Claude | #449, review round 1 (PR #450): §5 does not rely on GitHub's new-issue notification, which no record shows reached the owner; §4 says that a severity label added to an already-closed issue, as under #403, raises no alert. |
+| next | 2026-12-04 | Claude | #449: §5 - the new-issue notification is unverified rather than stated as not sent; ETB-SUP9-001 §5.2 no longer names it. |
 
 ---
 
@@ -85,10 +86,11 @@ and every session that reads the open issues, knows of a serious problem.
 - #427 holds the findings of the retrospective QA reviews that #419 asked for.
 - #432 was raised from the QA review of the pull request that fixed it.
 
-GitHub's new-issue notification, the first alert of §5.2, is not relied on
-here. The three issues were opened through the owner's own account, and GitHub
-does not notify a user of their own activity, so no record shows that the
-notification reached the owner.
+GitHub's new-issue notification is not relied on here, and ETB-SUP9-001 §5.2
+no longer names it as the alert for a raised problem (#449). The three issues
+were opened through the owner's own account. GitHub's notification settings
+list email for "Your own updates" as an option, so no record shows that the
+notification reached the owner, and it is not verified that it would.
 
 **None stayed open for long.** #432 was closed 26 minutes after it was
 raised, #427 after 18 hours, and #419 after 20 hours and a half. A pin keeps an
