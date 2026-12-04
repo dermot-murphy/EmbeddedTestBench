@@ -40,6 +40,7 @@
 | next | 2026-11-17 | Claude | #365, review round 1 (PR #393): ETB-SYS2-017's capability dates from `v0.01.0000`, when the Pico 2 thermometer shipped. |
 | next | 2026-11-17 | Claude | #364: ETB-SYS2-018 (device plugins), -054 (advertising profile), -055 (firmware update over BLE), -085 (watch and control a run, STK-23) and -086 (safety warning) added, so that every software requirement has a system parent. ETB-SYS2-017 no longer promises humidity (#131) and covers the board's firmware identity (STK-22). §14 traces every stakeholder requirement to its system requirements and points to the per-requirement trace in ETB-RTM-001. |
 | next | 2026-12-02 | Claude | #380: §3.1 - the trace down is in §14, not §12. §4 - the test engineer also watches and controls runs and acknowledges a safety warning (-085, -086). §15.1 - the groups take in -018, -054, -055, -085 and -086, with their analysis; the power group cites QS-03 and the BLE group QS-01 and QS-02, as ETB-SYS5-001 §5 numbers them (they were cited the wrong way round). §15.2 - impact statements for -018, -054, -055, -085 and -086. |
+| next | 2026-12-04 | Claude | #445: §15.2 - the impact of the #364 change to ETB-SYS2-017. |
 
 ---
 
@@ -360,6 +361,7 @@ The impact of each requirement added or changed since `v0.01.0000`.
 | ETB-SYS2-065 | Added, #200 | New external entity: the PicoScope 3405D | ETB-SIF-12, -13 |
 | ETB-SYS2-026 | Added, #342 | New external entity: the PPK2, which can be the target's supply | ETB-SIF-14, -15 |
 | ETB-SYS2-017 | Added, #365 | New external entity: the PICO2 Test Board | ETB-SIF-17 |
+| ETB-SYS2-017 | Changed, #364: no longer promises humidity (#131); covers the board's firmware identity (STK-22) | None new: the PICO2 Test Board is already in the context; the bench now also reads the board's firmware identity over the same link | ETB-SIF-17 |
 | ETB-SYS2-010 | Changed, #365: the full instrument list | None new: it lists the entities above | — |
 | ETB-SYS2-018 | Added, #364, for the plugin interface of #238 | New external entity: product repositories supplying plugins | None at system level: plugins load on the host (SE-PLUGINS) |
 | ETB-SYS2-054 | Added, #364 | None new: the BLE dongle and the target are already in the context; the bench now also records the target's advertising events | ETB-SIF-05, -07 |

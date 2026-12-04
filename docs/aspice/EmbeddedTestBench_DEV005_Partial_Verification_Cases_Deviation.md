@@ -26,6 +26,7 @@
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Claude | #423: initial. Six software integration cases and six software qualification cases that are realised only in part are accepted, on the owner's decision of 2026-12-03 (#380): two as bench limits, ten until their tests are written (#431). |
 | next | 2026-12-03 | Claude | #431: narrowed to ETB-IT-03 and ETB-IT-16. The ten cases accepted until `v0.05.0000` are realised in full by the tests #431 added, and marked so in ETB-SWE5-001 §6 and ETB-SWE6-001 §5. §3, §4, §5 and §7 say so; §4 keeps the ten as the record of what was closed. |
+| next | 2026-12-04 | Claude | #445: §4 and §5 - the ETB-IT-16 gap also states, as ETB-SWE5-001 §6 does, that the tests do not show that replies carry dongle-side timestamps. |
 
 ---
 
@@ -58,7 +59,7 @@ host suite does not have:
 | Case | Gap, as its row states it |
 |---|---|
 | ETB-IT-03 | Against simulators and real transports only; equivalence with the instrument itself is ETB-SYS4-001's |
-| ETB-IT-16 | The tests read the firmware's sources as text and do not run its parser; the parser is run by the firmware's own unit tests (SWE4-UT-FWUNIT), and the link over real USB is ETB-SYS4-001's |
+| ETB-IT-16 | The tests read the firmware's sources as text and do not run its parser, and they do not show that replies carry dongle-side timestamps; the parser is run by the firmware's own unit tests (SWE4-UT-FWUNIT), and the link over real USB is ETB-SYS4-001's |
 
 **Tests not yet written: ten cases, closed by #431.** These needed only host
 assertions, which had not been written. #431 wrote them, and each case is now
@@ -86,7 +87,8 @@ and what they do not, so no reader takes a partial case for a full one
 
 **The two bench limits cannot be closed on the host.** ETB-IT-03 asks whether a
 driver behaves the same against the instrument as against its simulator, and
-ETB-IT-16 whether the dongle firmware's parser accepts what the host sends. On
+ETB-IT-16 whether the dongle firmware's parser accepts what the host sends, and
+whether its replies carry dongle-side timestamps. On
 the host, the first is shown against simulators and real transports, and the
 second by the firmware's own unit tests run in CI. The rest is hardware work,
 which ETB-DEV-004 defers to `v0.05.0000`.
