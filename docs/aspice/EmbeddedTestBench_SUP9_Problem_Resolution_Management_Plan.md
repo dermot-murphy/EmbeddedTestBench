@@ -55,7 +55,7 @@ classified, resolved and closed, and what may never be done to make one go away.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
 | ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.9 |

@@ -47,7 +47,7 @@ impact, decided, implemented and confirmed.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |

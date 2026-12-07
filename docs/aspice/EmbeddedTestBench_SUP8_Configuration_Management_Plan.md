@@ -62,6 +62,7 @@
 | 0.36 | 2026-12-04 | Claude | #427: §3.2 - ETB-SUP9-001 added. §5.5 - `pytest (3.14, Windows)` is required because of four Windows-only problems, not five: #384 came after the tag and its cause was the test's load timing (PR #409); the Windows leg matches the bench PC in OS family and minor version only; the owner's decision of 2026-11-17 is recorded only by #385's closing comment; the ruleset read back on 2026-12-04 (#406 review F1, F3 to F5). |
 | 0.37 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
 | 0.38 | 2026-12-04 | Claude | #445: §5.5 - every parameter of the ruleset's pull request rule, read 2026-12-04, including `require_extra_approval_for_unattributed_changes`. |
+| 0.39 | 2026-12-07 | Claude | #410: §5.5 - both required-status-check rules record `do_not_enforce_on_create: true`, found by the configuration audit of `v0.04.0000` (ETB-SUP8-002 §5.1); its effect is not verified. |
 
 ---
 
@@ -220,9 +221,9 @@ against the API rather than assumed (ETB-RISK-004).
 | Ruleset | Target branches | `refs/heads/main`, `refs/heads/develop` (two patterns) |
 | Ruleset | Deletion, force push | Both blocked |
 | Ruleset | Pull request | Required; 0 approvals, because review and approval are given by the merge itself (§5.7) and the single maintainer cannot approve their own pull request; merge method **merge** only. The rule's other parameters, read 2026-12-04: `dismiss_stale_reviews_on_push`, `require_code_owner_review`, `require_last_push_approval` and `required_review_thread_resolution` false, no `required_reviewers`, and `require_extra_approval_for_unattributed_changes` true. What that last parameter does when 0 approvals are required has not been verified |
-| Ruleset | Required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`; branch need not be up to date |
+| Ruleset | Required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`; branch need not be up to date; `do_not_enforce_on_create: true` (read 2026-12-07; its effect is not verified) |
 | Ruleset | Linear history | Not required: it would block the merge commits §5.2 requires |
-| Ruleset | "Release records on main" | Active, no bypass actors, on `refs/heads/main` only: required status check `Release records`; branch need not be up to date (#433, created and read back 2026-12-03) |
+| Ruleset | "Release records on main" | Active, no bypass actors, on `refs/heads/main` only: required status check `Release records`; branch need not be up to date; `do_not_enforce_on_create: true` (read 2026-12-07; its effect is not verified) (#433, created and read back 2026-12-03) |
 | Tag ruleset | "Protect release tags" | Active, no bypass actors, on `refs/tags/v*`: deletion and update blocked, so a published release tag cannot be moved (#188) |
 | Merge | Merge commits / squash / rebase | On / off / off |
 | Merge | Automatically delete head branches | On (see below) |

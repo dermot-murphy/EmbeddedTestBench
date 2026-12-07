@@ -51,7 +51,7 @@ a known configuration.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
 | ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.10 |
@@ -195,8 +195,8 @@ baseline. Its manifests are under `specs/qualification/firmware/`.
 | ETB-SUP1-001 | Quality Assurance Plan | 0.13 | Released |
 | ETB-SUP1-002 | Internal Audit Report — Release v0.03.0000 | 0.3 | Released |
 | ETB-SUP1-003 | Process Quality Assurance Record | 0.5 | Released |
-| ETB-SUP8-001 | Configuration Management Plan | 0.38 | Released |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.5 | Released |
+| ETB-SUP8-001 | Configuration Management Plan | 0.39 | Released |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.6 | Released |
 | ETB-SUP9-001 | Problem Resolution Management Plan | 0.16 | Released |
 | ETB-SUP10-001 | Change Request Management Plan | 0.9 | Released |
 | ETB-ACQ4-001 | Supplier Monitoring Plan | 0.22 | Released |
