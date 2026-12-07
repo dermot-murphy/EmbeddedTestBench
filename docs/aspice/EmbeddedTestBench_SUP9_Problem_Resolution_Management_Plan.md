@@ -39,6 +39,7 @@
 | next | 2026-12-04 | Claude | #449, on the owner's instruction of 2026-12-04 ("Adjust the wording"): §5.2 - a raised problem is alerted by the session that raises it telling the owner, with the issue number. GitHub's new-issue notification is not counted: sessions open issues through the owner's account, and whether GitHub notifies a user of their own issue is not verified. |
 | next | 2026-12-04 | Claude | #449, review round 2 (PR #450), S1, on the owner's instruction of 2026-12-04 ("Yes add"): §5.2 - the in-session alert is recorded on the issue in a comment, `Owner told in the session, YYYY-MM-DD`. Round 3 (F1): the placeholder is in a code span with a date format, because GitHub dropped `<date>` as an HTML tag. |
 | next | 2026-12-07 | Claude | #410: §9.1 - the trend analysis of the release `v0.04.0000` (RR5): 14 problems, no S1, the S2 alerts not performed for #419, #427 and #432 (ETB-DEV-006, #446), and the open #452 (ETB-DEV-007). |
+| next | 2026-12-07 | Claude | #410: §9.1 `v0.04.0000` - #403 is counted (15 problems, S4 3), after the `bug` label was added on the owner's instruction of 2026-12-07 (ETB-SUP1-003 §5.2, F3). |
 
 ---
 
@@ -320,20 +321,22 @@ severity was assigned.
 2026-12-07 19:28 UTC, when the record was read. The problems are the issues
 labelled `bug` that were raised or closed in the period:
 `gh issue list --state all --label bug`, filtered on `createdAt` and
-`closedAt`. All 14 were raised in the period. No `bug` issue raised before the
+`closedAt`. All 15 were raised in the period. No `bug` issue raised before the
 tag was closed in it, and none raised before it is open. With the 39 of
-`v0.03.0000`, the repository holds 53 `bug` issues. #403 (2026-11-17,
-`severity: S4`) is not counted: it carries no `bug` label, and §6 defines a
-problem by that label. Times are UTC, read from GitHub on 2026-12-07.
+`v0.03.0000`, the repository holds 54 `bug` issues. #403 (2026-11-17,
+`severity: S4`) had no `bug` label when this record was first drafted; RR1
+found that (ETB-SUP1-003 §5.2, F3), and the label was added on 2026-12-07 on
+the owner's instruction, so #403 is counted. Times are UTC, read from GitHub
+on 2026-12-07.
 
 | Measure | Count |
 |---|---|
-| Raised | 14: S1 0, S2 3, S3 9, S4 2 |
-| Closed | 13: S1 0, S2 3, S3 8, S4 2 |
+| Raised | 15: S1 0, S2 3, S3 9, S4 3 |
+| Closed | 14: S1 0, S2 3, S3 8, S4 3 |
 | Open at release | 1: #452 (S3) |
-| Time to close | 26 min to 25 h 58 min; median 19 h 10 min (#415); all 13 within 26 h |
-| By kind | Document 4, Functional 3, Test 3, Process 3, Coding standard 1 |
-| By element | Controlled documents 3, Nordic dongle host, simulator and firmware 3, J-Link driver 2, dongle and J-Link together 1, serial capture 1, firmware protocol headers 1, process records and tooling 3 |
+| Time to close | 7 min (#403) to 25 h 58 min; median 18 h 35 min, between #427 and #415; all 14 within 26 h |
+| By kind | Document 5, Functional 3, Test 3, Process 3, Coding standard 1 |
+| By element | Controlled documents 4, Nordic dongle host, simulator and firmware 3, J-Link driver 2, dongle and J-Link together 1, serial capture 1, firmware protocol headers 1, process records and tooling 3 |
 | Cause not determinable from the record | 1: #452, still under investigation |
 
 **No S1 problem occurred in the period.** No issue labelled `severity: S1` was
@@ -406,6 +409,7 @@ no cause as such; the table gives what the record shows.
 |---|---|---|---|---|---|---|---|
 | #384 | S3 | Test | tests/instruments/serial_capture/test_cli.py | 2026-11-17 | 2026-11-18 | The test assumed the capture outlived the commands; the pattern ends it at about 200 ms, and under load the CLI's `running` check came at 0.2 to 0.5 s. Reproduced: 198 failures in 200 under load. | #409 |
 | #396 | S3 | Document | Dongle firmware, simulator and notes (`+drop`); J-Link `timing.py` docstring; J-Link probe (GDB view after `monitor`) | 2026-11-17 | 2026-11-18 | Not stated as such: code, docstrings and notes disagreed, found while writing the dynamic views for #367. | #405 |
+| #403 | S4 | Document | ETB-SUP9-001 §9.1, the `v0.03.0000` trend analysis | 2026-11-17 | 2026-11-17 | Not stated as such: the sentence that the `severity:` labels were not applied was left unchanged when the labels were applied the same day. | #404 |
 | #411 | S3 | Test | tests/instruments/jlink/test_timing.py | 2026-11-18 | 2026-11-19 | The host-clock case measured a real interval; a stall over 10 ms under load made it read as trustworthy. Reproduced 1 in 300 under load. | #412 |
 | #415 | S3 | Functional | benchtools/instruments/nordic_dongle/protocol.py (`parse_fields`) | 2026-11-23 | 2026-11-24 | The parser split the whole line on spaces, while the firmware puts `name=` before other fields in `+adv`, `select` and `connect`. | #416 |
 | #419 | S2 | Process | QA review loop | 2026-12-02 | 2026-12-03 | Nothing checked that the review was on the pull request: #416's reviews went to the authoring session by message; for #405, #406 and #407 none was asked for. | #424 |
