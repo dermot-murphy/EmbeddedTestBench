@@ -32,6 +32,7 @@
 | 0.6 | 2026-12-07 | Claude | #410: §5 - baseline `v0.04.0000`: RR7, configuration audit CA2 to CA7 on the release branch head `df6d184`, CA7 read back from the live rulesets, no drift; RR8, recovery check. Review & Approval renumbered §6. |
 | 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F1, F8 - §5.1 CA6 performed on `2983e0a`, the head of #453, from its check runs: all 8 checks required on `main` passed, with run and job IDs; §5 says which commit each check was made on, and that only CA1 waits for the tag (RR9). `do_not_enforce_on_create` was found against ETB-SUP8-001 0.38 and is recorded by 0.39 on this branch, the version §3.2 cites. |
 | 0.8 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5 and §5.1, CA5 performed again, against ETB-SVD-001 §5.2 and §5.4, on the release head after the change that commits the manifests of the three released firmware images under `docs/aspice/firmware_images/v0.04.0000/`: Pass, with the two simulated manifests of `benches/simulated/`. It records that F2 found no manifest for the §5.2 images at `df6d184`, where CA5 had been recorded as Pass, where each manifest came from, and that the `built` time of the PICO2 and S2-LP manifests is not verified against the images; on the owner's decision of 2026-12-07 |
+| next | 2026-12-07 | Claude | #410: §5.3 - RR9, configuration audit CA1 to CA7 on the tag `v0.04.0000` (`31d24bb`): all Pass; CA6 from the required checks of #453 at `29a6659` and the push CI on `31d24bb` and the tag; CA7 read back again, no drift; the back-merge #455, the surviving `main` and `develop`, and the GitHub release. §5.4 - RR10, the first export of the GitHub-only records: directory, counts, `manifest.json` SHA-256, `sha256sum -c` passed. |
 
 ---
 
@@ -283,6 +284,172 @@ merge, as expected: they are published from `main` (ETB-SUP8-001 §5.8), and
 The GitHub-only records are not in a clone. Their export for this baseline,
 RR10, needs the tag, and is recorded under `Export of the GitHub-only Records`
 after it (§3.1).
+
+### 5.3 Configuration Audit on the Tag
+
+RR9 (ETB-SUP8-001 §5.6): CA1 to CA7 of ETB-SUP8-001 §7.1 on the tag
+`v0.04.0000`, performed 2026-12-07 by Claude, during #410, on the bench PC,
+after the back-merge (merged 21:39:05Z) and before 21:43Z. The file checks CA2 to CA5 ran in
+a temporary worktree of the tag (`git worktree add --detach <dir> v0.04.0000`,
+HEAD `31d24bb`) in a directory under the session's temporary directory,
+outside the repository. The worktree was removed afterwards
+(`git worktree remove`, then `git worktree prune`; `git worktree list` no
+longer names it).
+
+The tag's tree is the head of the release pull request #453, `29a6659`, merged
+into `main`; it includes the two review-round commits made after `2983e0a`
+(`f815dd1`, `29a6659`), which RR7's checks on `df6d184` and `2983e0a` did not
+cover.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| CA1 | Tag annotated, on the release merge commit | Pass | `git cat-file -t v0.04.0000` is `tag`; the tag object is `274991c32f897f975954f72df256650206ab4e5b`, tagger Dermot Murphy, 2026-12-07T21:28:11Z. `v0.04.0000^{commit}` is `31d24bbe05c2cd804ff67aab97083d701a5c7842`, "Release v0.04.0000 (#410) (#453)", parents `4b71a51` (`main` at `v0.03.0000`) and `29a6659` (the head of #453). `gh pr view 453`: merged 2026-12-07T21:28:01Z into `main` from `release/v0.04.0000`, merge commit `31d24bb`; the commit body is "Merged by Claude Code on the owner's instruction (2026-12-07)." `git ls-remote origin` gives the same tag object and commit, and `refs/heads/main` at `31d24bb`. Ruleset 24492273 "Protect release tags", read back: `tag`, `active`, include `refs/tags/v*`, no exclude, no bypass actors, rules `deletion` and `update`, `updated_at` 2026-10-05T10:16:29+01:00 |
+| CA2 | Package version is the tag's | Pass | `pyproject.toml` line 7 `version = "0.04.0000"`; `benchtools/__init__.py` line 26 `__version__ = "0.04.0000"` |
+| CA3 | ETB-SVD-001 §5.3 lists every controlled document at its version, and no other | Pass | `python scripts/doc_versions.py list`: 44 controlled documents. ETB-SVD-001 §5.3 at the tag: 44 rows. A script comparing the two found no document missing from §5.3, no extra row, and no version mismatch |
+| CA4 | `scripts/doc_versions.py check` passes at the tag | Pass | Exit 0, no output. No `next` row in any document under `docs/` at the tag. Also at the tag: `python -m pytest tests/test_traceability.py tests/test_release_records.py`, 100 passed; `python scripts/release_records.py check --branch release/v0.04.0000`, exit 0, "Release records present for release v0.04.0000."; `git status --porcelain` empty |
+| CA5 | Firmware manifests present | Pass | `find` at the tag: the five manifests recorded for RR7 (§5.1), each at the version ETB-SVD-001 §5.2 or §5.4 gives. `docs/aspice/firmware_images/v0.04.0000/nordic_dongle/` 1.9.1, protocol 1.8; `.../pico2_test_board/` V1.00.0002; `.../s2lp_kit/` V1.00.0001; each with `source_commit` `8a0614e14e328038d07b95cc7c389add22de48c6` and the `sha256` §5.2 gives. `benches/simulated/dongle/` 1.9.1, protocol 1.8; `benches/simulated/sensor/` 1.4.2. Each of the five loads with `benchtools.core.firmware.FirmwareBuild.from_manifest`. The three Kepler manifests under `specs/qualification/firmware/` are present and are not part of the baseline. The images themselves are not in the repository (§5.1) |
+| CA6 | Required checks passed on the release pull request, and push CI on the merge commit and the tag | Pass | See the tables below. No check run failed, and none is pending |
+| CA7 | Repository settings as ETB-SUP8-001 §5.5 | Pass | Read back again 2026-12-07, after the back-merge: every item of the RR7 read-back (§5.1) is unchanged. See below. No drift |
+
+**CA6, the release pull request.** `gh pr view 453 --json statusCheckRollup`:
+22 contexts, all `SUCCESS`; `gh pr checks 453` exit 0. Its last head,
+`29a6659`, has 22 check runs, all `completed` and `success`, from 11 workflow
+runs, 7 for `pull_request` and 4 for `push`
+(`gh api .../commits/29a6659.../check-runs`, `gh run list --commit 29a6659...`).
+The 8 checks required on `main`:
+
+| Required check | `pull_request` run, job | `push` run, job | Result |
+|---|---|---|---|
+| `pytest (3.8)` | 47921705241, 146986171703 | 47921695074, 146986139533 | success, both |
+| `pytest (3.9)` | 47921705241, 146986171401 | 47921695074, 146986139550 | success, both |
+| `pytest (3.12)` | 47921705241, 146986171851 | 47921695074, 146986139388 | success, both |
+| `pytest (3.14, Windows)` | 47921705241, 146986172003 | 47921695074, 146986138813 | success, both |
+| `pylint` | 47921705168, 146986171303 | 47921695243, 146986138520 | success, both |
+| `Embedded C standard` | 47921705171, 146986169793 | 47921695060, 146986137283 | success, both |
+| `Simulated bench` | 47921705080, 146986169829 | 47921695094, 146986138485 | success, both |
+| `Release records` | 47921705220, 146986170908 | Not run on `push` | success |
+
+The other 7 check runs, in the `pull_request` runs 47921705189 (`ci-image`) and
+47921705165 (`firmware`), also succeeded.
+
+**CA6, push CI on the merge commit and the tag.**
+`gh run list --commit 31d24bbe05c2cd804ff67aab97083d701a5c7842`: 21 workflow
+runs, all `completed` and `success`:
+
+- 9 for the `push` of `main`: `tests` 47923238831, `lint` 47923239121,
+  `style` 47923239118, `bench` 47923239070, `ci-image` 47923238872,
+  `firmware` 47923238943, `constraints-refresh` 47923239162, `wiki`
+  47923238977 and `pages` 47923238909;
+- 7 for the `push` of the tag `v0.04.0000`: `tests` 47923253847, `lint`
+  47923253949, `style` 47923253689, `bench` 47923253801, `ci-image`
+  47923253888, `firmware` 47923254048 and `constraints-refresh` 47923254034;
+- 5 for the `pull_request` event with head branch `main` (`tests`
+  47923377423, `lint` 47923377429, `style` 47923377503, `bench` 47923377475,
+  `ci-image` 47923377426), started 2026-12-07T21:28:57Z, 4 s after the
+  back-merge pull request #455 was opened with head `31d24bb`. The API gives
+  these runs no pull request number.
+
+`gh api .../commits/31d24bb.../check-runs`: 41 check runs, all `completed`
+and `success`: 40 from the runs above, and one, `.github/dependabot.yml`, from
+Dependabot, with no workflow run. The commit has no commit statuses
+(`.../status`: `total_count` 0; the combined `state` is `pending`, which is
+what GitHub reports when there are none). The 7 checks of
+"Protect main and develop" ran and succeeded in each of the three groups:
+
+| Required check | `push` of `main`: run, job | `push` of the tag: run, job | `pull_request` (#455): run, job |
+|---|---|---|---|
+| `pytest (3.8)` | 47923238831, 146991641999 | 47923253847, 146991692797 | 47923377423, 146992143844 |
+| `pytest (3.9)` | 47923238831, 146991642133 | 47923253847, 146991692826 | 47923377423, 146992144307 |
+| `pytest (3.12)` | 47923238831, 146991642189 | 47923253847, 146991692282 | 47923377423, 146992144297 |
+| `pytest (3.14, Windows)` | 47923238831, 146991642114 | 47923253847, 146991692879 | 47923377423, 146992144470 |
+| `pylint` | 47923239121, 146991640865 | 47923253949, 146991692487 | 47923377429, 146992143867 |
+| `Embedded C standard` | 47923239118, 146991640410 | 47923253689, 146991690740 | 47923377503, 146992143370 |
+| `Simulated bench` | 47923239070, 146991640104 | 47923253801, 146991691516 | 47923377475, 146992143639 |
+
+`Release records` runs only for pull requests into `main`, so it has no run
+on `31d24bb`. `Publish wiki` (run 47923238977) and `Publish home page` (run
+47923238909) succeeded, so the wiki and `gh-pages` were regenerated from
+`main` at `31d24bb`; their content was not inspected in this audit.
+
+**CA7 read-back**, 2026-12-07, with the same calls as for RR7 (§5.1), compared
+with ETB-SUP8-001 §5.5 at the tag (version 0.39):
+
+| Item | Read back | Match |
+|---|---|---|
+| Rulesets present | 3: 24468152 "Protect main and develop", 24492273 "Protect release tags", 28658633 "Release records on main", all `active` | Yes |
+| 24468152 | `branch`; include `refs/heads/main`, `refs/heads/develop`, no exclude; no bypass actors; `updated_at` 2026-11-18T11:54:26Z; rules `deletion`, `non_fast_forward`, `required_status_checks` (the 7 checks, strict false, `do_not_enforce_on_create` true) and `pull_request` (0 approvals, `allowed_merge_methods` `["merge"]`, the other parameters as in §5.1) | Yes |
+| 28658633 | `branch`; include `refs/heads/main` only; no bypass actors; required check `Release records`; strict false; `do_not_enforce_on_create` true; `updated_at` 2026-12-03T13:10:18Z | Yes |
+| 24492273 | `tag`; include `refs/tags/v*`; no bypass actors; rules `deletion` and `update` | Yes |
+| Effective rules, `main` and `develop` | `main`: 8 required checks, 7 from 24468152 and `Release records` from 28658633, with deletion, non-fast-forward and pull request. `develop`: the 7 checks, deletion, non-fast-forward and pull request | Yes |
+| Classic branch protection | `main` and `develop`: 404 "Branch not protected" | Yes |
+| Merge settings | `allow_merge_commit` true, `allow_squash_merge` false, `allow_rebase_merge` false, `delete_branch_on_merge` true, `allow_auto_merge` false | Yes |
+| Security | `secret_scanning`, `secret_scanning_push_protection` and `dependabot_security_updates` enabled; `.../vulnerability-alerts` HTTP 204; `.../automated-security-fixes` enabled | Yes |
+| Actions | `allowed_actions` `selected`: GitHub-owned, `carlosperate/arm-none-eabi-gcc-action@*`, `dermot-murphy/*`; `default_workflow_permissions` `read`; `can_approve_pull_request_reviews` false | Yes |
+| Repository, Pages, secrets | Description and 8 topics set; `has_discussions` false; `has_wiki` true; homepage `https://dermot-murphy.github.io/EmbeddedTestBench/`. Pages: `gh-pages`, path `/`, `legacy`, `https_enforced` true. Secrets: `WIKI_TOKEN` only | Yes |
+
+**Back-merge, branches and the GitHub release.**
+
+- Back-merge: pull request #455, head `main`, base `develop`, "Back-merge
+  v0.04.0000 into develop (#410)", merged 2026-12-07T21:39:05Z as
+  `46b8256b9ab6fdfbe8393cab76381d906e45a661`, whose body is "Merged by Claude
+  Code on the owner's instruction (2026-12-07)."
+- Both branches survive: `git ls-remote --heads origin main develop` gives
+  `main` at `31d24bbe05c2cd804ff67aab97083d701a5c7842` and `develop` at
+  `46b8256b9ab6fdfbe8393cab76381d906e45a661`. `git ls-remote --heads origin
+  'release/*'` gives nothing: `release/v0.04.0000` has been deleted.
+- GitHub release: `gh release view v0.04.0000`: name `v0.04.0000`, not a
+  draft, not a prerelease, created 2026-12-07T21:28:11Z, published
+  2026-12-07T21:28:43Z, no assets; `gh release list` marks it `Latest`.
+
+### 5.4 Export of the GitHub-only Records
+
+RR10 (ETB-SUP8-001 §5.6 and §10). The export was made on the bench PC with
+
+```sh
+python scripts/export_github_records.py U:\GitHub\EmbeddedTestBench_Export\v0.04.0000 --ref v0.04.0000
+```
+
+Its manifest gives `exported_at` 2026-12-07T21:29:11Z, `ref` `v0.04.0000`,
+`commit` `31d24bbe05c2cd804ff67aab97083d701a5c7842` (the tag's commit),
+repository `dermot-murphy/EmbeddedTestBench`, and `gh version 2.92.0
+(2026-04-28)`.
+
+| Item | Value |
+|---|---|
+| Directory | `U:\GitHub\EmbeddedTestBench_Export\v0.04.0000`, on the bench PC |
+| SHA-256 of `manifest.json` | `3a9a017abfa39ce3325d93daf0b0d4a43dfaf42599a54551439fcff9eb229d5c` |
+| `sha256sum -c SHA256SUMS` | Run 2026-12-07 in that directory: 7 files, all `OK`, exit 0. The 7 are the 6 record files below and `manifest.json` |
+
+| File | Records, from `manifest.json` |
+|---|---|
+| `issues.json` | 454 |
+| `pull_requests.json` | 236 |
+| `issue_comments.json` | 550 |
+| `issue_events.json` | 2094 |
+| `milestones.json` | 2 |
+| `releases.json` | 7 |
+
+What the counts cover, read from the files on 2026-12-07:
+
+- `issues.json` holds issues and pull requests together, as the issue
+  tracker does: 236 of the 454 records are pull requests. The numbers run from
+  1 to 455; #218 is absent, and GitHub answers 404 for it
+  (`gh api .../issues/218`).
+- `pull_requests.json` embeds, for each pull request, its reviews and its
+  review threads with their comments and resolution, and the check results of
+  its last commit; there is no separate file for reviews. Across the 236 pull
+  requests: 309 reviews, 175 review threads with 257 comments, and 228 pull
+  requests with check results.
+- `releases.json`: 7 releases, the same number `gh release list` shows.
+- The export was taken before the back-merge was merged: #455 is in it as
+  `OPEN`, with no merge commit. Its merge is recorded above (§5.3) and will be
+  in the next release's export. #453 is in it as `MERGED`, merge commit
+  `31d24bb`, with 2 reviews.
+
+Not exported, as ETB-SUP8-001 §10 says: CI logs. The export holds each pull
+request's check results instead. The wiki and `gh-pages` are fetched by the
+recovery check (§5.2). Whether the export directory is copied anywhere else
+was not checked.
 
 ---
 
