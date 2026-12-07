@@ -30,6 +30,7 @@
 | 0.3 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
 | next | 2026-12-07 | Claude | #380: re-audit of `v0.04.0000` added as §10 (scope, method with the owner's decisions of 2026-12-02 and 2026-12-03, independence, CI on the tag, ratings, ratings that are F only by a deviation, SUP.9 BP2 cause records, findings AUD-v0.04-01 to -13, observations): 17 of 17 processes at Capability Level 2 on the owner's rules. Title names both releases. §3.1 and §5 point to §10; §3.2 gives the versions at `v0.04.0000`; §9 records that the 17 finding issues are closed. Review & Approval renumbered §11. §5 to §8 unchanged. |
 | next | 2026-12-07 | Claude | #380, review round 1 (PR #459): F1 - SUP.9 is at Capability Level 1 at the tag (BP2 L, so PA 1.1 L by §4.2; the cause records were posted at 21:56Z, after the tag at 21:28:11Z) and at Capability Level 2 from 2026-12-07: §5 note, §10.5 SUP.9 row, verdict and comparison say 16 of 17 at the tag; §10.7 gives the times. F2 - §10.10 names every record made after the tag that is credited (RR9 and RR10 by PR #456, the back-merge #455, RR9 closing AUD-v0.04-10, the SUP.9 cause records); §10.1 points to it. F3 - §10.5 SUP.1 names the RR1 sample of 42 pull requests (#361 and #378 to #451) and counts #453 and #455 separately. F4 - AUD-v0.04-09: #458 is on milestone `v0.05.0000`. F5 - AUD-v0.04-04 was closed by a rule change in ETB-MAN5-001 §4; ETB-MAN3-002 §6.7 is left as it was. F7 - §10.4 adds the `ci-image` and `constraints-refresh` runs on the tag. O1 - §10.9 o7: the #380 impact record was posted 29 s after the first push of the branch. |
+| next | 2026-12-07 | Claude | #458: §4.1 - the traceability checks run from a clone or from an exported tree; without git, the code-to-design checks walk the source trees (AUD-v0.04-09). |
 
 ---
 
@@ -99,6 +100,12 @@ coverage 95.3 % on Python 3.12), `lint` 44057131989, `style` 44057131775,
 runs on PR #360. GitHub records (issues, pull requests, merge commits, labels,
 milestones) were read through `gh` on 2026-11-17. Each rating cites its
 evidence; a rating with no cited evidence is not given.
+
+The checks in `tests/test_traceability.py` run from a clone or from an
+exported tree, such as a `git archive` of the tag or a source download. With
+no git history, the code-to-design checks list the files by walking the
+source trees instead of with `git ls-files`, and a test in CI keeps the two
+lists equal (#458).
 
 ### 4.2 Rating
 
