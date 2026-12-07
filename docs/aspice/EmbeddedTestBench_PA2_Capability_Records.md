@@ -39,6 +39,7 @@
 | 0.13 | 2026-12-04 | Claude | #449: §8 - the Deviations row lists ETB-DEV-006 and SUP.9. |
 | 0.14 | 2026-12-07 | Claude | #410: §8 - the Deviations row lists ETB-DEV-007 and ACQ.4, SUP.10. |
 | next | 2026-12-07 | Claude | #380: final ratings from the re-audit of `v0.04.0000` (ETB-SUP1-002 §10). Every generic practice rated F for every process, GP 2.1.4 by ETB-DEV-004 for SYS.4, SYS.5 and SWE.1 to SWE.6; text that described the earlier weaknesses brought up to date. §7 gives the earlier and the final rating per practice, and §7.1 the final ratings per process: PA 1.1, PA 2.1 and PA 2.2 F, CL2 for all 17, on the owner's rules (deviations count as F; C1 to C4), with the deviation basis for SYS.4, SYS.5 and ACQ.4. §7.2 lists what remains. §3.1 and §3.2 cite ETB-SUP1-002 and the deviations. |
+| next | 2026-12-07 | Claude | #380, review round 1 (PR #459): F1 - §7.1's heading and text say that the ratings are those of the tag except SUP.9, which was at CL1 at the tag (BP2 L) and is at CL2 from 2026-12-07, after the tag, on the cause records; the SUP.9 row and the overall statement say 16 of 17 at the tag. F2 - §7.1 points to ETB-SUP1-002 §10.10 for the records made after the tag that are credited. F3 - GP 2.2.4 names the RR1 sample of 42 pull requests (#361 and #378 to #451) and counts #453 and #455 separately. |
 
 ---
 
@@ -236,8 +237,11 @@ request with a green build.
 before the re-audit, when it was the weakest practice in the set. The re-audit
 records it as borderline for SWE.1 to SWE.4: #405, #406 and #416 were
 QA-reviewed only after merge (#419, corrected by #423). Of the 42 pull requests
-in the period, 37 had the QA review before merge, and every pull request from
-#424 on has it on its merged head (ETB-SUP1-002 §10.5, SUP.1).
+of the RR1 sample (#361 and #378 to #451, ETB-SUP1-003 §5), 37 had the QA
+review before merge, and every pull request of the sample from #424 on has it
+on its merged head. The release #453 and the back-merge #455, outside the
+sample, are counted separately and also have it on their merged heads
+(ETB-SUP1-002 §10.5, SUP.1).
 
 What exists: mechanical review that runs on every change — the traceability
 check binds documents to code, the layering test binds code to the
@@ -281,11 +285,14 @@ review on each pull request.
 | GP 2.2.3 Identify and control work products | L | F |
 | GP 2.2.4 Review and adjust | P | F |
 
-### 7.1 Final Ratings per Process, `v0.04.0000`
+### 7.1 Final Ratings per Process: at the Tag `v0.04.0000`, and SUP.9 After It
 
 These are the final ratings of #380 step 3, taken without change from the
 re-audit of the `v0.04.0000` release (ETB-SUP1-002 §10.5, audit date
-2026-12-07, tag on commit 31d24bb).
+2026-12-07, tag on commit 31d24bb). They are the ratings at the tag, except
+SUP.9: SUP.9 was at CL1 at the tag and is at CL2 from 2026-12-07, after the
+tag, on the cause records made then (ETB-SUP1-002 §10.7). The records made
+after the tag that the re-audit credits are listed in ETB-SUP1-002 §10.10.
 
 | Process | PA 1.1 | PA 2.1 | PA 2.2 | Capability level | Ratings that rest on a deviation |
 |---|---|---|---|---|---|
@@ -303,12 +310,15 @@ re-audit of the `v0.04.0000` release (ETB-SUP1-002 §10.5, audit date
 | MAN.5 | F | F | F | CL2 | — |
 | SUP.1 | F | F | F | CL2 | BP1, BP7: ETB-DEV-003 |
 | SUP.8 | F | F | F | CL2 | — |
-| SUP.9 | F | F | F | CL2 | BP4: ETB-DEV-006 (closed). BP2 F on cause records made after closure on 2026-12-07 (ETB-SUP1-002 §10.7) |
+| SUP.9 | L at the tag; F from 2026-12-07 | F | F | CL1 at the tag; CL2 from 2026-12-07 | BP4: ETB-DEV-006 (closed). BP2 was L at the tag (21:28:11Z); it is F on the cause records posted after the tag and after closure, at 21:56Z on 2026-12-07 (ETB-SUP1-002 §10.7) |
 | SUP.10 | F | F | F | CL2 | BP5, BP6: ETB-DEV-007 |
 | ACQ.4 | F | F | F | CL2 | BP4: ETB-DEV-007. Without the rule CL1 |
 
-**Overall: Capability Level 2 is achieved for all 17 processes, on the owner's
-rules.** Three qualifications apply, and each is part of the result:
+**Overall: at the tag `v0.04.0000`, Capability Level 2 is achieved for 16 of
+17 processes, on the owner's rules; SUP.9 is at Capability Level 1 at the tag.
+SUP.9 reaches Capability Level 2 on 2026-12-07, after the tag, on the cause
+records made then, and from that date all 17 processes are at Capability
+Level 2.** Three qualifications apply, and each is part of the result:
 
 - **Deviations count as F.** On the owner's decision of 2026-12-02 (#380), a
   gap that a recorded, accepted deviation covers is rated F, with the deviation

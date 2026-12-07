@@ -29,6 +29,7 @@
 | 0.2 | 2026-11-17 | Claude | #198: review round 1 (PR #378). §5.1 applies the ISO/IEC 33020 capability level rule (CL2 needs PA 1.1 F): 0 of 17 processes reach CL2, 9 reach CL1. SWE.3 BP3 rated L, not F, because lint and the C standard pass against baselines of known violations; new finding AUD-v0.03-112 on its own issue. SWE.3 BP3 module count corrected to 146. §4.2: generic practice titles are unverified too. |
 | 0.3 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
 | next | 2026-12-07 | Claude | #380: re-audit of `v0.04.0000` added as §10 (scope, method with the owner's decisions of 2026-12-02 and 2026-12-03, independence, CI on the tag, ratings, ratings that are F only by a deviation, SUP.9 BP2 cause records, findings AUD-v0.04-01 to -13, observations): 17 of 17 processes at Capability Level 2 on the owner's rules. Title names both releases. §3.1 and §5 point to §10; §3.2 gives the versions at `v0.04.0000`; §9 records that the 17 finding issues are closed. Review & Approval renumbered §11. §5 to §8 unchanged. |
+| next | 2026-12-07 | Claude | #380, review round 1 (PR #459): F1 - SUP.9 is at Capability Level 1 at the tag (BP2 L, so PA 1.1 L by §4.2; the cause records were posted at 21:56Z, after the tag at 21:28:11Z) and at Capability Level 2 from 2026-12-07: §5 note, §10.5 SUP.9 row, verdict and comparison say 16 of 17 at the tag; §10.7 gives the times. F2 - §10.10 names every record made after the tag that is credited (RR9 and RR10 by PR #456, the back-merge #455, RR9 closing AUD-v0.04-10, the SUP.9 cause records); §10.1 points to it. F3 - §10.5 SUP.1 names the RR1 sample of 42 pull requests (#361 and #378 to #451) and counts #453 and #455 separately. F4 - AUD-v0.04-09: #458 is on milestone `v0.05.0000`. F5 - AUD-v0.04-04 was closed by a rule change in ETB-MAN5-001 §4; ETB-MAN3-002 §6.7 is left as it was. F7 - §10.4 adds the `ci-image` and `constraints-refresh` runs on the tag. O1 - §10.9 o7: the #380 impact record was posted 29 s after the first push of the branch. |
 
 ---
 
@@ -137,7 +138,10 @@ basis (§6).
 
 > §5 to §8 are the result for `v0.03.0000` and are kept as the record of that
 > audit. The current result, for `v0.04.0000`, is the re-audit in
-> [§10](#10-re-audit-of-v0040000): 17 of 17 processes at Capability Level 2.
+> [§10](#10-re-audit-of-v0040000): 16 of 17 processes at Capability Level 2 at
+> the tag `v0.04.0000`, with SUP.9 at Capability Level 1 at the tag; SUP.9 is at
+> Capability Level 2 from 2026-12-07, after the tag, on the cause records made
+> then (§10.7).
 
 ### 5.1 Process Attribute Ratings
 
@@ -644,7 +648,7 @@ are not changed.
 | Item | Value |
 |---|---|
 | Model and target | As §3.3: Automotive SPICE PAM v4.0, Capability Level 2 with PA 1.1, PA 2.1 and PA 2.2 all **F** |
-| Baseline audited | `v0.04.0000`, annotated tag object 274991c on commit 31d24bb (`main`, the merge of PR #453, 2026-12-07). Later work on `develop` is not credited, except RR9 and RR10 (below) |
+| Baseline audited | `v0.04.0000`, annotated tag object 274991c on commit 31d24bb (`main`, the merge of PR #453, 2026-12-07). Later work is not credited, except the records made after the tag that §10.10 lists |
 | Processes | The 17 processes of §3.3 |
 | Audit date | 2026-12-07 |
 | Issue | #380 |
@@ -700,7 +704,8 @@ can be checked against the tag.
 ### 10.4 CI Evidence on the Tag
 
 Every workflow that ran on the tag commit 31d24bb concluded with success
-(push event for `v0.04.0000`, read back with `gh run view` on 2026-12-07):
+(push event for `v0.04.0000`, 7 runs, read back with `gh run list` and
+`gh run view` on 2026-12-07):
 
 | Workflow | Run | Result |
 |---|---|---|
@@ -709,6 +714,8 @@ Every workflow that ran on the tag commit 31d24bb concluded with success
 | `style` | 47923253689 | CStyleCheck v2.0.0, 0 findings; MISRA check (Cppcheck) exit 0 |
 | `bench` | 47923253801 | 9 of 9 simulated bench scenarios passed |
 | `firmware` | 47923254048 | CTest 8 of 8, 4 of 4 and 2 of 2 |
+| `ci-image` | 47923253888 | CI image built; success |
+| `constraints-refresh` | 47923254034 | Dry run of the constraints lock on the pushed commit; success |
 
 `python scripts/doc_versions.py check` exits 0 on the tag tree.
 `tests/test_traceability.py` passes in CI on the tag. Five of its tests cannot
@@ -730,21 +737,25 @@ run on an exported tree without `.git` (AUD-v0.04-09).
 | SWE.6 | F | F | F | CL2 | All 22 cases realised in full. GP 2.1.4 F by ETB-DEV-004 |
 | MAN.3 | F | F | F | CL2 | |
 | MAN.5 | F | F | F | CL2 | |
-| SUP.1 | F | F | F | CL2 | BP1 and BP7 F by ETB-DEV-003. BP3: 37 of 42 pull requests QA-reviewed before merge (88 %); #405 to #407 and #416 after it (#419); #361 none; every pull request from #424 on, #453 and #455 included, on its merged head |
+| SUP.1 | F | F | F | CL2 | BP1 and BP7 F by ETB-DEV-003. BP3: of the 42 pull requests of the RR1 sample (#361 and #378 to #451, ETB-SUP1-003 §5), 37 were QA-reviewed before merge (88 %); #405 to #407 and #416 after it (#419); #361 none. Every pull request of the sample from #424 on had it on its merged head. Counted separately, outside the sample: the release #453 and the back-merge #455, each with the QA review on its merged head |
 | SUP.8 | F | F | F | CL2 | RR7 and RR8 in the tag; RR9 and RR10 merged into `develop` (PR #456, 7dfa709). Export verified: `sha256sum -c`, 7 files OK |
-| SUP.9 | F | F | F | CL2 | BP2 was L at the tag and is F after the cause records of 2026-12-07 (§10.7). BP4 F by ETB-DEV-006 (now closed). BP3 F by C2: no S1 problem occurred |
+| SUP.9 | L at the tag; F from 2026-12-07 | F | F | CL1 at the tag; CL2 from 2026-12-07 | BP2 was L at the tag (21:28:11Z), so PA 1.1 was L and SUP.9 was at CL1 (§4.2). BP2 is F, and SUP.9 at CL2, from the cause records posted on 2026-12-07 at 21:56Z, after the tag (§10.7). BP4 F by ETB-DEV-006 (now closed). BP3 F by C2: no S1 problem occurred |
 | SUP.10 | F | F | F | CL2 | BP5 and BP6: the Dependabot acceptance item of #420 is not met and is covered by ETB-DEV-007. Change requests under C1 had their impact analysis and the owner's approval before the first push (#423, #433, #431, #447, #449; #420 by the owner's decision of 2026-12-03) |
 | ACQ.4 | F | F | F | CL2 | BP4 F only by ETB-DEV-007 (Dependabot ignore, #452). Without it: L, CL1 |
 
-**Verdict: the target is met on the owner's rules.** 17 of 17 processes reach
-Capability Level 2 with PA 1.1, PA 2.1 and PA 2.2 all Fully achieved. The
-result rests on the owner's rule that a deviation counts as F, on C1 to C4, and
-on a self-assessment that is not independent (§10.3). SYS.4, SYS.5 and ACQ.4
-reach Capability Level 2 only through deviations (§10.6). SUP.9 reaches it only
-through the cause records made after closure on 2026-12-07 (§10.7).
+**Verdict: at the tag `v0.04.0000`, 16 of 17 processes reach Capability
+Level 2** with PA 1.1, PA 2.1 and PA 2.2 all Fully achieved, on the owner's
+rules. SUP.9 is at Capability Level 1 at the tag, because BP2 was L. SUP.9
+reaches Capability Level 2 on 2026-12-07, after the tag, on the cause records
+made then (§10.7); from that date the target is met for all 17 processes, on
+the tag and the records made after it that §10.10 lists. The result rests on
+the owner's rule that a deviation counts as F, on C1 to C4, and on a
+self-assessment that is not independent (§10.3). SYS.4, SYS.5 and ACQ.4 reach
+Capability Level 2 only through deviations (§10.6).
 
 Compared with `v0.03.0000` (§5.1): 0 of 17 processes at Capability Level 2
-then, 17 of 17 now.
+then; 16 of 17 at the tag `v0.04.0000`, and 17 of 17 from 2026-12-07 with
+SUP.9.
 
 ### 10.6 Ratings That Are F Only by a Deviation
 
@@ -772,8 +783,10 @@ At the tag SUP.9 BP2 was **L**. Of the 14 problems closed in the period, 10
 had a cause stated; #396, #403, #445 and #446 were closed with none, and #445
 and #446 skipped the "Analysed" step.
 
-On 2026-12-07 the owner instructed "Record causes". The causes were recorded
-on the four issues the same day, after closure, as comments, and ETB-SUP9-001
+On 2026-12-07 the owner instructed "Record causes" (quoted on #380 at
+22:07:44Z). The causes were recorded on the four issues the same day, after
+closure and after the tag (21:28:11Z), as comments posted between 21:56:26Z
+and 21:56:35Z, and ETB-SUP9-001
 §9.1 is corrected in this pull request (#380). With those records BP2 is
 **F**. The credit is for records made after closure, as #446 did for #427 to
 #430 and #432; it is not a claim that the causes were recorded when the
@@ -789,12 +802,12 @@ All findings are Minor. None changes a rating in §10.5.
 | AUD-v0.04-01 | MAN.3 BP2, BP9 | The release-to-milestone table of ETB-MAN3-001 §7 ends at `v0.03.0000`; it has no `v0.04.0000` row | Fixed in this pull request (#380) |
 | AUD-v0.04-02 | MAN.3 BP8 | #452 and #454 had no milestone | #452 put on milestone `v0.05.0000` on 2026-12-07. #454 is a change request not yet approved; the owner decides |
 | AUD-v0.04-03 | ACQ.4, SUP.10 | ETB-DEV-007 §3 gives wrong practice titles: ACQ.4.BP4 is "Review progress of the supplier", not "Act to correct deviations"; SUP.10 BP5 is "Confirm the implementation" and BP6 "Track change requests to closure" | Fixed in this pull request (#380) |
-| AUD-v0.04-04 | MAN.5 BP5, BP7 | ETB-RISK-010 "has happened" (ETB-MAN3-002 §6.7), but no problem was raised as ETB-MAN5-001 §4 requires for a risk that materialises; the work is tracked on #421 | Fixed in this pull request (#380): the record states why no problem was raised and refers to #421 |
+| AUD-v0.04-04 | MAN.5 BP5, BP7 | ETB-RISK-010 "has happened" (ETB-MAN3-002 §6.7), but no problem was raised as ETB-MAN5-001 §4 requires for a risk that materialises; the work is tracked on #421 | Closed in this pull request (#380) by a rule change: ETB-MAN5-001 §4 now defines materialisation by the consequence, not the trigger ("a risk materialises when its consequence occurs, not when its trigger fires"). On that rule ETB-RISK-010 has not materialised, and its record states why no problem was raised and refers to #421. ETB-MAN3-002 §6.7, which says the risk "has happened", is a dated record and is left as it was |
 | AUD-v0.04-05 | SYS.2 BP4 | #365 changed the text of ETB-SYS2-047 (the project's own S2-LP kit firmware, with the firmware identified). ETB-SYS2-001 §15.2 has no impact row for it and §15.1 does not mention it | Fixed in this pull request (#380) |
 | AUD-v0.04-06 | SYS.5 BP1 | QS-07 (ETB-SYS5-001 §5) is not updated for the new ETB-SYS2-047 text: it has no step for the project's kit firmware or for identifying which firmware runs | #457, milestone `v0.05.0000` |
 | AUD-v0.04-07 | SWE.1 | The SCOPE row of ETB-SWE1-001 §22.1 says the TDS3014B gap is "carried by #363", which closed on 2026-11-17; ETB-DEV-004 carries it now | Fixed in this pull request (#380) |
 | AUD-v0.04-08 | SWE.1 | The open items of ETB-RTM-001 §19 are out of order (01, 02, 03, 06, 04, 07, 08, 05, 10, 09, 11, 12) | Fixed in this pull request (#380) |
-| AUD-v0.04-09 | SWE.3 | Five traceability tests use `git ls-files` and cannot run on an exported tree, so the release cannot be fully re-verified from an archive | #458 |
+| AUD-v0.04-09 | SWE.3 | Five traceability tests use `git ls-files` and cannot run on an exported tree, so the release cannot be fully re-verified from an archive | #458, milestone `v0.05.0000` |
 | AUD-v0.04-10 | SWE.4, SWE.5, SWE.6 | The tag documents do not record the release head's own CI: they record base 3116450 and say that the pull request's CI will confirm it. RR9 (ETB-SUP8-002 §5.3, on `develop`) now records the checks of PR #453 and the CI on the tag | Closed by RR9; no change |
 | AUD-v0.04-11 | SWE.4, SWE.5, SWE.6, MAN.3 | ETB-MAN3-002 §6.4 still shows SWE.4 "Not met" and SWE.5 and SWE.6 "Partly met"; nothing records that PR #453 completed the §6.9 action | To be recorded in the next release review (the ETB-MAN3-002 entry for `v0.05.0000`). ETB-MAN3-002 is a dated record and is not rewritten |
 | AUD-v0.04-12 | SWE.5 | The ETB-IT-03 and ETB-IT-16 rows do not cite ETB-DEV-005 in their own row, as ETB-DEV-005 §6 item 1 requires | Fixed in this pull request (#380) |
@@ -814,12 +827,21 @@ Observations are not rated and carry no disposition.
 | o4 | ETB-MAN3-001 §8.1 gives QS-01 to QS-10 one figure of 3 days, with no estimate per scenario |
 | o5 | The export of the GitHub-only records is on the bench PC only (ETB-RISK-016, Open) |
 | o6 | #420 and #431 received the ETB-SUP10-001 §6 Type and Alternatives only after the work |
+| o7 | #380's impact analysis and the quoted owner instruction for steps 2 and 3 were posted on #380 at 22:07:44Z on 2026-12-07, 29 s after the first workflow run on `docs/380-reaudit-v004` (22:07:15Z), so the branch was pushed before the record was on the issue (ETB-SUP10-001 §5). The instruction itself was given earlier, in the session. #380 was raised on 2026-11-17, before the C1 cut-off of 2026-12-03, so it is not rated against that rule |
 
 ### 10.10 Constraints
 
 - The ratings are those of the tag. Fixes made in this pull request do not
-  raise them; the only change after the tag that is credited is the SUP.9 cause
-  records of §10.7, and it is stated as such.
+  raise them. These records made after the tag are credited, each where it is
+  used:
+  - RR9 and RR10 (ETB-SUP8-002 §5.3, §5.4), merged into `develop` by PR #456
+    as 7dfa709, credited to SUP.8 (§10.1, §10.5). They come after the tag by
+    design (ETB-SUP8-001 §5.6);
+  - the back-merge PR #455, merged at 21:39:05Z, counted for SUP.1 BP3
+    (§10.5);
+  - RR9, which closes AUD-v0.04-10 (§10.8);
+  - the SUP.9 cause records of §10.7, which raise SUP.9 from Capability
+    Level 1 at the tag to Capability Level 2 from 2026-12-07.
 - No entry was made in any Review & Approval table, and no approval is recorded
   on the owner's behalf.
 - ETB-PA2-001 is updated with these ratings in the same pull request (#380
