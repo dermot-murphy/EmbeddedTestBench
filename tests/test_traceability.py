@@ -103,7 +103,7 @@ _BUILD_SUFFIXES = {".cmake", ".bat", ".sh", ".emProject", ".xml", ".ld", ".js"}
 
 #: Directories the walk of ``_walked_files`` skips: build output and caches
 #: that ``.gitignore`` keeps out of a clone's tracked files (#458).
-_UNTRACKED_PARTS = _VENDOR_PARTS | {"Output", ".pytest_cache"}
+_UNTRACKED_PARTS = _VENDOR_PARTS | {"Output", ".pytest_cache", "dist", "results"}
 
 
 def _walked_files():
@@ -284,15 +284,23 @@ class TestDesignTraceability:
 
     @pytest.mark.skipif(_git_files() is None, reason="needs a git clone to compare with")
     def test_the_walk_finds_what_git_tracks(self):
-        """Without git the walk stands in for ``git ls-files`` (#458); in a
-        clone both must give the same traced files, build files included."""
+        """Without git the walk stands in for ``git ls-files`` (#458). In a
+        clone, the walk must find every traced file git tracks, build files
+        included, and nothing that ``.gitignore`` excludes. A new file not
+        yet added to git is allowed: an export would not hold it anyway."""
         tracked = {path.relative_to(ROOT) for path in
                    _traced_files(build_files=True, files=_git_files())}
         walked = {path.relative_to(ROOT) for path in
                   _traced_files(build_files=True, files=list(_walked_files()))}
-        assert walked == tracked, (
-            "walk only: %s\ngit only: %s"
-            % (sorted(map(str, walked - tracked)), sorted(map(str, tracked - walked)))
+        trees = [str(tree.relative_to(ROOT)) for tree in _TRACED_TREES]
+        ignored = subprocess.run(
+            ["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--"]
+            + trees, cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8")
+        ignored = {pathlib.Path(name) for name in ignored.split("\0") if name}
+        assert tracked <= walked, "git only: %s" % sorted(map(str, tracked - walked))
+        assert not (walked - tracked) & ignored, (
+            "walked although .gitignore excludes it: %s"
+            % sorted(map(str, (walked - tracked) & ignored))
         )
 
     def test_the_element_prefixes_are_read_from_the_requirements(self):
