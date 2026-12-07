@@ -38,6 +38,7 @@
 | next | 2026-12-04 | Claude | #449: §5.2 - the S2 alert not raised for #419, #427 and #432 is accepted by ETB-DEV-006, and recorded in the `v0.04.0000` trend analysis; the rule applies in full from 2026-12-04. |
 | next | 2026-12-04 | Claude | #449, on the owner's instruction of 2026-12-04 ("Adjust the wording"): §5.2 - a raised problem is alerted by the session that raises it telling the owner, with the issue number. GitHub's new-issue notification is not counted: sessions open issues through the owner's account, and whether GitHub notifies a user of their own issue is not verified. |
 | next | 2026-12-04 | Claude | #449, review round 2 (PR #450), S1, on the owner's instruction of 2026-12-04 ("Yes add"): §5.2 - the in-session alert is recorded on the issue in a comment, `Owner told in the session, YYYY-MM-DD`. Round 3 (F1): the placeholder is in a code span with a date format, because GitHub dropped `<date>` as an HTML tag. |
+| next | 2026-12-07 | Claude | #410: §9.1 - the trend analysis of the release `v0.04.0000` (RR5): 14 problems, no S1, the S2 alerts not performed for #419, #427 and #432 (ETB-DEV-006, #446), and the open #452 (ETB-DEV-007). |
 
 ---
 
@@ -312,6 +313,111 @@ severity was assigned.
 | #319 | S3 | Functional | benchtools/core/transport/serial_port.py (SerialTransport._split_baudrate) | _split_baudrate treated a trailing :<digits> as a line rate unless the host name had no dot, so a socket:// URL with an IP address lost its TCP port. Fixed so a pyserial URL keeps its whole text and only a bare port name carries a rate (PR #332, b2417b4). | #332 |
 | #349 | S1 | Functional | benchtools/instruments/jlink/probe.py (JLinkProbe.attach, halt) | attach() set _halted=True on the assumption that the GDB Server halts the core on every attach; an attach made after an earlier client's 'monitor go' (which GDB never sees) finds the core running, and halt() then returned early. Fixed by sending 'monitor halt' and flushing GDB's register cache after -target-select (PR #351, 30ba9cb); ETB-DOCK-001 aligned in PR #354. | #351, #354 |
 | #352 | S1 | Functional | benchtools/instruments/jlink (JLinkProbe.read_variable) | read_variable read whatever address GDB gave the variable without checking it; a static discarded by the linker keeps a DWARF entry at address 0, so the read returned flash address 0 (the vector table). Fixed by refusing address-0 variables in read_variable, write_variable and variable_address (PR #353, 357774d). | #353 |
+
+#### Release `v0.04.0000` (2026-12-07, #410)
+
+**Period and source.** From the tag `v0.03.0000` (2026-11-17 09:36:12 UTC) to
+2026-12-07 19:28 UTC, when the record was read. The problems are the issues
+labelled `bug` that were raised or closed in the period:
+`gh issue list --state all --label bug`, filtered on `createdAt` and
+`closedAt`. All 14 were raised in the period. No `bug` issue raised before the
+tag was closed in it, and none raised before it is open. With the 39 of
+`v0.03.0000`, the repository holds 53 `bug` issues. #403 (2026-11-17,
+`severity: S4`) is not counted: it carries no `bug` label, and §6 defines a
+problem by that label. Times are UTC, read from GitHub on 2026-12-07.
+
+| Measure | Count |
+|---|---|
+| Raised | 14: S1 0, S2 3, S3 9, S4 2 |
+| Closed | 13: S1 0, S2 3, S3 8, S4 2 |
+| Open at release | 1: #452 (S3) |
+| Time to close | 26 min to 25 h 58 min; median 19 h 10 min (#415); all 13 within 26 h |
+| By kind | Document 4, Functional 3, Test 3, Process 3, Coding standard 1 |
+| By element | Controlled documents 3, Nordic dongle host, simulator and firmware 3, J-Link driver 2, dongle and J-Link together 1, serial capture 1, firmware protocol headers 1, process records and tooling 3 |
+| Cause not determinable from the record | 1: #452, still under investigation |
+
+**No S1 problem occurred in the period.** No issue labelled `severity: S1` was
+raised, and no `severity: S1` label was added to any issue. So the urgent
+resolution of §5.1 was not exercised, and it is rated on the rule as defined
+(§5.1, the owner's decision of 2026-12-03, #380).
+
+**The S2 alerts of §5.2.** Three S2 problems were raised: #419, #427 and #432.
+None of them was pinned or given the alert comment: each has no `pinned` event
+in its timeline, and the repository has no pinned issue (read 2026-12-07). On
+the owner's decision of 2026-12-04 (#446), "Keep rule, record miss", §5.2 stays
+as written, the three misses are recorded here, and ETB-DEV-006 accepts them.
+The rule applies in full from 2026-12-04. Since then no S1 or S2 problem has
+been raised, and no `severity: S1` or `severity: S2` label has been added to any
+issue (the issue events, read 2026-12-07), so no alert has fallen due. The
+alert for a raised problem, a comment `Owner told in the session, YYYY-MM-DD`,
+was added to §5.2 by #449 (PR #450, merged 2026-12-04 18:13). Of the problems
+raised after that merge, only #452 is one. The owner was told of it in the
+session that raised it, and the comment `Owner told in the session,
+2026-12-07` was added on #452 the same day, after the first draft of this
+record found it missing.
+
+**The open problem.** #452, raised 2026-12-07: Dependabot still ignores every
+CStyleCheck version above 1.5.1. The unignore issued on PR #222 under #420
+(2026-12-03) had no effect, and nothing checked that it had until the
+Dependabot run of 2026-12-07. Why is not yet known; the possible causes on the
+issue are unverified. No CStyleCheck release is missed today, since the pin is
+v2.0.0, the latest. ETB-DEV-007 accepts it for `v0.04.0000` only, on the
+owner's instruction of 2026-12-07, and closes with #452.
+
+**Causes recorded late.** #427, #428, #429, #430 and #432 had no cause on the
+issue when they were closed. The causes were added on 2026-12-04 under #446,
+each marked as retrospective. #396, #445 and #446 state what is wrong but give
+no cause as such; the table gives what the record shows.
+
+**Patterns.**
+
+1. **Merged without a QA review, then defects found in it.** PRs #405, #406,
+   #407 and #416 merged with no QA review on the pull request (#419). The
+   retrospective reviews found #427, #428, #429 and #430. Three of those are
+   follow-on defects of fixes made in the period: #428 and #429 of #396
+   (PR #405), and #430 of #415 (PR #416). The process defect was raised as #419,
+   and its corrective action is #423 (PR #424): the review is posted on the pull
+   request, its presence on the head is checked before the owner is told
+   (CLAUDE.md, Review loop step 4), and PQ4 checks it at each release.
+2. **Statements not checked against their source (ETB-RISK-004).** #427 (a
+   wrong count of problems, a verification claim with no test), #432 F1 (a
+   justification generalised from two cases to twelve) and #445 (counts and
+   section references left stale by later changes, items 1, 5 and 8) are each a
+   statement written without checking it. #452 is the same failure in another
+   form: an action taken, and its effect assumed. The corrective actions are the
+   QA review on the pull request (#423) and the mechanical checks of table
+   integrity and RTM counts and mirrors (#447, merged 2026-12-04).
+3. **Tests that depend on how fast the host runs.** #384 and #411 each failed
+   only under load. Each was reproduced, and each test was made independent of
+   wall-clock time (PRs #409 and #412). #384 was listed in the `v0.03.0000`
+   analysis as Windows-only; its cause was load timing (pattern 2 there). Not
+   raised as a process defect: there are two cases, and each was fixed at its
+   cause. If a third occurs, it is raised against ETB-SUP1-001.
+4. **Patterns of `v0.03.0000` seen again.** A model checked against itself
+   rather than against the real thing (pattern 1 there): #429, where the
+   simulator did not aggregate `+drop` as the firmware does, and #430 F5, where
+   the tests built their lines from the host side. GDB Server state hidden from
+   GDB (pattern 3 there): #396 item 3 and #428 F4 (`monitor("go")`). Both were
+   fixed in the code: `monitor()` flushes GDB's register cache (#396), and
+   `monitor("go")` is refused (#428). No Windows-only problem was raised in the period; the
+   Windows CI leg proposed there was added by #385.
+
+| Problem | Severity | Kind | Element | Raised | Closed | Cause | Fixed by |
+|---|---|---|---|---|---|---|---|
+| #384 | S3 | Test | tests/instruments/serial_capture/test_cli.py | 2026-11-17 | 2026-11-18 | The test assumed the capture outlived the commands; the pattern ends it at about 200 ms, and under load the CLI's `running` check came at 0.2 to 0.5 s. Reproduced: 198 failures in 200 under load. | #409 |
+| #396 | S3 | Document | Dongle firmware, simulator and notes (`+drop`); J-Link `timing.py` docstring; J-Link probe (GDB view after `monitor`) | 2026-11-17 | 2026-11-18 | Not stated as such: code, docstrings and notes disagreed, found while writing the dynamic views for #367. | #405 |
+| #411 | S3 | Test | tests/instruments/jlink/test_timing.py | 2026-11-18 | 2026-11-19 | The host-clock case measured a real interval; a stall over 10 ms under load made it read as trustworthy. Reproduced 1 in 300 under load. | #412 |
+| #415 | S3 | Functional | benchtools/instruments/nordic_dongle/protocol.py (`parse_fields`) | 2026-11-23 | 2026-11-24 | The parser split the whole line on spaces, while the firmware puts `name=` before other fields in `+adv`, `select` and `connect`. | #416 |
+| #419 | S2 | Process | QA review loop | 2026-12-02 | 2026-12-03 | Nothing checked that the review was on the pull request: #416's reviews went to the authoring session by message; for #405, #406 and #407 none was asked for. | #424 |
+| #425 | S4 | Coding standard | firmware/nordic_dongle and firmware/pico2_test_board `protocol.h` | 2026-12-03 | 2026-12-04 | The members are generated by an X-macro, which CStyleCheck does not expand, so it never saw them break the prefix rule. | #443 |
+| #427 | S2 | Document | Controlled documents changed by #405, #406, #407 and #416 | 2026-12-03 | 2026-12-04 | Claims written without checking them against the source, and no QA review before the merge (#419) (retrospective, 2026-12-04). | #440 |
+| #428 | S3 | Functional | benchtools/instruments/jlink/probe.py (`halt`, `monitor`) | 2026-12-03 | 2026-12-04 | #396 (PR #405) took the buffered stop only as a state change, and tests covered only stops the driver asked for (retrospective, 2026-12-04). | #442 |
+| #429 | S3 | Test | Dongle simulator; firmware `cdc_acm` unit tests | 2026-12-03 | 2026-12-04 | #396 (PR #405) changed the simulator to a delta but not to the firmware's aggregation, and no test drove a refused write; each side verified against itself (retrospective, 2026-12-04). | #441 |
+| #430 | S3 | Functional | Dongle host parser (spaced names) | 2026-12-03 | 2026-12-03 | #415 (PRs #416, #418) joined tokens after `name=` without handling `=` in a name part, stripped both ends of the line, and tested only host-built lines (retrospective, 2026-12-04). | #438 |
+| #432 | S2 | Document | ETB-DEV-005 §5; ETB-SUP1-001 §6.7 | 2026-12-03 | 2026-12-03 | F1 generalised from two cases to twelve without checking ten; F2: no check ties a criteria list to the places that cite it (retrospective, 2026-12-04). | #424 |
+| #445 | S4 | Document | 18 documentation items across SWE, SYS, MAN and SUP documents | 2026-12-04 | 2026-12-04 | Not stated as such: the items show figures and references left stale by later changes, a blank line in a table since #342, and a review finding not carried into a ticket. | #448 |
+| #446 | S3 | Process | SUP.9 and SUP.10 records | 2026-12-04 | 2026-12-04 | Not stated as such: S2 alerts not performed, causes not recorded, and labels and change request fields missing. Worked on GitHub only. | none (GitHub records) |
+| #452 | S3 | Process | Dependabot ignore for `dermot-murphy/CStyleCheck` | 2026-12-07 | open | Not yet known; under investigation (ETB-DEV-007). | open |
 
 ---
 
