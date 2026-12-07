@@ -56,9 +56,9 @@ that nobody can reconstruct.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
 | ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.9 |
 | ETB-STD-002 | Embedded Test Bench Embedded C Coding Standard | 0.12 |

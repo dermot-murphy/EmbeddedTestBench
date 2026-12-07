@@ -73,7 +73,7 @@ resolve.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
 
 ### 3.3 Scope

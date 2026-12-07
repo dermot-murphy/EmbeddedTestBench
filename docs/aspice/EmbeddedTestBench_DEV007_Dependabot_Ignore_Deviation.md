@@ -25,6 +25,7 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Claude | #410: initial. Dependabot still ignores every CStyleCheck version above 1.5.1, after the unignore of #420; accepted for the release `v0.04.0000`, on the owner's instruction of 2026-12-07. The investigation is #452. |
+| 0.2 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F16, §9 adds ETB-SUP8-001, cited in §8 and now in §6, and ETB-MAN3-002, now cited in §6. §6 item 2 put the check of the CStyleCheck pin at RR2 and §7 put the review at RR4; both now say the check is made at each release review in its deviation review (RR4), as ETB-MAN3-002 §6.8 did for `v0.04.0000`. |
 
 ---
 
@@ -88,8 +89,10 @@ release itself.
 1. CStyleCheck is owned by the repository owner. A new CStyleCheck release is
    therefore known to the owner when it is made, whether or not Dependabot
    proposes it.
-2. Until #452 is closed, each release review (ETB-MAN3-001 §10.2, RR2) checks
-   the CStyleCheck releases against the pin in `.github/workflows/style.yml`.
+2. Until #452 is closed, each release review (ETB-MAN3-001 §10.2) checks the
+   CStyleCheck releases against the pin in `.github/workflows/style.yml`, in
+   its deviation review (RR4, ETB-SUP8-001 §5.6). For `v0.04.0000` that is
+   ETB-MAN3-002 §6.8.
 
 ---
 
@@ -98,7 +101,8 @@ release itself.
 #452 investigates why the unignore had no effect and lifts the ignore. This
 deviation is closed when a Dependabot run log no longer shows the ignore for
 `dermot-murphy/CStyleCheck`, and that is recorded on #452 and in ETB-ACQ4-001
-§6. Until then it is reviewed at each release review (RR4).
+§6. Until then it is reviewed, and the check of §6 item 2 made, at each
+release review, in its deviation review (RR4).
 
 ---
 
@@ -125,6 +129,8 @@ request.
 |---|---|---|
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
 | ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
 | ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.14 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |

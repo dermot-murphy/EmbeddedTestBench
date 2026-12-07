@@ -40,6 +40,7 @@
 | 0.14 | 2026-12-04 | Claude | #449, review round 2 (PR #450), S1, on the owner's instruction of 2026-12-04 ("Yes add"): §5.2 - the in-session alert is recorded on the issue in a comment, `Owner told in the session, YYYY-MM-DD`. Round 3 (F1): the placeholder is in a code span with a date format, because GitHub dropped `<date>` as an HTML tag. |
 | 0.15 | 2026-12-07 | Claude | #410: §9.1 - the trend analysis of the release `v0.04.0000` (RR5): 14 problems, no S1, the S2 alerts not performed for #419, #427 and #432 (ETB-DEV-006, #446), and the open #452 (ETB-DEV-007). |
 | 0.16 | 2026-12-07 | Claude | #410: §9.1 `v0.04.0000` - #403 is counted (15 problems, S4 3), after the `bug` label was added on the owner's instruction of 2026-12-07 (ETB-SUP1-003 §5.2, F3). |
+| 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F13, §9.1 `v0.04.0000` gave the end of the period as 2026-12-07 19:28 UTC, when the record was read, but counts #403, labelled `bug` at 19:43:24 UTC. The `bug` issues were read again from GitHub at 2026-12-07 20:23 UTC, with the same result (15 raised, 14 closed, #452 open, 54 in all), and that is now the time given. F14, #403 is added to the problems that give no cause as such, as its row says. F15, §3.2 adds the documents §9.1 cites: ETB-SUP1-003, ETB-MAN3-001, ETB-SVD-001, ETB-DEV-005, ETB-DEV-006, ETB-DEV-007, ETB-SWE3-001 and ETB-DOCK-001. |
 
 ---
 
@@ -57,8 +58,16 @@ classified, resolved and closed, and what may never be done to make one go away.
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
 | ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.9 |
+| ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.5 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
+| ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
+| ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
+| ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.2 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-DOCK-001 | Embedded Test Bench Bench Tools in a Container: Investigation and Recommendation | 0.7 |
 
 ### 3.3 Scope
 
@@ -318,7 +327,7 @@ severity was assigned.
 #### Release `v0.04.0000` (2026-12-07, #410)
 
 **Period and source.** From the tag `v0.03.0000` (2026-11-17 09:36:12 UTC) to
-2026-12-07 19:28 UTC, when the record was read. The problems are the issues
+2026-12-07 20:23 UTC, when the record was last read. The problems are the issues
 labelled `bug` that were raised or closed in the period:
 `gh issue list --state all --label bug`, filtered on `createdAt` and
 `closedAt`. All 15 were raised in the period. No `bug` issue raised before the
@@ -369,8 +378,8 @@ owner's instruction of 2026-12-07, and closes with #452.
 
 **Causes recorded late.** #427, #428, #429, #430 and #432 had no cause on the
 issue when they were closed. The causes were added on 2026-12-04 under #446,
-each marked as retrospective. #396, #445 and #446 state what is wrong but give
-no cause as such; the table gives what the record shows.
+each marked as retrospective. #396, #403, #445 and #446 state what is wrong but
+give no cause as such; the table gives what the record shows.
 
 **Patterns.**
 

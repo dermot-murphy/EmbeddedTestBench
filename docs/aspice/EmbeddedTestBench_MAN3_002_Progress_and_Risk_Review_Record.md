@@ -30,6 +30,7 @@
 | 0.4 | 2026-12-03 | Claude | #433, review round 1 (PR #434): §3.1 - the headings of a release entry, which `scripts/release_records.py` looks for (ETB-SUP8-001 §5.6): ``Review: `v<version>` ``, holding `Risk Review` and, from `v0.04.0000`, `Deviation Review`. |
 | 0.5 | 2026-12-04 | Claude | #427: §4.7 - ETB-RISK-017 fired on four Windows-only problems (#79, #81, #214, #305), not five, as ETB-SUP9-001 §9.1 lists (#406 review F1). |
 | 0.6 | 2026-12-07 | Claude | #410: §6 - the release progress review of `v0.04.0000` (RR2), with the §4.1 process objectives measured for all 17 processes, its risk review (RR3, §6.7) and its deviation review (RR4, §6.8): ETB-DEV-006 closed, the others confirmed. Review & Approval is now §7. |
+| 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F3 - §6.3 counts 14 closed `bug` issues, not 13, as ETB-SUP9-001 §9.1 does (#403 was labelled at 19:43Z). F4 - §6.8, ETB-DEV-004 row: the 73 requirements as 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29. F5 - §6.3 and §6.9: ETB-MAN3-001 §7.2 and §8.1 are revised in this pull request, as its §10.2 requires. F6 - §6.7: ETB-RISK-010's treatment changed to Mitigate, as ETB-MAN5-001 §5 requires at exposure 6. F10 - §6.1: milestone counts are of issues only; the 3 pull requests of milestone 1 are left out. F12 - §3.2 lists every document §6 cites by ID. |
 
 ---
 
@@ -53,12 +54,32 @@ pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
+| ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
+| ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.3 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
+| ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
+| ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.2 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.16 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.10 |
+| ETB-SUP1-003 | Process Quality Assurance Record | 0.5 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.7 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.105 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
 
 ### 3.3 Scope
 
@@ -246,12 +267,12 @@ the tag time and is not counted.
 
 | Item | State at this review | Source |
 |---|---|---|
-| GitHub milestone 1, "v0.04.0000 — audit findings closed" | Due 2026-12-08. 40 issues: 39 closed, 1 open (#410, this release) | `gh api repos/dermot-murphy/EmbeddedTestBench/milestones` |
+| GitHub milestone 1, "v0.04.0000 — audit findings closed" | Due 2026-12-08. 37 issues: 36 closed, 1 open (#410, this release). Issues only: the milestone also holds 3 pull requests (#448, #450, #451), which the API's counts of 40 and 39 include and this row leaves out | `gh api "repos/dermot-murphy/EmbeddedTestBench/issues?milestone=1&state=all&per_page=100"`, entries without `pull_request` |
 | Issues of milestone 1, closed | #362 to #370, #372 to #377, #379 (16 of the 17 audit finding issues; the 17th, #371, closed 2026-11-17, has no milestone; #378 is the audit's pull request); #382, #384, #385, #387; #419, #420, #423, #425, #427 to #433; #444 to #447, #449 | `gh issue list --milestone "v0.04.0000 — audit findings closed" --state all` |
 | #380, the re-audit | Open. Removed from milestone 1 on 2026-12-04, because its steps 2 and 3 can only follow the release (ETB-MAN3-001 §7.1). M5 is therefore not met at this release | Issue events of #380 |
 | Release date | Not yet made. The release branch was cut on 2026-12-07; the merge into `main` and the tag wait on the owner's instruction (`CLAUDE.md`, Releases and hotfixes). If the release merges on 2026-12-08, the release is on time. A slip of more than a week would be recorded in the next entry, with ETB-MAN3-001 §7.1 revised | Branch activity of `release/v0.04.0000` |
 | The risk to the due date found on 2026-12-02 (§5.3) | Resolved for the release itself: the documentation fixes were merged (PRs #422, #448), and the release branch exists before the due date. Not resolved for M5, as §5.3 foresaw | §5.3; this table |
-| GitHub milestone 2, "v0.05.0000 — hardware qualification" | Due 2027-01-19. 1 issue, open: #421 | As row 1 |
+| GitHub milestone 2, "v0.05.0000 — hardware qualification" | Due 2027-01-19. 1 issue, open: #421; no pull request | As row 1, with `milestone=2` |
 | Milestones of ETB-MAN3-001 §7 | M1 to M4 met. M5 not met: it needs the re-audit of this release (#380). M6 not met: no hardware execution in this release, by ETB-DEV-004 | ETB-MAN3-001 §7; §6.8 |
 
 ### 6.2 Work Packages
@@ -283,7 +304,7 @@ directories, and the release's integration record (ETB-SYS4-001 §8.2).
 | Requirements without a test | 0 | `tests/test_traceability.py`, passing in the same run |
 | Open bench-confirmation items | 12 OPEN rows in ETB-RTM-001 §19, as at the tag. OPEN-05 and OPEN-06 were narrowed on 2026-12-02 (#380), citing bench runs since 2026-10-04 | `grep -c "^\| OPEN-"` on the matrix at the tag and at the branch head |
 | Pull requests merged in the period | 42: #361 (the back-merge) and #378 to #451, all into `develop`. ETB-MAN3-001 §8.1 estimated about 20 | `gh pr list --state merged --search "merged:>=2026-11-17T09:36:12Z"` |
-| Issues closed in the period | 48, of which 13 labelled `bug` | `gh issue list --state closed --search "closed:>=2026-11-17T09:36:12Z"` |
+| Issues closed in the period | 48, of which 14 labelled `bug`: #384, #396, #403, #411, #415, #419, #425, #427 to #430, #432, #445, #446. This agrees with ETB-SUP9-001 §9.1 (15 raised in the period, 14 closed, #452 open). #403 was labelled `bug` at 2026-12-07T19:43Z, after this row was first read with 13 | `gh issue list --state closed --search "closed:>=2026-11-17T09:36:12Z"`, and with `label:bug` added |
 | Open issues at the review | 14 | `gh issue list --state open` |
 | QA reviews per pull request | 1 to 4 (9 pull requests had 1, 22 had 2, 8 had 3, 2 had 4; #361 had none). ETB-MAN3-001 §8.1 estimated 1 to 4 rounds | Reviews whose body carries `claude-auto-review`, per pull request |
 
@@ -299,9 +320,11 @@ directories, and the release's integration record (ETB-SYS4-001 §8.2).
 | CI | GitHub-hosted runners | As estimated. Push CI on `develop` in the period: 175 runs successful, 8 cancelled, 0 failed, over 42 commits | `gh run list --branch develop --event push --created ">=2026-11-17T09:36:12Z"` |
 
 The estimate for `v0.05.0000` in ETB-MAN3-001 §8.1 (about 10 pull requests,
-3 hours of the owner's review) is likely low by the same factor. It is not
-revised here: ETB-MAN3-001 is revised when the plan no longer describes the
-project (§10.2), and that revision is an action (§6.9).
+3 hours of the owner's review) was likely low by the same factor. The plan no
+longer described the project, so ETB-MAN3-001 is revised in this pull request,
+as its §10.2 requires: §8.1 now estimates about 20 pull requests and 5 hours of
+the owner's review for `v0.05.0000`, and §7.2 holds the feasibility evaluated
+in §6.5.
 
 ### 6.4 Process Objectives
 
@@ -358,7 +381,8 @@ now exists or is tracked (#423, #447, #452), not to a missing skill.
 
 The second risk review (ETB-MAN5-001 §7). P, I and Exp are the values after
 the review. The register in ETB-MAN5-001 §6 is updated in the same pull request
-for ETB-RISK-001 and ETB-RISK-010, whose status changes.
+for ETB-RISK-001 and ETB-RISK-010, whose status changes, and for
+ETB-RISK-010's treatment.
 
 | Risk | Trigger fired? | P | I | Exp | Change | Treatment still right? | Action |
 |---|---|---|---|---|---|---|---|
@@ -371,7 +395,7 @@ for ETB-RISK-001 and ETB-RISK-010, whose status changes.
 | ETB-RISK-007 | Not observed as written | P2 | I3 | 6 | None | Yes | None beyond ETB-RISK-001 |
 | ETB-RISK-008 | No: no report with tracking active was made in the period | P3 | I3 | 9 | None | Yes, mitigated | None |
 | ETB-RISK-009 | No: no run reported a firmware version mismatch | P2 | I3 | 6 | None | Yes, mitigated | None |
-| ETB-RISK-010 | **Yes.** The TDS3014B has not been live on the bench for the whole of milestone 1 (ETB-SYS5-002 §3.3), and the PPK2 load and a USB serial adapter were not available either (ETB-DEV-004 §4). It blocked no work of `v0.04.0000`, which planned no bench time; it blocks five integration cases and five requirements of `v0.05.0000` (§6.5) | P3 | I2 | 6 | P2 to P3: it has happened | Yes: work continues on the simulated bench. At exposure 6, ETB-MAN5-001 §5 asks for treatment before the capability is used: no bench result is claimed for an instrument not on the bench (ETB-DEV-004 §6 item 5) | Bring the three instruments onto the bench (#421, ETB-DEV-004 §7 item 4) |
+| ETB-RISK-010 | **Yes.** The TDS3014B has not been live on the bench for the whole of milestone 1 (ETB-SYS5-002 §3.3), and the PPK2 load and a USB serial adapter were not available either (ETB-DEV-004 §4). It blocked no work of `v0.04.0000`, which planned no bench time; it blocks five integration cases and five requirements of `v0.05.0000` (§6.5) | P3 | I2 | 6 | P2 to P3: it has happened. Treatment changed from "Accept and monitor" to "Mitigate" | No, as written: ETB-MAN5-001 §5 keeps "Accept and monitor" for exposure 1 to 2, and at 6 requires a mitigation before the affected capability is used. The mitigation now in the register: work continues on the simulated bench; no bench result is claimed for a capability whose instrument is not on the bench and checked, and its documents say so (ETB-DEV-004 §6 items 1 and 5); the instruments are on the bench and checked before the #421 bench days that need them, a precondition of those days (ETB-MAN3-001 §8.1, ETB-DEV-004 §7 item 4) | Bring the three instruments onto the bench (#421, ETB-DEV-004 §7 item 4) |
 | ETB-RISK-011 | No: the `style` workflow had no failure on `develop` in the period. Note: Dependabot still ignores CStyleCheck versions above 1.5.1 (#452, ETB-DEV-007). The latest CStyleCheck release is v2.0.0 (2026-11-20), which is the pin (§6.8) | P2 | I1 | 2 | None | Yes | #452 |
 | ETB-RISK-012 | Not observed | P2 | I2 | 4 | None | Yes | None |
 | ETB-RISK-013 | No record of the viewer run with `--bind` in the period. Not verifiable beyond the records | P2 | I3 | 6 | None | Yes | None |
@@ -397,7 +421,7 @@ Each open deviation, confirmed, extended or closed.
 | ETB-DEV-001, AI authorship | Confirmed | The project is still a test tool, not delivered software, so its §6 corrective action is not due. The skills review (§6.6) finds no pattern a missing skill would explain |
 | ETB-DEV-002, reviewer and approver the same person | Confirmed | The team is still one person (ETB-MAN3-001 §5.1) |
 | ETB-DEV-003, QA independence | Confirmed | Neither closing condition of its §7 has happened. Its compensating measures applied: the QA review on every pull request from 2026-12-03 (§6.4, SUP.1), the process QA audit (RR1), the pre-release audit (#444) |
-| ETB-DEV-004, hardware verification deferred | Confirmed, in force until `v0.05.0000` (2027-01-19). Not extended | Integration: 24 cases, all selected, 0 performed; 17 with evidence from other bench runs, 7 with none (ETB-SYS4-001 §8.2). Qualification (ETB-SYS5-002 §13.3): no hardware result for this release for any of the 73 requirements; 43 qualified and 4 partly qualified with results carried from the 2026-10-04 campaign; 29 of 73 never qualified, of which 9 were never assessed (added since the campaign) and 20 were assessed and not qualified; 16 have no hardware qualification result of any kind. The figure "9 of 73" in ETB-DEV-004 §4 and #410 counts the never-assessed requirements only. Its §6 compensating measures are met for this release (ETB-SYS5-002 §13.4). The closure work is #421 |
+| ETB-DEV-004, hardware verification deferred | Confirmed, in force until `v0.05.0000` (2027-01-19). Not extended | Integration: 24 cases, all selected, 0 performed; 17 with evidence from other bench runs, 7 with none (ETB-SYS4-001 §8.2). Qualification (ETB-SYS5-002 §13.3): no hardware result for this release for any of the 73 requirements. By the results carried from the 2026-10-04 campaign, the 73 are: 43 qualified; 4 partly qualified (-022, -024, -040, -047); 17 in the campaign and not qualified (10 failed or incomplete, 2 not performed, 5 out of scope because the TDS3014B is not on the bench); 9 never assessed, added since the campaign. 26 have never been qualified, even in part: the 17 and the 9. 16 have no hardware qualification result of any kind: the 9 never assessed, the 2 not performed and the 5 out of scope. The figure "9 of 73" in ETB-DEV-004 §4 and #410 counts the never-assessed requirements only. Its §6 compensating measures, items 1 to 5, are met for this release (ETB-SYS5-002 §13.4). The closure work is #421 |
 | ETB-DEV-005, partial verification cases | Confirmed for ETB-IT-03 and ETB-IT-16 | Partial cases counted again: 2 of the 16 integration cases of ETB-SWE5-001 §6 (ETB-IT-03, ETB-IT-16) and 0 of the 22 qualification cases of ETB-SWE6-001 §5. The ten others it covered were closed by #431 (PR #439). Both remaining cases are bench limits, closed by the hardware work of ETB-DEV-004 or a rewrite of the case (its §7) |
 | ETB-DEV-006, S2 alerts not performed | **Closed** at this review, as its §7 provides | The three misses (#419, #427, #432) are recorded in the trend analysis for the release, ETB-SUP9-001 §9.1, ``Release `v0.04.0000` ``. No S1 or S2 problem has been raised since 2026-12-04, so no later miss exists (same record). It is not extended |
 | ETB-DEV-007, Dependabot ignore of CStyleCheck | Stays open, accepted for `v0.04.0000` only. Reviewed again at the next release review, closed with #452 | #452 is open. No Dependabot run after the one its §4 cites (run 47896138357, 2026-12-07) exists, so there is no evidence the ignore is lifted. The check of its §6 item 2: the CStyleCheck releases are v2.0.0 (2026-11-20, latest), v1.6.1, v1.6.0, v1.5.1 and earlier (`gh release list -R dermot-murphy/CStyleCheck`); `.github/workflows/style.yml` pins `dermot-murphy/CStyleCheck@v2.0.0` in all four of its uses. No release is missed |
@@ -409,7 +433,7 @@ Each open deviation, confirmed, extended or closed.
 | Record the `v0.04.0000` results in ETB-SWE4-002 §4, ETB-SWE5-001 §9 and ETB-SWE6-001 §7 from the release's CI run, before the release pull request merges (§6.4, SWE.4 to SWE.6) | #410 |
 | File RR7 and RR8 in ETB-SUP8-002 (§6.4, SUP.8) | #410 steps 9 and 10 |
 | Update the ETB-DEV-006 document to record its closure at this review | #410 |
-| Revise ETB-MAN3-001: the `v0.05.0000` effort estimate in §8.1 (§6.3), §7.2 feasibility as evaluated in §6.5 | #410 |
+| Revise ETB-MAN3-001: the `v0.05.0000` effort estimate in §8.1 (§6.3), §7.2 feasibility as evaluated in §6.5 | #410. Done in this pull request (PR #453), as ETB-MAN3-001 §10.2 requires |
 | Book the bench days and bring the TDS3014B, the PPK2 load and a USB serial adapter onto the bench | #421 |
 | Lift the Dependabot ignore of CStyleCheck | #452 |
 | Update ETB-RISK-016's treatment to cite the first export | #410 step 17, after RR10 |

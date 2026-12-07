@@ -55,7 +55,7 @@ qualification runs — where there is no code to carry the record.
 | ETB-SWE4-001 | Embedded Test Bench Unit Verification Specification | 1.120 |
 | ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
 | ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.16 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
 
 ### 3.3 Scope

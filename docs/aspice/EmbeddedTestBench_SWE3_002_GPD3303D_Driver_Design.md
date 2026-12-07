@@ -60,8 +60,8 @@ The package `benchtools.instruments.gpd3303d`, plus the parts of
 | ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
 | ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
 | ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.120 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan (ETB-RISK-004) | 0.17 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan (ETB-RISK-004) | 0.18 |
 
 ### 3.4 Change History of the Component
 

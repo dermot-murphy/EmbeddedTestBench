@@ -30,6 +30,7 @@
 | 0.4 | 2026-11-18 | Claude | #387: §4.2 - the export's directory is `U:\GitHub\EmbeddedTestBench_Export\v<version>`. |
 | 0.5 | 2026-12-03 | Claude | #433, review round 1 (PR #434): §3.1 - the headings of a baseline entry, which `scripts/release_records.py` looks for (ETB-SUP8-001 §5.6, RR7 to RR10): the audit on the tag and the export, made after the tag, have headings of their own. §4.2 - the export's record is in that heading, not a row of the recovery check. |
 | 0.6 | 2026-12-07 | Claude | #410: §5 - baseline `v0.04.0000`: RR7, configuration audit CA2 to CA7 on the release branch head `df6d184`, CA7 read back from the live rulesets, no drift; RR8, recovery check. Review & Approval renumbered §6. |
+| 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F1, F8 - §5.1 CA6 performed on `2983e0a`, the head of #453, from its check runs: all 8 checks required on `main` passed, with run and job IDs; §5 says which commit each check was made on, and that only CA1 waits for the tag (RR9). `do_not_enforce_on_create` was found against ETB-SUP8-001 0.38 and is recorded by 0.39 on this branch, the version §3.2 cites. |
 
 ---
 
@@ -64,7 +65,7 @@ is the one addition allowed to an entry after it is merged.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.12 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
 | ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
 
 ### 3.3 Scope
@@ -126,16 +127,25 @@ Performed 2026-12-07 by Claude, during #410, on the bench PC, on the release
 branch `release/v0.04.0000` before its pull request into `main` (ETB-SUP8-001
 §5.6, RR7 and RR8).
 
-The audited commit is `df6d18410a1334f1be419a7a49ff73ba8435ad27` (`df6d184`,
-"#410: number the revision rows for v0.04.0000"), the local branch head. It
-was not yet pushed: `origin/release/v0.04.0000` was at `0c93644`, an
-ancestor 8 commits behind it. The commit that adds this entry comes after
-`df6d184` and is not covered by this audit, nor is anything committed after
-it; the audit on the tag (RR9) covers them.
+Two commits were audited:
+
+- CA2 to CA5 and CA7 on `df6d18410a1334f1be419a7a49ff73ba8435ad27`
+  (`df6d184`, "#410: number the revision rows for v0.04.0000"), the local
+  branch head when the audit ran. It was not yet pushed:
+  `origin/release/v0.04.0000` was at `0c93644`, an ancestor 8 commits behind
+  it.
+- CA6 on `2983e0aeb00364798890c31c1fac116f57b6ace7` (`2983e0a`), the head of
+  the release pull request #453. Its parent is `df6d184`; it is the commit
+  that adds this entry and ETB-SUP8-001 0.39.
+
+Only CA1 waits for the tag, and is done in RR9. Anything committed after the
+commit each check names is not covered by that check; the audit on the tag
+(RR9) covers it.
 
 ### 5.1 Configuration Audit
 
-CA2 to CA7 of ETB-SUP8-001 §7.1, on `df6d184`. CA1 needs the tag and is done in
+CA2 to CA7 of ETB-SUP8-001 §7.1: CA2 to CA5 and CA7 on `df6d184`, CA6 on
+`2983e0a`, the head of pull request #453. CA1 needs the tag and is done in
 RR9, after the tag exists, under `Configuration Audit on the Tag`.
 
 | # | Check | Result | Evidence |
@@ -145,21 +155,22 @@ RR9, after the tag exists, under `Configuration Audit on the Tag`.
 | CA3 | ETB-SVD-001 §5.3 lists every controlled document at its version, and no other | Pass | `python scripts/doc_versions.py list`: 44 controlled documents. ETB-SVD-001 §5.3: 44 rows. A script comparing the two found no document missing from §5.3, no extra row, and no version mismatch. `python -m pytest tests/test_traceability.py`: 51 passed |
 | CA4 | `scripts/doc_versions.py check` passes | Pass | `python scripts/doc_versions.py check` exit 0, no output. No `next` row in any controlled document at `df6d184`; the one this entry adds is numbered afterwards |
 | CA5 | Firmware manifests present | Pass | `git ls-files '*firmware_manifest.json'`: `benches/simulated/dongle/` (version 1.9.1, protocol 1.8), `benches/simulated/sensor/` (1.4.2), `specs/qualification/firmware/v10.01.2000/` (V10.01.2000), `.../v11.00.0000-96/` (V11.00.0000-96-g25a54b97a) and `.../wrong_version/` (9.9.9). The two simulated images are those ETB-SVD-001 §5.4 names, at the versions it gives. `firmware/nordic_dongle/include/firmware_version.h` gives `"1.9.1"`, as ETB-SVD-001 §5.2 does |
-| CA6 | Required checks passed on the release pull request | Not yet checkable | No release pull request exists (`gh pr list --state open` returned `[]`), and `df6d184` is not on GitHub (`gh api .../commits/df6d184.../check-runs`: "No commit found for SHA"). The pushed head `0c93644` has one check run, `CI image`, success. The rulesets in CA7 block the merge into `main` until all 8 required checks pass. Checked on the merged pull request in RR9 |
+| CA6 | Required checks passed on the release pull request | Pass | On `2983e0a`, the head of #453 (`release/v0.04.0000` into `main`), read 2026-12-07 at 20:22Z. All 8 checks required on `main` (`gh api .../rules/branches/main`) passed. See the table below. No check run failed, and none is pending |
 | CA7 | Repository settings as ETB-SUP8-001 §5.5 | Pass | See the read-back below. No drift |
 
 CA7 read-back, 2026-12-07, with `gh api repos/dermot-murphy/EmbeddedTestBench/rulesets`
-and `.../rulesets/<id>`, compared with ETB-SUP8-001 §5.5 item by item:
+and `.../rulesets/<id>`, compared item by item with ETB-SUP8-001 §5.5 at
+`df6d184` (version 0.38):
 
 | Item | Read back | §5.5 | Match |
 |---|---|---|---|
 | Rulesets present | 3: 24468152, 24492273, 28658633, all `active` | The same three | Yes |
 | 24468152 "Protect main and develop": target, bypass | `branch`; include `refs/heads/main`, `refs/heads/develop`, no exclude; `bypass_actors` `[]`; `updated_at` 2026-11-18T11:54:26Z | Two patterns, no bypass actors; last updated 2026-11-18T11:54:26Z | Yes |
 | 24468152: deletion, force push | Rules `deletion` and `non_fast_forward` | Both blocked | Yes |
-| 24468152: required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`; `strict_required_status_checks_policy` false; `do_not_enforce_on_create` true | The same 7; branch need not be up to date | Yes. `do_not_enforce_on_create` is not named in §5.5 |
+| 24468152: required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`; `strict_required_status_checks_policy` false; `do_not_enforce_on_create` true | The same 7; branch need not be up to date | Yes. `do_not_enforce_on_create` was not named in §5.5 of ETB-SUP8-001 0.38; 0.39 names it (see below) |
 | 24468152: pull request | `required_approving_review_count` 0; `allowed_merge_methods` `["merge"]`; `dismiss_stale_reviews_on_push`, `require_code_owner_review`, `require_last_push_approval`, `required_review_thread_resolution` false; `required_reviewers` `[]`; `require_extra_approval_for_unattributed_changes` true | The same | Yes |
 | 24468152: linear history | No `required_linear_history` rule | Not required | Yes |
-| 28658633 "Release records on main" | `branch`; include `refs/heads/main` only; no bypass actors; required check `Release records`; strict false; `do_not_enforce_on_create` true; `updated_at` 2026-12-03T13:10:18Z | The same; created 2026-12-03 | Yes. `do_not_enforce_on_create` is not named in §5.5 |
+| 28658633 "Release records on main" | `branch`; include `refs/heads/main` only; no bypass actors; required check `Release records`; strict false; `do_not_enforce_on_create` true; `updated_at` 2026-12-03T13:10:18Z | The same; created 2026-12-03 | Yes. `do_not_enforce_on_create` was not named in §5.5 of ETB-SUP8-001 0.38; 0.39 names it (see below) |
 | 24492273 "Protect release tags" | `tag`; include `refs/tags/v*`; no bypass actors; rules `deletion` and `update` | Deletion and update blocked | Yes |
 | Effective rules, `gh api .../rules/branches/main` | 8 required checks: the 7 from 24468152 and `Release records` from 28658633; deletion, non-fast-forward, pull request | 8 checks on `main` | Yes |
 | Effective rules, `gh api .../rules/branches/develop` | 7 required checks from 24468152; deletion, non-fast-forward, pull request | 7 checks on `develop` | Yes |
@@ -173,9 +184,38 @@ and `.../rulesets/<id>`, compared with ETB-SUP8-001 §5.5 item by item:
 | Pages | Source `gh-pages`, path `/`, `build_type` `legacy`, `https_enforced` true | The same | Yes |
 | Secrets | `WIKI_TOKEN` only | `WIKI_TOKEN` | Yes |
 
-`do_not_enforce_on_create` is true on both status-check rules and is not
-recorded in ETB-SUP8-001 §5.5. It is an unrecorded parameter, not a change to
-a recorded one. What it does has not been verified in this audit.
+CA6 read-back, 2026-12-07 at 20:22Z, on `2983e0a`, with
+`gh pr view 453 --json statusCheckRollup`, `gh pr checks 453` (exit 0, every
+check `pass`), `gh api repos/dermot-murphy/EmbeddedTestBench/commits/2983e0aeb00364798890c31c1fac116f57b6ace7/check-runs --paginate`
+and `gh api .../actions/runs?head_sha=2983e0a...`. The commit has 22 check
+runs, all `completed` and `success`, from 11 workflow runs: 7 for the
+`pull_request` event and 4 for the `push` event. It has no commit statuses
+(`.../commits/2983e0a.../status`: `total_count` 0). The 8 required checks:
+
+| Required check | Ruleset | `pull_request` run, job | `push` run, job | Result |
+|---|---|---|---|---|
+| `pytest (3.8)` | 24468152 | 47907940306, 146937365573 | 47907871457, 146937124543 | success, both |
+| `pytest (3.9)` | 24468152 | 47907940306, 146937365335 | 47907871457, 146937124502 | success, both |
+| `pytest (3.12)` | 24468152 | 47907940306, 146937365412 | 47907871457, 146937124390 | success, both |
+| `pytest (3.14, Windows)` | 24468152 | 47907940306, 146937364876 | 47907871457, 146937123847 | success, both |
+| `pylint` | 24468152 | 47907940382, 146937364979 | 47907871423, 146937123183 | success, both |
+| `Embedded C standard` | 24468152 | 47907940290, 146937366308 | 47907871458, 146937122624 | success, both |
+| `Simulated bench` | 24468152 | 47907940353, 146937364373 | 47907871637, 146937122649 | success, both |
+| `Release records` | 28658633 | 47907940315, 146937364609 | Not run on `push` | success |
+
+The other 7 check runs, not required, also succeeded, all in `pull_request`
+runs: `CI image` (run 47907940345) and, in the `firmware` run 47907940489,
+`Unit tests (Unity + CTest)`, `PICO2 Test Board unit tests (Unity + CTest,
+ASan/UBSan)`, `S2-LP kit firmware unit tests (Unity + CTest)`,
+`Build firmware`, `Build PICO2 Test Board firmware (UF2)` and
+`Build S2-LP kit firmware`.
+
+`do_not_enforce_on_create` is true on both status-check rules. The CA7
+read-back found it against ETB-SUP8-001 0.38, the version at `df6d184`, whose
+§5.5 did not record it. It was an unrecorded parameter, not a change to a
+recorded one. ETB-SUP8-001 0.39, added on this branch by `2983e0a`, records it
+in §5.5 for both rules, so the finding is closed. What the parameter does has
+not been verified in this audit.
 
 Also run on `df6d184`: `python -m pytest tests/test_traceability.py
 tests/test_release_records.py`, 100 passed.

@@ -160,10 +160,10 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.6 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
 | ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.14 |

@@ -67,11 +67,11 @@ They live in ETB-SWE1-001, and §14 traces down to them.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.16 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
 | ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
 | ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
 
 ### 3.3 Scope

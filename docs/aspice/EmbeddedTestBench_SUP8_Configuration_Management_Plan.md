@@ -82,12 +82,12 @@ input to the run is an identified configuration item.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.12 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
 
 ### 3.3 Scope
 

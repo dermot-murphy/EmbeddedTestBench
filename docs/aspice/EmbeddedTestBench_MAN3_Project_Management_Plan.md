@@ -38,6 +38,7 @@
 | 0.12 | 2026-12-04 | Claude | #445: §4.1 - the SUP.9 and SUP.10 target counts from the 2026-12-03 cut-off (#380), not from #375. §7.1 - `v0.04.0000` holds the issues delivered in it, as GitHub milestone 1 now does; the re-audit and M5 follow the release. §7.2 and §8.1 - at least 5 bench days: QS-11 to QS-18 estimated per scenario, 1 day. |
 | 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §8.1 - the bench day for the new scenarios covers QS-12 to QS-18 (300 minutes); QS-11, an inspection, is not bench time. GitHub milestone 1 no longer holds #380, so it matches §7.1: the re-audit follows the release. |
 | 0.14 | 2026-12-04 | Claude | #449: §7.1 - `v0.04.0000` also holds #447 and #449, as GitHub milestone 1 does. |
+| 0.15 | 2026-12-07 | Claude | #410, review round 1 (PR #453), F5: revised at the `v0.04.0000` release review, as §10.2 requires (ETB-MAN3-002 §6.3, §6.5). §8.1 - `v0.05.0000` estimates about 20 pull requests and 5 hours of the owner's review, not about 10 and 3 hours, since `v0.04.0000` needed 42 against about 20; the three instruments are a precondition of the bench days that use them, and also come before ETB-SIT-20 and -23. §7.2 - `v0.05.0000` evaluated again on 2026-12-07: no bench days booked, about 6 weeks left, ETB-RISK-010 fired; feasible only if the bench days are booked and the instruments brought onto the bench. §3.2 adds ETB-DEV-004 and ETB-MAN3-002. |
 
 ---
 
@@ -57,15 +58,17 @@ to believe them.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
 
 ### 3.3 Scope
 
@@ -234,15 +237,16 @@ and the schedule in this section is revised.
 ### 7.2 Feasibility (MAN.3.BP3)
 
 Evaluated on 2026-11-17 for the two targets above. It is evaluated again at each
-release review.
+release review. The `v0.05.0000` column was evaluated again on 2026-12-07, at
+the `v0.04.0000` release review (ETB-MAN3-002 §6.5).
 
 | Aspect | `v0.04.0000` | `v0.05.0000` |
 |---|---|---|
 | Technical | Feasible. The findings need documents, traces, checks and lint fixes, all of which the project has done before. #379 (lint and C to zero, MISRA) is the largest and least certain | Feasible with the instruments on the bench. The PicoScope (2026-11-13) and the PPK2 (2026-11-14, nothing wired to it) have each been opened and checked on the bench; the serial capture instrument has never been run on hardware (#247), and the TDS3014B is not yet live on the bench (ETB-SYS5-002 §3.3, ETB-SYS2-060 to -064 out of scope). SYS.4 still needs the PPK2 in a target's supply line with a known load (ETB-SIT-20), a USB serial adapter on a target's UART (ETB-SIT-23) and the TDS3014B (ETB-SIT-01, -02, -15) |
-| Resources | The owner's review of about 20 pull requests; two Claude Code sessions, one authoring and one for QA | At least 5 bench days (§8.1), with the owner on the bench for the safety rules |
-| Schedule | About 15 working days at the pace above | About 4 weeks, depending on whether the bench is available (ETB-RISK-010) |
-| Risks | ETB-RISK-004, ETB-RISK-014 | ETB-RISK-001, ETB-RISK-010 |
-| Verdict | Feasible | Feasible if the bench is available; evaluated again at `v0.04.0000` |
+| Resources | The owner's review of about 20 pull requests; two Claude Code sessions, one authoring and one for QA | At least 5 bench days (§8.1), with the owner on the bench for the safety rules. None was booked on 2026-12-07 (#421 step 1 not done). The owner's review of about 20 pull requests (§8.1) |
+| Schedule | About 15 working days at the pace above | About 6 weeks from 2026-12-07 to the due date, 2027-01-19, if the bench days are booked and the three instruments are on the bench. The owner's review load for `v0.04.0000` was about twice its estimate (ETB-MAN3-002 §6.3) |
+| Risks | ETB-RISK-004, ETB-RISK-014 | ETB-RISK-001, ETB-RISK-010 (its trigger fired at the `v0.04.0000` review: the three instruments were not on the bench for the whole of milestone 1) |
+| Verdict | Feasible | Feasible only if the bench days are booked and the TDS3014B, the PPK2 load and a USB serial adapter are brought onto the bench. If either is not done by the due date, ETB-DEV-004 is reviewed (its §7). Evaluated again at `v0.05.0000` |
 
 ---
 
@@ -266,13 +270,19 @@ regardless of what it adds. The values are taken again at each release review
 ### 8.1 Resource and Effort Estimates (MAN.3.BP5, GP 2.1.3)
 
 Estimated on 2026-11-17. Each release review records the actuals beside the
-estimates.
+estimates. Revised on 2026-12-07 at the `v0.04.0000` release review
+(ETB-MAN3-002 §6.3): `v0.04.0000` needed 42 pull requests against about 20
+estimated, so the `v0.05.0000` estimates of pull requests are doubled, from
+about 10 to about 20. The excess came from work the estimate did not foresee
+(a QA non-conformance and its findings, a rules change, the release records
+check, the pre-release audit and its fixes); the bench work of `v0.05.0000` can
+be expected to raise problems in the same way.
 
 | Resource | `v0.04.0000` estimate | `v0.05.0000` estimate | Basis |
 |---|---|---|---|
-| Owner: review and merge decisions | About 20 pull requests at about 15 minutes each: 5 hours | About 10 pull requests: 3 hours | The owner reviews from the QA review and the diff |
-| Owner: bench time | None | At least 5 bench days, for #421. SYS.4: 24 cases, 485 minutes by the per-case times in ETB-SYS4-001 §5, about 8 hours: 1 day. SYS.5: 73 requirements in 19 scenarios (QS-01, -01b, -02 to -18), 4 days: 3 days for the 11 scenarios there were on 2026-11-17 (QS-01, -01b, -02 to -10), estimated then with no figure per scenario; and 1 day for QS-12 to QS-18, estimated 2026-12-04 (#445) per scenario: QS-12 45 min; QS-13 30 min; QS-14 60 min; QS-15 30 min; QS-16 60 min; QS-17 45 min; QS-18 30 min; 300 minutes in all. QS-11 is an inspection with no bench time, estimated at 2 h of Claude's time, and is not in the bench days. Wiring the PPK2 load and the USB serial adapter, and bringing the TDS3014B onto the bench (ETB-DEV-004 §7 item 4), come before QS-12, QS-13 and ETB-SIT-01, -02, -15 and are not in these figures | ETB-SYS4-001 §5; ETB-SYS5-001 §5 |
-| Claude: authoring sessions | About 20 pull requests | About 10 pull requests, and the records of the bench runs | The pace in §7.1 |
+| Owner: review and merge decisions | About 20 pull requests at about 15 minutes each: 5 hours | About 20 pull requests at about 15 minutes each: 5 hours (was about 10: 3 hours, before 2026-12-07) | The owner reviews from the QA review and the diff; the `v0.04.0000` actual, 42 pull requests (ETB-MAN3-002 §6.3) |
+| Owner: bench time | None | At least 5 bench days, for #421. SYS.4: 24 cases, 485 minutes by the per-case times in ETB-SYS4-001 §5, about 8 hours: 1 day. SYS.5: 73 requirements in 19 scenarios (QS-01, -01b, -02 to -18), 4 days: 3 days for the 11 scenarios there were on 2026-11-17 (QS-01, -01b, -02 to -10), estimated then with no figure per scenario; and 1 day for QS-12 to QS-18, estimated 2026-12-04 (#445) per scenario: QS-12 45 min; QS-13 30 min; QS-14 60 min; QS-15 30 min; QS-16 60 min; QS-17 45 min; QS-18 30 min; 300 minutes in all. QS-11 is an inspection with no bench time, estimated at 2 h of Claude's time, and is not in the bench days. Wiring the PPK2 load and the USB serial adapter, and bringing the TDS3014B onto the bench (ETB-DEV-004 §7 item 4), come before QS-12, QS-13 and ETB-SIT-01, -02, -15, -20 and -23, are a precondition of the bench days that use them (ETB-RISK-010), and are not in these figures | ETB-SYS4-001 §5; ETB-SYS5-001 §5 |
+| Claude: authoring sessions | About 20 pull requests | About 20 pull requests, and the records of the bench runs (was about 10, before 2026-12-07) | The pace in §7.1; the `v0.04.0000` actual, 42 pull requests (ETB-MAN3-002 §6.3) |
 | Claude: QA sessions | One review per pull request, of 1 to 4 rounds | As `v0.04.0000` | The reviews of #381 and #383 |
 | Instruments | None | Every instrument in ETB-SVD-001 §5, on the bench at once | The SYS.4 cases |
 | CI | GitHub-hosted runners | As `v0.04.0000` | `.github/workflows/` |

@@ -127,5 +127,5 @@ request.
 |---|---|---|
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
 | ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.14 |

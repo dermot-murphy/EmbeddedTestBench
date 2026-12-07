@@ -57,10 +57,10 @@ requirements (ETB-SWE6-001).
 | ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.43 |
 | ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
 | ETB-SWE4-001 | Embedded Test Bench Unit Verification Specification | 1.120 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.104 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.105 |
 | ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.16 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 
 ### 3.3 Scope
 

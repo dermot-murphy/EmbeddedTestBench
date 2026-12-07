@@ -138,6 +138,7 @@
 | 1.102 | 2026-12-04 | Claude | #445: §4.1, §7.5, §15, §16 and §17 cite the current sections (§4.1, §7.2 to §7.6), not the old §1 and §4.2 to §4.6; §17 gives 4 557 as the suite at `v0.03.0000`, not the current one. |
 | 1.103 | 2026-12-04 | Claude | #447: §15 - each run of defect rows that a blank line or a paragraph had cut off its table has its own header and separator, so it renders as a table. §5 - SWE4-UT-TRACE gained tests after the release (#447); its row keeps the release run's count. |
 | 1.104 | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
+| 1.105 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F18, §7.4 listed the 5 dongle CTest binaries of the first issue (131 cases), while CI runs 8. §7.4 now lists the 8 of `firmware/nordic_dongle/test/CMakeLists.txt`, adding `test_firmware_version`, `test_cmd_dfu` and `test_dfu_client`, all passed in `firmware.yml` run 47325489781 (8 of 8), with the cases counted from the `RUN_TEST` calls at `3116450` (197); PC-12 cites that run. |
 
 ---
 
@@ -714,14 +715,23 @@ The firmware now has unit tests of its own: Unity, built by CMake, run by CTest,
 with fake SDK headers at the SDK boundary so the firmware's sources compile
 unchanged and the logic under test is the logic that runs on the dongle.
 
+The table gives the suite as CI runs it at the release: the 8 CTest binaries of
+`firmware/nordic_dongle/test/CMakeLists.txt`, all passed in `firmware.yml` run
+47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1). The cases are
+the `RUN_TEST` calls in each test file at `3116450`. The first issue of this
+report had five binaries and 131 cases.
+
 | Binary | Cases | Result |
 |---|---|---|
-| `test_cmd_parser` | 50 | Pass |
-| `test_ble_scanner` | 30 | Pass |
-| `test_nus_client` | 20 | Pass |
-| `test_cdc_acm` | 20 | Pass |
-| `test_timestamp` | 11 | Pass |
-| **Total** | **131** | **Pass** |
+| `test_cmd_parser` | 63 | Pass |
+| `test_ble_scanner` | 34 | Pass |
+| `test_nus_client` | 30 | Pass |
+| `test_cdc_acm` | 26 | Pass |
+| `test_dfu_client` | 19 | Pass |
+| `test_timestamp` | 14 | Pass |
+| `test_cmd_dfu` | 8 | Pass |
+| `test_firmware_version` | 3 | Pass |
+| **Total** | **197** | **Pass (8 of 8)** |
 
 ```
 cmake -S firmware/nordic_dongle/test -B build/firmware-tests
@@ -2255,7 +2265,7 @@ Notes on process effectiveness:
 | PC-8 | No test requires a probe, target, debugger or GDB server | **Pass** for the default suite (§4.0.1, §4.0.2, §4.1). The opt-in bench tests under `tests/bench` (SWE4-UT-DMMBENCH) need a meter and are outside it, by design |
 | PC-9 | No module imports a third-party package at module level | **Pass** — §7.2 |
 | PC-10 | Firmware and driver agree; firmware hygiene holds | **Pass** — §7.3 |
-| PC-12 | Firmware unit tests pass; the firmware still compiles | **Pass** — §7.4, §7.5 |
+| PC-12 | Firmware unit tests pass; the firmware still compiles | **Pass** — §7.4 (8 of 8 dongle CTest binaries, `firmware.yml` run 47325489781), §7.5 |
 | PC-11 | A simulated 100 ms sensor reads as 105 ms mean, 10 ms spread; a sensor that skips beacons is reported as missing them | **Pass** — §10.1 |
 
 **Overall verdict: PASS**, subject to the bench confirmation items that cannot be

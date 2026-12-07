@@ -68,11 +68,11 @@ not apply and are recorded as not applicable in §9 rather than invented.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.12 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
 
 ### 3.3 Scope
 

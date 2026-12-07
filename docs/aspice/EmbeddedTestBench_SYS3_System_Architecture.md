@@ -58,10 +58,10 @@ describes what is on the other side of each wire.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.16 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
 | ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.43 |
 | ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
 
 ### 3.3 Scope

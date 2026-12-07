@@ -36,6 +36,7 @@
 | 1.8 | 2026-11-17 | Claude | #363, review round 1 (PR #399): §12.2 - the 2026-10-28 TTi run bears on -051 and -053, not -052; the 2026-11-16 row drops -073, which its README does not show. |
 | 1.9 | 2026-12-02 | Claude | #380: §7 - the ETB-SYS2-095 row notes that ETB-RTM-001 §20, §21 and §23 to §25 now trace every system requirement; the campaign result is unchanged. §12 - 73 requirements: the nine added since the campaign (-017, -018, -026, -037, -054, -055, -065, -085, -086) have never been qualified (ETB-DEV-004). §12.5 records the selection for `v0.03.0000`: no scenario on hardware, and in simulation the CI runs on the tag. §12.1 - ETB-SYS2-037 has no hardware evidence: #247 was not tried on hardware. |
 | 1.10 | 2026-12-07 | Claude | #410: §13 adds the qualification summary for `v0.04.0000` (ETB-SYS5-001 §4.1): no scenario run on hardware (ETB-DEV-004), the simulated runs, the requirements and elements changed since `v0.03.0000`, and the 73 requirements: 43 qualified and 4 partly qualified by results carried from the 2026-10-04 campaign (ETB-SYS2-047 now partly, its text having changed), 17 not qualified, 9 never assessed; none with a hardware result for the release. Review & Approval is now §14. |
+| 1.11 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F4 - §13.3 says what each figure counts and makes them add up to 73: 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29; the 20 of §12.4 explained. F17 - §13.4 shows ETB-DEV-004 §6 items 4 and 5 met. §13.4 item 5 cites the TDS3014B to the README and §3.3 only, and ETB-SVD-001 §7.1 item 4 for the PPK2 and serial capture only. F19 - §13.2, the dongle row adds #368 (1c020d5) and #427 (6536a27). §3.2 adds the documents §13 cites. |
 
 ---
 
@@ -54,8 +55,13 @@ says how qualification is done; this report says what happened when it was.
 |---|---|---|
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.104 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.105 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
 | `specs/qualification/README.md` | Hardware qualification procedure | — |
 
 ### 3.3 Scope
@@ -654,7 +660,7 @@ The elements on which the carried results rest, from
 | Element | Changes | Carried results that rest on it |
 |---|---|---|
 | J-Link driver | #379 (pylint findings), #396 (GDB register view after `monitor`), #427 (documentation), #428 (`halt()` reports a buffered breakpoint stop; `monitor("go")` refused) | QS-01, QS-01b, QS-06b: -002, -030, -032 to -036, -048 to -050 |
-| Dongle firmware 1.8.0 to 1.9.1, and its driver | #379 (lint and MISRA), #396 (`+drop` for lines the dongle could not send), #415 and #430 (advertised names holding a space), #425 (error codes renamed), #429 (simulator only) | QS-01, QS-01b, QS-02, QS-06b, QS-10: -003, -041 to -045, -073 to -083 |
+| Dongle firmware 1.8.0 to 1.9.1, and its driver | #379 (lint and MISRA), #396 (`+drop` for lines the dongle could not send), #415 and #430 (advertised names holding a space), #425 (error codes renamed), #429 (simulator only), #368 (header trace lines of `cmd_args.c` and `script_run.py`, commit 1c020d5), #427 (trace lines of `cdc_acm.c` and `cdc_acm.h`, and the simulator's default build date, commit 6536a27) | QS-01, QS-01b, QS-02, QS-06b, QS-10: -003, -041 to -045, -073 to -083 |
 | GPD-3303D driver | #379 (pylint findings) | QS-03: -021, -025 |
 | S2-LP driver and kit firmware V1.00.0001 | #379 (pylint and MISRA findings), #368 (header lines) | QS-07: -047 |
 | Runner | #379 (pylint findings), #431 (the console summary line says a run was simulated) | Every scenario: -011, -012, -016, -070 to -084 |
@@ -688,9 +694,13 @@ two not performed and the five out of scope. Of the nine, five have other
 hardware evidence that is not a qualification (-017, -018, -026, -055 and -065,
 §12.1); -037, -054, -085 and -086 have none.
 
-**Never qualified: 29 of 73.** ETB-DEV-004 §4 and #380 count 9 of 73: those
-are the requirements never assessed. A further 20 were assessed in the campaign
-and not qualified (§7). The two figures count different things; both are true.
+**Never qualified, even in part: 26 of 73.** The 17 that were in the campaign
+and not qualified (10 failed or incomplete, 2 not performed, 5 out of scope)
+and the 9 never assessed. With the 43 qualified and the 4 partly qualified
+they make the 73: 43 + 4 + 17 + 9. ETB-DEV-004 §4 and #380 count 9 of 73: those
+are only the requirements never assessed. §12.4 counted 20 not qualified at
+`v0.03.0000`: those were the 17 and the 3 requirements then partly qualified
+(-022, -024, -040), out of the 64 the campaign covered.
 
 ### 13.4 Release Verdict
 
@@ -703,6 +713,8 @@ a hardware qualification run, on these grounds:
 | §6 item 1: the report states which requirements have no hardware result for the release | Met: §13.3 |
 | §6 item 2: a bench result used as evidence is cited with its date and run, not as a scenario performed | Met: §12.2, §13.1 |
 | §6 item 3: the simulated qualification and the unit verification run on every change | Met for the release branch point: the CI runs in §13.1 |
+| §6 item 4: ETB-RISK-001 stays open, and is reviewed at each release | Met. ETB-RISK-001 is Open in the register, ETB-MAN5-001 §6, and was reviewed at this release's risk review, ETB-MAN3-002 §6.7 (RR3), on 2026-12-07 |
+| §6 item 5: a driver whose instrument is not on the bench says so in its documents, and no bench result is claimed for it | Met. The instruments not on the bench as the cases need them are the TDS3014B, the PPK2 with a load and a USB serial adapter (ETB-DEV-004 §4). Their documents say so: the README's instrument table gives the TDS3014B and the serial capture instrument as "Simulated only" and the PPK2 as checked with nothing wired to it; §3.3 of this report gives the TDS3014B as not yet live on the bench; ETB-SVD-001 §7.1 item 4 gives the PPK2 and the serial capture instrument as the record shows them, and does not name the TDS3014B, so the TDS3014B rests on the README and §3.3 only. No result is claimed for them: ETB-SYS2-060 to -064, which need the TDS3014B, are not qualified (§13.3), and ETB-SIT-01, -02, -15, -20 and -23 are not performed, as none of the 24 cases is (ETB-SYS4-001 §8.2) |
 | Disposition: accepted, time-limited to `v0.05.0000`, planned for 2027-01-19 | In force. The hardware qualification of all 73 is #421 |
 
 Exit criteria of ETB-SYS5-001 §8 at `v0.04.0000`: X1, X2 and X3 not met; X4

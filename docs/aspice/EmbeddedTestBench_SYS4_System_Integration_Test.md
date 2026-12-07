@@ -40,6 +40,7 @@
 | 0.14 | 2026-12-04 | Claude | #445: §8.1 - 17 of 24 cases have evidence from other bench runs and 7 have none: ETB-SIT-23 added, after #380 found that its #247 run never took place. §6 E3 - not met for the three instruments of ETB-DEV-004 §4. |
 | 0.15 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
 | 0.16 | 2026-12-07 | Claude | #410: §8.2 adds the integration report for `v0.04.0000`: all 24 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004), 17 with evidence from other bench runs and 7 with none, and the elements changed in the release diff. §5 - ETB-SIT-10 cites the #396 check of 2026-11-17. |
+| 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F19, the §8.2 table of what changed by element, read from `git log v0.03.0000..HEAD`, left two issues out of the dongle row. Read again: #368 changed the header lines of `firmware/nordic_dongle/src/cmd_args.c` and `benchtools/instruments/nordic_dongle/script_run.py` (1c020d5), and #427 changed the trace lines of `cdc_acm` and the simulator's default build date (6536a27). Both are added. The other rows agree with the log. No case or conclusion changes. |
 
 ---
 
@@ -63,7 +64,7 @@ that fits the **instrument**. Everything below is about the second.
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
 | ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 
 ### 3.3 Scope
 
@@ -218,7 +219,7 @@ What changed in the release diff, by element, read from
 | Element changed | Changes in the release diff | Cases on it |
 |---|---|---|
 | J-Link driver (`benchtools/instruments/jlink`) | #379 (pylint findings), #396 (GDB register view after `monitor`), #427 (documentation), #428 (`halt()` reports a buffered breakpoint stop; `monitor("go")` refused) | ETB-SIT-06 to -09, -12, -15 |
-| Dongle firmware and driver (`firmware/nordic_dongle`, `benchtools/instruments/nordic_dongle`) | Firmware 1.8.0 to 1.9.1. #379 (lint, MISRA, `-std=gnu11`, `-Wextra`), #396 (`+drop`), #415 and #430 (advertised names holding spaces), #425 (protocol error codes renamed), #429 (`+drop` in the simulator) | ETB-SIT-10 to -13 |
+| Dongle firmware and driver (`firmware/nordic_dongle`, `benchtools/instruments/nordic_dongle`) | Firmware 1.8.0 to 1.9.1. #368 (header lines of `cmd_args.c` and `script_run.py`), #379 (lint, MISRA, `-std=gnu11`, `-Wextra`), #396 (`+drop`), #415 and #430 (advertised names holding spaces), #425 (protocol error codes renamed), #427 (trace lines of `cdc_acm`; the simulator's default build date), #429 (`+drop` in the simulator) | ETB-SIT-10 to -13 |
 | GPD-3303D driver | #379 (pylint findings) | ETB-SIT-03 to -05 |
 | S2-LP driver and kit firmware (`benchtools/instruments/s2lp`, `firmware/s2lp_kit`) | Kit firmware V1.00.0000 to V1.00.0001. #379 (pylint and MISRA findings), #368 (header lines) | ETB-SIT-14, -24 |
 | TDS3014B driver and the VXI-11 transport | #379 (pylint findings), #368 (header lines) | ETB-SIT-01, -02, -15 |
