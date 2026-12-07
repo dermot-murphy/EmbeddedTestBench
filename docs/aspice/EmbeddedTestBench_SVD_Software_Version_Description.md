@@ -37,6 +37,7 @@
 | 0.11 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
 | 0.12 | 2026-12-07 | Claude | #410: revised for the release baseline `v0.04.0000`, a minor release of `develop` at 3116450. §3.2 adds ETB-SYS4-001, ETB-SUP1-001, ETB-MAN3-001, ETB-STD-001, ETB-DEV-004 and ETB-DEV-007. §4 identifies the new tag and lists the changes since `v0.03.0000`. §5 brought up to date: package 0.04.0000; dongle firmware 1.9.1, PICO2 Test Board V1.00.0002, S2-LP kit V1.00.0001; the flash and RAM row cites ETB-SWE4-002 §7.6, not §4.6; §5.3 lists the records and deviations added since `v0.03.0000` and gives status by location (ETB-SUP1-001 §6.3), not Draft; the release records and Windows test workflows; CStyleCheck v2.0.0 (#420), Cppcheck's MISRA addon, and no lint or C baseline (#379). §6 records CI on `develop` at 3116450, the base of the release branch, and the hardware check of #396. §7 gives the instruments as the record shows them (PicoScope 2026-11-13, PPK2 2026-11-14 with nothing wired, serial capture never run on hardware), drops the MISRA, compiler-flag and baseline items closed by #379, adds the integration cases not performed and the partial cases, and adds §7.2, the problems open at release (#452) and the open deviations ETB-DEV-001 to ETB-DEV-007. §8 names the new tag. |
 | 0.13 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F9, ETB-DEV-006 was closed at the release review (RR4, ETB-MAN3-002 §6.8), so it is not open at release as the 0.12 row and the §7.2 heading said: §7.2 is renamed "Problems and Deviations at Release", states that ETB-DEV-006 is closed and the other six deviations are open, and shows ETB-DEV-006 as closed. F11, §3.2 adds the documents the body cites that it left out: ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-005, ETB-DEV-006, ETB-MAN3-002, ETB-SUP1-002, ETB-SWE5-001 and ETB-ANA-001. §7.1 item 4 also names the TDS3014B as not live on the bench, as ETB-DEV-004 §6 item 5 cites it. |
+| 0.14 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5.2, each firmware application row cites its image's manifest, now committed under `docs/aspice/firmware_images/v0.04.0000/`, and the image's sha256; the images row names the artefacts of `firmware.yml` run 47325489781 and their expiry, 2027-03-04; on the owner's decision of 2026-12-07 |
 
 ---
 
@@ -56,7 +57,7 @@ a known configuration.
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
 | ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.105 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
 | ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.14 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
@@ -72,7 +73,7 @@ a known configuration.
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
 | ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
 | ETB-SUP1-002 | Embedded Test Bench Internal Audit Report — Release v0.03.0000 | 0.3 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
 | ETB-ANA-001 | Embedded Test Bench Repository Analysis Report | 0.12 |
 
 ### 3.3 Scope
@@ -167,14 +168,14 @@ and 3116450 (`git log --first-parent v0.03.0000..3116450`).
 
 | Item | Version | Notes |
 |---|---|---|
-| Nordic dongle application | 1.9.1 | `firmware/nordic_dongle/include/firmware_version.h`; host protocol 1.8 (`protocol.h`). 1.8.1 (#379), 1.9.0 (`+drop` reports dropped lines, #396) and 1.9.1 (error enum renamed, #425) since `v0.03.0000`. `send_package` needs 1.7.0 or later on the dongle |
+| Nordic dongle application | 1.9.1 | `firmware/nordic_dongle/include/firmware_version.h`; host protocol 1.8 (`protocol.h`). 1.8.1 (#379), 1.9.0 (`+drop` reports dropped lines, #396) and 1.9.1 (error enum renamed, #425) since `v0.03.0000`. `send_package` needs 1.7.0 or later on the dongle. Image: manifest `docs/aspice/firmware_images/v0.04.0000/nordic_dongle/firmware_manifest.json`; `nordic_dongle_pca10059.hex` sha256 `5d0e3cd473fc078bf091b0346413025df31f9c5ff76e160b12cc2c155213bf04` |
 | Dongle target | nRF52840, board PCA10059 | |
 | Dongle platform | nRF5 SDK 17.1.0, S140 SoftDevice 7.2.0 | Vendor-supplied, not redistributed |
-| PICO2 Test Board application | V1.00.0002 | `firmware/pico2_test_board/include/firmware_version.h`; versioned on its own scheme; V1.00.0001 (#379) and V1.00.0002 (#425) since `v0.03.0000` |
+| PICO2 Test Board application | V1.00.0002 | `firmware/pico2_test_board/include/firmware_version.h`; versioned on its own scheme; V1.00.0001 (#379) and V1.00.0002 (#425) since `v0.03.0000`. Image: manifest `docs/aspice/firmware_images/v0.04.0000/pico2_test_board/firmware_manifest.json`; `pico2_test_board.uf2` sha256 `99b3a81894351958e0edb495959b52c11b43c2c83ec3ef45b9180da662f1fc1a` |
 | Pico target and platform | Raspberry Pi Pico 2 (RP2350), Pico SDK 2.1.1 | `.github/workflows/firmware.yml` |
-| S2-LP kit application | V1.00.0001 | `firmware/s2lp_kit/include/firmware_version.h`; NUCLEO-L053R8 (STM32L053R8, Cortex-M0+) with STEVAL-FKI433V2; no vendor SDK (#84); V1.00.0001 (#379) since `v0.03.0000` |
+| S2-LP kit application | V1.00.0001 | `firmware/s2lp_kit/include/firmware_version.h`; NUCLEO-L053R8 (STM32L053R8, Cortex-M0+) with STEVAL-FKI433V2; no vendor SDK (#84); V1.00.0001 (#379) since `v0.03.0000`. Image: manifest `docs/aspice/firmware_images/v0.04.0000/s2lp_kit/firmware_manifest.json`; `s2lp_kit.hex` sha256 `d1118113ac927fc6659fddc5b60f907e9dfb9cf8f0102a1983b71cd62481a6b3` |
 | Flash and RAM usage | Recorded by each CI build | ETB-SWE4-002 §7.6 |
-| Dongle DFU package, Pico UF2, S2-LP kit image | Produced by the firmware workflow, kept 90 days | |
+| Dongle DFU package, Pico UF2, S2-LP kit image | Produced by the firmware workflow, kept 90 days | The release images are the artefacts of `firmware.yml` run 47325489781 on `8a0614e` (`nordic-dongle-firmware-<commit>`, `pico2-test-board-firmware-<commit>` and `s2lp-kit-firmware-<commit>`, where `<commit>` is the full SHA of `8a0614e`), which expire on 2027-03-04. Nothing under `firmware/` or in `firmware.yml` changed between `8a0614e` and the release. The images are not in the repository; their manifests are, under `docs/aspice/firmware_images/v0.04.0000/`, each giving the version, the source commit, the run, the artefact and the sha256 above |
 
 The Kepler sensor firmware used during qualification is not part of this
 baseline. Its manifests are under `specs/qualification/firmware/`.
@@ -193,9 +194,9 @@ baseline. Its manifests are under `specs/qualification/firmware/`.
 | ETB-SWE3-001 | Software Detailed Design | 1.105 | Released |
 | ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.6 | Released |
 | ETB-SWE4-001 | Software Unit Verification Specification | 1.120 | Released |
-| ETB-SWE4-002 | Software Unit Verification Report | 1.105 | Released |
-| ETB-SWE5-001 | Software Integration & Integration Test | 0.13 | Released |
-| ETB-SWE6-001 | Software Qualification Test | 0.13 | Released |
+| ETB-SWE4-002 | Software Unit Verification Report | 1.106 | Released |
+| ETB-SWE5-001 | Software Integration & Integration Test | 0.14 | Released |
+| ETB-SWE6-001 | Software Qualification Test | 0.14 | Released |
 | ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.6 | Released |
 | ETB-IF-002 | PicoScope 3000D Driver Interface and Dependencies | 0.4 | Released |
 | ETB-RTM-001 | Requirements Traceability Matrix | 1.104 | Released |
@@ -206,11 +207,11 @@ baseline. Its manifests are under `specs/qualification/firmware/`.
 | ETB-SUP1-002 | Internal Audit Report — Release v0.03.0000 | 0.3 | Released |
 | ETB-SUP1-003 | Process Quality Assurance Record | 0.5 | Released |
 | ETB-SUP8-001 | Configuration Management Plan | 0.39 | Released |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.7 | Released |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.8 | Released |
 | ETB-SUP9-001 | Problem Resolution Management Plan | 0.17 | Released |
 | ETB-SUP10-001 | Change Request Management Plan | 0.9 | Released |
 | ETB-ACQ4-001 | Supplier Monitoring Plan | 0.22 | Released |
-| ETB-SVD-001 | Software Version Description *(this document)* | 0.13 | Released |
+| ETB-SVD-001 | Software Version Description *(this document)* | 0.14 | Released |
 | ETB-PA2-001 | Process Capability Records — Level 2 | 0.14 | Released |
 | ETB-STD-001 | Industry C Coding Standards — Applicability | 0.10 | Released |
 | ETB-STD-002 | Embedded C Coding Standard | 0.12 | Released |

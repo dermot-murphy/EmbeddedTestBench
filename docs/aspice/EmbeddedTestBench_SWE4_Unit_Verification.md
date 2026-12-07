@@ -174,7 +174,7 @@ This document satisfies **Automotive SPICE® PAM v4.0, SWE.4 — Software Unit V
 | ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
 | ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
 | ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
-| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.105 |
+| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.106 |
 
 ---
 

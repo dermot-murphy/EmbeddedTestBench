@@ -54,8 +54,8 @@ requirements of ETB-SYS2-001, and records what remains to be shown.
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
 | ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.105 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
 | ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |
 | ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |

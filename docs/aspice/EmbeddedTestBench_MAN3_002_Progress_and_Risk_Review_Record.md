@@ -68,14 +68,14 @@ pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 | ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
 | ETB-SUP1-003 | Process Quality Assurance Record | 0.5 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.7 |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.8 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
 | ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.105 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
 | ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |

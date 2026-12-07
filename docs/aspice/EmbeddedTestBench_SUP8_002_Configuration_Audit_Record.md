@@ -31,6 +31,7 @@
 | 0.5 | 2026-12-03 | Claude | #433, review round 1 (PR #434): §3.1 - the headings of a baseline entry, which `scripts/release_records.py` looks for (ETB-SUP8-001 §5.6, RR7 to RR10): the audit on the tag and the export, made after the tag, have headings of their own. §4.2 - the export's record is in that heading, not a row of the recovery check. |
 | 0.6 | 2026-12-07 | Claude | #410: §5 - baseline `v0.04.0000`: RR7, configuration audit CA2 to CA7 on the release branch head `df6d184`, CA7 read back from the live rulesets, no drift; RR8, recovery check. Review & Approval renumbered §6. |
 | 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F1, F8 - §5.1 CA6 performed on `2983e0a`, the head of #453, from its check runs: all 8 checks required on `main` passed, with run and job IDs; §5 says which commit each check was made on, and that only CA1 waits for the tag (RR9). `do_not_enforce_on_create` was found against ETB-SUP8-001 0.38 and is recorded by 0.39 on this branch, the version §3.2 cites. |
+| 0.8 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5 and §5.1, CA5 performed again, against ETB-SVD-001 §5.2 and §5.4, on the release head after the change that commits the manifests of the three released firmware images under `docs/aspice/firmware_images/v0.04.0000/`: Pass, with the two simulated manifests of `benches/simulated/`. It records that F2 found no manifest for the §5.2 images at `df6d184`, where CA5 had been recorded as Pass, where each manifest came from, and that the `built` time of the PICO2 and S2-LP manifests is not verified against the images; on the owner's decision of 2026-12-07 |
 
 ---
 
@@ -65,7 +66,7 @@ is the one addition allowed to an entry after it is merged.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
 | ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
 
 ### 3.3 Scope
@@ -127,9 +128,9 @@ Performed 2026-12-07 by Claude, during #410, on the bench PC, on the release
 branch `release/v0.04.0000` before its pull request into `main` (ETB-SUP8-001
 §5.6, RR7 and RR8).
 
-Two commits were audited:
+Three commits were audited:
 
-- CA2 to CA5 and CA7 on `df6d18410a1334f1be419a7a49ff73ba8435ad27`
+- CA2 to CA4 and CA7 on `df6d18410a1334f1be419a7a49ff73ba8435ad27`
   (`df6d184`, "#410: number the revision rows for v0.04.0000"), the local
   branch head when the audit ran. It was not yet pushed:
   `origin/release/v0.04.0000` was at `0c93644`, an ancestor 8 commits behind
@@ -137,6 +138,11 @@ Two commits were audited:
 - CA6 on `2983e0aeb00364798890c31c1fac116f57b6ace7` (`2983e0a`), the head of
   the release pull request #453. Its parent is `df6d184`; it is the commit
   that adds this entry and ETB-SUP8-001 0.39.
+- CA5 on the release head after this change, the commit that adds the
+  release's firmware manifests under `docs/aspice/firmware_images/v0.04.0000/`.
+  CA5 was first recorded as Pass on `df6d184`, where it was not met for the
+  images of ETB-SVD-001 §5.2 (finding F2 of review round 1 of #453), and was
+  performed again.
 
 Only CA1 waits for the tag, and is done in RR9. Anything committed after the
 commit each check names is not covered by that check; the audit on the tag
@@ -144,8 +150,9 @@ commit each check names is not covered by that check; the audit on the tag
 
 ### 5.1 Configuration Audit
 
-CA2 to CA7 of ETB-SUP8-001 §7.1: CA2 to CA5 and CA7 on `df6d184`, CA6 on
-`2983e0a`, the head of pull request #453. CA1 needs the tag and is done in
+CA2 to CA7 of ETB-SUP8-001 §7.1: CA2 to CA4 and CA7 on `df6d184`, CA6 on
+`2983e0a`, the head of pull request #453, and CA5 on the release head after
+the change that commits the firmware manifests (see the note below the table). CA1 needs the tag and is done in
 RR9, after the tag exists, under `Configuration Audit on the Tag`.
 
 | # | Check | Result | Evidence |
@@ -154,9 +161,42 @@ RR9, after the tag exists, under `Configuration Audit on the Tag`.
 | CA2 | Package version is the release's | Pass | `pyproject.toml` line 7 `version = "0.04.0000"`; `benchtools/__init__.py` line 26 `__version__ = "0.04.0000"` |
 | CA3 | ETB-SVD-001 §5.3 lists every controlled document at its version, and no other | Pass | `python scripts/doc_versions.py list`: 44 controlled documents. ETB-SVD-001 §5.3: 44 rows. A script comparing the two found no document missing from §5.3, no extra row, and no version mismatch. `python -m pytest tests/test_traceability.py`: 51 passed |
 | CA4 | `scripts/doc_versions.py check` passes | Pass | `python scripts/doc_versions.py check` exit 0, no output. No `next` row in any controlled document at `df6d184`; the one this entry adds is numbered afterwards |
-| CA5 | Firmware manifests present | Pass | `git ls-files '*firmware_manifest.json'`: `benches/simulated/dongle/` (version 1.9.1, protocol 1.8), `benches/simulated/sensor/` (1.4.2), `specs/qualification/firmware/v10.01.2000/` (V10.01.2000), `.../v11.00.0000-96/` (V11.00.0000-96-g25a54b97a) and `.../wrong_version/` (9.9.9). The two simulated images are those ETB-SVD-001 §5.4 names, at the versions it gives. `firmware/nordic_dongle/include/firmware_version.h` gives `"1.9.1"`, as ETB-SVD-001 §5.2 does |
+| CA5 | Firmware manifests present | Pass, on the release head after this change. Not met at `df6d184` | Every firmware image that ETB-SVD-001 §5.2 and §5.4 names has its `firmware_manifest.json` in the tree. §5.2, the three released images: `docs/aspice/firmware_images/v0.04.0000/nordic_dongle/` (1.9.1, protocol 1.8), `.../pico2_test_board/` (V1.00.0002) and `.../s2lp_kit/` (V1.00.0001), each at the version §5.2 gives. §5.4, the two simulated images: `benches/simulated/dongle/` (1.9.1, protocol 1.8) and `benches/simulated/sensor/` (1.4.2), at the versions §5.4 gives. Each of the five loads with `benchtools.core.firmware.FirmwareBuild.from_manifest`. The manifests under `specs/qualification/firmware/` (`v10.01.2000/`, `v11.00.0000-96/`, `wrong_version/`) are for the Kepler sensor firmware, which is not part of the baseline (ETB-SVD-001 §5.2) |
 | CA6 | Required checks passed on the release pull request | Pass | On `2983e0a`, the head of #453 (`release/v0.04.0000` into `main`), read 2026-12-07 at 20:22Z. All 8 checks required on `main` (`gh api .../rules/branches/main`) passed. See the table below. No check run failed, and none is pending |
 | CA7 | Repository settings as ETB-SUP8-001 §5.5 | Pass | See the read-back below. No drift |
+
+**CA5 and finding F2 (review round 1 of #453).** At `df6d184`, CA5 was
+recorded as Pass from `git ls-files '*firmware_manifest.json'`, which found the
+two simulated manifests of ETB-SVD-001 §5.4 and the three Kepler qualification
+manifests. None of the three images that ETB-SVD-001 §5.2 names had a manifest
+in the tree: only the dongle build writes one, and only into a CI artefact. The
+entry for `v0.03.0000` (§4.1) used the same reading. On 2026-12-07 the owner
+decided to commit the manifests of the release's images now. They are taken
+from `firmware.yml` run 47325489781 on `8a0614e`, the last firmware run on
+`develop`. Nothing under `firmware/` or in `.github/workflows/firmware.yml`
+changed between `8a0614e` and the release head (`git log 8a0614e..HEAD --
+firmware .github/workflows/firmware.yml`: no commits).
+
+- Nordic dongle: the manifest the build wrote, from the artefact
+  `nordic-dongle-firmware-<commit>` (`<commit>` is the full SHA of `8a0614e`),
+  with `source_commit`, `ci_run` and `ci_artifact` added. Its `sha256` is that
+  of `nordic_dongle_pca10059.hex` as downloaded.
+- PICO2 Test Board and S2-LP kit: their builds write no manifest, so these two
+  were written afterwards from the artefacts `pico2-test-board-firmware-<commit>`
+  and `s2lp-kit-firmware-<commit>` of the same run. The version is that of
+  each `firmware/*/include/firmware_version.h` (V1.00.0002 and V1.00.0001), and
+  the string is present in `pico2_test_board.uf2` and in `s2lp_kit.bin` of
+  the same artefacts. The `sha256` is that of
+  `pico2_test_board.uf2` and `s2lp_kit.hex` as downloaded. `built` is
+  `2026-12-04T11:28:03Z`, the commit time of `8a0614e`, which is the time the
+  dongle build records. Whether the PICO2 and S2-LP images embed that time is
+  **not verified**.
+
+The images themselves are not committed. Their artefacts expire on
+2027-03-04 (GitHub API, read 2026-12-07). These manifests are not beside
+their images, as ETB-SUP8-001 §6.1 says a manifest is, and the PICO2 and S2-LP
+builds write none. #454 (change request, raised 2026-12-07) makes those builds
+write one and settles where a release keeps its manifests.
 
 CA7 read-back, 2026-12-07, with `gh api repos/dermot-murphy/EmbeddedTestBench/rulesets`
 and `.../rulesets/<id>`, compared item by item with ETB-SUP8-001 §5.5 at

@@ -37,6 +37,7 @@
 | 0.11 | 2026-12-03 | Claude | #423: §6 - partial cases are accepted by ETB-DEV-005. |
 | 0.12 | 2026-12-03 | Claude | #431: §6 - ETB-IT-02, -07, -08 and -09 are realised in full, each with the tests that close its gap. ETB-IT-03 and ETB-IT-16 stay partial, accepted by ETB-DEV-005 as bench limits. The console summary line now says a run was simulated (ETB-IT-07). |
 | 0.13 | 2026-12-07 | Claude | #410: §6 - each case gives its `v0.04.0000` result, from CI on `develop` at `3116450`, the release branch's base (run 47395407280), with its `v0.03.0000` result kept; every named test passed. §9.1 gives the results of `v0.04.0000`; the `v0.03.0000` results move to §9.2, unchanged. |
+| 0.14 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §6 and §9.1, the `v0.04.0000` per-case results rest on the JUnit of the Python 3.12 leg of run 47395407280, now kept in `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml`: each of the 78 tests §6 names is in it (83 testcases with parameter sets), all passed. The local run of 1 634 tests on 2026-12-07 remains as supporting evidence, without a log. §9.1 adds a row for the per-test record; on the owner's decision of 2026-12-07 |
 
 ---
 
@@ -57,8 +58,8 @@ requirements (ETB-SWE6-001).
 | ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.43 |
 | ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
 | ETB-SWE4-001 | Embedded Test Bench Unit Verification Specification | 1.120 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.105 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 
@@ -141,11 +142,14 @@ tests that realise it, and its result for each release, newest first.
   (`tests.yml` run 47395407280, ETB-SWE4-002 §4.0.1). Every test named here
   passed on all four legs: the Windows leg passed all 4 752 tests, and the two
   tests skipped on each Linux leg are Windows-only tests that no case names.
-  The run's log does not list tests one by one, so each named test was also run
-  on 2026-12-07 at `3116450` (Windows, Python 3.14.7): the 36 files that hold
-  the tests named here and in ETB-SWE6-001 §5, 1 634 tests, all passed, including every parameter set of the named
-  tests that are parametrised. The release pull request's own CI will confirm
-  the result on the release head.
+  The per-case results rest on the run's Python 3.12 JUnit, kept in
+  `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml` (ETB-SWE4-002 §4.0.1):
+  each of the 78 tests named here is in it, 83 testcases with every parameter
+  set of those that are parametrised, and every one passed, none failed and
+  none was skipped. The release pull request's own CI will confirm the result
+  on the release head. Supporting evidence, without a log: the 36 files that
+  hold the tests named here and in ETB-SWE6-001 §5, 1 634 tests, were also run
+  on 2026-12-07 at `3116450` (Windows, Python 3.14.7), and all passed.
 - `v0.03.0000`: the release run (CI run 44057132180; the JUnit is in
   `docs/aspice/unit_results/v0.03.0000/`). Tests added by #370 and #431 had no
   release result then.
@@ -212,7 +216,8 @@ release pull request's own CI will confirm these on the release head.
 |---|---|
 | Tests passing, unit and integration together | 4 750 of 4 752 on each Linux leg (Python 3.8, 3.9, 3.12), with 2 Windows-only skips; 4 752 of 4 752 on the Windows leg (Python 3.14). `tests.yml` run 47395407280 (ETB-SWE4-002 §4.0.1) |
 | Statement coverage | 95.33 % to 95.36 % across the four legs |
-| Integration cases (§6) | 16, all passing. 14 are realised in full and 2 in part (ETB-IT-03, ETB-IT-16), accepted by ETB-DEV-005; the gaps are stated per case. All 78 tests that §6 names passed |
+| Integration cases (§6) | 16, all passing. 14 are realised in full and 2 in part (ETB-IT-03, ETB-IT-16), accepted by ETB-DEV-005; the gaps are stated per case. All 78 tests that §6 names passed: 83 testcases, with their parameter sets, all passed in `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml` |
+| Per-test record | `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml`, the JUnit of the Python 3.12 leg of run 47395407280 (ETB-SWE4-002 §4.0.1). The local run of 2026-12-07 (§6) supports it, without a log |
 | Layering test (`test_layering.py`, SWE4-UT-LAYERING) | 152 of 152 passed (ETB-SWE4-002 §5) |
 | Open Critical or Major integration problems | None. The only open issue labelled `bug` on 2026-12-07 is #452, severity S3, a CI dependency problem, not an interface (`gh issue list --state open --label bug`) |
 

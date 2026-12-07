@@ -55,12 +55,12 @@ says how qualification is done; this report says what happened when it was.
 |---|---|---|
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.105 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 | ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
 | ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
 | `specs/qualification/README.md` | Hardware qualification procedure | — |
 

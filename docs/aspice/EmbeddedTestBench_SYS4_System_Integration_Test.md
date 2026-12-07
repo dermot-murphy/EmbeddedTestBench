@@ -62,7 +62,7 @@ that fits the **instrument**. Everything below is about the second.
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
 | ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 

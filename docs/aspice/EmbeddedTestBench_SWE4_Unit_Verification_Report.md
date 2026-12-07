@@ -139,6 +139,7 @@
 | 1.103 | 2026-12-04 | Claude | #447: §15 - each run of defect rows that a blank line or a paragraph had cut off its table has its own header and separator, so it renders as a table. §5 - SWE4-UT-TRACE gained tests after the release (#447); its row keeps the release run's count. |
 | 1.104 | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
 | 1.105 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F18, §7.4 listed the 5 dongle CTest binaries of the first issue (131 cases), while CI runs 8. §7.4 now lists the 8 of `firmware/nordic_dongle/test/CMakeLists.txt`, adding `test_firmware_version`, `test_cmd_dfu` and `test_dfu_client`, all passed in `firmware.yml` run 47325489781 (8 of 8), with the cases counted from the `RUN_TEST` calls at `3116450` (197); PC-12 cites that run. |
+| 1.106 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §4.0.1, the per-test record of `v0.04.0000` is kept in `docs/aspice/unit_results/v0.04.0000/`: `pytest-3.12.xml` from `tests.yml` run 47395407280 and the three firmware JUnit files from `firmware.yml` run 47325489781, each listed with its artefact's expiry date (2027-03-04 for `pytest`, 2027-01-03 for the firmware). §4.0.2 gives the expiry dates of the `v0.03.0000` artefacts (2026-12-17 and 2027-02-15) instead of "after 90 days", which was wrong for the firmware artefacts, kept for 30 days; on the owner's decision of 2026-12-07 |
 
 ---
 
@@ -230,13 +231,28 @@ under `firmware/` or in `.github/workflows/firmware.yml` changed between
 
 The three firmware build jobs of the same run also succeeded.
 
-**Per-test record (SWE.4.BP4).** Not kept in the repository for this release
-when this subsection was written. The JUnit XML of each leg is a CI artefact
-of run 47395407280 (`pytest-3.8`, `pytest-3.9`, `pytest-3.12`, `pytest-3.14`)
-and of run 47325489781 for the firmware; GitHub deletes artefacts after 90
-days. The per-group counts of §5 were taken from the collection of the suite
-at `3116450`, whose total, 4 752, equals each leg's count, and the results
-from the run's summaries above.
+**Per-test record (SWE.4.BP4).** The JUnit XML of the Python 3.12 leg and of
+the three firmware jobs is kept in `docs/aspice/unit_results/v0.04.0000/`, the
+same set as for `v0.03.0000` (§4.0.2). It was added in review round 1 of the
+release pull request #453 (finding F7), on the owner's decision of 2026-12-07;
+when this subsection was first written it was not kept. Each file is the CI
+artefact as downloaded, unchanged:
+
+| File | CI artefact | Run | Testcases | Result | Artefact expires |
+|---|---|---|---|---|---|
+| `pytest-3.12.xml` | `pytest-3.12` (`pytest.xml`) | `tests.yml` 47395407280 on `3116450` | 4 752 | 4 750 passed, 2 skipped, 0 failed, 0 errors | 2027-03-04 |
+| `firmware-nordic_dongle.xml` | `firmware-unit-test-results` (`results.xml`) | `firmware.yml` 47325489781 on `8a0614e` | 8 | 8 passed | 2027-01-03 |
+| `firmware-pico2_test_board.xml` | `pico-unit-test-results` (`results.xml`) | As above | 4 | 4 passed | 2027-01-03 |
+| `firmware-s2lp_kit.xml` | `s2lp-kit-unit-test-results` (`results.xml`) | As above | 2 | 2 passed | 2027-01-03 |
+
+The expiry dates are those the GitHub API gives for each artefact (read
+2026-12-07). `firmware.yml` keeps its unit-test results for 30 days
+(`retention-days: 30`); the `pytest` artefacts are kept for the repository's
+default of 90 days. The JUnit of the Python 3.8, 3.9 and 3.14 (Windows) legs
+is not kept, as for `v0.03.0000`; their totals are in the table above, and
+their artefacts expire on 2027-03-04. The per-group counts of §5 were taken
+from the collection of the suite at `3116450`, whose total, 4 752, equals each
+leg's count and the number of testcases in `pytest-3.12.xml`.
 
 **Not run.** SWE4-UT-DMMBENCH (`tests/bench/tti1604`) needs a physical
 TTi 1604 and is outside the default run (ETB-SWE4-001 §4.1), as at
@@ -276,8 +292,11 @@ commit:
 **Per-test record (SWE.4.BP4).** The JUnit XML of the Python 3.12 leg and of
 the three firmware jobs is kept in `docs/aspice/unit_results/v0.03.0000/`.
 Each test's result for the release can therefore be read without the CI
-artefacts, which GitHub deletes after 90 days. The Python 3.8 and 3.9 legs'
-artefacts give the same totals; they were not kept.
+artefacts, which GitHub deletes when they expire: the three firmware
+unit-test artefacts of run 44057131868 on 2026-12-17 (30 days), and the
+`pytest` artefacts of run 44057132180 on 2027-02-15 (90 days), as the GitHub
+API gives them (read 2026-12-07). The Python 3.8 and 3.9 legs' artefacts give
+the same totals; they were not kept.
 
 **Not run in the release run.** SWE4-UT-DMMBENCH (`tests/bench/tti1604`) needs a
 physical TTi 1604 and is outside the default run (ETB-SWE4-001 §4.1). Its

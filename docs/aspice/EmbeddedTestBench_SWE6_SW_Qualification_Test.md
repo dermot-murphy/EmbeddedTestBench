@@ -37,6 +37,7 @@
 | 0.11 | 2026-12-03 | Claude | #423: §5 - partial cases are accepted by ETB-DEV-005. |
 | 0.12 | 2026-12-03 | Claude | #431: §5 - ETB-QT-02, -02a, -03, -16, -17 and -21 are realised in full, each with the tests that close its gap; no case is partial. §6 X2 says so. The console summary line now says a run was simulated (ETB-QT-17). |
 | 0.13 | 2026-12-07 | Claude | #410: §5 - each case gives its `v0.04.0000` result, from CI on `develop` at `3116450`, the release branch's base (run 47395407280), with its `v0.03.0000` result kept; every named test passed. §7.1 gives the qualification summary of `v0.04.0000`; the `v0.03.0000` summary moves to §7.2, unchanged; §6 X2 cites it there. |
+| 0.14 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5 and §7.1, the `v0.04.0000` per-case results rest on the JUnit of the Python 3.12 leg of run 47395407280, now kept in `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml`: each of the 92 tests §5 names is in it (100 testcases with parameter sets), all passed. The local run of 2026-12-07 (ETB-SWE5-001 §6) remains as supporting evidence, without a log. §7.1 adds a row for the per-test record; on the owner's decision of 2026-12-07 |
 
 ---
 
@@ -53,7 +54,7 @@ but as the thing an engineer actually uses.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
 | ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
@@ -117,11 +118,15 @@ with their result for each release, newest first. For `v0.04.0000` the result
 is that of CI on `develop` at `3116450`, the release branch's base (`tests.yml`
 run 47395407280, ETB-SWE4-002 §4.0.1): every test named here passed on all four
 legs. The Windows leg passed all 4 752 tests, and the two tests skipped on each
-Linux leg are Windows-only tests that no case names. The run's log does not
-list tests one by one, so each named test was also run on 2026-12-07 at
-`3116450` (Windows, Python 3.14.7), with every parameter set of those that are
-parametrised: all passed (ETB-SWE5-001 §6 gives the run). The release pull
-request's own CI will confirm the result on the release head. For `v0.03.0000`
+Linux leg are Windows-only tests that no case names. The per-case results rest
+on the run's Python 3.12 JUnit, kept in
+`docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml` (ETB-SWE4-002 §4.0.1):
+each of the 92 tests named here is in it, 100 testcases with every parameter
+set of those that are parametrised, and every one passed, none failed and none
+was skipped. The release pull request's own CI will confirm the result on the
+release head. Supporting evidence, without a log: each named test was also run
+on 2026-12-07 at `3116450` (Windows, Python 3.14.7), with every parameter set,
+and all passed (ETB-SWE5-001 §6 gives the run). For `v0.03.0000`
 the result is that of the release run (CI run 44057132180; the JUnit is in
 `docs/aspice/unit_results/v0.03.0000/`). No case is realised in part. The six that were at `v0.03.0000` (ETB-QT-02, -02a, -03, -16, -17 and
 -21), accepted by ETB-DEV-005 until their tests were written, are realised in
@@ -168,7 +173,8 @@ will confirm these on the release head.
 | Tests passing | 4 750 of 4 752 on each Linux leg (Python 3.8, 3.9, 3.12), with 2 Windows-only skips; 4 752 of 4 752 on the Windows leg (Python 3.14). `tests.yml` run 47395407280 (ETB-SWE4-002 §4.0.1) |
 | Statement coverage | 95.33 % to 95.36 % across the four legs |
 | Requirements without a covering test | 0 (`tests/test_traceability.py`, which passed in the same run) |
-| Qualification cases | 22, all passing and all realised in full (§5). All 92 tests that §5 names passed |
+| Qualification cases | 22, all passing and all realised in full (§5). All 92 tests that §5 names passed: 100 testcases, with their parameter sets, all passed in `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml` |
+| Per-test record | `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml`, the JUnit of the Python 3.12 leg of run 47395407280 (ETB-SWE4-002 §4.0.1). The local run of 2026-12-07 (ETB-SWE5-001 §6) supports it, without a log |
 | Shipped specifications through the CI action | `bench` run 47395406922: `specs/sensor_bringup.yaml` (7 tests) and `specs/sensor_commands.yaml` (2 tests), 9 passed, 0 failed, 0 errored, 0 skipped, simulated |
 | Bench used | Simulated |
 

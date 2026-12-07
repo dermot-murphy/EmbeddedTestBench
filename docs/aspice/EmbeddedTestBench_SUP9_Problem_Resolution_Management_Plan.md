@@ -62,7 +62,7 @@ classified, resolved and closed, and what may never be done to make one go away.
 | ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.9 |
 | ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.5 |
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.13 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
 | ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.2 |

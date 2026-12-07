@@ -152,9 +152,9 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
-| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.105 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
+| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.106 |
 | ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
 | ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
 | ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
