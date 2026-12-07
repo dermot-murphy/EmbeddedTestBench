@@ -1,3 +1,4 @@
+# pylint: disable=too-many-lines  # one driver class spans the probe's whole feature set
 """SEGGER J-Link debug probe driver.
 
 Drives a target over the J-Link GDB Server using GDB's machine interface. One
@@ -146,7 +147,7 @@ _COMPARE_RE = re.compile(
 # Result types
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
-class Breakpoint:
+class Breakpoint:  # pylint: disable=too-many-instance-attributes  # a record of GDB's fields
     """A code breakpoint set on the target."""
 
     number: int
@@ -203,7 +204,9 @@ class HaltInfo:
     @property
     def location(self) -> str:
         """``file:line`` when known, otherwise the address."""
-        return "%s:%d" % (self.file, self.line) if self.file and self.line else "0x%08x" % self.address
+        if self.file and self.line:
+            return "%s:%d" % (self.file, self.line)
+        return "0x%08x" % self.address
 
     def __str__(self) -> str:
         return "%s at %s in %s" % (self.reason.value, self.location, self.function or "??")
@@ -249,6 +252,7 @@ class VerifyResult:
         return [section.name for section in self.sections if not section.matched]
 
     def as_dict(self) -> dict:
+        """The result as plain data, for a report."""
         return {
             "backend": self.backend,
             "matched": self.matched,
@@ -329,6 +333,8 @@ class FlashResult:
         return None if self.verify is None else self.verify.matched
 
     def as_dict(self) -> dict:
+        """The result as plain data, for a report; verification and preserved
+        ranges appear only when there are any."""
         summary = {
             "backend": self.backend,
             "bytes_written": self.bytes_written,
@@ -350,7 +356,7 @@ class FlashResult:
 # ---------------------------------------------------------------------------
 # Driver
 # ---------------------------------------------------------------------------
-class JLinkProbe(Instrument):
+class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,too-many-public-methods  # the probe's API
     """A SEGGER J-Link driving a target over the GDB Server.
 
     :param session: An open or unopened GDB/MI session.
@@ -367,7 +373,7 @@ class JLinkProbe(Instrument):
     #: Which mechanism produced a result, recorded in each result (#71).
     backend = "gdb"
 
-    def __init__(
+    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments  # see connect()
         self,
         session: GdbMiSession,
         server: Optional[GdbServer] = None,
@@ -412,7 +418,8 @@ class JLinkProbe(Instrument):
     # ------------------------------------------------------------------
     @classmethod
     @input_paths("elf", "firmware")
-    def connect(
+    def connect(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+        # One keyword per probe, server and backend option; callers pass them by name.
         cls,
         resource: str = "sim://",
         device: Optional[str] = None,
@@ -607,18 +614,25 @@ class JLinkProbe(Instrument):
         if self._rtt is not None:
             try:
                 self._rtt.stop()
-            except Exception:  # noqa: BLE001 - closing must not raise
+            # Closing must not raise, whatever RTT fails with.
+            except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
                 self._logger.debug("RTT did not stop cleanly", exc_info=True)
         try:
             if self._attached and not self.leave_halted:
                 # Observed on nRF52840 with J-Link V9.42: after -target-detach
                 # alone the core stays halted (DHCSR 0x00030003) and a sensor
                 # stops advertising until it is reset.
+                #
+                # GDB is not told about this resume, and its register cache is
+                # not flushed (rule J1, #396): the session detaches straight
+                # after and GDB is never asked about this core again. The next
+                # client to attach re-synchronises itself (attach(), #349).
                 self._session.execute_console("monitor go", allow_error=True, timeout=5.0)
                 self._halted = False
             if self._attached:
                 self._session.execute("-target-detach", allow_error=True, timeout=5.0)
-        except Exception:  # noqa: BLE001
+        # Closing must not raise: the session and server below must still close.
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._logger.debug("resume or detach failed", exc_info=True)
         finally:
             self._attached = False
@@ -775,8 +789,6 @@ class JLinkProbe(Instrument):
             )
         self._attached = True
         self.monitor("halt")
-        self._flush_register_cache()
-        self._halted = True
 
     @property
     def is_attached(self) -> bool:
@@ -789,8 +801,34 @@ class JLinkProbe(Instrument):
         The escape hatch for probe features the driver does not wrap -
         ``monitor reset``, ``monitor semihosting enable``, ``monitor flash
         breakpoints``.
+
+        GDB does not see what a ``monitor`` command does to the core, so its
+        register cache is flushed after every one (rule J1, #178, #396):
+        ``reset``, ``halt``, ``flash erase`` or a caller's own command can all
+        change the registers behind GDB's back, and a read afterwards would
+        otherwise return what the core held before. ``monitor halt`` also
+        marks the core halted.
+
+        A ``*stopped`` record still buffered describes the core before the
+        command, so it is discarded and :meth:`halt` does not report it (#428).
+
+        ``monitor go`` (or ``g``) is refused (#428): the core would run while
+        GDB still takes it for stopped, so :attr:`is_halted` would stay
+        ``True``. Use :meth:`run` to resume the core.
+
+        :raises ConfigurationError: for ``go`` or ``g``.
         """
-        return self._session.execute_console("monitor %s" % command, timeout=timeout).text
+        if command.strip().lower() in ("go", "g"):
+            raise ConfigurationError(
+                "monitor %r is refused: GDB does not see it, so the driver would "
+                "still take the core for halted. Use run() to resume it." % command.strip()
+            )
+        text = self._session.execute_console("monitor %s" % command, timeout=timeout).text
+        self._session.take_buffered_stop()
+        self._flush_register_cache(timeout=timeout)
+        if command.strip().lower() == "halt":
+            self._halted = True
+        return text
 
     # ------------------------------------------------------------------
     # Flash and verify
@@ -1065,7 +1103,7 @@ class JLinkProbe(Instrument):
         #178) ``program_counter()`` after ``reset()`` returned the PC from
         before the reset while ``monitor reg pc`` said 0x00000A80, the reset
         handler; after ``maintenance flush register-cache`` GDB read 0x00000A80
-        too. The cache is therefore flushed after every reset.
+        too. :meth:`monitor` therefore flushes the cache after every command.
 
         A running core is halted first: GDB refuses every ``monitor`` command
         while the target runs, so after ``reset(halt=False)`` the next reset -
@@ -1077,16 +1115,31 @@ class JLinkProbe(Instrument):
         self._cycle_counter_ready = False
         if halt:
             self.monitor("halt", timeout=timeout)
-            self._flush_register_cache(timeout=timeout)
-            self._halted = True
         else:
-            self._flush_register_cache(timeout=timeout)
             self.run(timeout=timeout)
 
     def _stop_if_running(self, timeout: float = 10.0) -> None:
         """Halt the core if GDB has it running, so that it takes commands again."""
+        self._sync_run_state()
         if self._attached and not self._halted:
             self.halt(timeout=timeout)
+
+    def _sync_run_state(self) -> None:
+        """Take the run state from the ``*running`` and ``*stopped`` records.
+
+        GDB sends a record for each run-state change it makes or sees, so
+        :attr:`is_halted` follows those records rather than only the driver's
+        own calls (#396). That was checked against the simulated GDB only, not
+        on hardware (#427). GDB does not see ``monitor go``, so no record
+        follows it. A probe with no GDB session (the SEGGER library driver) has
+        no records to follow.
+        """
+        session = getattr(self, "_session", None)
+        state = session.take_exec_state() if session is not None else None
+        if state == "running":
+            self._halted = False
+        elif state == "stopped":
+            self._halted = True
 
     def _flush_register_cache(self, timeout: Optional[float] = None) -> None:
         """Make GDB read the registers from the target again.
@@ -1100,8 +1153,10 @@ class JLinkProbe(Instrument):
     def run(self, timeout: Optional[float] = None) -> None:
         """Let the target run. Returns as soon as it is running."""
         self._session.clear_async()
+        self._session.take_exec_state()
         self._session.execute("-exec-continue", timeout=timeout)
         self._halted = False
+        self._sync_run_state()
 
     #: ``resume`` reads better in a sequence that has just halted.
     resume = run
@@ -1111,8 +1166,17 @@ class JLinkProbe(Instrument):
 
         A core already halted - as every attach leaves it (#349) - is reported
         where it is, from its innermost frame, rather than at address 0.
+
+        A core that stopped by itself since :meth:`run`, at a breakpoint for
+        example, is reported with that stop's own reason and breakpoint number,
+        taken from GDB's buffered ``*stopped`` record (#428). Each such stop is
+        reported once.
         """
+        self._sync_run_state()
         if self._halted:
+            stop = self._session.take_buffered_stop()
+            if stop is not None:
+                return self._halt_info(stop)
             return self._halt_info({"reason": "signal-received", "frame": self._innermost_frame()})
         self._session.execute("-exec-interrupt", timeout=timeout, allow_error=True)
         info = self.wait_for_halt(timeout=timeout)
@@ -1141,6 +1205,7 @@ class JLinkProbe(Instrument):
             the breakpoint was never reached.
         """
         results = self._session.wait_for_stop(timeout=timeout)
+        self._session.take_exec_state()
         self._halted = True
         return self._halt_info(results)
 
@@ -1168,7 +1233,14 @@ class JLinkProbe(Instrument):
 
     @property
     def is_halted(self) -> bool:
-        """``True`` when the driver believes the target is halted."""
+        """``True`` when the driver believes the target is halted.
+
+        Follows GDB's ``*running`` and ``*stopped`` records as well as the
+        driver's own calls. A ``monitor go`` is the exception: see
+        :meth:`monitor`.
+        """
+        if self.is_open:
+            self._sync_run_state()
         return self._halted
 
     def program_counter(self) -> int:
@@ -1240,7 +1312,9 @@ class JLinkProbe(Instrument):
         arguments.append(location)
 
         record = self._session.execute("-break-insert %s" % " ".join(arguments))
-        return self._breakpoint_from_mi(record.results.get("bkpt") or {}, location, temporary, hardware)
+        return self._breakpoint_from_mi(
+            record.results.get("bkpt") or {}, location, temporary, hardware
+        )
 
     def _breakpoint_from_mi(
         self, entry: Dict[str, Any], location: str, temporary: bool, hardware: bool
@@ -1298,7 +1372,10 @@ class JLinkProbe(Instrument):
         for entry in entries:
             if not isinstance(entry, dict):
                 continue
-            location = "%s:%s" % (entry.get("file", ""), entry.get("line", "")) if entry.get("file") else str(entry.get("func", ""))
+            if entry.get("file"):
+                location = "%s:%s" % (entry.get("file", ""), entry.get("line", ""))
+            else:
+                location = str(entry.get("func", ""))
             out.append(
                 self._breakpoint_from_mi(
                     entry, location, str(entry.get("disp")) == "del",
@@ -1529,7 +1606,9 @@ class JLinkProbe(Instrument):
             '-data-evaluate-expression "&(%s)"' % name, allow_error=True
         )
         if value.is_error:
-            raise MeasurementError("cannot take the address of %r: %s" % (name, value.error_message))
+            raise MeasurementError(
+                "cannot take the address of %r: %s" % (name, value.error_message)
+            )
         match = re.search(r"0x[0-9a-fA-F]+", str(value.results.get("value", "")))
         if not match:
             raise ProtocolError(
@@ -1568,14 +1647,7 @@ class JLinkProbe(Instrument):
         # string, and the string rule below would then return that string as the
         # whole structure (seen on hardware with a struct holding a char pointer).
         if value.startswith("{") and value.endswith("}"):
-            fields: Dict[str, Any] = {}
-            for part in JLinkProbe._split_fields(value[1:-1]):
-                key, equals, item = part.partition("=")
-                if equals:
-                    fields[key.strip()] = JLinkProbe._parse_gdb_value(item)
-            if fields:
-                return fields
-            return value
+            return JLinkProbe._parse_gdb_struct(value)
         # A pointer or a cast: "(uint32_t *) 0x20000104".
         pointer = re.match(r"^\([^)]*\)\s*(0x[0-9a-fA-F]+)", value)
         if pointer:
@@ -1584,6 +1656,25 @@ class JLinkProbe(Instrument):
         quoted = re.search(r'"((?:[^"\\]|\\.)*)"', value)
         if quoted and (value.startswith('"') or "0x" in value.split('"')[0]):
             return quoted.group(1)
+        return JLinkProbe._parse_gdb_scalar(value)
+
+    @staticmethod
+    def _parse_gdb_struct(value: str) -> Any:
+        """Convert a structure, ``{a = 1, b = 2}``, into a dict of its fields;
+        one with no ``name = value`` fields is returned as the text it was."""
+        fields: Dict[str, Any] = {}
+        for part in JLinkProbe._split_fields(value[1:-1]):
+            key, equals, item = part.partition("=")
+            if equals:
+                fields[key.strip()] = JLinkProbe._parse_gdb_value(item)
+        if fields:
+            return fields
+        return value
+
+    @staticmethod
+    def _parse_gdb_scalar(value: str) -> Any:
+        """Convert a number or a boolean; anything else, such as an enum's name,
+        is returned as the text it was."""
         # An enum rendered as "2" or as its name.
         try:
             return int(value, 0)
@@ -1788,7 +1879,8 @@ class JLinkProbe(Instrument):
             self.enable_cycle_counter()
         return self.read_word(DWT_CYCCNT)
 
-    def measure_time_between(
+    def measure_time_between(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+        # One keyword per timing method's parameters; callers pass them by name.
         self,
         start: str,
         end: str,
@@ -1899,7 +1991,9 @@ class JLinkProbe(Instrument):
                 start_raw=begin, end_raw=finish,
             )
         if method is TimingMethod.HOST_CLOCK:
-            return TimingSample(seconds=float(finish) - float(begin), start_raw=begin, end_raw=finish)
+            return TimingSample(
+                seconds=float(finish) - float(begin), start_raw=begin, end_raw=finish
+            )
         ticks = self._counter_delta(int(begin), int(finish))
         rate = float(timer_hz) if timer_hz else self.core_clock_hz
         return TimingSample(
@@ -1918,7 +2012,8 @@ class JLinkProbe(Instrument):
             delta += 1 << 32
         return delta
 
-    def _measure_target_variables(
+    def _measure_target_variables(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        # The TARGET_TIMER parameters of measure_time_between, passed through.
         self, start, end, repeat, start_variable, end_variable, timer_hz, timeout
     ) -> TimingResult:
         """Read two variables the firmware has already filled in."""
@@ -1932,7 +2027,9 @@ class JLinkProbe(Instrument):
                 ticks = self._counter_delta(begin, finish)
                 rate = float(timer_hz) if timer_hz else self.core_clock_hz
                 samples.append(
-                    TimingSample(seconds=ticks / rate, cycles=ticks, start_raw=begin, end_raw=finish)
+                    TimingSample(
+                        seconds=ticks / rate, cycles=ticks, start_raw=begin, end_raw=finish
+                    )
                 )
         finally:
             try:
@@ -1945,7 +2042,10 @@ class JLinkProbe(Instrument):
             halts_target=True,
         )
 
-    def _measure_swo(self, start, end, repeat, port, prescaler, timeout) -> TimingResult:
+    # The SWO_ITM parameters of measure_time_between, passed through.
+    def _measure_swo(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self, start, end, repeat, port, prescaler, timeout
+    ) -> TimingResult:
         """Measure from ITM timestamps, without halting the target."""
         decoder = ItmDecoder(prescaler=prescaler)
         self._adopt(decoder)

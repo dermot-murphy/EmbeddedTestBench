@@ -178,8 +178,8 @@ static void test_surrounding_whitespace_is_ignored(void)
 
 static void test_error_text_out_of_range(void)
 {
-	TEST_ASSERT_EQUAL_STRING("unknown error", proto_error_text(PROTO_ERR_LIMIT));
-	TEST_ASSERT_EQUAL_STRING("ok", proto_error_text(PROTO_ERR_NONE));
+	TEST_ASSERT_EQUAL_STRING("unknown error", proto_error_text(PROTO_ERROR_LIMIT));
+	TEST_ASSERT_EQUAL_STRING("ok", proto_error_text(PROTO_ERROR_NONE));
 }
 
 /* --- commands removed in protocol 2.0 ------------------------------------ */
@@ -215,7 +215,7 @@ static void test_rd_copyright(void)
 static void test_rd_version(void)
 {
 	test_feed("rd version\n");
-	TEST_ASSERT_EQUAL_STRING("ACK rd version = V1.00.0000", fake_hal_last_line());
+	TEST_ASSERT_EQUAL_STRING("ACK rd version = V1.00.0002", fake_hal_last_line());
 }
 
 static void test_rd_sha_reports_the_injected_commit(void)

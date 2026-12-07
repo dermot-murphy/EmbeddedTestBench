@@ -61,7 +61,7 @@ Each instrument's notes list what is still unconfirmed on hardware.
 ### Getting started
 
 The latest release is on the [releases page](https://github.com/dermot-murphy/EmbeddedTestBench/releases/latest).
-Install it with pip, putting its tag, such as `v0.03.0000`, in place of `<tag>`:
+Install it with pip, putting its tag, such as `v0.04.0000`, in place of `<tag>`:
 
 ```bash
 pip install "benchtools[spec] @ git+https://github.com/dermot-murphy/EmbeddedTestBench@<tag>"
@@ -996,10 +996,10 @@ Three workflows run in `.github/workflows/`:
 
 | Workflow | What it does |
 |---|---|
-| `tests.yml` | The Python suite on 3.8, 3.9 and 3.12, with coverage gated at 90% |
+| `tests.yml` | The Python suite on 3.8, 3.9 and 3.12 on Linux and 3.14 on Windows, with coverage gated at 90% |
 | `lint.yml` | `pylint` over `benchtools/`, `tests/` and `scripts/`, against a recorded baseline |
 | `firmware.yml` | The dongle firmware's own Unity/CTest unit tests, then the real cross-compile against nRF5 SDK 17.1.0 and a DFU package |
-| `style.yml` | `dermot-murphy/CStyleCheck@v1.6.1` over `firmware/nordic_dongle`, against `.cstylecheck.yml` and a baseline |
+| `style.yml` | `dermot-murphy/CStyleCheck@v2.0.0` over the dongle, PICO2 Test Board and S2-LP kit firmware and the dongle's unit tests, against `.cstylecheck.yml`, with no baseline; and Cppcheck's MISRA C:2012 check over the three firmware trees |
 | `bench.yml` | The bench specifications, run through this repository's own action against the simulated bench |
 
 `tests.yml` is the one that makes the others mean something: the traceability
@@ -1017,7 +1017,7 @@ This repository publishes a composite action, so another project can run its
 bench specifications in CI:
 
 ```yaml
-- uses: dermot-murphy/EmbeddedTestBench@v0.03.0000
+- uses: dermot-murphy/EmbeddedTestBench@v0.04.0000
   id: bench
   with:
     specs: |

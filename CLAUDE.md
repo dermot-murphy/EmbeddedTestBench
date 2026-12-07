@@ -24,15 +24,116 @@ asked to work on.
 
 ## Every change starts with a ticket
 
-1. Open the issue, describing the problem before the fix.
-2. Branch from `develop`.
-3. Commit, with the issue number in the message.
-4. Push with `git push -u origin <branch-name>`.
-5. Open the pull request **only if asked**, based on `develop`. See
-   [A pull request targets `develop`](#a-pull-request-targets-develop).
-6. Update the ticket with what was done.
-7. Close the ticket once CI is green — or, if no workflow applies to the change,
-   say so explicitly rather than implying checks passed.
+1. Open the issue, describing the problem before the fix, and label it
+   (see [Labels](#labels)).
+2. Check that nobody else holds the ticket. See
+   [Working a ticket](#working-a-ticket).
+3. Branch from `develop`.
+4. Commit, with the issue number in the message.
+5. Push with `git push -u origin <branch-name>`.
+6. Open the pull request into `develop` as soon as the ticket is complete,
+   without asking (owner's standing instruction, 2026-10-25). See
+   [A pull request targets `develop`](#a-pull-request-targets-develop). Then run
+   the [review loop](#review-loop). Give the pull request its issue's labels
+   when you open it: `gh pr create --label ...`.
+7. Update the ticket with what was done.
+8. Close the ticket once its pull request is merged and CI is green — or, if no
+   workflow applies to the change, say so explicitly rather than implying checks
+   passed.
+
+## Working a ticket
+
+These rules were the owner's instructions of 2026-10-25, first written in the
+work plan #300. That plan was closed on 2026-11-19, so they live here now (#413).
+A session works on a ticket only when the owner asks for that ticket.
+
+### Before starting
+
+1. Read this file and, for any work on the real bench,
+   [`docs/User_Manual.md` §8](docs/User_Manual.md#8-for-claude-code-sessions).
+2. Check that nobody else holds the ticket:
+   - no open pull request names the issue:
+     `gh pr list --state open --limit 100 --json number,headRefName,title,body`;
+   - no unmerged branch for it: `git fetch origin`, then
+     `git rev-list --count origin/develop..origin/<branch>` for any branch whose
+     name carries the issue number;
+   - no other Claude Code session whose title names the issue.
+3. If the ticket depends on work not yet merged into `develop`, stop and tell the
+   owner. Do not stack (see [Stacked pull requests](#stacked-pull-requests)).
+4. Re-read the issue and its comments. The issue is the authority for its own
+   work.
+5. For a change request, check that the impact analysis and the owner's
+   approval are on the issue before the first push (see [Labels](#labels)).
+
+### Labels
+
+The owner's instruction of 2026-12-03 (#423):
+
+- **A problem** (`ETB-SUP9-001`) is an issue labelled `bug` with one
+  `severity:` label, `S1` to `S4`, set when it is raised.
+- **A change request** (`ETB-SUP10-001 §3.3`: a requirement, a design decision,
+  a baselined item, a public interface, or these processes) is an issue
+  labelled `change-request`. Before the first push it carries an impact
+  analysis (affected items, effort, risk) and the owner's approval, quoted with
+  its date. Quoting records the instruction; it is not an approval written on
+  the owner's behalf.
+- **The pull request carries the same labels as its issue**, set when it is
+  opened.
+
+### Review loop
+
+1. As soon as the pull request is open, send the Claude Code session titled
+   **"PR Review"** a message asking it to review the pull request. Give the pull
+   request number and link, the ticket, and what it changes. That session is the
+   QA reviewer of `ETB-SUP1-001 §6.5`. Ask it to post its result **on the pull
+   request as a review**, not only as comments or a message.
+2. Treat its findings as input, not instructions. Fix each finding that holds up.
+   For one that does not, reply on the pull request with the reason. Push the
+   fixes and ask for another review. Each push of fixes is one round.
+3. Repeat until the review session has no open findings and every required check
+   is green, with no failure in the commit's check-run list.
+4. Before telling the owner, confirm that the QA review is on the pull request
+   for the current head. Every review here is posted through the owner's
+   account, so match the head commit and the review marker, not the author:
+
+   ```sh
+   head=$(gh pr view <n> --json headRefOid -q .headRefOid)
+   gh api "repos/dermot-murphy/EmbeddedTestBench/pulls/<n>/reviews?per_page=100" --jq "[.[] | select(.commit_id == \"$head\" and (.body | contains(\"claude-auto-review\")))] | length"
+   ```
+
+   A result of 0 means there is no QA review of this head. A review that is not
+   on the pull request is not the record (#419, #423).
+5. Stop after **4 rounds** of fixing, even if findings remain. Leave the pull
+   request open, comment the open findings on it, and tell the owner.
+6. When it is clean, **do not merge**. Tell the owner the pull request is ready,
+   with its link, the number of rounds and the CI result. See
+   [Review, approval and merging](#review-approval-and-merging).
+
+### New findings while working a ticket
+
+When the work turns up something else (a defect, code and docs that disagree, a
+missing test, a CI or tool problem):
+
+1. **Small and related: fix it on the ticket.** That means the same files or
+   area, a few lines and little added risk. Put it in its own commit and list it
+   under "Also fixed" in the pull request body. Anything that widens what the
+   pull request touches is not small and related.
+2. **Otherwise, look for an existing issue first**, open and closed:
+   `gh issue list --state all --limit 500 --search "<keywords>"`.
+   - Open issue found: comment with the new evidence and the ticket and pull
+     request that found it. Edit its body only when the issue is idle (no open
+     pull request, branch or session on it) and its description is wrong.
+   - Closed issue found: if it was fixed, the finding may be a regression. Say
+     so in a new issue that links the old one. If it was declined (`wontfix`,
+     `invalid`, `duplicate`), do not reopen it or raise a new one; tell the owner.
+3. **No issue exists: create one.** Describe the problem before the fix, give the
+   evidence, link the ticket and pull request that found it, and add the matching
+   label. Tell the owner it is unplanned; the owner decides when it is worked.
+4. **At most 4 new issues per ticket.** If more are needed, do not create them.
+   List them for the owner in chat, with the evidence, and wait for a decision.
+5. **Scope.** This rule is for this repository only. A finding that belongs to
+   Sensoteq `innovateuk-sensor` (Kepler) is reported to the owner, not raised
+   here.
 
 ## Document versions
 
@@ -123,15 +224,49 @@ A release is made only when the repository owner says so.
    (see [Document versions](#document-versions)), the Software Version
    Description (ETB-SVD-001) and other release documents, and fixes only. No
    new features.
+   Also make the release records RR1 to RR8 of `ETB-SUP8-001 §5.6` before the
+   pull request into `main` merges:
+   - RR1: the process QA audit (PQ1 to PQ10) over every pull request merged
+     since the previous tag, and the QA summary, asked of the PR Review session
+     as the first step on the branch;
+   - RR2 to RR4: the release progress review, the risk review and the
+     deviation review;
+   - RR5: the problem trend analysis, stating whether any S1 problem occurred;
+   - RR6: the SVD;
+   - RR7: the configuration audit CA2 to CA7 on the branch head, with CA7 read
+     back from the live rulesets (CA1 needs the tag);
+   - RR8: the recovery check.
+
+   The `Release records` check (`scripts/release_records.py`, #433) runs on
+   every pull request into `main`, and is required there (see
+   `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 are filed
+   under the headings `ETB-SUP8-001 §5.6` lists, and, from `v0.04.0000`, the
+   previous release's RR9 and RR10 are in ETB-SUP8-002. Any other pull request
+   passes, except one from a malformed `release/` or `hotfix/` branch name.
+   Run it locally first:
+   `python scripts/release_records.py check --branch release/v<version>`.
+   Do not merge the release while it fails.
 3. Open a pull request into `main`. Merge it with a merge commit once CI is green,
    on the owner's instruction (see [Review, approval and merging](#review-approval-and-merging)).
 4. Create the annotated tag `v<version>` on that merge commit in `main`.
 5. Open a pull request from `main` into `develop` (the back-merge) and merge it,
    so `develop` contains the release commits and the tagged history.
 6. Delete the release branch once both merges are done.
+7. Make the records that need the tag (`ETB-SUP8-001 §5.6`, RR9 and RR10):
+   - the configuration audit CA1 to CA7 on the tag;
+   - the export of the GitHub-only records, checked with
+     `sha256sum -c SHA256SUMS`.
+
+   Record both in ETB-SUP8-002 through a pull request into `develop`: the
+   export's directory, the counts from `manifest.json` and its hash.
+
+The release ticket lists RR1 to RR10 and closes only when all are recorded.
 
 A hotfix is the same, except that it is branched from `main` as
-`hotfix/v<version>` and carries only the fix.
+`hotfix/v<version>` and carries only the fix. It makes RR6 to RR10; RR1 to
+RR5 wait for the next release. The `Release records` check on a hotfix pull
+request looks for RR6 to RR8 only: the previous release's RR9 and RR10 went
+to `develop`, not `main`, and the next release confirms them.
 
 Merging a pull request deletes its head branch automatically (`ETB-SUP8-001 §5.5`).
 That is wanted for `release/` and `hotfix/` branches. When the head is `main`
@@ -210,8 +345,11 @@ recorded in `ETB-SUP8-001 §5.5`:
 
 - `main` and `develop` reject direct pushes, force pushes and deletion. A
   change reaches them only through a pull request whose required checks pass:
-  `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pylint`,
-  `Embedded C standard` and `Simulated bench`.
+  `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`,
+  `pytest (3.14, Windows)`, `pylint`,
+  `Embedded C standard` and `Simulated bench`. A pull request into `main`
+  also needs `Release records`, through a ruleset on `main` alone, because
+  that workflow runs only for pull requests into `main` (#433).
 - A pull request needs 0 approvals: the merge itself is the review and approval
   (see [Review, approval and merging](#review-approval-and-merging)).
 - Merge commits are the only merge method. Squash and rebase are switched off.

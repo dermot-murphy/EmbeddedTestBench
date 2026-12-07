@@ -38,7 +38,18 @@ extern app_usbd_cdc_acm_user_ev_handler_t fake_cdc_handler;
 				    comm_ep, data_ep_in, data_ep_out, protocol) \
 	static app_usbd_cdc_acm_t name;					\
 	static void name ## _register(void) __attribute__((constructor));	\
-	static void name ## _register(void) { fake_cdc_handler = (handler); }
+	static void name ## _register(void)					\
+	{									\
+		/* Each argument is evaluated, as the SDK's macro uses each, so	\
+		 * the firmware's interface and endpoint numbers are used. */	\
+		(void)(comm_if);						\
+		(void)(data_if);						\
+		(void)(comm_ep);						\
+		(void)(data_ep_in);						\
+		(void)(data_ep_out);						\
+		(void)(protocol);						\
+		fake_cdc_handler = (handler);					\
+	}
 
 uint32_t app_usbd_cdc_acm_write(app_usbd_cdc_acm_t const * p_cdc_acm, const void * p_buf, size_t length);
 uint32_t app_usbd_cdc_acm_read(app_usbd_cdc_acm_t const * p_cdc_acm, void * p_buf, size_t length);
@@ -51,7 +62,7 @@ const char * fake_cdc_written(void);
 /** Bytes written, and writes issued. */
 uint32_t     fake_cdc_written_length(void);
 uint32_t     fake_cdc_write_count(void);
-/** Make the next write fail with this code (0 restores success). */
+/** Make every write fail with this code until it is set back to 0. */
 void         fake_cdc_set_write_result(uint32_t result);
 /** Feed one byte to the firmware's receive path, as the driver would. */
 void         fake_cdc_receive_byte(char byte);

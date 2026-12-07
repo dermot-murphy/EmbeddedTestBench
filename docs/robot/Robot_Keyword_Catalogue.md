@@ -272,7 +272,7 @@ MI mode. The bench:
 | `Wait For Halt` | `timeout=30 s` | `wait_for_halt()` | Halt dictionary. **Fails** on timeout |
 | `Get Call Stack` | `limit=None` | `call_stack()`. The core must be halted | A list of frame dictionaries |
 | `Get Program Counter` | — | `program_counter()` | Integer |
-| `Monitor Command` | `command` | `monitor()`, sent unchanged to the GDB Server | Server text |
+| `Monitor Command` | `command` | `monitor()`, sent unchanged to the GDB Server, except `go` and `g`, which are refused because GDB would still take the core for halted (#428); use `Resume Target` | Server text. **Fails** for `go` or `g` |
 
 ### 3.4 Memory, variables and the sensor ID
 

@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **Document ID** | ETB-SYS5-001 | **Version** | [latest, §2](#2-revision-history) |
 | **Project** | Embedded Test Bench | **Date** | [latest, §2](#2-revision-history) |
-| **Status** | Draft | **Classification** | Internal |
+| **Status** | [by location, ETB-SUP1-001 §6.3](EmbeddedTestBench_SUP1_Quality_Assurance_Plan.md#63-document-status) | **Classification** | Internal |
 | **Author** | Claude | **Reviewer** | Dermot Murphy |
 | **Approver** | Dermot Murphy | **Related Process** | SYS.5 |
 
@@ -31,6 +31,12 @@
 | 0.5 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 0.6 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.7 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
+| 0.8 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.9 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.10 | 2026-11-17 | Claude | #363: every system requirement is now named by a scenario. QS-01 adds -071 and -072; QS-02 adds -080 to -083; QS-08 adds -090. QS-11 (inspection: -013, -093, -095), QS-12 (PPK2, -026), QS-13 (serial capture, -037), QS-14 (PicoScope, -065) and QS-15 (PICO2 Test Board, -017) are added. QS-15 reads the temperature only: #131 removed humidity. §4.1 states the selection and regression rule. §8 records that the entry criterion was not met for the 2026-10-04 campaign. X2 counts against the 68 requirements. |
+| 0.11 | 2026-11-17 | Claude | #364: QS-16 (advertising profile and firmware update over BLE: -054, -055), QS-17 (watch, control and warn: -085, -086) and QS-18 (a device plugin: -018) added for the system requirements #364 adds. |
+| 0.12 | 2026-12-02 | Claude | #380: §5.1 names the scenarios whose hardware configuration is in `specs/qualification/`, and says where the others are or that they are not written yet. §6 lists QS-11 to QS-18, which have no recorded result in either configuration. §8 X2 counts against the 73 requirements: nine added since the campaign, never qualified. |
+| 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §7 BLE dongle row cites ETB-SWE4-002 §7.6, not §4.6. |
 
 ---
 
@@ -45,14 +51,14 @@ requirements of ETB-SYS2-001, and records what remains to be shown.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.1 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.1 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.1 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.1 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 0.1 |
-| ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.1 |
-| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 0.1 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.0 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
+| ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
+| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
 
 ### 3.3 Scope
 
@@ -78,6 +84,20 @@ A requirement is **qualified** only by the hardware configuration. The simulated
 run is a precondition for attempting the hardware one, not a substitute for it.
 §6 therefore reports two columns, and they do not currently agree.
 
+Every system requirement is named by at least one scenario, and the scenario
+that qualifies each one is listed in ETB-RTM-001, section "System Requirements to Qualification Scenarios" (#363).
+
+### 4.1 Selection and Regression (SYS.5.BP2)
+
+| When | Scenarios selected |
+|---|---|
+| A release that makes the qualification claim (from `v0.05.0000`) | Every scenario, in the hardware configuration, against the requirements as they stand at that release |
+| Any other release | Every scenario in the simulated configuration (through the suite); in hardware, every scenario whose requirements, elements or instruments changed since the last hardware campaign. Under ETB-DEV-004, `v0.04.0000` performs none in hardware |
+| A requirement added or changed | The scenario that names it, and a new scenario where none can show it (ETB-SUP10-001 §5, step 2) |
+
+The selection for a release is recorded in its qualification report
+(ETB-SYS5-002 or its successor).
+
 ---
 
 ## 5. Qualification Scenarios
@@ -93,7 +113,10 @@ that identifier; send `rd version`; confirm the version matches the manifest of
 the image that was programmed.
 
 *Qualifies:* ETB-SYS2-001, -002, -004, -015, -020, -021, -030, -031, -034, -036,
--040, -041, -045, -048, -049, -050, -070, -076, -078.
+-040, -041, -045, -048, -049, -050, -070, -071, -072, -076, -078. The
+specification carries the identifier read in one step into the scan and the
+selection (-071), and states each expectation as a limit, a tolerance or an exact
+text (-072).
 
 ### QS-02 — BLE command set as a document
 
@@ -102,7 +125,10 @@ heading a test, each row a step, delays and unasserted commands recorded as
 skipped, timings at 10 ms resolution with the finer value retained, overall
 pass only if no step failed.
 
-*Qualifies:* ETB-SYS2-003, -042, -043, -044, -073, -074, -075, -076, -077.
+*Qualifies:* ETB-SYS2-003, -042, -043, -044, -073, -074, -075, -076, -077, -080,
+-081, -082, -083. The document's steps take each result in the order -080 sets,
+take the sensor as a parameter and connect to it (-081), set their own timeouts
+(-082), and expect a disconnection after `WR MODE` (-083).
 
 ### QS-03 — The supply refuses what it cannot honour
 
@@ -148,7 +174,9 @@ link, and confirm that all data exchanged is logged.
 The firmware builds from a clean checkout in CI with its flash and RAM figures
 recorded, and the C source passes the coding-standard check.
 
-*Qualifies:* ETB-SYS2-091, -092.
+*Qualifies:* ETB-SYS2-090, -091, -092. CI runs the host software on Linux, and
+the bench PC runs it on Windows; the container is ETB-DOCK-001 (-090, by
+analysis).
 
 ### QS-01b — Debug control and firmware state
 
@@ -182,19 +210,111 @@ same specification again on the simulated bench.
 
 *Qualifies:* ETB-SYS2-010, -011, -012, -014, -015, -016, -070, -078, -079, -084.
 
+### QS-11 — Inspection and analysis of the bench as built
+
+Inspect the repository and the simulators for the requirements a run cannot
+show: the simulators model behaviour, not replies (ETB-SYS2-013, against
+ETB-TMPL-001 T5 and the simulators' state); no vendor source or documentation
+text is in the repository (ETB-SYS2-093, against ETB-ACQ4-001 §4.2); every
+system requirement traces to software requirements and to a test (ETB-SYS2-095,
+by the traceability check and ETB-RTM-001).
+
+*Qualifies:* ETB-SYS2-013, -093, -095.
+
+### QS-12 — Current drawn by the target
+
+Run `specs/ppk2.yaml` with the PPK2 supplying a known load, and in the line of
+an outside supply: the average current over a window, the charge and the pulses,
+against the load's known values; the voltage stays within the bench's
+`voltage_limit`.
+
+*Qualifies:* ETB-SYS2-026.
+
+### QS-13 — A target's serial output
+
+Run `specs/serial_capture.yaml` against a target printing on its UART through a
+USB serial adapter: every line is recorded in the run's evidence, the capture
+ends at the expected pattern or at the window, and nothing is written to the
+port.
+
+*Qualifies:* ETB-SYS2-037.
+
+### QS-14 — Analogue and logic together
+
+With the PicoScope, capture a target's analogue signal and its logic lines in one
+acquisition, and relate a logic edge to the analogue waveform on the one time
+base; drive a stated stimulus from the signal generator into the target and
+capture it.
+
+*Qualifies:* ETB-SYS2-065.
+
+### QS-15 — The reference test board
+
+Run `specs/pico2_test_board.yaml` against the PICO2 Test Board: its identity,
+its firmware version, its temperature against a reference, its LEDs set and read back,
+and its generator's frequency measured by the PicoScope.
+
+*Qualifies:* ETB-SYS2-017.
+
+### QS-16 — Advertising profile and firmware update over BLE
+
+Run `specs/sensor_ble.yaml` against a sensor on air: its advertising profile -
+interval, spread, missed events - against the specified limits. Then update the
+sensor's firmware over BLE from a DFU package through its bootloader, and
+confirm the version it reports afterwards.
+
+*Qualifies:* ETB-SYS2-054, -055.
+
+### QS-17 — Watch, control and warn
+
+Start `specs/bench_self_check.yaml` on real instruments: the safety warning is
+shown before any instrument opens, and the run does not start without the
+engineer's acknowledgement. Watch the run in the viewer, pause and resume it,
+restart it from a chosen step, and abort it; teardown still runs, and every
+request is in the event log.
+
+*Qualifies:* ETB-SYS2-085, -086.
+
+### QS-18 — A device plugin
+
+Run `specs/kepler_version.yaml` with the Kepler plugin loaded from its folder:
+the frames are decoded by the plugin's decoder, and the run record names the
+plugin and its version.
+
+*Qualifies:* ETB-SYS2-018.
+
 ### 5.1 Hardware specifications
 
-The hardware configuration of each scenario is in `specs/qualification/`, run
-against `benches/bench_pc.yaml`. `specs/qualification/README.md` is the
-procedure, including the owner's limits on the supply while a sensor is wired
-to it.
+The hardware configurations written so far are in `specs/qualification/`, run
+against `benches/bench_pc.yaml`: QS-01 (`qs01_bringup.yaml`), QS-01b
+(`qs01b_debug.yaml`), QS-02 (`qs02_kepler_commands.yaml` and `.md`), QS-03
+(`qs03_supply.yaml`), QS-06 (`qs06a_missing_instrument.yaml`,
+`qs06b_refusals.yaml`), QS-07 (`qs07_subghz_link.yaml`) and QS-10
+(`qs10_bench_identity.yaml`). `specs/qualification/README.md` is the procedure,
+including the owner's limits on the supply while a sensor is wired to it.
+
+The other scenarios have no file there:
+- QS-08 is the CI workflows in `.github/workflows/`, and QS-09 is the opt-in
+  bench test `tests/bench/tti1604`;
+- QS-11 is an inspection and has no specification;
+- QS-12, QS-13, QS-15, QS-16, QS-17 and QS-18 name the specification in
+  `specs/` they run, in their sections above;
+- QS-04, QS-05 and QS-14 have no specification yet. QS-04's instrument was
+  out of scope in the 2026-10-04 campaign, QS-05 is a reproduction by another
+  engineer, and QS-14 was added after the campaign.
+
+The hardware configurations still missing are to be written before the hardware
+campaign of `v0.05.0000` (ETB-DEV-004).
 
 ---
 
 ## 6. Results
 
 The hardware column is from the 2026-10-04 campaign; ETB-SYS5-002 has the
-details and the evidence.
+details and the evidence. QS-11 to QS-18 were added on 2026-11-17, after the
+campaign, and have no recorded result in either configuration. Where the suite
+runs a scenario's specification on the simulated bench, the table names the
+test; that run is not recorded as a scenario result.
 
 | Scenario | Simulated | Hardware (ETB-SYS5-002) |
 |---|---|---|
@@ -209,6 +329,14 @@ details and the evidence.
 | QS-08 Build and standards | **Pass** | **Pass** |
 | QS-09 Multimeter | Dry run only | **Fail** (#181) |
 | QS-10 Bench identity | **Pass** | **Pass** |
+| QS-11 Inspection and analysis | Not applicable: an inspection, with no run | Not performed as a scenario; added after the campaign. The campaign's inspections of -013 and -093 are in ETB-SYS5-002 §7 |
+| QS-12 Current drawn by the target | No scenario result recorded. The suite runs `specs/ppk2.yaml` on the simulated bench (`tests/instruments/ppk2/test_cli.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-13 Serial output | No scenario result recorded. The suite runs `specs/serial_capture.yaml` on the simulated bench (`tests/runner/test_integration_cases.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-14 Analogue and logic | No scenario result recorded; no specification yet | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-15 Reference test board | No scenario result recorded. The suite runs `specs/pico2_test_board.yaml` on the simulated bench (`tests/instruments/pico2_test_board/test_spec.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-16 Advertising and update over BLE | No scenario result recorded. The suite does not run `specs/sensor_ble.yaml` | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-17 Watch, control and warn | No scenario result recorded. The suite runs `specs/bench_self_check.yaml` on the simulated bench (`tests/runner/test_bench_self_check.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-18 A device plugin | No scenario result recorded. The suite runs `specs/kepler_version.yaml` with the Kepler plugin on the simulated bench (`tests/runner/test_kepler_simulated.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 
 **44 of the 64 system requirements are qualified** (ETB-SYS5-002 §7). Before
 this campaign, only ETB-SYS2-091 and -092 were.
@@ -226,7 +354,7 @@ here.
 |---|---|---|---|
 | Oscilloscope | OPEN-01, OPEN-02 — VXI-11 device name, portmapper transport, hardcopy format, measurement settling, record length; SCPI spellings against the programmer manual | `docs/tek3014b/` VISA determination report §5.1 | ETB-SYS2-060…064 |
 | J-Link | JLINK-OPEN-03 (OPEN-05) — SWO timestamp scaling. 01 and 02 closed and 04's figures recorded, 2026-10-04 (ETB-SYS5-002 §9) | `docs/jlink/JLink_Integration_Notes.md` §4 | ETB-SYS2-030…036 |
-| BLE dongle | BLE-OPEN-02, -03 (OPEN-06) — behaviour under load, timestamp offset. BLE-OPEN-04 closed 2026-10-04 | ETB-SWE4-002 §4.6 | ETB-SYS2-040…045 |
+| BLE dongle | BLE-OPEN-02, -03 (OPEN-06) — behaviour under load, timestamp offset. BLE-OPEN-04 closed 2026-10-04 | ETB-SWE4-002 §7.6 | ETB-SYS2-040…045 |
 | Power supply | PSU-OPEN-01…06 (OPEN-08) — `STATUS?` bit order and tracking bits, `ERR?` text, command interval, settling time, whether a slaved-channel setpoint is discarded silently | `docs/psu/GPD3303D_Notes.md` §5 | ETB-SYS2-020…025 |
 | S2-LP | S2LP-OPEN-01…05 (OPEN-07) — the vendor firmware's reply text and error codes, board naming, register behaviour | `docs/s2lp/S2LP_Devkit_Notes.md` §7 | ETB-SYS2-046, -047 |
 | Multimeter | DMM-OPEN-01…05 — the segment patterns beyond the ten digits, the continuity and diode reading formats, the echo's timing relative to the measurement stream, and whether a range change emits a frame taken under the previous setting | `docs/dmm/TTi1604_Notes.md` §5 | ETB-SYS2-051…053, ETB-SYS2-104 |
@@ -238,12 +366,20 @@ here.
 **Entry:** system integration complete per ETB-SYS4-001 §6, with every case in
 ETB-SYS4-001 §5 performed and passed.
 
+This entry criterion was **not met** when the 2026-10-04 campaign ran: no
+integration case had been performed as one (ETB-SYS4-001 §8.1). The campaign ran
+by the owner's decision of that time, and its results stand as recorded. They
+were gathered with integration-level failures still possible, and three
+scenarios did fail on integration-level defects (#178, #179, #181). From
+`v0.05.0000` the criterion is met before the campaign, or a deviation is
+recorded first (ETB-DEV-004 covers `v0.04.0000`).
+
 **Exit:**
 
 | # | Criterion | State |
 |---|---|---|
 | X1 | Every scenario in §5 passes in the hardware configuration | Not met. QS-01b, QS-07 and QS-09 fail on hardware; QS-04 is out of scope; QS-05 was not performed (ETB-SYS5-002 §10) |
-| X2 | Every system requirement traces to a passing scenario | Not met. 44 of 64 qualified (ETB-SYS5-002 §7) |
+| X2 | Every system requirement traces to a passing scenario | Not met. 44 of the 64 requirements of 2026-10-04 were qualified (ETB-SYS5-002 §7). ETB-SYS2-001 now holds 73: the nine added since the campaign (-017, -018, -026, -037, -054, -055, -065, -085, -086) have never been qualified (ETB-SYS5-002 §12, ETB-DEV-004) |
 | X3 | Every item in §7 is closed by a recorded run | Not met |
 | X4 | No open Critical or Major problem against a qualified requirement | Met |
 

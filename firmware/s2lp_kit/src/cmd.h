@@ -15,6 +15,8 @@
  *
  * Addresses, codes and data are hexadecimal; counts are decimal. While
  * receiving, only rx, stat and id are taken; the others answer "err receiving".
+ *
+ * Traces to: S2LP-DD-KITFW.
  */
 
 #ifndef CMD_H
@@ -32,9 +34,6 @@ void cmd_handle_line(char *line);
 
 /** Answer a line longer than PROTO_LINE_MAX, which is not run. */
 void cmd_line_too_long(void);
-
-/** Send every record still queued, oldest first. */
-void cmd_send_queued(void);
 
 /**
  * @brief Format a record as the line the host reads, line end included.

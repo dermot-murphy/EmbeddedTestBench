@@ -64,12 +64,13 @@ static proto_error_t cmd_sreset(uint32_t argc, char *argv[], text_t *reply);
 static proto_error_t cmd_ecureset(uint32_t argc, char *argv[], text_t *reply);
 static proto_error_t cmd_bootsel(uint32_t argc, char *argv[], text_t *reply);
 
+/** One row of cmd_table, from a row of PROTO_COMMAND_TABLE. */
+#define CMD_PARSER_ENTRY(name, min_args, max_args, help) \
+	{ #name, (uint32_t)(min_args), (uint32_t)(max_args), (help), &cmd_##name },
+
 static const cmd_entry_t	cmd_table[] =
 {
-#define X(name, min_args, max_args, help) \
-	{ #name, (uint32_t)(min_args), (uint32_t)(max_args), (help), &cmd_##name },
-	PROTO_COMMAND_TABLE
-#undef X
+	PROTO_COMMAND_TABLE(CMD_PARSER_ENTRY)
 };
 
 #define CMD_PARSER_TABLE_LENGTH	((uint32_t)(sizeof(cmd_table) / sizeof(cmd_table[0])))
@@ -82,16 +83,6 @@ typedef struct
 	const char	*value;
 } cmd_rd_field_t;
 
-static const cmd_rd_field_t	cmd_rd_fields[] =
-{
-	{ "name",	firmware_g_name },
-	{ "copyright",	firmware_g_copyright },
-	{ "version",	firmware_g_version },
-	{ "sha",	firmware_g_sha }
-};
-
-#define CMD_PARSER_RD_FIELD_COUNT	((uint32_t)(sizeof(cmd_rd_fields) / sizeof(cmd_rd_fields[0])))
-
 /** An LED as @c rd and @c wr name it (#328). */
 typedef struct
 {
@@ -99,30 +90,21 @@ typedef struct
 	hal_led_t	led;
 } cmd_led_t;
 
-static const cmd_led_t	cmd_leds[] =
-{
-	{ "led-red",	HAL_LED_RED },
-	{ "led-yellow",	HAL_LED_YELLOW },
-	{ "led-green",	HAL_LED_GREEN }
-};
-
-#define CMD_PARSER_LED_COUNT		((uint32_t)(sizeof(cmd_leds) / sizeof(cmd_leds[0])))
-
-#define X(symbol, code, text)	(text),
-static const char * const	cmd_error_text[] =
-{
-	PROTO_ERROR_TABLE
-};
-#undef X
+/** One entry of the error text table, from a row of PROTO_ERROR_TABLE. */
+#define CMD_PARSER_ERROR_TEXT(symbol, code, text)	(text),
 
 static cmd_after_t	cmd_after = CMD_AFTER_NOTHING;
 
 /* ------------------------------------------------------------------------ */
 const char *proto_error_text(proto_error_t error)
 {
+	static const char * const	cmd_error_text[] =
+	{
+		PROTO_ERROR_TABLE(CMD_PARSER_ERROR_TEXT)
+	};
 	const char	*result = "unknown error";
 
-	if ((uint32_t)error < (uint32_t)PROTO_ERR_LIMIT)
+	if ((uint32_t)error < (uint32_t)PROTO_ERROR_LIMIT)
 	{
 		result = cmd_error_text[(uint32_t)error];
 	}
@@ -136,18 +118,18 @@ static proto_error_t cmd_from_sht30(sht30_status_t status)
 	switch (status)
 	{
 	case SHT30_STATUS_OK:
-		result = PROTO_ERR_NONE;
+		result = PROTO_ERROR_NONE;
 		break;
 	case SHT30_STATUS_ERR_CRC:
-		result = PROTO_ERR_CRC;
+		result = PROTO_ERROR_CRC;
 		break;
 	case SHT30_STATUS_ERR_TIMEOUT:
-		result = PROTO_ERR_BUS;
+		result = PROTO_ERROR_BUS;
 		break;
 	case SHT30_STATUS_ERR_NACK:
 	case SHT30_STATUS_ERR_PARAM:
 	default:
-		result = PROTO_ERR_NO_SENSOR;
+		result = PROTO_ERROR_NO_SENSOR;
 		break;
 	}
 	return result;
@@ -168,7 +150,7 @@ static void cmd_send_error(proto_error_t error)
 
 /* ------------------------------------------------------------------------ */
 /* Handlers. Each writes its whole reply line - "ok ...", or for rd "ACK ..."
- * or "NAK ..." - to the empty @p reply, and returns PROTO_ERR_NONE, or the
+ * or "NAK ..." - to the empty @p reply, and returns PROTO_ERROR_NONE, or the
  * error to send instead. On an error, whatever was written is discarded. */
 
 static proto_error_t cmd_help(uint32_t argc, char *argv[], text_t *reply)
@@ -190,7 +172,7 @@ static proto_error_t cmd_help(uint32_t argc, char *argv[], text_t *reply)
 		hal_write_line(buffer);
 	}
 	text_str(reply, "ok");
-	return PROTO_ERR_NONE;
+	return PROTO_ERROR_NONE;
 }
 
 /* "<ACK|NAK> <rd|wr> <option> = " - the part every rd and wr reply shares. */
@@ -232,10 +214,17 @@ static void cmd_rd_temperature(text_t *reply)
 /* The LED named @p option, matched exactly, or NULL. */
 static const cmd_led_t *cmd_led_lookup(const char *option)
 {
+	static const cmd_led_t	cmd_leds[] =
+	{
+		{ "led-red",	HAL_LED_RED },
+		{ "led-yellow",	HAL_LED_YELLOW },
+		{ "led-green",	HAL_LED_GREEN }
+	};
+	const uint32_t	count = (uint32_t)(sizeof(cmd_leds) / sizeof(cmd_leds[0]));
 	const cmd_led_t	*entry = NULL;
 	uint32_t	index;
 
-	for (index = 0U; (index < CMD_PARSER_LED_COUNT) && (entry == NULL); index++)
+	for (index = 0U; (index < count) && (entry == NULL); index++)
 	{
 		if (strcmp(option, cmd_leds[index].option) == 0)
 		{
@@ -256,11 +245,19 @@ static const char *cmd_led_state(hal_led_t led)
  * option reports its state (PICO-FR-009). */
 static void cmd_rd_plain(const char *option, text_t *reply)
 {
+	static const cmd_rd_field_t	cmd_rd_fields[] =
+	{
+		{ "name",	firmware_g_name },
+		{ "copyright",	firmware_g_copyright },
+		{ "version",	firmware_g_version },
+		{ "sha",	firmware_g_sha }
+	};
+	const uint32_t	count = (uint32_t)(sizeof(cmd_rd_fields) / sizeof(cmd_rd_fields[0]));
 	const char	*value = NULL;
 	const cmd_led_t	*led = cmd_led_lookup(option);
 	uint32_t	index;
 
-	for (index = 0U; (index < CMD_PARSER_RD_FIELD_COUNT) && (value == NULL); index++)
+	for (index = 0U; (index < count) && (value == NULL); index++)
 	{
 		if (strcmp(option, cmd_rd_fields[index].option) == 0)
 		{
@@ -295,7 +292,7 @@ static void cmd_rd_plain(const char *option, text_t *reply)
  * a channel. */
 static proto_error_t cmd_rd(uint32_t argc, char *argv[], text_t *reply)
 {
-	proto_error_t	result = PROTO_ERR_NONE;
+	proto_error_t	result = PROTO_ERROR_NONE;
 
 	if (cmd_fgen_is_setting(argv[0]))
 	{
@@ -303,7 +300,7 @@ static proto_error_t cmd_rd(uint32_t argc, char *argv[], text_t *reply)
 	}
 	else if (argc != 1U)
 	{
-		result = PROTO_ERR_ARGS;
+		result = PROTO_ERROR_ARGS;
 	}
 	else
 	{
@@ -315,7 +312,7 @@ static proto_error_t cmd_rd(uint32_t argc, char *argv[], text_t *reply)
 static proto_error_t cmd_routine(uint32_t argc, char *argv[], text_t *reply)
 {
 	cmd_fgen_routine(argc, argv, reply);
-	return PROTO_ERR_NONE;
+	return PROTO_ERROR_NONE;
 }
 
 /* wr <led> <value> (#328). The values are "on" and "off", matched exactly,
@@ -361,7 +358,7 @@ static void cmd_wr_led(const cmd_led_t *led, const char *option, const char *val
 static proto_error_t cmd_wr(uint32_t argc, char *argv[], text_t *reply)
 {
 	const cmd_led_t	*led = cmd_led_lookup(argv[0]);
-	proto_error_t	result = PROTO_ERR_NONE;
+	proto_error_t	result = PROTO_ERROR_NONE;
 
 	if (led == NULL)
 	{
@@ -369,7 +366,7 @@ static proto_error_t cmd_wr(uint32_t argc, char *argv[], text_t *reply)
 	}
 	else if (argc != 2U)
 	{
-		result = PROTO_ERR_ARGS;
+		result = PROTO_ERROR_ARGS;
 	}
 	else
 	{
@@ -386,7 +383,7 @@ static proto_error_t cmd_status(uint32_t argc, char *argv[], text_t *reply)
 	(void)argc;
 	(void)argv;
 	result = cmd_from_sht30(sht30_read_status((uint8_t)BOARD_SHT30_ADDRESS, &status));
-	if (result == PROTO_ERR_NONE)
+	if (result == PROTO_ERROR_NONE)
 	{
 		text_str(reply, "ok status=");
 		text_hex16(reply, status);
@@ -401,7 +398,7 @@ static proto_error_t cmd_sreset(uint32_t argc, char *argv[], text_t *reply)
 	(void)argc;
 	(void)argv;
 	result = cmd_from_sht30(sht30_soft_reset((uint8_t)BOARD_SHT30_ADDRESS));
-	if (result == PROTO_ERR_NONE)
+	if (result == PROTO_ERROR_NONE)
 	{
 		text_str(reply, "ok");
 	}
@@ -414,7 +411,7 @@ static proto_error_t cmd_ecureset(uint32_t argc, char *argv[], text_t *reply)
 	(void)argv;
 	text_str(reply, "ok");
 	cmd_after = CMD_AFTER_REBOOT;
-	return PROTO_ERR_NONE;
+	return PROTO_ERROR_NONE;
 }
 
 static proto_error_t cmd_bootsel(uint32_t argc, char *argv[], text_t *reply)
@@ -423,7 +420,7 @@ static proto_error_t cmd_bootsel(uint32_t argc, char *argv[], text_t *reply)
 	(void)argv;
 	text_str(reply, "ok");
 	cmd_after = CMD_AFTER_BOOTLOADER;
-	return PROTO_ERR_NONE;
+	return PROTO_ERROR_NONE;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -539,22 +536,22 @@ static proto_error_t cmd_run(const cmd_entry_t *entry, uint32_t count, char *tok
 
 	if (entry == NULL)
 	{
-		result = PROTO_ERR_UNKNOWN;
+		result = PROTO_ERROR_UNKNOWN;
 	}
 	else if (((count - 1U) < entry->min_args) || ((count - 1U) > entry->max_args))
 	{
-		result = PROTO_ERR_ARGS;
+		result = PROTO_ERROR_ARGS;
 	}
 	else
 	{
 		result = entry->handler(count - 1U, &tokens[1], reply);
 	}
 
-	if ((result == PROTO_ERR_NONE) && reply->overflow)
+	if ((result == PROTO_ERROR_NONE) && reply->overflow)
 	{
 		/* Sized so that this cannot happen (unit tested); if it ever does,
 		 * a truncated reply must not reach the host as a valid one. */
-		result = PROTO_ERR_TOO_LONG;
+		result = PROTO_ERROR_TOO_LONG;
 	}
 	return result;
 }
@@ -563,7 +560,7 @@ static proto_error_t cmd_run(const cmd_entry_t *entry, uint32_t count, char *tok
  * must see the reply before the link goes away. */
 static void cmd_finish(proto_error_t result, const char *reply_text)
 {
-	if (result == PROTO_ERR_NONE)
+	if (result == PROTO_ERROR_NONE)
 	{
 		hal_write_line(reply_text);
 		if (cmd_after == CMD_AFTER_REBOOT)
@@ -589,8 +586,6 @@ static void cmd_finish(proto_error_t result, const char *reply_text)
 void cmd_execute(char *line)
 {
 	char		*tokens[PROTO_MAX_TOKENS] = { NULL };
-	char		buffer[PROTO_MAX_REPLY];
-	text_t		reply;
 	uint32_t	count = 0U;
 
 	if (line != NULL)
@@ -599,6 +594,9 @@ void cmd_execute(char *line)
 	}
 	if (count > 0U)
 	{
+		char	buffer[PROTO_MAX_REPLY];
+		text_t	reply;
+
 		cmd_after = CMD_AFTER_NOTHING;
 		text_init(&reply, buffer, PROTO_MAX_REPLY);
 		cmd_finish(cmd_run(cmd_lookup(tokens[0]), count, tokens, &reply), buffer);
@@ -607,5 +605,5 @@ void cmd_execute(char *line)
 
 void cmd_report_overflow(void)
 {
-	cmd_send_error(PROTO_ERR_TOO_LONG);
+	cmd_send_error(PROTO_ERROR_TOO_LONG);
 }

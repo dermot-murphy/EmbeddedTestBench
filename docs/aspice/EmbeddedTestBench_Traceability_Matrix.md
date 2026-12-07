@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **Document ID** | ETB-RTM-001 | **Version** | [latest, §2](#2-revision-history) |
 | **Project** | Embedded Test Bench | **Date** | [latest, §2](#2-revision-history) |
-| **Status** | Draft | **Classification** | Internal |
+| **Status** | [by location, ETB-SUP1-001 §6.3](EmbeddedTestBench_SUP1_Quality_Assurance_Plan.md#63-document-status) | **Classification** | Internal |
 | **Author** | Claude | **Reviewer** | Dermot Murphy |
 | **Approver** | Dermot Murphy | **Related Process** | SWE.1 / SWE.2 / SWE.3 / SWE.4 |
 
@@ -82,7 +82,6 @@
 | 1.46 | 2026-10-28 | Claude | #243: rows for S2LP-FR-088 .. S2LP-FR-092 (frame filters, intervals, census, copies, distinct values per group) and BLE-FR-123 (link times); §16 count 460 in force, 461 declared. |
 | 1.47 | 2026-10-28 | Claude | #274: BLE-FR-121 - `SWE4-UT-BLEDFU` now 47 tests, `SWE4-UT-BLESIM` `TestDfuPieces` (5) added, `test_dfu_client` 19 and `test_cmd_dfu` 8 (the ATT MTU and piece size each link allowed); BLE-NFR-006 - `SWE4-UT-FWUNIT` 192 cases. |
 | 1.48 | 2026-10-28 | Claude | #181: rows for DMM-FR-035 (blank frames while ranging) and DMM-FR-036 (frequency with no signal); STK-18 gains them; section 16 count 462 in force, 463 declared. |
-
 | 1.49 | 2026-10-28 | Claude | #247: STK-24 and section 14, SER (SER-FR-001 .. SER-FR-013, SER-NFR-001), the serial capture instrument; SER-ARC-001 in section 16; STK-23 gains SER-FR-008; sections 14 to 18 renumbered 15 to 19; section 17 count 475 in force, 476 declared, 37 non-functional. |
 | 1.50 | 2026-10-29 | Claude | #247, review of #318: the SER rows name the tests added for the socket port, a refused rate, the pattern's spaces, line endings, port failures, stopping, the line bound and the exit status after a `NACK`. |
 | 1.51 | 2026-10-29 | Claude | #247, review of #318 round 2: SER-FR-006 names `_read_lines`, `split_lines` and the reader's stop and join, and the added line-ending, port and stopping tests; SER-FR-004 drops the renamed pattern test and names the port that cannot open. |
@@ -118,6 +117,28 @@
 | 1.81 | 2026-11-15 | Claude | #352: JLINK-FR-041 row cites `TestAVariableAtAddressZero` and the bench check. |
 | 1.82 | 2026-11-15 | Claude | #352 review round 1: JLINK-FR-041 row: `TestAVariableAtAddressZero` (9). |
 | 1.83 | 2026-11-15 | Claude | #352 review round 2: JLINK-FR-041 row: `TestAVariableAtAddressZero` (11). |
+| 1.84 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 1.85 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 1.86 | 2026-11-17 | Claude | #374: PICO-NFR-006 names the style.yml step by its new name, "Run CStyleCheck (PICO2 Test Board)". |
+| 1.87 | 2026-11-17 | Claude | #379: BLE-FR-004, -012, -013, -021, -022, -024, -030, -044 and -047 name the dongle firmware's functions by their module-prefixed names. |
+| 1.88 | 2026-11-17 | Claude | #368: §18 - the design-unit answers say how they are checked, and that until #368 the check missed units with no code, `Traces to` lines with no unit, and the S2-LP kit firmware. |
+| 1.89 | 2026-11-17 | Claude | #367: §17 adds the DMM-ARC-001 and SER-ARC-001 rows, and the S2-LP kit firmware units. |
+| 1.90 | 2026-11-17 | Claude | #362: §20 traces each system requirement to the integration cases of ETB-SYS4-001 §5. Review & Approval is now §21. |
+| 1.91 | 2026-11-17 | Claude | #363: §21 traces each system requirement to the qualification scenarios that name it. Review & Approval is now §22. |
+| 1.92 | 2026-11-17 | Claude | #370: §22 traces the integration and qualification cases to their tests, checked by a test, and each qualification case to the requirements it qualifies. Review & Approval is now §23. |
+| 1.93 | 2026-11-17 | Claude | #364: §23 to §26 added: stakeholder needs to system requirements; each system requirement to its stakeholder parents, elements and software requirements; each software requirement to its system requirements, with the source of each non-functional one; each software architecture element to its system elements. All checked by `tests/test_traceability.py`. §18 counts 536 functional requirements in force (537 declared), not 532 (533). Review & Approval is now §27. §20 and §21 gain rows for ETB-SYS2-018, -054, -055, -085 and -086. |
+| 1.94 | 2026-11-17 | Claude | #364, review round 1 (PR #401): BLE-FR-003 (lines queued, unsent ones counted) refines ETB-SYS2-044, not -043. |
+| 1.95 | 2026-11-17 | Claude | #396: BLE-FR-003 row gains the `+drop` tests, host and firmware. |
+| 1.96 | 2026-11-23 | Claude | #415: BLE-FR-001 row gains BLE-DD-DONGLE, `dongle.py` and the spaced-name tests; `SWE4-UT-BLEPROTO` counts 46, not 34. |
+| 1.97 | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-FR-001 row counts 52 protocol tests and 3 spaced-name driver tests. |
+| 1.98 | 2026-12-02 | Claude | #380: §18 - the dongle firmware has run on the bench dongle since 2026-10-04, and STK-18 has run against the physical meter (CON-07, CON-10); §19 - OPEN-05 and OPEN-06 narrowed to what is still open, since the probe and the dongle firmware have been used on the bench (CON-04, CON-07). §24 - ETB-SYS2-002 is also allocated to SE-TARGET, so that §24 and ETB-SYS3-001 §7 give the same elements for every system requirement, which a test now checks. §22 - each integration case traces to its stage in ETB-SWE5-001 §4 and to the architecture elements it joins, in a table, with ETB-IT-16 (stage I8, the dongle's host driver and firmware protocol) added. §13 - a duplicate SER-ARC-001 row removed from the PICO table; §25 - the VIEW-FR-035 note about a split cell removed, since ETB-SWE1-001 no longer splits it. |
+| 1.99 | 2026-12-03 | Claude | #430: BLE-FR-001 row gains BLE-DD-SESSION, `session.py` and `SWE4-UT-BLESESSION` (2); `SWE4-UT-BLEPROTO` counts 67, not 52; `SWE4-UT-BLE` counts 5, not 3. |
+| 1.100 | 2026-12-04 | Claude | #427: BLE-NFR-006 - `SWE4-UT-FWUNIT` 192 → 195 cases (#405 review F2). BLE-FR-005, the `+drop` clause moved out of BLE-FR-003, in §9, §24 and §25. §18 - AD-33 and AD-34 traced to their tests. |
+| 1.101 | 2026-12-04 | Claude | #427, review round 1 (PR #440): BLE-FR-005 cites only tests in groups that trace it; `test_a_dropping_dongle_says_so` and `test_drop_notices_are_counted` removed from it. |
+| 1.102 | 2026-12-04 | Claude | #429: BLE-FR-003 and BLE-FR-005 gain the firmware send-fail tests (a refused write, a report that loses its slot) and the host test of a `+drop` counting a run (#405 review F5, F7). BLE-FR-080 - `SWE4-UT-BLESIM` 27 → 37 cases, the number collected. BLE-NFR-006 - `SWE4-UT-FWUNIT` 195 → 197 cases. |
+| 1.103 | 2026-12-04 | Claude | #428: JLINK-FR-031 gains `test_monitor_go_is_refused`; JLINK-FR-032 gains the buffered-stop tests of `halt()` (#405 review F3, F4). |
+| 1.104 | 2026-12-04 | Claude | #445: §18 - 537 functional requirements in force, 538 declared, since BLE-FR-005 (#427); CORE-NFR-007 coverage is the `v0.03.0000` figure. §19 - the OPEN-12 row is back inside its table. ETB-SWE4-002 is cited by its ID and current section numbers (§4.0, §4.1, §6, §7.5, §7.6, §12.1), not BENCHTOOLS-SWE4-002 and the old ones. |
+
 ---
 
 ## 3. Purpose & Scope
@@ -132,13 +153,13 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.1 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 0.1 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.1 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 0.4 |
-| ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.1 |
-| ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.1 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 0.6 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.6 |
+| ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.6 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
 
 ---
 
@@ -164,7 +185,7 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 | STK-17 — log the session to a text file | BLE-FR-060 … -062, -004 |
 | STK-13 — programmable supply for the sensor | PSU-FR-001 … -060; PSU-NFR-001 … -003; CORE-FR-017 |
 | STK-19 — S2-LP kit: registers, transmit, receive, log | S2LP-FR-001 … -060; S2LP-NFR-001 … -004; CORE-FR-017 |
-| STK-20 — use ST's firmware if it is fit for purpose | AD-20; S2LP-FR-001, -002; S2LP-NFR-002. The firmware was examined before any was written: BENCHTOOLS-SWE4-002 §10, `docs/s2lp/S2LP_Devkit_Notes.md` §1 |
+| STK-20 — use ST's firmware if it is fit for purpose | AD-20; S2LP-FR-001, -002; S2LP-NFR-002. The firmware was examined before any was written: ETB-SWE4-002 §12.1, `docs/s2lp/S2LP_Devkit_Notes.md` §1 |
 | STK-21 — local temperature with a Pico 2 and a DollaTek SHT30-D | PICO-FR-001, -003 … -005, -007 … -011, -020 … -027, -030, -031, -040, -042, -043, -045 … -047, -049, -050, -060 … -062, -070 … -076; PICO-NFR-001 … -006; AD-24 (superseded by #131, see §18). PICO-FR-044 withdrawn (#131). The indicator LEDs, `wr` and the LED options of `rd` (PICO-FR-008, -009, -011, -049, -062) were added by #328. |
 | STK-22 — firmware reports its title and version | PICO-FR-002, -005 … -007, -040, -041, -060, -061, -073, -075. Since #131 the "title" is the name reported by `rd name`, beside `rd copyright`, `rd version` and `rd sha`; `flash` checks the name, version and commit SHA of the image it installed (PICO-FR-073). |
 | STK-23 — watch and control a run (#130) | VIEW-FR-001 … -045; RUN-FR-066; S2LP-FR-080 … -084; CORE-FR-065; PSU-FR-044; PICO-FR-048; DMM-FR-034; RUN-FR-059 … -065; CORE-FR-064; SER-FR-008; PPK-FR-009 |
@@ -223,13 +244,13 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 
 | Requirement | Realised by | Verified by |
 |---|---|---|
-| CORE-NFR-001 | AD-01; `pyproject.toml` `dependencies = []`; `vxi11.py` and the whole J-Link driver import only stdlib | `test_no_mandatory_third_party_imports` (every module parsed); plus the extras-blocked suite run, BENCHTOOLS-SWE4-002 §2.2 |
+| CORE-NFR-001 | AD-01; `pyproject.toml` `dependencies = []`; `vxi11.py` and the whole J-Link driver import only stdlib | `test_no_mandatory_third_party_imports` (every module parsed); plus the extras-blocked suite run, ETB-SWE4-002 §4.1 |
 | CORE-NFR-002 | `requires-python = ">=3.8"`; no newer syntax or library | Inspection |
 | CORE-NFR-003 | Lazy imports in `plotting.py`, `visa_backend.py`, `spec.load_mapping` | `test_clear_error_when_matplotlib_is_absent`; the module skips in `test_plotting.py`, `test_visa.py`, `runner/test_cli.py` |
 | CORE-NFR-004 | AD-06; `core/validation.py` | `test_nothing_is_sent_when_validation_fails`, plus every `ConfigurationError` test |
 | CORE-NFR-005 | CORE-DD-ERR | `TestErrorHandling`, `test_refused_connection_mentions_the_tds3014b_limitation`, `test_unknown_device_name_raises`, `test_unparsable_stb_is_reported` |
 | CORE-NFR-006 | `Transport.timeout`, `wait_for_acquisition` deadline, socket timeouts | `test_timeout_must_be_positive`, `test_starved_link_times_out`, `test_silent_instrument_times_out`, `test_timeout_is_restored_after_the_transfer` |
-| CORE-NFR-007 | — | 94% measured; BENCHTOOLS-SWE4-002 §3 |
+| CORE-NFR-007 | — | 95.25 % to 95.31 % measured at `v0.03.0000`; ETB-SWE4-002 §4.0, §6 |
 | CORE-NFR-008 | AD-02 | `test_core_never_references_an_instrument`, `test_core_is_importable_on_its_own` |
 | CORE-NFR-009 | AD-02 | `test_layer_dependencies_point_one_way` (over 50 sources), `test_analysis_is_importable_without_instruments` |
 
@@ -312,8 +333,8 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 | JLINK-FR-024 | JLINK-ARC-001 | JLINK-DD-PROBE | `JLinkProbe.image_build`, over CORE-DD-FIRMWARE | `TestWhatWasFlashed` (5), `test_the_reported_version_is_recorded_as_text` |
 | JLINK-FR-025 | JLINK-ARC-001 | JLINK-DD-PROBE | `JLinkProbe.restore`, `RestoreResult`, `NRF52_UICR`, `resolve_arguments` (lists) | `TestRestore` (7), `test_a_list_of_images_beside_the_specification_is_found`, `test_a_list_of_files_is_resolved_item_by_item` |
 | JLINK-FR-030 | JLINK-ARC-001 | JLINK-DD-PROBE | `reset`, `run`, `halt`, `step` | `test_reset_halts_by_default`, `test_reset_can_leave_it_running`, `test_a_reset_without_halting_resumes_the_core`, `test_every_reset_type_leaves_the_core_halted` (2), `test_step`, `test_run_to_a_location` |
-| JLINK-FR-031 | JLINK-ARC-001 | JLINK-DD-PROBE | `is_halted`, `program_counter`, `registers` | `test_program_counter_and_registers`, `test_registers_read_after_a_reset_are_the_reset_s`, `test_a_reset_flushes_gdb_s_register_cache`, `test_gdb_s_registers_are_stale_after_a_monitor_reset`, `test_halt_reports_where` |
-| JLINK-FR-032 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-CONST | `wait_for_halt`, `HaltReason` | `test_never_reaching_a_breakpoint_times_out`, `test_unknown_halt_reason_does_not_break_the_driver` |
+| JLINK-FR-031 | JLINK-ARC-001 | JLINK-DD-PROBE | `is_halted`, `program_counter`, `registers` | `test_program_counter_and_registers`, `test_registers_read_after_a_reset_are_the_reset_s`, `test_a_reset_flushes_gdb_s_register_cache`, `test_gdb_s_registers_are_stale_after_a_monitor_reset`, `test_halt_reports_where`, `test_monitor_go_is_refused` |
+| JLINK-FR-032 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-CONST | `wait_for_halt`, `HaltReason` | `test_never_reaching_a_breakpoint_times_out`, `test_unknown_halt_reason_does_not_break_the_driver`, `test_a_halt_after_a_buffered_breakpoint_stop_reports_the_breakpoint`, `test_a_buffered_stop_is_reported_once`, `test_a_monitor_command_discards_a_buffered_stop` |
 | JLINK-FR-033 | JLINK-ARC-001 | JLINK-DD-PROBE | `set_breakpoint`, `list_breakpoints`, `delete_breakpoint`, `clear_breakpoints` | `TestBreakpoints` (8), notably `test_conditional_breakpoint`, `test_temporary_breakpoint_is_marked` |
 | JLINK-FR-034 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-CONST | `set_breakpoint(hardware=True)` | `test_hardware_breakpoint_limit_is_enforced` |
 | JLINK-FR-035 | JLINK-ARC-001 | JLINK-DD-PROBE | `set_watchpoint` | `test_watchpoints` |
@@ -361,21 +382,22 @@ where the firmware implements the requirement.
 
 | Requirement | Architecture | Design unit | Source | Verifying test(s) |
 |---|---|---|---|---|
-| BLE-FR-001 | BLE-ARC-001 | BLE-DD-PROTOCOL | `firmware/include/protocol.h`, `protocol.py` | `SWE4-UT-BLEPROTO` (34), `SWE4-UT-BLEFW` (17) |
+| BLE-FR-001 | BLE-ARC-001 | BLE-DD-PROTOCOL, BLE-DD-SESSION, BLE-DD-DONGLE | `firmware/include/protocol.h`, `protocol.py`, `session.py`, `dongle.py` | `SWE4-UT-BLEPROTO` (67), `SWE4-UT-BLEFW` (17), `SWE4-UT-BLESESSION` (2: the repeated key and the trailing space), `SWE4-UT-BLE` (5: the spaced-name cases of `TestNameAndManufacturer`) |
 | BLE-FR-002 | BLE-ARC-001 | BLE-DD-CMD, BLE-DD-SESSION, BLE-DD-TEST | `firmware/src/cmd_parser.c`, `session.py` | `TestCommands` (6), `test_every_command_has_a_handler_in_the_firmware`; firmware side: `SWE4-UT-FWUNIT` `test_cmd_parser` (47) |
-| BLE-FR-003 | BLE-ARC-001 | BLE-DD-CDC, BLE-DD-TEST | `firmware/src/cdc_acm.c` | `test_a_dropping_dongle_says_so`, `test_drop_notices_are_counted`; firmware side: `test_a_full_queue_drops_whole_lines_and_counts_them`, `test_writes_are_serialised_one_at_a_time`, `test_the_tail_of_an_over_long_command_is_not_a_command` |
-| BLE-FR-004 | BLE-ARC-001 | BLE-DD-PROFILE, BLE-DD-SCANNER | `AdvertisingProfile.is_complete`, `report_advertising` | `test_a_lossy_capture_is_declared`, `test_a_lossy_link_is_declared_rather_than_averaged`; firmware side: `test_a_dropped_line_is_counted_as_not_reported`, `test_the_counters_reconcile_what_was_seen_and_sent` |
+| BLE-FR-003 | BLE-ARC-001 | BLE-DD-CDC, BLE-DD-TEST | `firmware/src/cdc_acm.c` | firmware side: `test_a_full_queue_drops_whole_lines_and_counts_them`, `test_writes_are_serialised_one_at_a_time`, `test_the_tail_of_an_over_long_command_is_not_a_command`, `test_a_refused_write_is_counted_and_reported_as_a_drop` |
+| BLE-FR-004 | BLE-ARC-001 | BLE-DD-PROFILE, BLE-DD-SCANNER | `AdvertisingProfile.is_complete`, `ble_scanner_report_advertising` | `test_a_lossy_capture_is_declared`, `test_a_lossy_link_is_declared_rather_than_averaged`; firmware side: `test_a_dropped_line_is_counted_as_not_reported`, `test_the_counters_reconcile_what_was_seen_and_sent` |
+| BLE-FR-005 | BLE-ARC-001, AD-33 | BLE-DD-CDC, BLE-DD-TEST | `firmware/src/cdc_acm.c` | `test_drop_notices_add_up_to_the_dongle_s_own_count`, `test_drop_notices_of_whole_runs_add_up_too`; firmware side: `test_dropped_lines_are_reported_once_the_queue_has_room`, `test_each_report_counts_only_the_lines_since_the_last`, `test_a_refused_write_is_counted_and_reported_as_a_drop`, `test_a_report_losing_its_slot_is_counted_and_reported_next` |
 | BLE-FR-010 | BLE-ARC-001 | BLE-DD-TIMESTAMP, BLE-DD-TEST | `firmware/src/timestamp.c` | `test_events_arrive_on_the_nominal_interval`, `test_the_clock_advances_monotonically`; firmware side: `test_timestamp` (11), notably `test_the_counter_is_extended_past_thirty_two_bits` |
 | BLE-FR-011 | BLE-ARC-001 | BLE-DD-SESSION, BLE-DD-LATENCY | `Event.host_time`, `LatencySource` | `test_host_time_is_recorded_on_every_event`, `test_both_clocks_are_recorded` |
-| BLE-FR-012 | BLE-ARC-001 | BLE-DD-VERSION, BLE-DD-CMD, BLE-DD-FIRMWARE | `firmware_version.h`, `Makefile` (`manifest`), `command_ver` | `TestTheDongleReportsItsBuild` (3); `firmware_version.c`'s local fallback: `test_firmware_version` (3); firmware side: `test_ver_reports_which_build_is_on_the_dongle`, `test_the_build_date_carries_no_spaces` |
-| BLE-FR-013 | BLE-ARC-001 | BLE-DD-BOOTLOADER, BLE-DD-CMD | `bootloader.c`, `command_dfu`, `NordicDongle.enter_dfu` | `test_the_dongle_is_asked_into_its_bootloader_first`; firmware side: `test_dfu_answers_before_it_resets` |
+| BLE-FR-012 | BLE-ARC-001 | BLE-DD-VERSION, BLE-DD-CMD, BLE-DD-FIRMWARE | `firmware_version.h`, `Makefile` (`manifest`), `cmd_parser_command_ver` | `TestTheDongleReportsItsBuild` (3); `firmware_version.c`'s local fallback: `test_firmware_version` (3); firmware side: `test_ver_reports_which_build_is_on_the_dongle`, `test_the_build_date_carries_no_spaces` |
+| BLE-FR-013 | BLE-ARC-001 | BLE-DD-BOOTLOADER, BLE-DD-CMD | `bootloader.c`, `cmd_parser_command_dfu`, `NordicDongle.enter_dfu` | `test_the_dongle_is_asked_into_its_bootloader_first`; firmware side: `test_dfu_answers_before_it_resets` |
 | BLE-FR-014 | BLE-ARC-001 | BLE-DD-FIRMWARE, BLE-DD-DONGLE, BLE-DD-CLI | `FirmwareBuild`, `FirmwareStatus`, `check_firmware`, `update_firmware`, `ensure_firmware`, `ble firmware` | `TestStatus` (8), `TestChecking` (7), `TestUpdating` (8), `TestFirmwareCommand` (5), notably `test_the_same_version_rebuilt_is_a_mismatch` and `test_a_flash_that_does_not_take_is_reported` |
 | BLE-FR-020 | BLE-ARC-001 | BLE-DD-SCANNER | `firmware/src/ble_scanner.c`, `NordicDongle.scan` | `test_scan_finds_the_sensors`, `test_scanning_finds_sensors` |
-| BLE-FR-021 | BLE-ARC-001 | BLE-DD-SCANNER | `scanner_get`, `_sensor_from_event` | `test_a_sensor_with_no_name_is_still_listed` |
-| BLE-FR-022 | BLE-ARC-001 | BLE-DD-SCANNER, BLE-DD-CONST | `passes_filter`, `ScanFilter` | `test_filtering_by_name`, `test_filtering_by_signal_strength`, `test_filtering_by_address`, `test_a_name_filter_is_applied` |
+| BLE-FR-021 | BLE-ARC-001 | BLE-DD-SCANNER | `ble_scanner_get`, `_sensor_from_event` | `test_a_sensor_with_no_name_is_still_listed` |
+| BLE-FR-022 | BLE-ARC-001 | BLE-DD-SCANNER, BLE-DD-CONST | `ble_scanner_passes_filter`, `ScanFilter` | `test_filtering_by_name`, `test_filtering_by_signal_strength`, `test_filtering_by_address`, `test_a_name_filter_is_applied` |
 | BLE-FR-023 | BLE-ARC-001 | BLE-DD-DONGLE | `NordicDongle.select` | `TestSelection` (8), notably `test_the_address_type_travels_with_the_address` |
-| BLE-FR-024 | BLE-ARC-001 | BLE-DD-DONGLE | `command_select` (firmware), `select` | `test_selecting_an_unknown_address_is_allowed` |
-| BLE-FR-030 | BLE-ARC-001 | BLE-DD-SCANNER | `report_advertising` | `test_the_events_carry_what_was_advertised`, `test_the_advertising_payload_carries_the_name` |
+| BLE-FR-024 | BLE-ARC-001 | BLE-DD-DONGLE | `cmd_parser_command_select` (firmware), `select` | `test_selecting_an_unknown_address_is_allowed` |
+| BLE-FR-030 | BLE-ARC-001 | BLE-DD-SCANNER | `ble_scanner_report_advertising` | `test_the_events_carry_what_was_advertised`, `test_the_advertising_payload_carries_the_name` |
 | BLE-FR-031 | BLE-ARC-001 | BLE-DD-PROFILE | `AdvertisingProfile` | `TestIntervals` (5), `test_the_nominal_interval_is_recovered` |
 | BLE-FR-032 | BLE-ARC-001 | BLE-DD-PROFILE | `advertising_events` | `TestCoalescing` (3), `test_channels_rotate` |
 | BLE-FR-033 | BLE-ARC-001 | BLE-DD-PROFILE | `expected_jitter_s`, `within_specification` | `TestJitter` (4) |
@@ -388,10 +410,10 @@ where the firmware implements the requirement.
 | BLE-FR-041 | BLE-ARC-001 | BLE-DD-NUS, BLE-DD-DONGLE | `nus_client_interval_us` | `test_the_connection_interval_is_recorded` |
 | BLE-FR-042 | BLE-ARC-001 | BLE-DD-NUS | `nus_client_write`, `NordicDongle.write` | `test_a_write_reports_what_it_sent`, `test_binary_payloads` |
 | BLE-FR-043 | BLE-ARC-001 | BLE-DD-NUS | `nus_client_command`, `NordicDongle.command` | `test_a_command_and_its_reply`, `test_a_command_reports_both_timestamps` |
-| BLE-FR-044 | BLE-ARC-001 | BLE-DD-CMD | `command_cmd` (firmware) | firmware `test_a_sensor_that_does_not_reply_is_a_timeout_not_a_measurement`; host side `test_an_unknown_command_still_answers` |
+| BLE-FR-044 | BLE-ARC-001 | BLE-DD-CMD | `cmd_parser_command_cmd` (firmware) | firmware `test_a_sensor_that_does_not_reply_is_a_timeout_not_a_measurement`; host side `test_an_unknown_command_still_answers` |
 | BLE-FR-045 | BLE-ARC-001 | BLE-DD-DONGLE, BLE-DD-CONST | `NordicDongle._encode` | `test_an_over_long_payload_is_refused_before_sending` |
 | BLE-FR-046 | BLE-ARC-001 | BLE-DD-NUS, BLE-DD-CMDARGS, BLE-DD-DONGLE | `nus_client_connect`, `cmd_args_connect`, `NordicDongle._start_connect` | `test_the_connect_window_is_sent_to_the_dongle`, `test_an_out_of_range_connect_window_is_refused_before_sending`, `test_an_older_dongle_is_sent_no_window`; firmware `test_connecting_listens_continuously_for_the_time_asked`, `test_connect_refuses_a_bad_timeout` |
-| BLE-FR-047 | BLE-ARC-001 | BLE-DD-CMD, BLE-DD-CMDARGS, BLE-DD-DONGLE | `command_cmd`, `cmd_args_timeout`, `NordicDongle.command` | `TestCommandTimeout` (4); firmware `test_cmd_takes_a_timeout_for_a_slow_command`, `test_cmd_refuses_a_bad_timeout` |
+| BLE-FR-047 | BLE-ARC-001 | BLE-DD-CMD, BLE-DD-CMDARGS, BLE-DD-DONGLE | `cmd_parser_command_cmd`, `cmd_args_timeout`, `NordicDongle.command` | `TestCommandTimeout` (4); firmware `test_cmd_takes_a_timeout_for_a_slow_command`, `test_cmd_refuses_a_bad_timeout` |
 | BLE-FR-048 | BLE-ARC-001 | BLE-DD-DONGLE | `NordicDongle.command_expecting_disconnect`, `DisconnectSample` | `TestExpectingADisconnect` (2, `test_dongle.py`) |
 | BLE-FR-049 | BLE-ARC-001 | BLE-DD-DONGLE, BLE-DD-SCRIPTRUN | `NordicDongle.open_link`, `_open_link_once`, `LinkLostError`, `_disconnect`, `_run_connect` | `test_a_sensor_that_never_links_is_reported_as_not_connected`, `test_a_link_that_never_becomes_ready_is_reported_as_linked`, `test_a_failed_link_is_closed_so_the_next_attempt_is_not_refused`, `TestLinkNotEstablished` (7), `test_each_failed_connect_attempt_is_logged`, `test_a_connect_step_makes_no_more_attempts_than_it_is_allowed` |
 | BLE-FR-050 | BLE-ARC-001 | BLE-DD-NUS, BLE-DD-LATENCY | `nus_client_command`, `ResponseSample` | `test_a_command_reports_both_timestamps`, `test_a_slow_command_takes_longer` |
@@ -404,7 +426,7 @@ where the firmware implements the requirement.
 | BLE-FR-062 | BLE-ARC-001 | BLE-DD-SESSION | `note`, `log_note` | `test_a_note_can_be_written`, `test_a_note_lands_in_the_log` |
 | BLE-FR-070 | BLE-ARC-001 | BLE-DD-CLI | `nordic_dongle/cli.py` | `SWE4-UT-BLECLI` (18) |
 | BLE-FR-071 | BLE-ARC-001 | BLE-DD-CLI | `_choose`, `_select`, `_cmd_cmd`, the `--addr`/`--select` exclusive groups in `nordic_dongle/cli.py` | `TestChoosingASensor` (16) |
-| BLE-FR-080 | BLE-ARC-001, RUN-ARC-001 | BLE-DD-SIM, RUN-DD-BENCH | `simulator.py`, `register_driver("ble-dongle", …)` | `SWE4-UT-BLESIM` (27), `test_the_top_level_command_dispatches` |
+| BLE-FR-080 | BLE-ARC-001, RUN-ARC-001 | BLE-DD-SIM, RUN-DD-BENCH | `simulator.py`, `register_driver("ble-dongle", …)` | `SWE4-UT-BLESIM` (37), `test_the_top_level_command_dispatches` |
 | BLE-FR-100 | BLE-ARC-001, AD-23 | BLE-DD-SCRIPT | `parse_script`, `load_script`, `CommandScript` | `TestReadingTheDocument` (11), `TestTheShippedDocument` (2) |
 | BLE-FR-101 | BLE-ARC-001, AD-23 | BLE-DD-SCRIPT | `ScriptStep.matches`, `ScriptStep.pattern` | `TestMatching` (6), `test_a_matching_reply_passes`, `test_a_reply_that_does_not_match_fails_and_shows_both` |
 | BLE-FR-102 | BLE-ARC-001, AD-23 | BLE-DD-SCRIPTRUN | `_run_step`, `_is_no_reply` | `test_a_step_that_expected_a_reply_is_an_error`, `test_a_step_that_expected_none_is_still_only_skipped`, `test_nothing_is_recorded_as_a_response` |
@@ -429,14 +451,14 @@ where the firmware implements the requirement.
 | BLE-FR-121 | BLE-ARC-001 | BLE-DD-DFU, BLE-DD-DFUHOST, BLE-DD-DFUSIM | `dfu_client.c`, `cmd_dfu.c`, `dfu.py` (`SecureDfu`, `load_package`), `NordicDongle.send_package`, `SimulatedBootloader` | `SWE4-UT-BLEDFU` (47, `test_dfu.py`), `SWE4-UT-BLESIM`: `TestDfuPieces` (5), `test_dfu_client` (19), `test_cmd_dfu` (8) |
 | BLE-FR-122 | BLE-ARC-001 | BLE-DD-DONGLE | `NordicDongle.poll_states`, `_state_of`, `_sleep_until`, `_poll_slots`, `_next_slot`, `_poll_once` | `SWE4-UT-BLESAMPLE`: `TestPollStates` (12), `TestPollStatesSchedule` (4) |
 | BLE-FR-123 | BLE-ARC-001 | BLE-DD-SESSION, BLE-DD-DONGLE | `Event.monotonic_s`, `DongleSession.last_disconnect_s`, `NordicDongle.link_times` | `SWE4-UT-BLE`: `TestLinkTimes` (5); `SWE4-UT-KEPLERSIM`: a frame timed from the link closing (1) |
-| BLE-FR-090 | BLE-ARC-001 | BLE-DD-BUILD | `firmware/ses/*.emProject`, `firmware/Makefile`, `firmware/gcc/*.ld`, `firmware/scripts/{package_dfu,compile_check}.*`, `.github/workflows/firmware.yml` | `compile_check.sh` compiles every unit against real SDK headers (BENCHTOOLS-SWE4-002 §4.4); the workflow builds, links, sizes and packages against SDK 17.1.0 (§4.6, BLE-OPEN-01 discharged); flashing remains a bench confirmation item (CON-07) |
+| BLE-FR-090 | BLE-ARC-001 | BLE-DD-BUILD | `firmware/ses/*.emProject`, `firmware/Makefile`, `firmware/gcc/*.ld`, `firmware/scripts/{package_dfu,compile_check}.*`, `.github/workflows/firmware.yml` | `compile_check.sh` compiles every unit against real SDK headers (ETB-SWE4-002 §7.5); the workflow builds, links, sizes and packages against SDK 17.1.0 (§7.6, BLE-OPEN-01 discharged); flashing remains a bench confirmation item (CON-07) |
 
 ### BLE non-functional
 
 | Requirement | Evidence |
 |---|---|
 | BLE-NFR-001 | `test_no_dynamic_allocation` parses every firmware source; buffers are `PROTO_MAX_*` sized; no recursion by inspection; `compile_check.sh` compiles the whole firmware with `-Wall -Wextra` and no warnings; `SWE4-UT-FWUNIT` exercises the bounded buffers at their limits. |
-| BLE-NFR-006 | `SWE4-UT-FWUNIT`: 192 cases run the firmware's own sources on a host, with no dongle, SDK or toolchain; `firmware/nordic_dongle/Makefile` builds it headlessly, and `.github/workflows/firmware.yml` does both on every push touching `firmware/**`. |
+| BLE-NFR-006 | `SWE4-UT-FWUNIT`: 197 cases run the firmware's own sources on a host, with no dongle, SDK or toolchain; `firmware/nordic_dongle/Makefile` builds it headlessly, and `.github/workflows/firmware.yml` does both on every push touching `firmware/**`. |
 | BLE-NFR-002 | `BLE-DD-CDC`: the radio event handler queues and returns. `test_cdc_acm` proves the queue never blocks and that every path leaves its critical region; behaviour under load on the part is a bench confirmation item (BLE-OPEN-02). |
 | BLE-NFR-003 | `SWE4-UT-BLEFW`: the header is parsed and compared with the driver's constants - commands, argument bounds, handlers, events, error codes, limits, version. |
 | BLE-NFR-004 | `test_no_mandatory_third_party_imports`; pyserial is the `serial` extra, imported inside `_open_link`. |
@@ -615,7 +637,6 @@ tests in `tests/instruments/pico2_test_board/`.
 | Requirement | Architecture | Design unit | Source | Verifying test(s) |
 |---|---|---|---|---|
 | PICO-FR-001 | PICO-ARC-001 | PICO-DD-PROTOCOL, PICO-DD-PARSER | `cmd_line_push`, `cmd_execute`, `cmd_rd_begin`, `cmd_value_begin` | `test_a_line_is_ready_at_lf`, `test_cr_is_ignored`, `test_a_blank_line_has_no_reply`, `test_rd_name` (C); `test_commands_agree`, `test_errors_agree`, `test_rd` (simulator) |
-| SER-ARC-001 | SER-DD-DRIVER, -CONSOLE, -CONST, -SIM, -CLI | `instruments/serial_capture/{capture,errors,console,constants,simulator,cli}.py` |
 | PICO-FR-002 | PICO-ARC-001 | PICO-DD-VERSION, PICO-DD-BUILD | `firmware_version.h`, `firmware_version.c`, `CMakeLists.txt` (`FIRMWARE_GIT_SHA`) | `test_rd_sha_reports_the_injected_commit`, `test_rd_identity_matches_the_header` (C); `test_name_and_copyright_agree`, `test_version_is_semantic`; inspection of `CMakeLists.txt` for the SHA injection |
 | PICO-FR-003 | PICO-ARC-001 | PICO-DD-PARSER | `cmd_execute` lookup and argument check | `test_an_unknown_command_is_refused`, `test_commands_are_case_sensitive`, `test_an_unexpected_argument_is_refused`, `test_more_tokens_than_are_stored_is_still_refused`, `test_ver_temp_and_reset_are_no_longer_commands`, `test_rd_without_an_option_is_refused`, `test_rd_with_two_options_is_refused`, `test_a_refused_ecureset_does_not_reboot` (C); `test_rd_needs_exactly_one_option`, `test_removed_commands_are_unknown` (3); for `wr` (#328): `test_wr_needs_an_option_and_a_value` (C and simulator; the simulator's includes `wr led-red 2 on` since #202 was merged with #328) |
 | PICO-FR-004 | PICO-ARC-001 | PICO-DD-PARSER | `cmd_line_push` discard state, `cmd_report_overflow` | `test_an_over_length_line_is_dropped_whole`, `test_the_line_after_an_overflow_is_accepted`, `test_the_longest_line_that_fits_is_ready`, `test_an_overflow_is_reported` (C) |
@@ -677,7 +698,7 @@ tests in `tests/instruments/pico2_test_board/`.
 | PICO-NFR-003 | Target build and host test build both pass with `-Wall -Wextra -Wconversion -Wshadow -Wstrict-prototypes -Werror`; host tests pass under ASan and UBSan (ETB-SWE4-002 §13A). |
 | PICO-NFR-004 | `SWE4-UT-PICOFWPROTO` (9): `test_commands_agree`, `test_errors_agree`, `test_protocol_version_agrees`, `test_sensor_agrees`, `test_name_and_copyright_agree`, `test_version_is_semantic`, `test_default_address_agrees`. |
 | PICO-NFR-005 | `test_no_mandatory_third_party_imports`; the port is reached through CORE-DD-SERIAL, whose pyserial import is deferred. |
-| PICO-NFR-006 | `.github/workflows/style.yml` step "Run CStyleCheck (Pico thermometer)", `fail-on: info`, no baseline; `.cstylecheck-pico-aliases.txt`, `.cstylecheck-pico-exclusions.yml`. Local run with CStyleCheck v1.5.1: 18 files, 0 errors, 0 warnings, 0 info. |
+| PICO-NFR-006 | `.github/workflows/style.yml` step "Run CStyleCheck (PICO2 Test Board)", `fail-on: info`, no baseline; `.cstylecheck-pico-aliases.txt`, `.cstylecheck-pico-exclusions.yml`. Local run with CStyleCheck v1.5.1: 18 files, 0 errors, 0 warnings, 0 info. |
 
 ## 14. SER requirements to design, code and test
 
@@ -899,6 +920,9 @@ ETB-SWE4-002 §13D and the open items of §19 (OPEN-12).
 | BLE-ARC-001 | BLE-DD-CDC, -TIMESTAMP, -SCANNER, -NUS, -CMD, -MAIN, -BUILD, -TEST | `firmware/nordic_dongle/{src,include,config,ses,gcc,scripts,test}/*` |
 | S2LP-ARC-001 | S2LP-DD-S2LP, -REGS, -CONFIG, -PROTOCOL, -SESSION, -PACKETS, -SIM, -CLI, -CONST | `instruments/s2lp/{s2lp,registers,configuration,protocol,session,packets,simulator,cli,constants}.py` |
 | PSU-ARC-001 | PSU-DD-PSU, -CONST, -SIM, -CLI | `instruments/gpd3303d/{psu,constants,simulator,cli}.py` |
+| DMM-ARC-001 | DMM-DD-DMM, -PROTO, -CONST, -SIM, -CLI | `instruments/tti1604/{dmm,protocol,constants,simulator,cli}.py` |
+| SER-ARC-001 | SER-DD-DRIVER, -CONSOLE, -CONST, -SIM, -CLI | `instruments/serial_capture/{capture,errors,console,constants,simulator,cli}.py` |
+| S2LP-ARC-001 | S2LP-DD-KITHOST, S2LP-DD-KITFW | `instruments/s2lp/{kit_firmware,kit_driver}.py`, `firmware/s2lp_kit/{include,src,test}/*` |
 | RUN-ARC-001 | RUN-DD-SPEC, -LIMITS, -RESOLVE, -BENCH, -RESULTS, -RUNNER, -CONTROL, -REPORT, -CLI | `runner/*.py`, `cli.py` |
 | PICO-ARC-001 | PICO-DD-DRIVER, -CONST, -SIM, -CLI, -FLASH | `instruments/pico2_test_board/{thermometer,constants,simulator,cli,flash}.py` |
 | PICO-ARC-001 | PICO-DD-PROTOCOL, -VERSION, -BOARD, -HAL, -SHT30, -TEXT, -PARSER, -MAIN, -BUILD, -TEST | `firmware/pico2_test_board/{include,src,test}/*`, `CMakeLists.txt`, `pico_sdk_import.cmake` |
@@ -908,12 +932,12 @@ ETB-SWE4-002 §13D and the open items of §19 (OPEN-12).
 
 | Question | Answer |
 |---|---|
-| Requirements with no verifying test | **None.** All 532 functional requirements in force (533 declared; PICO-FR-044 is withdrawn) and 40 non-functional requirements trace to at least one test, or to a recorded inspection where a test is not the appropriate method (CORE-NFR-002, BLE-FR-090, BLE-NFR-002, and part of CORE-NFR-001). The firmware requirements are verified against the artefact the firmware is built from, not against a running dongle: see CON-07. |
+| Requirements with no verifying test | **None.** All 537 functional requirements in force (538 declared; PICO-FR-044 is withdrawn) and 40 non-functional requirements trace to at least one test, or to a recorded inspection where a test is not the appropriate method (CORE-NFR-002, BLE-FR-090, BLE-NFR-002, and part of CORE-NFR-001). The firmware requirements are verified against the artefact the firmware is built from, in CI. The dongle firmware has also been flashed and run on the bench dongle since 2026-10-04: QS-01 over BLE (ETB-SYS5-002 §6.1) and the bench runs in ETB-SWE4-002 §10.5 to §10.8 (CON-07). |
 | Tests not tracing to a requirement | **None.** Every test file names its requirements in its module docstring. |
-| Source modules with no design unit | **None.** Every module names its design unit in its docstring - firmware sources included, checked by `test_every_source_declares_its_trace` in `SWE4-UT-BLEFW`; `__main__.py` is covered by RUN-DD-CLI. |
-| Design units with no source | **None.** |
-| Stakeholder requirements not decomposed | **None of those in scope.** STK-01 to STK-11 and STK-14 to STK-17 trace downward; STK-06 additionally produces BENCHTOOLS-VISA-001 as its work product. STK-12 is partly addressed (AD-15 constrains the driver boundary for it, and AD-23 reads a markdown command document as a test) and Robot Framework itself is deferred: CON-06, OPEN-04. STK-13 is decomposed into `PSU-` and verified; STK-19 and STK-20 into `S2LP-` and AD-20. STK-18 is decomposed into `DMM-` and verified against a simulator; no behaviour is confirmed on a physical meter (DMM-OPEN-01…05). |
-| Architectural decisions without a verifying test | **None.** AD-01 → `test_full_driver_over_the_socket`; AD-02 → `test_layering.py`; AD-03 → `TestDriverRegistry`; AD-04 → `TestFraming`; AD-05 → `test_payload_containing_a_hash_byte_is_not_re_parsed`; AD-06 → `TestChannelSpread`; AD-07 → `test_busy_is_polled_until_clear`; AD-08 → `TestSpecParsing`; AD-09 → `TestFailureVersusError`; AD-10 → `test_all_sim_resources_count_as_simulated`; AD-11 → `test_the_probe_is_an_instrument_but_not_scpi`, `test_scpi_instrument_is_an_instrument`; AD-12 → `SWE4-UT-GDBMI`, `SWE4-UT-GDBSESSION`, `test_connect_to_the_simulator`; AD-13 → `test_resource_parsing`, `test_a_remote_server_is_never_spawned`; AD-14 → `SWE4-UT-TIMING`, `test_a_short_interval_is_flagged_untrustworthy`; AD-15 → `test_serialises_for_a_report`, `test_shipped_specifications_are_valid`; AD-16 → `SWE4-UT-BLEFW`; AD-17 → `test_both_clocks_are_recorded`, `test_the_host_clock_resolves_a_millisecond`; AD-18 → `test_a_lossy_link_is_declared_rather_than_averaged`, `test_a_dropping_dongle_says_so`; AD-19 → `TestOutputSwitching` (11), notably `test_the_last_channel_off_opens_the_real_switch` and `test_setting_a_voltage_on_a_parked_channel_does_not_energise_it`; AD-20 → `SWE4-UT-S2LPPROTO` and `SWE4-UT-S2LPSESSION` verify the driver against ST's declared command set, and `test_a_polled_capture_reports_its_gaps` verifies the honesty the decision requires; AD-21 → `TestTracking` in `test_psu.py` (14), with `TestTracking` in `test_simulator.py` (10) establishing that the supply really does discard what the driver refuses to send; AD-22 → `TestReferences` (9) and `TestLimitsTakenFromAnEarlierStep` (6) for the mechanism, and `SWE4-UT-BRINGUP` (12) for what it is for - the shipped chained specification, with each fact it establishes broken in turn to confirm it would fail; AD-23 → `SWE4-UT-BLESCRIPT` (58), including `TestTheShippedDocument`, which runs `specs/sensor_commands.md` against the simulated sensor so the worked example cannot rot.; AD-24 → the shared conversion vectors in `test_sht30.c` and `test_matches_the_firmware_vectors`, and the shared two-place vectors in `test_text.c` and `test_two_places_half_away_from_zero`. Since #131 the raw word no longer travels with the reading, so the host-side cross-check AD-24 called for is gone (PICO-FR-044 withdrawn); AD-24 is marked superseded by #131 in ETB-SWE2-001 0.8, and what replaces it - the two-place format check and `Error`/`NAK` - is verified under PICO-FR-027 and -047; AD-25 → `TestConfirmation` (3), `test_an_echo_is_not_found_inside_a_frame`, `TestRanges` (6) in `test_dmm.py`; AD-26 → `TestTheSerialLink` (2), `TestStreamReading` (7), `test_a_measurement_is_taken_after_the_call`, `test_the_ten_second_gate_is_waited_for`; AD-27 → `SWE4-UT-PATHS` (70), notably `test_a_shipped_specification_runs_the_same_from_outside_the_checkout`; AD-28 → `SWE4-UT-EVENTNAMES` (21), notably `test_records_carry_the_specification_s_names`, and `test_two_instruments_of_one_driver_are_told_apart`; AD-29 → `SWE4-UT-PLUGINS` (61); AD-30 → `SWE4-UT-JLINKSEGGER` (118), notably `test_gdb_is_the_default`, `test_it_is_still_a_jlink_probe` and `test_a_gdb_only_operation_is_refused_by_name_before_the_probe_is_used`, and `SWE4-UT-JLINKIMAGE` (15); AD-31 → `SWE4-UT-PPKPROTO` (23), notably `test_the_formula` and `test_the_spike_filter_smooths_three_samples_after_a_range_change`, and `test_connecting_reads_the_kit_and_changes_nothing`; AD-32 → `SWE4-UT-S2LPKITFW` (21), `SWE4-UT-S2LPKITHOST` (35) and the bench runs of 2026-11-14 (`84_kit_firmware/`, `84_kit_driver/`) |
+| Source modules with no design unit | **None**, checked mechanically since #368. Every Python module under `benchtools/` and `plugins/`, and every C file under `firmware/`, names a unit declared in ETB-SWE3-001 (`test_every_module_names_a_declared_design_unit`); a package's `__init__.py` and `__main__.py` carry a `Traces to` line but need not name a unit. No file cites an ID of another scheme, such as `SWE3-DD-VXI11` or `SWE1-FR-001` (`test_no_file_cites_a_unit_of_another_scheme`, `test_no_file_cites_an_id_of_a_retired_scheme`). Before #368 the check accepted a `Traces to` line with no unit in it, and did not read the firmware outside the dongle (ETB-SUP1-002, AUD-v0.03-035) |
+| Design units with no source | **None**, checked by `test_every_design_unit_is_cited_by_its_code` since #368: each unit of ETB-SWE3-001 is named by a tracked source, build or page-script file. Before #368, six units were named by no code (AUD-v0.03-035) |
+| Stakeholder requirements not decomposed | **None of those in scope.** STK-01 to STK-11 and STK-14 to STK-17 trace downward; STK-06 additionally produces BENCHTOOLS-VISA-001 as its work product. STK-12 is partly addressed (AD-15 constrains the driver boundary for it, and AD-23 reads a markdown command document as a test) and Robot Framework itself is deferred: CON-06, OPEN-04. STK-13 is decomposed into `PSU-` and verified; STK-19 and STK-20 into `S2LP-` and AD-20. STK-18 is decomposed into `DMM-` and verified against a simulated meter and over a serial loopback. It has also run against the physical meter: QS-09 on 2026-10-04 failed (#181), and after the #181 fix the meter's bench test passed 9, skipped 5 and failed none on 2026-10-28 (CON-10, `docs/aspice/qualification/2026-10-28/181_tti1604/`). DMM-OPEN-07 is closed and DMM-OPEN-01 partly answered; the other items in `docs/dmm/TTi1604_Notes.md` §5 are still unconfirmed. |
+| Architectural decisions without a verifying test | **None.** AD-01 → `test_full_driver_over_the_socket`; AD-02 → `test_layering.py`; AD-03 → `TestDriverRegistry`; AD-04 → `TestFraming`; AD-05 → `test_payload_containing_a_hash_byte_is_not_re_parsed`; AD-06 → `TestChannelSpread`; AD-07 → `test_busy_is_polled_until_clear`; AD-08 → `TestSpecParsing`; AD-09 → `TestFailureVersusError`; AD-10 → `test_all_sim_resources_count_as_simulated`; AD-11 → `test_the_probe_is_an_instrument_but_not_scpi`, `test_scpi_instrument_is_an_instrument`; AD-12 → `SWE4-UT-GDBMI`, `SWE4-UT-GDBSESSION`, `test_connect_to_the_simulator`; AD-13 → `test_resource_parsing`, `test_a_remote_server_is_never_spawned`; AD-14 → `SWE4-UT-TIMING`, `test_a_short_interval_is_flagged_untrustworthy`; AD-15 → `test_serialises_for_a_report`, `test_shipped_specifications_are_valid`; AD-16 → `SWE4-UT-BLEFW`; AD-17 → `test_both_clocks_are_recorded`, `test_the_host_clock_resolves_a_millisecond`; AD-18 → `test_a_lossy_link_is_declared_rather_than_averaged`, `test_a_dropping_dongle_says_so`; AD-19 → `TestOutputSwitching` (11), notably `test_the_last_channel_off_opens_the_real_switch` and `test_setting_a_voltage_on_a_parked_channel_does_not_energise_it`; AD-20 → `SWE4-UT-S2LPPROTO` and `SWE4-UT-S2LPSESSION` verify the driver against ST's declared command set, and `test_a_polled_capture_reports_its_gaps` verifies the honesty the decision requires; AD-21 → `TestTracking` in `test_psu.py` (14), with `TestTracking` in `test_simulator.py` (10) establishing that the supply really does discard what the driver refuses to send; AD-22 → `TestReferences` (9) and `TestLimitsTakenFromAnEarlierStep` (6) for the mechanism, and `SWE4-UT-BRINGUP` (12) for what it is for - the shipped chained specification, with each fact it establishes broken in turn to confirm it would fail; AD-23 → `SWE4-UT-BLESCRIPT` (58), including `TestTheShippedDocument`, which runs `specs/sensor_commands.md` against the simulated sensor so the worked example cannot rot.; AD-24 → the shared conversion vectors in `test_sht30.c` and `test_matches_the_firmware_vectors`, and the shared two-place vectors in `test_text.c` and `test_two_places_half_away_from_zero`. Since #131 the raw word no longer travels with the reading, so the host-side cross-check AD-24 called for is gone (PICO-FR-044 withdrawn); AD-24 is marked superseded by #131 in ETB-SWE2-001 0.8, and what replaces it - the two-place format check and `Error`/`NAK` - is verified under PICO-FR-027 and -047; AD-25 → `TestConfirmation` (3), `test_an_echo_is_not_found_inside_a_frame`, `TestRanges` (6) in `test_dmm.py`; AD-26 → `TestTheSerialLink` (2), `TestStreamReading` (7), `test_a_measurement_is_taken_after_the_call`, `test_the_ten_second_gate_is_waited_for`; AD-27 → `SWE4-UT-PATHS` (70), notably `test_a_shipped_specification_runs_the_same_from_outside_the_checkout`; AD-28 → `SWE4-UT-EVENTNAMES` (21), notably `test_records_carry_the_specification_s_names`, and `test_two_instruments_of_one_driver_are_told_apart`; AD-29 → `SWE4-UT-PLUGINS` (61); AD-30 → `SWE4-UT-JLINKSEGGER` (118), notably `test_gdb_is_the_default`, `test_it_is_still_a_jlink_probe` and `test_a_gdb_only_operation_is_refused_by_name_before_the_probe_is_used`, and `SWE4-UT-JLINKIMAGE` (15); AD-31 → `SWE4-UT-PPKPROTO` (23), notably `test_the_formula` and `test_the_spike_filter_smooths_three_samples_after_a_range_change`, and `test_connecting_reads_the_kit_and_changes_nothing`; AD-32 → `SWE4-UT-S2LPKITFW` (21), `SWE4-UT-S2LPKITHOST` (35) and the bench runs of 2026-11-14 (`84_kit_firmware/`, `84_kit_driver/`); AD-33 → `SWE4-UT-BLE` `test_drop_notices_add_up_to_the_dongle_s_own_count`, `SWE4-UT-FWUNIT` `test_dropped_lines_are_reported_once_the_queue_has_room` and the hardware run of 2026-11-17 (`396_dongle_drop/`); AD-34 → `SWE4-UT-JLINK` `test_every_monitor_command_flushes_gdb_s_register_cache` |
 
 ## 19. Open items
 
@@ -922,20 +946,987 @@ ETB-SWE4-002 §13D and the open items of §19 (OPEN-12).
 | OPEN-01 | Bench confirmation items in BENCHTOOLS-VISA-001 §5.1 (device name, portmapper transport, hardcopy format, measurement settling, record lengths) | Discharge on first use with physical hardware. |
 | OPEN-02 | TDS3000 SCPI command spellings not transcribed from the programmer manual (CON-02) | Spot-check against Tektronix 071-0381-03 on first bench use. |
 | OPEN-03 | No requirements yet for the instrument families still named for future work (CON-03): loads, signal sources, logic and protocol analysers. STK-13, STK-18 and STK-19/STK-20 are **closed**: the GPD-3303D supply (PSU-FR-001 … -060), the TTi 1604 multimeter (DMM-FR-001 … -081) and the S2-LP kit (S2LP-FR-001 … -060) are each specified, designed, implemented and tested | Add a prefixed requirements section, design unit, test group and matrix rows per instrument as each driver is written, as was done for `PSU-` and `DMM-`. |
-| OPEN-06 | The dongle firmware builds, links, fits and packages against nRF5 SDK 17.1.0 in CI, but has not been flashed or run (CON-07) | **Narrowed**: BLE-OPEN-01 is discharged — `.github/workflows/firmware.yml` run 12 on `f66a248`, 51 652 bytes of flash and 12 636 of static RAM (BENCHTOOLS-SWE4-002 §4.6). What remains is to flash the DFU package and work through `docs/ble/BLE_Dongle_Notes.md` §5.3 (BLE-OPEN-02 to BLE-OPEN-04). |
+| OPEN-06 | The dongle firmware builds, links, fits and packages against nRF5 SDK 17.1.0 in CI, and has been flashed and run on the bench dongle (PCA10059, COM10) since 2026-10-04 (CON-07) | **Narrowed**: BLE-OPEN-01 is discharged — `.github/workflows/firmware.yml` run 12 on `f66a248`, 51 652 bytes of flash and 12 636 of static RAM (ETB-SWE4-002 §7.6). BLE-OPEN-04 closed on 2026-10-04 (ETB-SYS5-002 §9) and BLE-OPEN-05 on 2026-10-28. What remains is BLE-OPEN-02 (behaviour under load) and BLE-OPEN-03 (timestamp accuracy), in `docs/ble/BLE_Dongle_Notes.md` §5.3. |
 | OPEN-04 | **Narrowed.** Tests written as a markdown document are implemented for the BLE command set: `BLE-FR-100 … -116`, `-119`, AD-23, `specs/sensor_commands.md`, and the template `specs/templates/ble_sensor_test.md`, whose rows each map to one Robot Framework keyword and whose `${NAME}` variables are Robot's own syntax. What remains undecided is Robot Framework itself (STK-12, CON-06) - a general keyword layer over every instrument, rather than one document format for one element | Decide whether to adopt Robot Framework. If adopted, add a `ROBOT-` element in front of the existing runner; AD-15 has kept the driver boundary suitable for it, and AD-23 is evidence that a document-driven test needs no framework to be useful. |
 | OPEN-07 | S2-LP kit bench confirmation items — `docs/s2lp/S2LP_Devkit_Notes.md` §7: the firmware's exact reply text and error codes, the board name it reports, the meaning of `S2LPGetNBytesBatch`'s reference-timer argument, and the link budget in practice | Discharge on first use with a kit. Tracked there as S2LP-OPEN-01 to S2LP-OPEN-05. Nothing in them blocks use of the driver: the parser reads tags by name and keeps every line, so an unexpected reply is visible rather than fatal. |
 | OPEN-08 | PSU bench confirmation items — ETB-IF-001 §12: the command interval a real supply needs, settling time, the slaved-channel behaviour, series and parallel tracking bits, current programming resolution, and `VOUT` read-back | PSU-OPEN-01 and -02 closed 2026-09-26; PSU-OPEN-06 partly. The rest open, tracked in ETB-IF-001 §12. |
-| OPEN-05 | J-Link bench confirmation items (CON-04, CON-05) — `docs/jlink/JLink_Integration_Notes.md` §4: Windows execution, real MI version behaviour, SWO timestamp scaling, RTT control-block discovery, flash timing | Discharge on first use with a probe and a target. Tracked there as JLINK-OPEN-01 to JLINK-OPEN-04. |
+| OPEN-05 | J-Link bench confirmation items (CON-04, CON-05) — `docs/jlink/JLink_Integration_Notes.md` §4: Windows execution, real MI version behaviour, SWO timestamp scaling, RTT control-block discovery, flash timing. The probe has been used on the bench since 2026-10-04 (CON-04): JLINK-OPEN-01 and -02 closed and JLINK-OPEN-04's figures recorded that day (ETB-SYS5-002 §9), and JLINK-OPEN-05 closed on 2026-11-14 | **Narrowed.** What remains is JLINK-OPEN-03, SWO timestamp scaling (CON-05): measure a known interval with `CYCLE_COUNTER` and with `SWO_ITM` and compare. |
 | OPEN-10 | TTi 1604 bench confirmation items (CON-10) — `docs/dmm/TTi1604_Notes.md` §5: DMM-OPEN-01 … -08 | Run `tests/bench/tti1604` (SWE4-UT-DMMBENCH) and the panel test with the meter attached, and keep the findings record. A meter is connected to the owner's bench PC. |
 | OPEN-09 | Pico 2 thermometer bench confirmation items (CON-09) — `docs/pico2_test_board/PICO2_Test_Board_Notes.md` §7. **Done 2026-10-03** on a real Pico 2 on Windows: reflashing with `benchtools pico2 flash` by all three routes into the bootloader (PICO-OPEN-05, closed); with no module connected, the #131 target build, USB enumeration, `rd name`, `rd copyright`, `rd version` and `rd sha`, `NAK`, the `err` replies, `Error` without the module, and `ecureset` (PICO-OPEN-01 closed, PICO-OPEN-06 confirmed in part); and `flash` installing the #131 firmware and confirming its name, version and commit SHA by `rd`. **Still open:** `rd temperature` with a real value to two places and the module's pull-ups, accuracy against a reference thermometer, the reference PDFs that could not be fetched in the build environment, and drive discovery on Linux and macOS. *Note, 2026-11-12 (#328):* the SHT30-D module is now connected on GP4/GP5 and the thermometer read about 23 °C, and the three indicator LEDs were confirmed with `wr` and `rd` on the same Pico 2 (ETB-SWE4-002 §13A.8); the items above are not closed by this note. The frequency generator's (#202) command set was run on the same Pico 2 on 2026-11-12 (ETB-SWE4-002 §13A.9), but its analogue outputs have not been observed: PICO-OPEN-07, with the DAC module's bench wiring as the owner stated it on 2026-11-12 (DIN GP9, VIN on VBUS, `MUTE` not connected). *Note, 2026-11-13 (#202):* the DAC board is an Adafruit UDA1334A, rewired to DIN GP6, BCLK GP7 and WSEL GP8; at 48 828.125 Hz a scope showed a 1 kHz sine on channel 1 and a 2 kHz sine on channel 2 (ETB-SWE4-002 §13A.9). PICO-OPEN-07 stays open, confirmed in part | Discharge when an SHT30-D module is connected. Tracked there as PICO-OPEN-02 (confirmed in part: `Error` and `err 4` with no module), PICO-OPEN-03, PICO-OPEN-04 and PICO-OPEN-06. |
 | OPEN-11 | PicoScope 3000D MSO bench confirmation items (CON-11), confirmed so far on the bench's 3405D MSO on 2026-11-13: open, close, identity, the ranges, offset limits, timebases and memory, a block of four analogue channels and both digital ports at 8 ns with no signal connected, a 1 kHz sine on channel A, and 32 settings of the PICO2 Test Board's generator on channel A (ETB-SWE4-002 §13C, ETB-PICO-002 §5.3). **Open:** PSCOPE-OPEN-01, the digital bits against a real logic signal; PSCOPE-OPEN-02, the digital trigger; PSCOPE-OPEN-03, the signal generator's output; PSCOPE-OPEN-04, the acceptance of #200 - four analogue channels and the digital channels in one block against a known signal on each; PSCOPE-OPEN-05, the SDK values marked unverified in `constants.py` | Wire the signal generator to an analogue channel and a logic source to the digital inputs, and run the captures and the digital trigger on the unit; record the result in ETB-SWE4-002 §13C and `docs/picoscope3000/PicoScope3000_Notes.md`. |
-
 | OPEN-12 | Nordic PPK2 bench confirmation items (CON-12), confirmed so far on the bench's kit on 2026-11-14 with nothing wired to it: the metadata and calibration, 100 000 samples a second with none lost, the mode and voltage read back, the voltage limit, the DUT power switched in both modes (ETB-SWE4-002 §13D). **Open:** PPK-OPEN-01, a current through a real load against a reference meter; PPK-OPEN-02, the pulse figures on a real device's current; PPK-OPEN-03, the logic inputs driven by a signal | Wire a known load (a resistor) to VOUT and GND, and a logic source to D0; measure in each range against the TTi 1604; record the result in ETB-SWE4-002 §13D and `docs/ppk2/PPK2_Notes.md`. |
 
 ---
 
-## 20. Review & Approval
+## 20. System Requirements to Integration Cases (SYS.4)
+
+Each system requirement and the integration cases of ETB-SYS4-001 §5 that
+exercise its interfaces (#362). The forward trace, from each case to its
+interface, elements and requirements, is in ETB-SYS4-001 §5. A requirement with
+no case is about the bench as a whole, and only qualification verifies it
+(ETB-SYS5-001).
+
+| System requirement | Integration cases |
+|---|---|
+| ETB-SYS2-001 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-002 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-003 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-004 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-010 | ETB-SIT-01, ETB-SIT-03, ETB-SIT-17, ETB-SIT-19 |
+| ETB-SYS2-011 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-012 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-013 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-014 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-015 | ETB-SIT-03 |
+| ETB-SYS2-016 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-017 | ETB-SIT-22 |
+| ETB-SYS2-018 | None: a property of the run's set-up, verified by qualification |
+| ETB-SYS2-020 | ETB-SIT-03 |
+| ETB-SYS2-021 | ETB-SIT-03 |
+| ETB-SYS2-022 | ETB-SIT-04 |
+| ETB-SYS2-023 | ETB-SIT-05 |
+| ETB-SYS2-024 | ETB-SIT-05 |
+| ETB-SYS2-025 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-026 | ETB-SIT-19, ETB-SIT-20 |
+| ETB-SYS2-030 | ETB-SIT-06, ETB-SIT-07 |
+| ETB-SYS2-031 | ETB-SIT-06, ETB-SIT-07 |
+| ETB-SYS2-032 | ETB-SIT-06 |
+| ETB-SYS2-033 | ETB-SIT-06 |
+| ETB-SYS2-034 | ETB-SIT-06, ETB-SIT-09 |
+| ETB-SYS2-035 | ETB-SIT-06, ETB-SIT-15 |
+| ETB-SYS2-036 | ETB-SIT-07, ETB-SIT-13 |
+| ETB-SYS2-037 | ETB-SIT-23 |
+| ETB-SYS2-040 | ETB-SIT-10 |
+| ETB-SYS2-041 | ETB-SIT-10, ETB-SIT-13 |
+| ETB-SYS2-042 | ETB-SIT-11 |
+| ETB-SYS2-043 | ETB-SIT-11 |
+| ETB-SYS2-044 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-045 | ETB-SIT-12 |
+| ETB-SYS2-046 | ETB-SIT-14, ETB-SIT-24 |
+| ETB-SYS2-047 | ETB-SIT-14, ETB-SIT-24 |
+| ETB-SYS2-051 | ETB-SIT-21 |
+| ETB-SYS2-052 | ETB-SIT-21 |
+| ETB-SYS2-053 | ETB-SIT-21 |
+| ETB-SYS2-048 | ETB-SIT-08, ETB-SIT-12 |
+| ETB-SYS2-049 | ETB-SIT-08, ETB-SIT-12 |
+| ETB-SYS2-050 | ETB-SIT-08, ETB-SIT-12 |
+| ETB-SYS2-054 | ETB-SIT-10, ETB-SIT-12 |
+| ETB-SYS2-055 | ETB-SIT-10 |
+| ETB-SYS2-060 | ETB-SIT-01 |
+| ETB-SYS2-061 | ETB-SIT-02 |
+| ETB-SYS2-062 | ETB-SIT-15 |
+| ETB-SYS2-063 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-064 | ETB-SIT-02 |
+| ETB-SYS2-065 | ETB-SIT-17, ETB-SIT-18 |
+| ETB-SYS2-070 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-071 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-072 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-073 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-074 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-075 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-076 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-077 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-078 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-079 | ETB-SIT-16 |
+| ETB-SYS2-080 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-081 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-082 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-083 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-084 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-085 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-086 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-090 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-091 | ETB-SIT-10 |
+| ETB-SYS2-092 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-093 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-094 | None: a property of the bench as a whole, verified by qualification |
+| ETB-SYS2-095 | None: a property of the bench as a whole, verified by qualification |
+
+---
+
+## 21. System Requirements to Qualification Scenarios (SYS.5)
+
+Each system requirement of ETB-SYS2-001 and the scenarios of ETB-SYS5-001 §5 that
+qualify it (#363). The result of each scenario on hardware is in ETB-SYS5-002.
+
+| System requirement | Scenarios |
+|---|---|
+| ETB-SYS2-001 | QS-01, QS-05 |
+| ETB-SYS2-002 | QS-01, QS-01b |
+| ETB-SYS2-003 | QS-02, QS-06 |
+| ETB-SYS2-004 | QS-01, QS-06 |
+| ETB-SYS2-010 | QS-10 |
+| ETB-SYS2-011 | QS-10 |
+| ETB-SYS2-012 | QS-10 |
+| ETB-SYS2-013 | QS-11 |
+| ETB-SYS2-014 | QS-10 |
+| ETB-SYS2-015 | QS-01, QS-05, QS-10 |
+| ETB-SYS2-016 | QS-05, QS-10 |
+| ETB-SYS2-017 | QS-15 |
+| ETB-SYS2-018 | QS-18 |
+| ETB-SYS2-020 | QS-01 |
+| ETB-SYS2-021 | QS-01 |
+| ETB-SYS2-022 | QS-03 |
+| ETB-SYS2-023 | QS-03 |
+| ETB-SYS2-024 | QS-03 |
+| ETB-SYS2-025 | QS-03 |
+| ETB-SYS2-026 | QS-12 |
+| ETB-SYS2-030 | QS-01, QS-01b |
+| ETB-SYS2-031 | QS-01, QS-01b |
+| ETB-SYS2-032 | QS-06 |
+| ETB-SYS2-033 | QS-01b |
+| ETB-SYS2-034 | QS-01 |
+| ETB-SYS2-035 | QS-01b |
+| ETB-SYS2-036 | QS-01, QS-06, QS-01b |
+| ETB-SYS2-037 | QS-13 |
+| ETB-SYS2-040 | QS-01 |
+| ETB-SYS2-041 | QS-01, QS-01b |
+| ETB-SYS2-042 | QS-02 |
+| ETB-SYS2-043 | QS-02 |
+| ETB-SYS2-044 | QS-02 |
+| ETB-SYS2-045 | QS-01 |
+| ETB-SYS2-046 | QS-07 |
+| ETB-SYS2-047 | QS-07 |
+| ETB-SYS2-051 | QS-09 |
+| ETB-SYS2-052 | QS-09 |
+| ETB-SYS2-053 | QS-09 |
+| ETB-SYS2-048 | QS-01 |
+| ETB-SYS2-049 | QS-01 |
+| ETB-SYS2-050 | QS-01 |
+| ETB-SYS2-054 | QS-16 |
+| ETB-SYS2-055 | QS-16 |
+| ETB-SYS2-060 | QS-04 |
+| ETB-SYS2-061 | QS-04 |
+| ETB-SYS2-062 | QS-04 |
+| ETB-SYS2-063 | QS-04 |
+| ETB-SYS2-064 | QS-04 |
+| ETB-SYS2-065 | QS-14 |
+| ETB-SYS2-070 | QS-01, QS-10 |
+| ETB-SYS2-071 | QS-01 |
+| ETB-SYS2-072 | QS-01 |
+| ETB-SYS2-073 | QS-02 |
+| ETB-SYS2-074 | QS-02 |
+| ETB-SYS2-075 | QS-02 |
+| ETB-SYS2-076 | QS-01, QS-02 |
+| ETB-SYS2-077 | QS-02 |
+| ETB-SYS2-078 | QS-01, QS-05, QS-10 |
+| ETB-SYS2-079 | QS-05, QS-10 |
+| ETB-SYS2-080 | QS-02 |
+| ETB-SYS2-081 | QS-02 |
+| ETB-SYS2-082 | QS-02 |
+| ETB-SYS2-083 | QS-02 |
+| ETB-SYS2-084 | QS-10 |
+| ETB-SYS2-085 | QS-17 |
+| ETB-SYS2-086 | QS-17 |
+| ETB-SYS2-090 | QS-08 |
+| ETB-SYS2-091 | QS-08 |
+| ETB-SYS2-092 | QS-08 |
+| ETB-SYS2-093 | QS-11 |
+| ETB-SYS2-094 | QS-06 |
+| ETB-SYS2-095 | QS-11 |
+
+---
+
+## 22. Integration and Qualification Cases (SWE.5, SWE.6)
+
+The software integration cases (ETB-SWE5-001 §6) and the software qualification
+cases (ETB-SWE6-001 §5) each name the tests that realise them, with their
+release result. `tests/test_traceability.py`
+(`TestIntegrationAndQualificationCases`) fails if a case names no test, or if a
+test it names does not exist (#370). Each integration case traces to the
+stage of ETB-SWE5-001 §4 it belongs to and to the architecture elements of
+ETB-SWE2-001 §6 it joins, as ETB-SWE5-001 §6 gives them:
+
+| Case | Stage (ETB-SWE5-001 §4) | Architecture elements |
+|---|---|---|
+| ETB-IT-01 | I1 | CORE-ARC-002, CORE-ARC-003 |
+| ETB-IT-02 | I1, I7 | CORE-ARC-002, CORE-ARC-003, BLE-ARC-001 |
+| ETB-IT-03 | I2, I3 | CORE-ARC-001, CORE-ARC-003, CORE-ARC-004, SCOPE-ARC-001, DMM-ARC-001, S2LP-ARC-001 |
+| ETB-IT-04 | I4, I6 | RUN-ARC-001, CORE-ARC-006, INST-ARC-001 |
+| ETB-IT-05 | I5 | RUN-ARC-001, INST-ARC-001 |
+| ETB-IT-06 | I5 | RUN-ARC-001, INST-ARC-001 |
+| ETB-IT-07 | I6 | RUN-ARC-001, CORE-ARC-004 |
+| ETB-IT-08 | I7 | BLE-ARC-001 |
+| ETB-IT-09 | I5, I7 | RUN-ARC-001, BLE-ARC-001 |
+| ETB-IT-10 | I5 | RUN-ARC-001, INST-ARC-001 |
+| ETB-IT-11 | I9 | RUN-ARC-001, VIEW-ARC-001, and the core event log (`core.events`) |
+| ETB-IT-12 | I10 | S2LP-ARC-001, RUN-ARC-001, VIEW-ARC-001, and the core plugin registry (`core.plugins`, AD-29) |
+| ETB-IT-13 | I11 | S2LP-ARC-001 |
+| ETB-IT-14 | I12, I5 | PICO-ARC-001, RUN-ARC-001 |
+| ETB-IT-15 | I13 | SER-ARC-001, RUN-ARC-001 |
+| ETB-IT-16 | I8 | BLE-ARC-001 |
+
+The qualification cases trace to the requirements they qualify:
+
+| Case | Requirements qualified |
+|---|---|
+| ETB-QT-01 | CORE-FR-014, INST-FR-002, RUN-FR-037 |
+| ETB-QT-02 | RUN-FR-016, RUN-FR-024, RUN-FR-025 |
+| ETB-QT-02a | RUN-FR-016, RUN-FR-024, DMM-FR-045, BLE-FR-025 |
+| ETB-QT-03 | BLE-FR-100, BLE-FR-105, BLE-FR-108 |
+| ETB-QT-04 | BLE-FR-103, BLE-FR-104, BLE-FR-106 |
+| ETB-QT-05 | RUN-FR-023, RUN-FR-031, RUN-FR-033, BLE-FR-101, BLE-FR-106 |
+| ETB-QT-06 | RUN-FR-016, RUN-FR-060 |
+| ETB-QT-07 | RUN-FR-025 |
+| ETB-QT-08 | PSU-FR-001, PSU-FR-010, PSU-FR-012, PSU-FR-021 |
+| ETB-QT-09 | PSU-FR-006 |
+| ETB-QT-10 | PSU-FR-006, PSU-FR-043 |
+| ETB-QT-11 | JLINK-FR-020, JLINK-FR-024, JLINK-FR-043 |
+| ETB-QT-12 | JLINK-FR-043 |
+| ETB-QT-13 | JLINK-FR-054 |
+| ETB-QT-14 | BLE-FR-022, BLE-FR-043 |
+| ETB-QT-15 | BLE-FR-047, BLE-FR-102, BLE-FR-104, BLE-FR-109 |
+| ETB-QT-16 | SCOPE-FR-060, SCOPE-FR-062, ANA-FR-016 |
+| ETB-QT-17 | RUN-FR-006, RUN-FR-042, RUN-FR-043 |
+| ETB-QT-18 | RUN-FR-035 |
+| ETB-QT-19 | RUN-FR-041, RUN-FR-043, RUN-FR-050 |
+| ETB-QT-20 | JLINK-FR-024, BLE-FR-014, RUN-FR-016 |
+| ETB-QT-21 | RUN-FR-054, RUN-FR-055, RUN-FR-056, RUN-FR-057 |
+
+---
+
+## 23. Stakeholder Needs to System Requirements (SYS.2)
+
+Each stakeholder requirement (ETB-SWE1-001 §4) and the system requirements that
+refine it (#364).
+
+| Stakeholder | System requirements |
+|---|---|
+| STK-01 | ETB-SYS2-010, ETB-SYS2-060, ETB-SYS2-061 |
+| STK-02 | ETB-SYS2-060, ETB-SYS2-065 |
+| STK-03 | ETB-SYS2-060 |
+| STK-04 | ETB-SYS2-060, ETB-SYS2-061, ETB-SYS2-063, ETB-SYS2-065 |
+| STK-05 | ETB-SYS2-004, ETB-SYS2-062, ETB-SYS2-063, ETB-SYS2-064, ETB-SYS2-065 |
+| STK-06 | ETB-SYS2-090 |
+| STK-07 | ETB-SYS2-010, ETB-SYS2-011, ETB-SYS2-012, ETB-SYS2-013, ETB-SYS2-014, ETB-SYS2-018, ETB-SYS2-065, ETB-SYS2-094 |
+| STK-08 | ETB-SYS2-001, ETB-SYS2-003, ETB-SYS2-004, ETB-SYS2-011, ETB-SYS2-012, ETB-SYS2-013, ETB-SYS2-014, ETB-SYS2-015, ETB-SYS2-016, ETB-SYS2-018, ETB-SYS2-070, ETB-SYS2-071, ETB-SYS2-072, ETB-SYS2-075, ETB-SYS2-076, ETB-SYS2-078, ETB-SYS2-079, ETB-SYS2-086, ETB-SYS2-094, ETB-SYS2-095 |
+| STK-09 | ETB-SYS2-002, ETB-SYS2-010, ETB-SYS2-030, ETB-SYS2-031, ETB-SYS2-032, ETB-SYS2-033, ETB-SYS2-034, ETB-SYS2-035, ETB-SYS2-036, ETB-SYS2-045, ETB-SYS2-048, ETB-SYS2-049 |
+| STK-10 | ETB-SYS2-002, ETB-SYS2-034 |
+| STK-11 | ETB-SYS2-090 |
+| STK-12 | ETB-SYS2-073, ETB-SYS2-074, ETB-SYS2-075, ETB-SYS2-076, ETB-SYS2-077, ETB-SYS2-080, ETB-SYS2-081, ETB-SYS2-082, ETB-SYS2-083, ETB-SYS2-084 |
+| STK-13 | ETB-SYS2-010, ETB-SYS2-020, ETB-SYS2-021, ETB-SYS2-022, ETB-SYS2-023, ETB-SYS2-024, ETB-SYS2-025 |
+| STK-14 | ETB-SYS2-010, ETB-SYS2-041, ETB-SYS2-042, ETB-SYS2-043, ETB-SYS2-044, ETB-SYS2-055, ETB-SYS2-077, ETB-SYS2-081, ETB-SYS2-082, ETB-SYS2-083 |
+| STK-15 | ETB-SYS2-040, ETB-SYS2-041, ETB-SYS2-045, ETB-SYS2-048, ETB-SYS2-049, ETB-SYS2-050, ETB-SYS2-054 |
+| STK-16 | ETB-SYS2-036, ETB-SYS2-043, ETB-SYS2-091, ETB-SYS2-092 |
+| STK-17 | ETB-SYS2-015, ETB-SYS2-044, ETB-SYS2-076, ETB-SYS2-084, ETB-SYS2-086 |
+| STK-18 | ETB-SYS2-010, ETB-SYS2-051, ETB-SYS2-052, ETB-SYS2-053, ETB-SYS2-093 |
+| STK-19 | ETB-SYS2-010, ETB-SYS2-046, ETB-SYS2-047, ETB-SYS2-092 |
+| STK-20 | ETB-SYS2-047, ETB-SYS2-093 |
+| STK-21 | ETB-SYS2-010, ETB-SYS2-017, ETB-SYS2-092 |
+| STK-22 | ETB-SYS2-017, ETB-SYS2-036 |
+| STK-23 | ETB-SYS2-085 |
+| STK-24 | ETB-SYS2-010, ETB-SYS2-037 |
+| STK-25 | ETB-SYS2-010, ETB-SYS2-026 |
+
+---
+
+## 24. System Requirements to Elements and Software Requirements (SYS.2, SYS.3, SWE.1)
+
+Each system requirement of ETB-SYS2-001: the stakeholder requirements it refines,
+the system elements of ETB-SYS3-001 it is allocated to, and the software
+requirements of ETB-SWE1-001 that refine it (#364).
+
+| System requirement | Stakeholder | Elements | Software requirements |
+|---|---|---|---|
+| ETB-SYS2-001 | STK-08 | SE-CORE, SE-RUNNER | CORE-FR-066, CORE-FR-068, CORE-FR-070, JLINK-FR-009, RUN-FR-041, RUN-FR-053, RUN-FR-054, RUN-FR-055, RUN-FR-056, RUN-FR-057, VIEW-FR-007, VIEW-FR-008 |
+| ETB-SYS2-002 | STK-10, STK-09 | SE-RUNNER, SE-DRIVERS, SE-PROBE, SE-TARGET | JLINK-FR-053, JLINK-FR-054, JLINK-FR-080, JLINK-FR-081, JLINK-FR-102 |
+| ETB-SYS2-003 | STK-08 | SE-CORE, SE-RUNNER, SE-DRIVERS | CORE-FR-016, CORE-NFR-005, CORE-NFR-006, JLINK-FR-022, JLINK-FR-054, BLE-FR-002, BLE-FR-102, S2LP-FR-015, PICO-FR-043, RUN-FR-031, RUN-FR-043, RUN-FR-063 |
+| ETB-SYS2-004 | STK-08, STK-05 | SE-CORE, SE-RUNNER, SE-DRIVERS, SE-ANALYSIS | CORE-FR-024, CORE-FR-061, CORE-NFR-004, ANA-FR-004, SCOPE-FR-053, SCOPE-FR-061, JLINK-FR-067, BLE-FR-004, BLE-FR-044, BLE-FR-054, BLE-FR-036, PSU-FR-003, PSU-FR-011, PSU-FR-022, S2LP-FR-043, DMM-FR-005, DMM-FR-011, DMM-FR-013, DMM-FR-028, DMM-FR-031, DMM-FR-035, PICO-FR-021, PICO-FR-023, PICO-FR-026, PICO-FR-027, PSCOPE-FR-013, PPK-FR-007 |
+| ETB-SYS2-010 | STK-01, STK-07, STK-09, STK-13, STK-14, STK-18, STK-19, STK-21, STK-24, STK-25 | SE-HOST, SE-CORE, SE-DRIVERS, SE-SCOPE, SE-PSCOPE, SE-PSU, SE-PPK, SE-PROBE, SE-DONGLE, SE-S2LP, SE-DMM, SE-PICO2, SE-SERIAL | CORE-FR-001, CORE-FR-002, CORE-FR-003, CORE-FR-005, CORE-FR-006, CORE-FR-007, CORE-FR-008, CORE-FR-017, CORE-FR-010, CORE-FR-011, CORE-FR-012, CORE-FR-020, CORE-FR-021, CORE-FR-023, CORE-FR-028, CORE-NFR-008, CORE-NFR-009, INST-FR-001, INST-FR-003, PSU-FR-042, PSCOPE-FR-001 |
+| ETB-SYS2-011 | STK-07, STK-08 | SE-CORE, SE-DRIVERS, SE-RUNNER | CORE-FR-010, CORE-FR-012, CORE-FR-020, CORE-NFR-008, CORE-NFR-009, INST-FR-001, INST-FR-003, JLINK-FR-080, BLE-FR-080, PSU-FR-050, S2LP-FR-050, SER-FR-011, PSCOPE-FR-019, PPK-FR-012, RUN-FR-002, RUN-FR-004, RUN-FR-035 |
+| ETB-SYS2-012 | STK-07, STK-08 | SE-CORE, SE-DRIVERS, SE-RUNNER | CORE-FR-004, CORE-FR-014, CORE-FR-062, CORE-FR-040, INST-FR-002, SCOPE-FR-090, JLINK-FR-090, JLINK-FR-091, BLE-FR-080, BLE-FR-120, BLE-NFR-006, PSU-FR-050, S2LP-FR-050, S2LP-FR-087, DMM-FR-045, DMM-FR-046, PICO-FR-050, PICO-FR-076, PICO-FR-086, PICO-NFR-001, SER-FR-010, PSCOPE-FR-020, PPK-FR-010, RUN-FR-005 |
+| ETB-SYS2-013 | STK-07, STK-08 | SE-CORE, SE-DRIVERS | CORE-FR-062, CORE-FR-040, CORE-FR-041, SCOPE-FR-090, JLINK-FR-090, JLINK-FR-091, BLE-FR-080, BLE-FR-120, PSU-FR-050, S2LP-FR-050, S2LP-FR-087, DMM-FR-046, PICO-FR-050, PICO-FR-086, SER-FR-010, PSCOPE-FR-020, PPK-FR-010 |
+| ETB-SYS2-014 | STK-07, STK-08 | SE-CORE, SE-RUNNER | CORE-FR-069, RUN-FR-001, RUN-FR-002, RUN-FR-003, RUN-FR-007 |
+| ETB-SYS2-015 | STK-08, STK-17 | SE-CORE, SE-DRIVERS, SE-RUNNER | CORE-FR-013, CORE-FR-022, INST-FR-001, PSU-FR-040, S2LP-FR-033, S2LP-FR-035, DMM-FR-005, PICO-FR-040, PICO-FR-041, PSCOPE-FR-002, PPK-FR-002, RUN-FR-037 |
+| ETB-SYS2-016 | STK-08 | SE-CORE, SE-RUNNER | RUN-FR-006, RUN-FR-037, RUN-FR-057 |
+| ETB-SYS2-017 | STK-21, STK-22 | SE-PICO2, SE-DRIVERS | PICO-FR-001, PICO-FR-002, PICO-FR-003, PICO-FR-004, PICO-FR-005, PICO-FR-006, PICO-FR-007, PICO-FR-008, PICO-FR-009, PICO-FR-010, PICO-FR-011, PICO-FR-020, PICO-FR-021, PICO-FR-022, PICO-FR-023, PICO-FR-024, PICO-FR-025, PICO-FR-026, PICO-FR-027, PICO-FR-030, PICO-FR-031, PICO-FR-040, PICO-FR-041, PICO-FR-042, PICO-FR-043, PICO-FR-044, PICO-FR-045, PICO-FR-046, PICO-FR-047, PICO-FR-048, PICO-FR-049, PICO-FR-050, PICO-FR-060, PICO-FR-061, PICO-FR-062, PICO-FR-070, PICO-FR-071, PICO-FR-072, PICO-FR-073, PICO-FR-074, PICO-FR-075, PICO-FR-076, PICO-FR-080, PICO-FR-081, PICO-FR-082, PICO-FR-083, PICO-FR-084, PICO-FR-085, PICO-FR-086, PICO-FR-087, PICO-FR-088, PICO-FR-089, PICO-NFR-001, PICO-NFR-004 |
+| ETB-SYS2-018 | STK-07, STK-08 | SE-PLUGINS, SE-CORE | CORE-FR-066, CORE-FR-067, CORE-FR-068, CORE-FR-069 |
+| ETB-SYS2-020 | STK-13 | SE-PSU, SE-DRIVERS | PSU-FR-001, PSU-FR-002, PSU-FR-003, PSU-FR-004, PSU-FR-005, PSU-FR-024, PSU-FR-030, PSU-FR-031, PSU-FR-032, PSU-FR-033, PSU-FR-034, PSU-FR-035, PSU-FR-041, PSU-FR-060 |
+| ETB-SYS2-021 | STK-13 | SE-PSU, SE-DRIVERS | PSU-FR-001, PSU-FR-010, PSU-FR-011, PSU-FR-012, PSU-FR-044, PSU-FR-060 |
+| ETB-SYS2-022 | STK-13 | SE-PSU, SE-DRIVERS | PSU-FR-012, PSU-FR-020, PSU-FR-021, PSU-FR-022, PSU-FR-023, PSU-FR-040, PSU-FR-060, PSU-NFR-003, VIEW-FR-011 |
+| ETB-SYS2-023 | STK-13 | SE-PSU, SE-DRIVERS | PSU-FR-006, PSU-FR-060 |
+| ETB-SYS2-024 | STK-13 | SE-PSU, SE-DRIVERS | PSU-FR-034, PSU-FR-043, PSU-NFR-002 |
+| ETB-SYS2-025 | STK-13 | SE-PSU, SE-DRIVERS | PSU-FR-004 |
+| ETB-SYS2-026 | STK-25 | SE-PPK, SE-DRIVERS, SE-TARGET | PPK-FR-001, PPK-FR-002, PPK-FR-003, PPK-FR-004, PPK-FR-005, PPK-FR-006, PPK-FR-007, PPK-FR-008, PPK-FR-009, PPK-FR-010, PPK-FR-011, PPK-FR-012 |
+| ETB-SYS2-030 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | CORE-FR-009, JLINK-FR-003, JLINK-FR-007, JLINK-FR-008, JLINK-FR-009, JLINK-FR-010, JLINK-FR-020, JLINK-FR-021, JLINK-FR-022, JLINK-FR-023, JLINK-FR-025, JLINK-FR-100 |
+| ETB-SYS2-031 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | CORE-FR-009, JLINK-FR-001, JLINK-FR-002, JLINK-FR-004, JLINK-FR-005, JLINK-FR-006, JLINK-FR-008, JLINK-FR-010, JLINK-FR-030, JLINK-FR-031, JLINK-FR-032, JLINK-FR-033, JLINK-FR-034, JLINK-FR-035, JLINK-FR-036, JLINK-FR-100, VIEW-FR-011 |
+| ETB-SYS2-032 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-001, JLINK-FR-008, JLINK-FR-040, JLINK-FR-043, JLINK-FR-100 |
+| ETB-SYS2-033 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-001, JLINK-FR-011, JLINK-FR-031, JLINK-FR-041, JLINK-FR-042, JLINK-FR-045, JLINK-FR-100 |
+| ETB-SYS2-034 | STK-09, STK-10 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-008, JLINK-FR-050, JLINK-FR-051, JLINK-FR-052, JLINK-FR-053, JLINK-FR-054, JLINK-FR-055, JLINK-FR-100, JLINK-FR-101, JLINK-FR-102 |
+| ETB-SYS2-035 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-060, JLINK-FR-061, JLINK-FR-062, JLINK-FR-063, JLINK-FR-064, JLINK-FR-065, JLINK-FR-066, JLINK-FR-067, JLINK-FR-100, JLINK-NFR-004 |
+| ETB-SYS2-036 | STK-09, STK-16, STK-22 | SE-CORE, SE-PROBE, SE-DRIVERS, SE-DONGLE, SE-PICO2 | CORE-FR-050, JLINK-FR-024, BLE-FR-012, BLE-FR-013, BLE-FR-014, BLE-FR-121, PICO-FR-002, PICO-FR-006, PICO-FR-070, PICO-FR-071, PICO-FR-072, PICO-FR-073, PICO-FR-074, PICO-FR-075, PICO-FR-076 |
+| ETB-SYS2-037 | STK-24 | SE-SERIAL, SE-DRIVERS, SE-TARGET | SER-FR-001, SER-FR-002, SER-FR-003, SER-FR-004, SER-FR-005, SER-FR-006, SER-FR-007, SER-FR-008, SER-FR-009, SER-FR-013, SER-FR-010, SER-FR-011, SER-FR-012 |
+| ETB-SYS2-040 | STK-15 | SE-DONGLE, SE-DRIVERS | BLE-FR-001, BLE-FR-020, BLE-FR-021, BLE-FR-022, BLE-FR-030, BLE-FR-031, BLE-FR-032, BLE-FR-033, BLE-FR-034, BLE-FR-035, BLE-FR-036, BLE-FR-070, VIEW-FR-015, VIEW-FR-017 |
+| ETB-SYS2-041 | STK-14, STK-15 | SE-DONGLE, SE-DRIVERS, SE-TARGET | BLE-FR-001, BLE-FR-002, BLE-FR-023, BLE-FR-024, BLE-FR-025, BLE-FR-026, BLE-FR-040, BLE-FR-042, BLE-FR-043, BLE-FR-044, BLE-FR-045, BLE-FR-046, BLE-FR-047, BLE-FR-048, BLE-FR-049, BLE-FR-070, BLE-FR-071, BLE-FR-117, BLE-FR-121, BLE-FR-122, BLE-NFR-003 |
+| ETB-SYS2-042 | STK-14 | SE-DONGLE, SE-DRIVERS | BLE-FR-010, BLE-FR-041, BLE-FR-050, BLE-FR-052, BLE-FR-053, BLE-FR-054, BLE-FR-070 |
+| ETB-SYS2-043 | STK-14, STK-16 | SE-DONGLE, SE-DRIVERS | BLE-FR-010, BLE-FR-011, BLE-FR-050, BLE-FR-051, BLE-FR-123, BLE-NFR-002, BLE-NFR-003, BLE-NFR-005 |
+| ETB-SYS2-044 | STK-17, STK-14 | SE-DONGLE, SE-DRIVERS | BLE-FR-004, BLE-FR-060, BLE-FR-061, BLE-FR-062, BLE-FR-108, BLE-FR-003, BLE-FR-005 |
+| ETB-SYS2-045 | STK-15, STK-09 | SE-DONGLE, SE-DRIVERS, SE-PROBE, SE-RUNNER | BLE-FR-026, BLE-FR-071 |
+| ETB-SYS2-046 | STK-19 | SE-S2LP, SE-DRIVERS | CORE-FR-067, S2LP-FR-002, S2LP-FR-003, S2LP-FR-004, S2LP-FR-005, S2LP-FR-010, S2LP-FR-011, S2LP-FR-012, S2LP-FR-013, S2LP-FR-014, S2LP-FR-015, S2LP-FR-016, S2LP-FR-017, S2LP-FR-018, S2LP-FR-019, S2LP-FR-021, S2LP-FR-020, S2LP-FR-030, S2LP-FR-031, S2LP-FR-032, S2LP-FR-033, S2LP-FR-035, S2LP-FR-034, S2LP-FR-040, S2LP-FR-041, S2LP-FR-042, S2LP-FR-043, S2LP-FR-044, S2LP-FR-045, S2LP-FR-047, S2LP-FR-048, S2LP-FR-049, S2LP-FR-046, S2LP-FR-050, S2LP-FR-070, S2LP-FR-071, S2LP-FR-072, S2LP-FR-073, S2LP-FR-085, S2LP-FR-086, S2LP-FR-088, S2LP-FR-089, S2LP-FR-090, S2LP-FR-091, S2LP-FR-092, S2LP-FR-094, S2LP-FR-095, S2LP-FR-096, S2LP-FR-097, S2LP-FR-099, S2LP-FR-100, S2LP-FR-080, S2LP-FR-081, S2LP-FR-082, S2LP-FR-083, S2LP-FR-084, S2LP-FR-060, S2LP-NFR-004, RUN-FR-066, VIEW-FR-013, VIEW-FR-014, VIEW-FR-028, VIEW-FR-029, VIEW-FR-030, VIEW-FR-031, VIEW-FR-032, VIEW-FR-033, VIEW-FR-034, VIEW-FR-035, VIEW-FR-036, VIEW-FR-037, VIEW-FR-038, VIEW-FR-039, VIEW-FR-043, VIEW-FR-044, VIEW-FR-045, VIEW-FR-047 |
+| ETB-SYS2-047 | STK-20, STK-19 | SE-S2LP, SE-DRIVERS | S2LP-FR-001, S2LP-FR-033, S2LP-FR-093, S2LP-FR-094, S2LP-FR-095, S2LP-FR-096, S2LP-FR-097, S2LP-FR-098, S2LP-FR-099, S2LP-FR-100 |
+| ETB-SYS2-048 | STK-09, STK-15 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-025, JLINK-FR-040, JLINK-FR-043 |
+| ETB-SYS2-049 | STK-09, STK-15 | SE-PROBE, SE-DRIVERS, SE-RUNNER | JLINK-FR-043 |
+| ETB-SYS2-050 | STK-15 | SE-RUNNER, SE-DRIVERS, SE-DONGLE | RUN-FR-025 |
+| ETB-SYS2-051 | STK-18 | SE-DMM, SE-DRIVERS | CORE-FR-061, DMM-FR-001, DMM-FR-002, DMM-FR-003, DMM-FR-004, DMM-FR-006, DMM-FR-007, DMM-FR-008, DMM-FR-009, DMM-FR-010, DMM-FR-011, DMM-FR-012, DMM-FR-013, DMM-FR-014, DMM-FR-015, DMM-FR-016, DMM-FR-017, DMM-FR-019, DMM-FR-021, DMM-FR-027, DMM-FR-028, DMM-FR-022, DMM-FR-023, DMM-FR-024, DMM-FR-025, DMM-FR-029, DMM-FR-030, DMM-FR-031, DMM-FR-032, DMM-FR-033, DMM-FR-034, DMM-FR-035, DMM-FR-036, DMM-FR-026, DMM-FR-070, DMM-FR-080, DMM-FR-081, DMM-NFR-002 |
+| ETB-SYS2-052 | STK-18 | SE-DMM, SE-DRIVERS | DMM-FR-020, DMM-FR-021, DMM-FR-031 |
+| ETB-SYS2-053 | STK-18 | SE-DMM, SE-DRIVERS | DMM-FR-018 |
+| ETB-SYS2-054 | STK-15 | SE-DONGLE, SE-DRIVERS | BLE-FR-030, BLE-FR-031, BLE-FR-032, BLE-FR-033, BLE-FR-034, BLE-FR-035 |
+| ETB-SYS2-055 | STK-14 | SE-DONGLE, SE-DRIVERS, SE-TARGET | BLE-FR-121 |
+| ETB-SYS2-060 | STK-01, STK-02, STK-03, STK-04 | SE-SCOPE, SE-DRIVERS | CORE-FR-001, CORE-FR-002, CORE-FR-003, CORE-FR-005, CORE-FR-007, CORE-FR-008, CORE-FR-011, CORE-FR-021, CORE-FR-023, CORE-FR-026, CORE-FR-028, CORE-FR-031, SCOPE-FR-010, SCOPE-FR-011, SCOPE-FR-012, SCOPE-FR-013, SCOPE-FR-014, SCOPE-FR-015, SCOPE-FR-016, SCOPE-FR-020, SCOPE-FR-021, SCOPE-FR-022, SCOPE-FR-030, SCOPE-FR-031, SCOPE-FR-100, SCOPE-FR-101 |
+| ETB-SYS2-061 | STK-01, STK-04 | SE-SCOPE, SE-DRIVERS, SE-CORE | CORE-FR-001, CORE-FR-002, CORE-FR-005, CORE-FR-007, CORE-FR-008, CORE-FR-011, CORE-FR-027, ANA-FR-001, ANA-FR-002, ANA-FR-003, SCOPE-FR-040, SCOPE-FR-041, SCOPE-FR-042, SCOPE-FR-043, SCOPE-FR-050, SCOPE-FR-051, SCOPE-FR-052, SCOPE-FR-080, SCOPE-FR-081, SCOPE-FR-100 |
+| ETB-SYS2-062 | STK-05 | SE-ANALYSIS, SE-DRIVERS, SE-SCOPE, SE-PSCOPE | ANA-FR-004, ANA-FR-010, ANA-FR-011, ANA-FR-012, ANA-FR-013, ANA-FR-014, ANA-FR-015, ANA-FR-016, ANA-FR-017, ANA-FR-021, ANA-FR-022, SCOPE-FR-053, SCOPE-FR-060, SCOPE-FR-061, SCOPE-FR-062, SCOPE-FR-100, PSCOPE-FR-014 |
+| ETB-SYS2-063 | STK-04, STK-05 | SE-ANALYSIS | ANA-FR-001, ANA-FR-002, ANA-FR-003, ANA-FR-005, ANA-FR-010, ANA-FR-011, ANA-FR-012, ANA-FR-013, ANA-FR-014, ANA-FR-015, ANA-FR-017, ANA-FR-020, SCOPE-FR-062, PSCOPE-FR-015 |
+| ETB-SYS2-064 | STK-05 | SE-ANALYSIS, SE-DRIVERS, SE-CORE | CORE-FR-065, ANA-FR-022, SCOPE-FR-060, JLINK-NFR-004, BLE-FR-041, BLE-FR-053, BLE-NFR-005, PSU-NFR-003, S2LP-NFR-003, DMM-FR-015, VIEW-FR-016, VIEW-FR-018 |
+| ETB-SYS2-065 | STK-02, STK-04, STK-05, STK-07 | SE-PSCOPE, SE-DRIVERS, SE-ANALYSIS, SE-TARGET | PSCOPE-FR-001, PSCOPE-FR-002, PSCOPE-FR-003, PSCOPE-FR-004, PSCOPE-FR-005, PSCOPE-FR-006, PSCOPE-FR-007, PSCOPE-FR-008, PSCOPE-FR-009, PSCOPE-FR-010, PSCOPE-FR-011, PSCOPE-FR-012, PSCOPE-FR-013, PSCOPE-FR-014, PSCOPE-FR-015, PSCOPE-FR-016, PSCOPE-FR-017, PSCOPE-FR-018, PSCOPE-FR-019, PSCOPE-FR-020, PSCOPE-FR-030, PSCOPE-NFR-001 |
+| ETB-SYS2-070 | STK-08 | SE-RUNNER, SE-CORE | CORE-FR-066, CORE-FR-067, CORE-FR-068, CORE-FR-069, PSCOPE-FR-014, RUN-FR-001, RUN-FR-003, RUN-FR-010, RUN-FR-011, RUN-FR-013, RUN-FR-014, RUN-FR-015, RUN-FR-017, RUN-FR-034, RUN-FR-036, RUN-FR-050, RUN-FR-059 |
+| ETB-SYS2-071 | STK-08 | SE-RUNNER | BLE-FR-118, RUN-FR-016, RUN-FR-058, RUN-FR-069, RUN-FR-070 |
+| ETB-SYS2-072 | STK-08 | SE-RUNNER | BLE-FR-101, BLE-FR-117, BLE-FR-118, BLE-FR-122, RUN-FR-020, RUN-FR-021, RUN-FR-022, RUN-FR-023, RUN-FR-025, RUN-FR-024, RUN-FR-067, RUN-FR-068, RUN-FR-069 |
+| ETB-SYS2-073 | STK-12 | SE-RUNNER, SE-DRIVERS | BLE-FR-100, BLE-FR-101, BLE-FR-107, BLE-FR-116 |
+| ETB-SYS2-074 | STK-12 | SE-DRIVERS, SE-RUNNER | BLE-FR-103, BLE-FR-104 |
+| ETB-SYS2-075 | STK-08, STK-12 | SE-RUNNER, SE-DRIVERS | BLE-FR-106, RUN-FR-030, RUN-FR-031, RUN-FR-032, RUN-FR-033, RUN-FR-059, RUN-FR-063 |
+| ETB-SYS2-076 | STK-08, STK-12, STK-17 | SE-RUNNER, SE-DRIVERS | BLE-FR-105, BLE-FR-114, RUN-FR-030, VIEW-FR-004, VIEW-FR-010, VIEW-FR-012, VIEW-FR-048 |
+| ETB-SYS2-077 | STK-12, STK-14 | SE-DRIVERS, SE-DONGLE | BLE-FR-105, BLE-FR-115 |
+| ETB-SYS2-078 | STK-08 | SE-RUNNER, SE-CORE | CORE-FR-070, BLE-FR-108, RUN-FR-012, RUN-FR-023, RUN-FR-040, RUN-FR-042, RUN-FR-050, RUN-FR-052, VIEW-FR-041, VIEW-FR-042 |
+| ETB-SYS2-079 | STK-08 | SE-RUNNER | BLE-FR-116, RUN-FR-041, RUN-FR-043, RUN-FR-051 |
+| ETB-SYS2-080 | STK-12 | SE-DRIVERS, SE-DONGLE | BLE-FR-101, BLE-FR-102, BLE-FR-109 |
+| ETB-SYS2-081 | STK-12, STK-14 | SE-DRIVERS, SE-DONGLE, SE-RUNNER | BLE-FR-110, BLE-FR-111, RUN-FR-058 |
+| ETB-SYS2-082 | STK-12, STK-14 | SE-DRIVERS, SE-DONGLE | BLE-FR-047, BLE-FR-112, BLE-FR-119 |
+| ETB-SYS2-083 | STK-12, STK-14 | SE-DRIVERS, SE-DONGLE | BLE-FR-048, BLE-FR-113 |
+| ETB-SYS2-084 | STK-12, STK-17 | SE-DRIVERS, SE-RUNNER, SE-CORE, SE-VIEWER | CORE-FR-063, CORE-FR-060, CORE-FR-064, CORE-FR-065, BLE-FR-115, BLE-FR-123, PSU-FR-044, S2LP-FR-088, S2LP-FR-080, S2LP-FR-084, DMM-FR-034, PICO-FR-048, SER-FR-008, PPK-FR-009, RUN-FR-008, RUN-FR-060, RUN-FR-061, RUN-FR-062, RUN-FR-063, RUN-FR-064, RUN-FR-065, RUN-FR-066, VIEW-FR-001, VIEW-FR-002, VIEW-FR-003, VIEW-FR-004, VIEW-FR-005, VIEW-FR-006, VIEW-FR-007, VIEW-FR-008, VIEW-FR-009, VIEW-FR-010, VIEW-FR-011, VIEW-FR-012, VIEW-FR-013, VIEW-FR-014, VIEW-FR-015, VIEW-FR-016, VIEW-FR-017, VIEW-FR-018, VIEW-FR-019, VIEW-FR-020, VIEW-FR-021, VIEW-FR-022, VIEW-FR-023, VIEW-FR-024, VIEW-FR-025, VIEW-FR-026, VIEW-FR-027, VIEW-FR-028, VIEW-FR-029, VIEW-FR-030, VIEW-FR-031, VIEW-FR-032, VIEW-FR-033, VIEW-FR-034, VIEW-FR-035, VIEW-FR-036, VIEW-FR-037, VIEW-FR-038, VIEW-FR-039, VIEW-FR-040, VIEW-FR-041, VIEW-FR-042, VIEW-FR-043, VIEW-FR-044, VIEW-FR-045, VIEW-FR-046, VIEW-FR-047, VIEW-FR-048 |
+| ETB-SYS2-085 | STK-23 | SE-VIEWER, SE-RUNNER, SE-CORE | RUN-FR-061, RUN-FR-062, RUN-FR-063, RUN-FR-064, RUN-FR-065, RUN-FR-066, VIEW-FR-001, VIEW-FR-002, VIEW-FR-003, VIEW-FR-004, VIEW-FR-005, VIEW-FR-006, VIEW-FR-007, VIEW-FR-008, VIEW-FR-009, VIEW-FR-010, VIEW-FR-011, VIEW-FR-012, VIEW-FR-013, VIEW-FR-014, VIEW-FR-015, VIEW-FR-016, VIEW-FR-017, VIEW-FR-018, VIEW-FR-019, VIEW-FR-020, VIEW-FR-021, VIEW-FR-022, VIEW-FR-023, VIEW-FR-024, VIEW-FR-025, VIEW-FR-026, VIEW-FR-027, VIEW-FR-028, VIEW-FR-029, VIEW-FR-030, VIEW-FR-031, VIEW-FR-032, VIEW-FR-033, VIEW-FR-034, VIEW-FR-035, VIEW-FR-036, VIEW-FR-037, VIEW-FR-038, VIEW-FR-039, VIEW-FR-040, VIEW-FR-041, VIEW-FR-042, VIEW-FR-043, VIEW-FR-044, VIEW-FR-045, VIEW-FR-046, VIEW-FR-047, VIEW-FR-048 |
+| ETB-SYS2-086 | STK-08, STK-17 | SE-RUNNER | RUN-FR-054, RUN-FR-055, RUN-FR-056, RUN-FR-057 |
+| ETB-SYS2-090 | STK-11, STK-06 | SE-HOST, SE-CORE, SE-DRIVERS | CORE-FR-006, CORE-FR-009, CORE-FR-017, CORE-NFR-001, CORE-NFR-002, JLINK-FR-003, JLINK-FR-004, JLINK-FR-007, JLINK-NFR-001, JLINK-NFR-002, JLINK-NFR-003, BLE-NFR-004, PSU-NFR-001, S2LP-NFR-001, DMM-NFR-001, PICO-NFR-005, SER-NFR-001, PSCOPE-NFR-001, PPK-NFR-001 |
+| ETB-SYS2-091 | STK-16 | SE-DONGLE | BLE-FR-090, BLE-NFR-006 |
+| ETB-SYS2-092 | STK-16, STK-21, STK-19 | SE-DONGLE, SE-PICO2, SE-S2LP | BLE-NFR-001, S2LP-NFR-005, PICO-NFR-002, PICO-NFR-003, PICO-NFR-006 |
+| ETB-SYS2-093 | STK-20, STK-18 | SE-S2LP, SE-DMM, SE-DRIVERS | S2LP-FR-093, S2LP-NFR-002, DMM-NFR-003, DMM-NFR-004 |
+| ETB-SYS2-094 | STK-07, STK-08 | SE-CORE, SE-DRIVERS, SE-RUNNER, SE-ANALYSIS, SE-VIEWER | CORE-FR-015, CORE-FR-024, CORE-FR-025, CORE-FR-030, CORE-FR-031, CORE-NFR-003, CORE-NFR-004, CORE-NFR-005, CORE-NFR-006, SCOPE-FR-043, SCOPE-FR-101, JLINK-FR-002, JLINK-FR-034, BLE-FR-045, BLE-FR-049, BLE-FR-107, PSU-FR-002, S2LP-FR-002, S2LP-FR-013, S2LP-FR-018, S2LP-FR-032, DMM-FR-009, DMM-FR-036, PICO-FR-047, PICO-FR-082, SER-FR-013, RUN-FR-014 |
+| ETB-SYS2-095 | STK-08 | SE-CORE, SE-RUNNER, SE-DRIVERS, SE-ANALYSIS, SE-VIEWER, SE-PLUGINS | CORE-NFR-007 |
+
+---
+
+## 25. Software Requirements to System Requirements (SWE.1)
+
+Each software requirement of ETB-SWE1-001 and the system requirements it refines
+(#364). For a non-functional requirement, which has no Source cell in ETB-SWE1-001,
+the stakeholder source is given here.
+
+| Software requirement | System requirements | Stakeholder source |
+|---|---|---|
+| CORE-FR-001 | ETB-SYS2-010, ETB-SYS2-060, ETB-SYS2-061 | STK-01, STK-06 |
+| CORE-FR-002 | ETB-SYS2-010, ETB-SYS2-060, ETB-SYS2-061 | STK-01 |
+| CORE-FR-003 | ETB-SYS2-010, ETB-SYS2-060 | STK-01, STK-07 |
+| CORE-FR-004 | ETB-SYS2-012 | STK-07 |
+| CORE-FR-005 | ETB-SYS2-010, ETB-SYS2-060, ETB-SYS2-061 | STK-01 |
+| CORE-FR-006 | ETB-SYS2-090, ETB-SYS2-010 | STK-06 |
+| CORE-FR-007 | ETB-SYS2-010, ETB-SYS2-060, ETB-SYS2-061 | STK-01 |
+| CORE-FR-008 | ETB-SYS2-010, ETB-SYS2-060, ETB-SYS2-061 | STK-01 |
+| CORE-FR-009 | ETB-SYS2-090, ETB-SYS2-030, ETB-SYS2-031 | STK-07, STK-09, STK-11 |
+| CORE-FR-017 | ETB-SYS2-010, ETB-SYS2-090 | STK-14, STK-18 |
+| CORE-FR-010 | ETB-SYS2-010, ETB-SYS2-011 | STK-07 |
+| CORE-FR-011 | ETB-SYS2-010, ETB-SYS2-060, ETB-SYS2-061 | STK-01 |
+| CORE-FR-012 | ETB-SYS2-010, ETB-SYS2-011 | STK-07, STK-09 |
+| CORE-FR-013 | ETB-SYS2-015 | STK-07 |
+| CORE-FR-014 | ETB-SYS2-012 | STK-07 |
+| CORE-FR-015 | ETB-SYS2-094 | STK-07 |
+| CORE-FR-016 | ETB-SYS2-003 | STK-07 |
+| CORE-FR-020 | ETB-SYS2-010, ETB-SYS2-011 | STK-07 |
+| CORE-FR-021 | ETB-SYS2-010, ETB-SYS2-060 | STK-07 |
+| CORE-FR-022 | ETB-SYS2-015 | STK-07 |
+| CORE-FR-023 | ETB-SYS2-010, ETB-SYS2-060 | STK-07 |
+| CORE-FR-024 | ETB-SYS2-094, ETB-SYS2-004 | STK-07 |
+| CORE-FR-025 | ETB-SYS2-094 | STK-07 |
+| CORE-FR-026 | ETB-SYS2-060 | STK-01 |
+| CORE-FR-027 | ETB-SYS2-061 | STK-04, STK-07 |
+| CORE-FR-028 | ETB-SYS2-010, ETB-SYS2-060 | STK-07 |
+| CORE-FR-030 | ETB-SYS2-094 | STK-07 |
+| CORE-FR-031 | ETB-SYS2-094, ETB-SYS2-060 | STK-03, STK-07 |
+| CORE-FR-050 | ETB-SYS2-036 | STK-07, STK-16 |
+| CORE-FR-061 | ETB-SYS2-051, ETB-SYS2-004 | STK-18 |
+| CORE-FR-062 | ETB-SYS2-012, ETB-SYS2-013 | STK-07, STK-18 |
+| CORE-FR-063 | ETB-SYS2-084 | STK-19 |
+| CORE-FR-060 | ETB-SYS2-084 | STK-19 |
+| CORE-FR-064 | ETB-SYS2-084 | STK-19 |
+| CORE-FR-065 | ETB-SYS2-084, ETB-SYS2-064 | STK-23 |
+| CORE-FR-066 | ETB-SYS2-018, ETB-SYS2-001, ETB-SYS2-070 | STK-07, STK-08 |
+| CORE-FR-067 | ETB-SYS2-018, ETB-SYS2-046, ETB-SYS2-070 | STK-08, STK-19 |
+| CORE-FR-068 | ETB-SYS2-018, ETB-SYS2-001, ETB-SYS2-070 | STK-08 |
+| CORE-FR-069 | ETB-SYS2-018, ETB-SYS2-070, ETB-SYS2-014 | STK-08 |
+| CORE-FR-070 | ETB-SYS2-001, ETB-SYS2-078 | STK-08 |
+| CORE-FR-040 | ETB-SYS2-012, ETB-SYS2-013 | STK-07 |
+| CORE-FR-041 | ETB-SYS2-013 | STK-07 |
+| CORE-NFR-001 | ETB-SYS2-090 | STK-06, STK-11; ETB-SYS2-090 |
+| CORE-NFR-002 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| CORE-NFR-003 | ETB-SYS2-094 | STK-07; ETB-SYS2-094 |
+| CORE-NFR-004 | ETB-SYS2-094, ETB-SYS2-004 | STK-07; ETB-SYS2-094, ETB-SYS2-004 |
+| CORE-NFR-005 | ETB-SYS2-094, ETB-SYS2-003 | STK-07; ETB-SYS2-094 |
+| CORE-NFR-006 | ETB-SYS2-094, ETB-SYS2-003 | STK-07; ETB-SYS2-094 |
+| CORE-NFR-007 | ETB-SYS2-095 | no stakeholder requirement; a verification-quality rule (nearest ETB-SYS2-095) |
+| CORE-NFR-008 | ETB-SYS2-010, ETB-SYS2-011 | STK-07 |
+| CORE-NFR-009 | ETB-SYS2-010, ETB-SYS2-011 | STK-07 |
+| ANA-FR-001 | ETB-SYS2-061, ETB-SYS2-063 | STK-04 |
+| ANA-FR-002 | ETB-SYS2-061, ETB-SYS2-063 | STK-04 |
+| ANA-FR-003 | ETB-SYS2-061, ETB-SYS2-063 | STK-04 |
+| ANA-FR-004 | ETB-SYS2-062, ETB-SYS2-004 | STK-05 |
+| ANA-FR-005 | ETB-SYS2-063 | STK-04 |
+| ANA-FR-010 | ETB-SYS2-062, ETB-SYS2-063 | STK-05 |
+| ANA-FR-011 | ETB-SYS2-062, ETB-SYS2-063 | STK-05 |
+| ANA-FR-012 | ETB-SYS2-062, ETB-SYS2-063 | STK-05 |
+| ANA-FR-013 | ETB-SYS2-062, ETB-SYS2-063 | STK-05 |
+| ANA-FR-014 | ETB-SYS2-062, ETB-SYS2-063 | STK-05 |
+| ANA-FR-015 | ETB-SYS2-062, ETB-SYS2-063 | STK-05 |
+| ANA-FR-016 | ETB-SYS2-062 | STK-05 |
+| ANA-FR-017 | ETB-SYS2-062, ETB-SYS2-063 | STK-05 |
+| ANA-FR-020 | ETB-SYS2-063 | STK-04 |
+| ANA-FR-021 | ETB-SYS2-062 | STK-05 |
+| ANA-FR-022 | ETB-SYS2-062, ETB-SYS2-064 | STK-05 |
+| INST-FR-001 | ETB-SYS2-010, ETB-SYS2-011, ETB-SYS2-015 | STK-07, STK-08 |
+| INST-FR-002 | ETB-SYS2-012 | STK-07 |
+| INST-FR-003 | ETB-SYS2-010, ETB-SYS2-011 | STK-07 |
+| SCOPE-FR-010 | ETB-SYS2-060 | STK-02 |
+| SCOPE-FR-011 | ETB-SYS2-060 | STK-02 |
+| SCOPE-FR-012 | ETB-SYS2-060 | STK-03 |
+| SCOPE-FR-013 | ETB-SYS2-060 | STK-03 |
+| SCOPE-FR-014 | ETB-SYS2-060 | STK-03 |
+| SCOPE-FR-015 | ETB-SYS2-060 | STK-03 |
+| SCOPE-FR-016 | ETB-SYS2-060 | STK-03 |
+| SCOPE-FR-020 | ETB-SYS2-060 | STK-04 |
+| SCOPE-FR-021 | ETB-SYS2-060 | STK-04 |
+| SCOPE-FR-022 | ETB-SYS2-060 | STK-04 |
+| SCOPE-FR-030 | ETB-SYS2-060 | STK-04 |
+| SCOPE-FR-031 | ETB-SYS2-060 | STK-04 |
+| SCOPE-FR-040 | ETB-SYS2-061 | STK-04 |
+| SCOPE-FR-041 | ETB-SYS2-061 | STK-04 |
+| SCOPE-FR-042 | ETB-SYS2-061 | STK-04 |
+| SCOPE-FR-043 | ETB-SYS2-061, ETB-SYS2-094 | STK-04 |
+| SCOPE-FR-050 | ETB-SYS2-061 | STK-04, STK-05 |
+| SCOPE-FR-051 | ETB-SYS2-061 | STK-04 |
+| SCOPE-FR-052 | ETB-SYS2-061 | STK-04 |
+| SCOPE-FR-053 | ETB-SYS2-062, ETB-SYS2-004 | STK-05 |
+| SCOPE-FR-060 | ETB-SYS2-062, ETB-SYS2-064 | STK-05 |
+| SCOPE-FR-061 | ETB-SYS2-004, ETB-SYS2-062 | STK-05 |
+| SCOPE-FR-062 | ETB-SYS2-062, ETB-SYS2-063 | STK-05 |
+| SCOPE-FR-080 | ETB-SYS2-061 | STK-04 |
+| SCOPE-FR-081 | ETB-SYS2-061 | STK-04 |
+| SCOPE-FR-090 | ETB-SYS2-012, ETB-SYS2-013 | STK-06 |
+| SCOPE-FR-100 | ETB-SYS2-060, ETB-SYS2-061, ETB-SYS2-062 | STK-04, STK-05 |
+| SCOPE-FR-101 | ETB-SYS2-060, ETB-SYS2-094 | STK-01 |
+| JLINK-FR-001 | ETB-SYS2-031, ETB-SYS2-032, ETB-SYS2-033 | STK-09 |
+| JLINK-FR-002 | ETB-SYS2-031, ETB-SYS2-094 | STK-09 |
+| JLINK-FR-003 | ETB-SYS2-030, ETB-SYS2-090 | STK-09, STK-11 |
+| JLINK-FR-004 | ETB-SYS2-031, ETB-SYS2-090 | STK-09, STK-11 |
+| JLINK-FR-005 | ETB-SYS2-031 | STK-09 |
+| JLINK-FR-006 | ETB-SYS2-031 | STK-09 |
+| JLINK-FR-007 | ETB-SYS2-030, ETB-SYS2-090 | STK-09, STK-11 |
+| JLINK-FR-008 | ETB-SYS2-030, ETB-SYS2-031, ETB-SYS2-032, ETB-SYS2-034 | STK-09 |
+| JLINK-FR-009 | ETB-SYS2-030, ETB-SYS2-001 | STK-09, STK-12 |
+| JLINK-FR-010 | ETB-SYS2-030, ETB-SYS2-031 | STK-09 |
+| JLINK-FR-011 | ETB-SYS2-033 | STK-09 |
+| JLINK-FR-020 | ETB-SYS2-030 | STK-09 |
+| JLINK-FR-021 | ETB-SYS2-030 | STK-09 |
+| JLINK-FR-022 | ETB-SYS2-030, ETB-SYS2-003 | STK-09 |
+| JLINK-FR-023 | ETB-SYS2-030 | STK-09 |
+| JLINK-FR-024 | ETB-SYS2-036 | STK-09, STK-16 |
+| JLINK-FR-025 | ETB-SYS2-030, ETB-SYS2-048 | STK-08 |
+| JLINK-FR-030 | ETB-SYS2-031 | STK-09 |
+| JLINK-FR-031 | ETB-SYS2-031, ETB-SYS2-033 | STK-09 |
+| JLINK-FR-032 | ETB-SYS2-031 | STK-09 |
+| JLINK-FR-033 | ETB-SYS2-031 | STK-09 |
+| JLINK-FR-034 | ETB-SYS2-031, ETB-SYS2-094 | STK-09 |
+| JLINK-FR-035 | ETB-SYS2-031 | STK-09 |
+| JLINK-FR-036 | ETB-SYS2-031 | STK-09 |
+| JLINK-FR-040 | ETB-SYS2-032, ETB-SYS2-048 | STK-09 |
+| JLINK-FR-041 | ETB-SYS2-033 | STK-09 |
+| JLINK-FR-042 | ETB-SYS2-033 | STK-09 |
+| JLINK-FR-043 | ETB-SYS2-032, ETB-SYS2-048, ETB-SYS2-049 | STK-09 |
+| JLINK-FR-045 | ETB-SYS2-033 | STK-09 |
+| JLINK-FR-050 | ETB-SYS2-034 | STK-09 |
+| JLINK-FR-051 | ETB-SYS2-034 | STK-09 |
+| JLINK-FR-052 | ETB-SYS2-034 | STK-09 |
+| JLINK-FR-053 | ETB-SYS2-034, ETB-SYS2-002 | STK-09, STK-10 |
+| JLINK-FR-054 | ETB-SYS2-034, ETB-SYS2-002, ETB-SYS2-003 | STK-09, STK-10 |
+| JLINK-FR-055 | ETB-SYS2-034 | STK-09 |
+| JLINK-FR-060 | ETB-SYS2-035 | STK-09 |
+| JLINK-FR-061 | ETB-SYS2-035 | STK-09 |
+| JLINK-FR-062 | ETB-SYS2-035 | STK-09 |
+| JLINK-FR-063 | ETB-SYS2-035 | STK-09 |
+| JLINK-FR-064 | ETB-SYS2-035 | STK-09 |
+| JLINK-FR-065 | ETB-SYS2-035 | STK-09 |
+| JLINK-FR-066 | ETB-SYS2-035 | STK-05, STK-09 |
+| JLINK-FR-067 | ETB-SYS2-035, ETB-SYS2-004 | STK-09 |
+| JLINK-FR-080 | ETB-SYS2-002, ETB-SYS2-011 | STK-10 |
+| JLINK-FR-081 | ETB-SYS2-002 | STK-10, STK-12 |
+| JLINK-FR-090 | ETB-SYS2-012, ETB-SYS2-013 | STK-09 |
+| JLINK-FR-091 | ETB-SYS2-012, ETB-SYS2-013 | STK-09 |
+| JLINK-FR-100 | ETB-SYS2-030, ETB-SYS2-031, ETB-SYS2-032, ETB-SYS2-033, ETB-SYS2-034, ETB-SYS2-035 | STK-09, STK-12 |
+| JLINK-FR-101 | ETB-SYS2-034 | STK-09, STK-10 |
+| JLINK-FR-102 | ETB-SYS2-034, ETB-SYS2-002 | STK-09, STK-10 |
+| JLINK-NFR-001 | ETB-SYS2-090 | STK-06, STK-11; ETB-SYS2-090 |
+| JLINK-NFR-002 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| JLINK-NFR-003 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| JLINK-NFR-004 | ETB-SYS2-035, ETB-SYS2-064 | STK-09; ETB-SYS2-035, ETB-SYS2-064 |
+| BLE-FR-001 | ETB-SYS2-041, ETB-SYS2-040 | STK-14, STK-15 |
+| BLE-FR-002 | ETB-SYS2-041, ETB-SYS2-003 | STK-14 |
+| BLE-FR-003 | ETB-SYS2-044 | STK-15 |
+| BLE-FR-004 | ETB-SYS2-044, ETB-SYS2-004 | STK-15, STK-17 |
+| BLE-FR-005 | ETB-SYS2-044 | STK-15 |
+| BLE-FR-010 | ETB-SYS2-042, ETB-SYS2-043 | STK-14, STK-15 |
+| BLE-FR-011 | ETB-SYS2-043 | STK-14 |
+| BLE-FR-012 | ETB-SYS2-036 | STK-14, STK-16 |
+| BLE-FR-013 | ETB-SYS2-036 | STK-14 |
+| BLE-FR-014 | ETB-SYS2-036 | STK-14, STK-16, STK-17 |
+| BLE-FR-020 | ETB-SYS2-040 | STK-15 |
+| BLE-FR-021 | ETB-SYS2-040 | STK-15 |
+| BLE-FR-022 | ETB-SYS2-040 | STK-15 |
+| BLE-FR-023 | ETB-SYS2-041 | STK-15 |
+| BLE-FR-024 | ETB-SYS2-041 | STK-15 |
+| BLE-FR-025 | ETB-SYS2-041 | STK-15 |
+| BLE-FR-026 | ETB-SYS2-045, ETB-SYS2-041 | STK-15 |
+| BLE-FR-040 | ETB-SYS2-041 | STK-14 |
+| BLE-FR-041 | ETB-SYS2-042, ETB-SYS2-064 | STK-14 |
+| BLE-FR-042 | ETB-SYS2-041 | STK-14 |
+| BLE-FR-043 | ETB-SYS2-041 | STK-14 |
+| BLE-FR-044 | ETB-SYS2-041, ETB-SYS2-004 | STK-14 |
+| BLE-FR-045 | ETB-SYS2-041, ETB-SYS2-094 | STK-14 |
+| BLE-FR-046 | ETB-SYS2-041 | STK-14, STK-15 |
+| BLE-FR-047 | ETB-SYS2-041, ETB-SYS2-082 | STK-14 |
+| BLE-FR-048 | ETB-SYS2-083, ETB-SYS2-041 | STK-14 |
+| BLE-FR-049 | ETB-SYS2-041, ETB-SYS2-094 | STK-14 |
+| BLE-FR-050 | ETB-SYS2-042, ETB-SYS2-043 | STK-14 |
+| BLE-FR-051 | ETB-SYS2-043 | STK-14 |
+| BLE-FR-052 | ETB-SYS2-042 | STK-14 |
+| BLE-FR-053 | ETB-SYS2-042, ETB-SYS2-064 | STK-14 |
+| BLE-FR-054 | ETB-SYS2-042, ETB-SYS2-004 | STK-14 |
+| BLE-FR-030 | ETB-SYS2-054, ETB-SYS2-040 | STK-15 |
+| BLE-FR-031 | ETB-SYS2-054, ETB-SYS2-040 | STK-15 |
+| BLE-FR-032 | ETB-SYS2-054, ETB-SYS2-040 | STK-15 |
+| BLE-FR-033 | ETB-SYS2-054, ETB-SYS2-040 | STK-15 |
+| BLE-FR-034 | ETB-SYS2-054, ETB-SYS2-040 | STK-15 |
+| BLE-FR-035 | ETB-SYS2-054, ETB-SYS2-040 | STK-15 |
+| BLE-FR-036 | ETB-SYS2-040, ETB-SYS2-004 | STK-15 |
+| BLE-FR-060 | ETB-SYS2-044 | STK-17 |
+| BLE-FR-061 | ETB-SYS2-044 | STK-17 |
+| BLE-FR-062 | ETB-SYS2-044 | STK-17 |
+| BLE-FR-070 | ETB-SYS2-040, ETB-SYS2-041, ETB-SYS2-042 | STK-14, STK-15 |
+| BLE-FR-071 | ETB-SYS2-041, ETB-SYS2-045 | STK-14, STK-15 |
+| BLE-FR-080 | ETB-SYS2-011, ETB-SYS2-012, ETB-SYS2-013 | STK-08, STK-15 |
+| BLE-FR-100 | ETB-SYS2-073 | STK-12, STK-15 |
+| BLE-FR-101 | ETB-SYS2-072, ETB-SYS2-073, ETB-SYS2-080 | STK-12, STK-15 |
+| BLE-FR-102 | ETB-SYS2-080, ETB-SYS2-003 | STK-12, STK-15 |
+| BLE-FR-103 | ETB-SYS2-074 | STK-12, STK-15 |
+| BLE-FR-104 | ETB-SYS2-074 | STK-12, STK-15 |
+| BLE-FR-105 | ETB-SYS2-076, ETB-SYS2-077 | STK-12, STK-15, STK-17 |
+| BLE-FR-106 | ETB-SYS2-075 | STK-12, STK-15 |
+| BLE-FR-107 | ETB-SYS2-073, ETB-SYS2-094 | STK-12 |
+| BLE-FR-108 | ETB-SYS2-078, ETB-SYS2-044 | STK-12, STK-17 |
+| BLE-FR-109 | ETB-SYS2-080 | STK-12, STK-15 |
+| BLE-FR-110 | ETB-SYS2-081 | STK-12 |
+| BLE-FR-111 | ETB-SYS2-081 | STK-12, STK-14 |
+| BLE-FR-112 | ETB-SYS2-082 | STK-12, STK-14 |
+| BLE-FR-113 | ETB-SYS2-083 | STK-12, STK-14 |
+| BLE-FR-114 | ETB-SYS2-076 | STK-12 |
+| BLE-FR-115 | ETB-SYS2-084, ETB-SYS2-077 | STK-12, STK-17 |
+| BLE-FR-116 | ETB-SYS2-079, ETB-SYS2-073 | STK-12, STK-15 |
+| BLE-FR-117 | ETB-SYS2-041, ETB-SYS2-072 | STK-12 |
+| BLE-FR-118 | ETB-SYS2-071, ETB-SYS2-072 | STK-12 |
+| BLE-FR-119 | ETB-SYS2-082 | STK-12, STK-14 |
+| BLE-FR-120 | ETB-SYS2-012, ETB-SYS2-013 | STK-08, STK-15 |
+| BLE-FR-121 | ETB-SYS2-055, ETB-SYS2-041, ETB-SYS2-036 | STK-08, STK-12 |
+| BLE-FR-122 | ETB-SYS2-041, ETB-SYS2-072 | STK-14 |
+| BLE-FR-123 | ETB-SYS2-043, ETB-SYS2-084 | STK-19 |
+| BLE-FR-090 | ETB-SYS2-091 | STK-16 |
+| BLE-NFR-001 | ETB-SYS2-092 | STK-16; ETB-SYS2-092 |
+| BLE-NFR-006 | ETB-SYS2-091, ETB-SYS2-012 | STK-16; ETB-SYS2-091 |
+| BLE-NFR-002 | ETB-SYS2-043 | STK-14; ETB-SYS2-043 |
+| BLE-NFR-003 | ETB-SYS2-041, ETB-SYS2-043 | STK-14, STK-16; ETB-SYS2-041, ETB-SYS2-043 |
+| BLE-NFR-004 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| BLE-NFR-005 | ETB-SYS2-043, ETB-SYS2-064 | STK-14; ETB-SYS2-043, ETB-SYS2-064 |
+| PSU-FR-001 | ETB-SYS2-020, ETB-SYS2-021 | STK-13 |
+| PSU-FR-002 | ETB-SYS2-020, ETB-SYS2-094 | STK-13 |
+| PSU-FR-003 | ETB-SYS2-020, ETB-SYS2-004 | STK-13 |
+| PSU-FR-004 | ETB-SYS2-020, ETB-SYS2-025 | STK-13 |
+| PSU-FR-005 | ETB-SYS2-020 | STK-13 |
+| PSU-FR-006 | ETB-SYS2-023 | STK-13, STK-17 |
+| PSU-FR-010 | ETB-SYS2-021 | STK-13 |
+| PSU-FR-011 | ETB-SYS2-021, ETB-SYS2-004 | STK-13 |
+| PSU-FR-012 | ETB-SYS2-021, ETB-SYS2-022 | STK-13 |
+| PSU-FR-020 | ETB-SYS2-022 | STK-13, STK-17 |
+| PSU-FR-021 | ETB-SYS2-022 | STK-13 |
+| PSU-FR-022 | ETB-SYS2-022, ETB-SYS2-004 | STK-13 |
+| PSU-FR-023 | ETB-SYS2-022 | STK-13, STK-17 |
+| PSU-FR-024 | ETB-SYS2-020 | STK-13 |
+| PSU-FR-030 | ETB-SYS2-020 | STK-13 |
+| PSU-FR-031 | ETB-SYS2-020 | STK-13 |
+| PSU-FR-032 | ETB-SYS2-020 | STK-13 |
+| PSU-FR-033 | ETB-SYS2-020 | STK-13 |
+| PSU-FR-034 | ETB-SYS2-020, ETB-SYS2-024 | STK-13 |
+| PSU-FR-035 | ETB-SYS2-020 | STK-13 |
+| PSU-FR-040 | ETB-SYS2-022, ETB-SYS2-015 | STK-13, STK-17 |
+| PSU-FR-041 | ETB-SYS2-020 | STK-13 |
+| PSU-FR-042 | ETB-SYS2-010 | STK-13 |
+| PSU-FR-043 | ETB-SYS2-024 | STK-13, STK-17 |
+| PSU-FR-044 | ETB-SYS2-084, ETB-SYS2-021 | STK-13, STK-23 |
+| PSU-FR-050 | ETB-SYS2-011, ETB-SYS2-012, ETB-SYS2-013 | STK-08, STK-13 |
+| PSU-FR-060 | ETB-SYS2-020, ETB-SYS2-021, ETB-SYS2-022, ETB-SYS2-023 | STK-13 |
+| PSU-NFR-001 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| PSU-NFR-002 | ETB-SYS2-024 | STK-13; ETB-SYS2-024 (ETB-RISK-008) |
+| PSU-NFR-003 | ETB-SYS2-064, ETB-SYS2-022 | STK-13; ETB-SYS2-064, ETB-SYS2-022 |
+| S2LP-FR-001 | ETB-SYS2-047 | STK-19, STK-20 |
+| S2LP-FR-002 | ETB-SYS2-046, ETB-SYS2-094 | STK-19 |
+| S2LP-FR-003 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-004 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-005 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-010 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-011 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-012 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-013 | ETB-SYS2-046, ETB-SYS2-094 | STK-19 |
+| S2LP-FR-014 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-015 | ETB-SYS2-046, ETB-SYS2-003 | STK-19 |
+| S2LP-FR-016 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-017 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-018 | ETB-SYS2-046, ETB-SYS2-094 | STK-19 |
+| S2LP-FR-019 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-021 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-020 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-030 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-031 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-032 | ETB-SYS2-046, ETB-SYS2-094 | STK-19 |
+| S2LP-FR-033 | ETB-SYS2-046, ETB-SYS2-047, ETB-SYS2-015 | STK-19 |
+| S2LP-FR-035 | ETB-SYS2-046, ETB-SYS2-015 | STK-19 |
+| S2LP-FR-034 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-040 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-041 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-042 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-043 | ETB-SYS2-046, ETB-SYS2-004 | STK-19 |
+| S2LP-FR-044 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-045 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-047 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-048 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-049 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-046 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-050 | ETB-SYS2-011, ETB-SYS2-012, ETB-SYS2-013, ETB-SYS2-046 | STK-08, STK-19 |
+| S2LP-FR-070 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-071 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-072 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-073 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-085 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-086 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-087 | ETB-SYS2-012, ETB-SYS2-013 | STK-08, STK-15 |
+| S2LP-FR-088 | ETB-SYS2-046, ETB-SYS2-084 | STK-19 |
+| S2LP-FR-089 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-090 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-091 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-092 | ETB-SYS2-046 | STK-19 |
+| S2LP-FR-093 | ETB-SYS2-047, ETB-SYS2-093 | STK-19 |
+| S2LP-FR-094 | ETB-SYS2-046, ETB-SYS2-047 | STK-19 |
+| S2LP-FR-095 | ETB-SYS2-046, ETB-SYS2-047 | STK-19 |
+| S2LP-FR-096 | ETB-SYS2-046, ETB-SYS2-047 | STK-19 |
+| S2LP-FR-097 | ETB-SYS2-046, ETB-SYS2-047 | STK-19 |
+| S2LP-FR-098 | ETB-SYS2-047 | STK-19 |
+| S2LP-FR-099 | ETB-SYS2-046, ETB-SYS2-047 | STK-19 |
+| S2LP-FR-100 | ETB-SYS2-046, ETB-SYS2-047 | STK-19 |
+| S2LP-FR-080 | ETB-SYS2-046, ETB-SYS2-084 | STK-19, STK-23 |
+| S2LP-FR-081 | ETB-SYS2-046 | STK-19, STK-23 |
+| S2LP-FR-082 | ETB-SYS2-046 | STK-19, STK-23 |
+| S2LP-FR-083 | ETB-SYS2-046 | STK-19, STK-23 |
+| S2LP-FR-084 | ETB-SYS2-046, ETB-SYS2-084 | STK-19, STK-23 |
+| S2LP-FR-060 | ETB-SYS2-046 | STK-19 |
+| S2LP-NFR-001 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| S2LP-NFR-002 | ETB-SYS2-093 | STK-20; ETB-SYS2-093 |
+| S2LP-NFR-003 | ETB-SYS2-064 | STK-19; ETB-SYS2-064 |
+| S2LP-NFR-004 | ETB-SYS2-046 | STK-19; ETB-SYS2-046 |
+| S2LP-NFR-005 | ETB-SYS2-092 | STK-19 (kit firmware, #84); ETB-SYS2-092 |
+| DMM-FR-001 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-002 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-003 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-004 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-005 | ETB-SYS2-015, ETB-SYS2-004 | STK-18, STK-17 |
+| DMM-FR-006 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-007 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-008 | ETB-SYS2-051 | STK-18, STK-17 |
+| DMM-FR-009 | ETB-SYS2-051, ETB-SYS2-094 | STK-18 |
+| DMM-FR-010 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-011 | ETB-SYS2-051, ETB-SYS2-004 | STK-18 |
+| DMM-FR-012 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-013 | ETB-SYS2-051, ETB-SYS2-004 | STK-18 |
+| DMM-FR-014 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-015 | ETB-SYS2-051, ETB-SYS2-064 | STK-18 |
+| DMM-FR-016 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-017 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-018 | ETB-SYS2-053 | STK-18 |
+| DMM-FR-019 | ETB-SYS2-051 | STK-18, STK-17 |
+| DMM-FR-020 | ETB-SYS2-052 | STK-18, STK-17 |
+| DMM-FR-021 | ETB-SYS2-051, ETB-SYS2-052 | STK-18 |
+| DMM-FR-027 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-028 | ETB-SYS2-051, ETB-SYS2-004 | STK-18 |
+| DMM-FR-022 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-023 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-024 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-025 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-029 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-030 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-031 | ETB-SYS2-051, ETB-SYS2-052, ETB-SYS2-004 | STK-18, STK-17 |
+| DMM-FR-032 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-033 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-034 | ETB-SYS2-084, ETB-SYS2-051 | STK-18, STK-23 |
+| DMM-FR-035 | ETB-SYS2-051, ETB-SYS2-004 | STK-18 |
+| DMM-FR-036 | ETB-SYS2-051, ETB-SYS2-094 | STK-18 |
+| DMM-FR-026 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-045 | ETB-SYS2-012 | STK-18, STK-16 |
+| DMM-FR-046 | ETB-SYS2-012, ETB-SYS2-013 | STK-18 |
+| DMM-FR-070 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-080 | ETB-SYS2-051 | STK-18 |
+| DMM-FR-081 | ETB-SYS2-051 | STK-18 |
+| DMM-NFR-001 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| DMM-NFR-002 | ETB-SYS2-051 | STK-18; ETB-SYS2-051 |
+| DMM-NFR-003 | ETB-SYS2-093 | STK-18; ETB-SYS2-093 |
+| DMM-NFR-004 | ETB-SYS2-093 | STK-18; ETB-SYS2-093 |
+| PICO-FR-001 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-002 | ETB-SYS2-017, ETB-SYS2-036 | STK-22 |
+| PICO-FR-003 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-004 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-005 | ETB-SYS2-017 | STK-21, STK-22 |
+| PICO-FR-006 | ETB-SYS2-017, ETB-SYS2-036 | STK-22 |
+| PICO-FR-007 | ETB-SYS2-017 | STK-21, STK-22 |
+| PICO-FR-008 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-009 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-010 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-011 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-020 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-021 | ETB-SYS2-017, ETB-SYS2-004 | STK-21 |
+| PICO-FR-022 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-023 | ETB-SYS2-017, ETB-SYS2-004 | STK-21 |
+| PICO-FR-024 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-025 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-026 | ETB-SYS2-017, ETB-SYS2-004 | STK-21 |
+| PICO-FR-027 | ETB-SYS2-017, ETB-SYS2-004 | STK-21 |
+| PICO-FR-030 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-031 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-040 | ETB-SYS2-017, ETB-SYS2-015 | STK-21, STK-22 |
+| PICO-FR-041 | ETB-SYS2-017, ETB-SYS2-015 | STK-22 |
+| PICO-FR-042 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-043 | ETB-SYS2-017, ETB-SYS2-003 | STK-21 |
+| PICO-FR-044 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-045 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-046 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-047 | ETB-SYS2-017, ETB-SYS2-094 | STK-21 |
+| PICO-FR-048 | ETB-SYS2-017, ETB-SYS2-084 | STK-21, STK-23 |
+| PICO-FR-049 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-050 | ETB-SYS2-012, ETB-SYS2-013, ETB-SYS2-017 | STK-08, STK-21 |
+| PICO-FR-060 | ETB-SYS2-017 | STK-21, STK-22 |
+| PICO-FR-061 | ETB-SYS2-017 | STK-21, STK-22 |
+| PICO-FR-062 | ETB-SYS2-017 | STK-21 |
+| PICO-FR-070 | ETB-SYS2-017, ETB-SYS2-036 | STK-21 |
+| PICO-FR-071 | ETB-SYS2-017, ETB-SYS2-036 | STK-21 |
+| PICO-FR-072 | ETB-SYS2-017, ETB-SYS2-036 | STK-21 |
+| PICO-FR-073 | ETB-SYS2-017, ETB-SYS2-036 | STK-21, STK-22 |
+| PICO-FR-074 | ETB-SYS2-017, ETB-SYS2-036 | STK-21 |
+| PICO-FR-075 | ETB-SYS2-017, ETB-SYS2-036 | STK-21, STK-22 |
+| PICO-FR-076 | ETB-SYS2-012, ETB-SYS2-017, ETB-SYS2-036 | STK-08, STK-21 |
+| PICO-FR-080 | ETB-SYS2-017 | #202 |
+| PICO-FR-081 | ETB-SYS2-017 | #202 |
+| PICO-FR-082 | ETB-SYS2-017, ETB-SYS2-094 | #202 |
+| PICO-FR-083 | ETB-SYS2-017 | #202 |
+| PICO-FR-084 | ETB-SYS2-017 | #202 |
+| PICO-FR-085 | ETB-SYS2-017 | #202 |
+| PICO-FR-086 | ETB-SYS2-012, ETB-SYS2-013, ETB-SYS2-017 | #202 |
+| PICO-FR-087 | ETB-SYS2-017 | #202 |
+| PICO-FR-088 | ETB-SYS2-017 | #202 |
+| PICO-FR-089 | ETB-SYS2-017 | #202 |
+| PICO-NFR-001 | ETB-SYS2-017, ETB-SYS2-012 | STK-21; ETB-SYS2-017 |
+| PICO-NFR-002 | ETB-SYS2-092 | STK-21; ETB-SYS2-092 |
+| PICO-NFR-003 | ETB-SYS2-092 | STK-21; ETB-SYS2-092 |
+| PICO-NFR-004 | ETB-SYS2-017 | STK-21; ETB-SYS2-017 |
+| PICO-NFR-005 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| PICO-NFR-006 | ETB-SYS2-092 | STK-21; ETB-SYS2-092 |
+| SER-FR-001 | ETB-SYS2-037 | STK-24 |
+| SER-FR-002 | ETB-SYS2-037 | STK-24 |
+| SER-FR-003 | ETB-SYS2-037 | STK-24 |
+| SER-FR-004 | ETB-SYS2-037 | STK-24 |
+| SER-FR-005 | ETB-SYS2-037 | STK-24 |
+| SER-FR-006 | ETB-SYS2-037 | STK-24 |
+| SER-FR-007 | ETB-SYS2-037 | STK-24 |
+| SER-FR-008 | ETB-SYS2-037, ETB-SYS2-084 | STK-23, STK-24 |
+| SER-FR-009 | ETB-SYS2-037 | STK-24 |
+| SER-FR-013 | ETB-SYS2-037, ETB-SYS2-094 | STK-24 |
+| SER-FR-010 | ETB-SYS2-012, ETB-SYS2-013, ETB-SYS2-037 | STK-08, STK-24 |
+| SER-FR-011 | ETB-SYS2-011, ETB-SYS2-037 | STK-24 |
+| SER-FR-012 | ETB-SYS2-037 | STK-24 |
+| SER-NFR-001 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| PSCOPE-FR-001 | ETB-SYS2-065, ETB-SYS2-010 | STK-07 |
+| PSCOPE-FR-002 | ETB-SYS2-065, ETB-SYS2-015 | STK-07 |
+| PSCOPE-FR-003 | ETB-SYS2-065 | STK-02, STK-03 |
+| PSCOPE-FR-004 | ETB-SYS2-065 | STK-02, STK-03 |
+| PSCOPE-FR-005 | ETB-SYS2-065 | STK-04 |
+| PSCOPE-FR-006 | ETB-SYS2-065 | STK-04 |
+| PSCOPE-FR-007 | ETB-SYS2-065 | STK-02 |
+| PSCOPE-FR-008 | ETB-SYS2-065 | STK-04 |
+| PSCOPE-FR-009 | ETB-SYS2-065 | STK-04 |
+| PSCOPE-FR-010 | ETB-SYS2-065 | STK-04 |
+| PSCOPE-FR-011 | ETB-SYS2-065 | STK-02, STK-04 |
+| PSCOPE-FR-012 | ETB-SYS2-065 | STK-02, STK-04 |
+| PSCOPE-FR-013 | ETB-SYS2-065, ETB-SYS2-004 | STK-05 |
+| PSCOPE-FR-014 | ETB-SYS2-065, ETB-SYS2-062, ETB-SYS2-070 | STK-05, STK-07 |
+| PSCOPE-FR-015 | ETB-SYS2-065, ETB-SYS2-063 | STK-04 |
+| PSCOPE-FR-016 | ETB-SYS2-065 | STK-07 |
+| PSCOPE-FR-017 | ETB-SYS2-065 | STK-07 |
+| PSCOPE-FR-018 | ETB-SYS2-065 | STK-07 |
+| PSCOPE-FR-019 | ETB-SYS2-011, ETB-SYS2-065 | STK-08 |
+| PSCOPE-FR-020 | ETB-SYS2-012, ETB-SYS2-013, ETB-SYS2-065 | STK-08 |
+| PSCOPE-FR-030 | ETB-SYS2-065 | STK-04, STK-07 |
+| PSCOPE-NFR-001 | ETB-SYS2-090, ETB-SYS2-065 | STK-06, STK-11; ETB-SYS2-090, ETB-SYS2-065 |
+| PPK-FR-001 | ETB-SYS2-026 | STK-25 |
+| PPK-FR-002 | ETB-SYS2-026, ETB-SYS2-015 | STK-25 |
+| PPK-FR-003 | ETB-SYS2-026 | STK-25 |
+| PPK-FR-004 | ETB-SYS2-026 | STK-25 |
+| PPK-FR-005 | ETB-SYS2-026 | STK-25 |
+| PPK-FR-006 | ETB-SYS2-026 | STK-25 |
+| PPK-FR-007 | ETB-SYS2-026, ETB-SYS2-004 | STK-25 |
+| PPK-FR-008 | ETB-SYS2-026 | STK-25 |
+| PPK-FR-009 | ETB-SYS2-026, ETB-SYS2-084 | STK-23, STK-25 |
+| PPK-FR-010 | ETB-SYS2-012, ETB-SYS2-013, ETB-SYS2-026 | STK-08, STK-25 |
+| PPK-FR-011 | ETB-SYS2-026 | STK-25 |
+| PPK-FR-012 | ETB-SYS2-011, ETB-SYS2-026 | STK-08, STK-25 |
+| PPK-NFR-001 | ETB-SYS2-090 | STK-11; ETB-SYS2-090 |
+| RUN-FR-001 | ETB-SYS2-070, ETB-SYS2-014 | STK-08 |
+| RUN-FR-002 | ETB-SYS2-014, ETB-SYS2-011 | STK-08 |
+| RUN-FR-003 | ETB-SYS2-014, ETB-SYS2-070 | STK-08 |
+| RUN-FR-004 | ETB-SYS2-011 | STK-08 |
+| RUN-FR-005 | ETB-SYS2-012 | STK-08 |
+| RUN-FR-006 | ETB-SYS2-016 | STK-08 |
+| RUN-FR-007 | ETB-SYS2-014 | STK-08 |
+| RUN-FR-008 | ETB-SYS2-084 | STK-08, STK-19 |
+| RUN-FR-010 | ETB-SYS2-070 | STK-08 |
+| RUN-FR-011 | ETB-SYS2-070 | STK-08 |
+| RUN-FR-012 | ETB-SYS2-078 | STK-08 |
+| RUN-FR-013 | ETB-SYS2-070 | STK-08 |
+| RUN-FR-014 | ETB-SYS2-070, ETB-SYS2-094 | STK-08 |
+| RUN-FR-015 | ETB-SYS2-070 | STK-08 |
+| RUN-FR-016 | ETB-SYS2-071 | STK-08, STK-16 |
+| RUN-FR-017 | ETB-SYS2-070 | STK-08 |
+| RUN-FR-020 | ETB-SYS2-072 | STK-08 |
+| RUN-FR-021 | ETB-SYS2-072 | STK-08 |
+| RUN-FR-022 | ETB-SYS2-072 | STK-08 |
+| RUN-FR-023 | ETB-SYS2-072, ETB-SYS2-078 | STK-08 |
+| RUN-FR-025 | ETB-SYS2-072, ETB-SYS2-050 | STK-08, STK-16 |
+| RUN-FR-024 | ETB-SYS2-072 | STK-08, STK-16 |
+| RUN-FR-030 | ETB-SYS2-075, ETB-SYS2-076 | STK-08 |
+| RUN-FR-031 | ETB-SYS2-003, ETB-SYS2-075 | STK-08 |
+| RUN-FR-032 | ETB-SYS2-075 | STK-08 |
+| RUN-FR-033 | ETB-SYS2-075 | STK-08 |
+| RUN-FR-034 | ETB-SYS2-070 | STK-08 |
+| RUN-FR-035 | ETB-SYS2-011 | STK-08 |
+| RUN-FR-036 | ETB-SYS2-070 | STK-08 |
+| RUN-FR-037 | ETB-SYS2-015, ETB-SYS2-016 | STK-08, STK-16, STK-17 |
+| RUN-FR-040 | ETB-SYS2-078 | STK-08 |
+| RUN-FR-041 | ETB-SYS2-079, ETB-SYS2-001 | STK-08 |
+| RUN-FR-042 | ETB-SYS2-078 | STK-08 |
+| RUN-FR-043 | ETB-SYS2-079, ETB-SYS2-003 | STK-08 |
+| RUN-FR-050 | ETB-SYS2-070, ETB-SYS2-078 | STK-08 |
+| RUN-FR-051 | ETB-SYS2-079 | STK-08 |
+| RUN-FR-052 | ETB-SYS2-078 | STK-08 |
+| RUN-FR-053 | ETB-SYS2-001 | STK-07, STK-08 |
+| RUN-FR-054 | ETB-SYS2-086, ETB-SYS2-001 | STK-08, STK-17 |
+| RUN-FR-055 | ETB-SYS2-086, ETB-SYS2-001 | STK-08 |
+| RUN-FR-056 | ETB-SYS2-086, ETB-SYS2-001 | STK-08, STK-17 |
+| RUN-FR-057 | ETB-SYS2-086, ETB-SYS2-016, ETB-SYS2-001 | STK-08 |
+| RUN-FR-058 | ETB-SYS2-071, ETB-SYS2-081 | STK-08 |
+| RUN-FR-059 | ETB-SYS2-070, ETB-SYS2-075 | STK-08 |
+| RUN-FR-060 | ETB-SYS2-084 | STK-19 |
+| RUN-FR-061 | ETB-SYS2-085, ETB-SYS2-084 | STK-08, STK-19 |
+| RUN-FR-062 | ETB-SYS2-085, ETB-SYS2-084 | STK-08, STK-19 |
+| RUN-FR-063 | ETB-SYS2-085, ETB-SYS2-075, ETB-SYS2-003, ETB-SYS2-084 | STK-08, STK-19 |
+| RUN-FR-064 | ETB-SYS2-085, ETB-SYS2-084 | STK-08, STK-19 |
+| RUN-FR-065 | ETB-SYS2-085, ETB-SYS2-084 | STK-08, STK-19 |
+| RUN-FR-066 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| RUN-FR-067 | ETB-SYS2-072 | STK-08 |
+| RUN-FR-068 | ETB-SYS2-072 | STK-08 |
+| RUN-FR-069 | ETB-SYS2-071, ETB-SYS2-072 | STK-08 |
+| RUN-FR-070 | ETB-SYS2-071 | STK-08 |
+| VIEW-FR-001 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-002 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-003 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-004 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-076 | STK-23 |
+| VIEW-FR-005 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-006 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-007 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-001 | STK-23 |
+| VIEW-FR-008 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-001 | STK-23 |
+| VIEW-FR-009 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-010 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-076 | STK-23 |
+| VIEW-FR-011 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-022, ETB-SYS2-031 | STK-23 |
+| VIEW-FR-012 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-076 | STK-23 |
+| VIEW-FR-013 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-014 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-015 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-040 | STK-23 |
+| VIEW-FR-016 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-064 | STK-23 |
+| VIEW-FR-017 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-040 | STK-23 |
+| VIEW-FR-018 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-064 | STK-23 |
+| VIEW-FR-019 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-020 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-021 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-022 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-023 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-024 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-025 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-026 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-027 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-028 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-029 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-030 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-031 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-032 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-033 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-034 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-035 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-036 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-037 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-038 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-039 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-040 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-041 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-078 | STK-23 |
+| VIEW-FR-042 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-078 | STK-23 |
+| VIEW-FR-043 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-044 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-045 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-046 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
+| VIEW-FR-047 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-046 | STK-23 |
+| VIEW-FR-048 | ETB-SYS2-085, ETB-SYS2-084, ETB-SYS2-076 | STK-23 |
+
+---
+
+## 26. Software Architecture to System Architecture (SWE.2)
+
+Each architectural element of ETB-SWE2-001 §6 and the system elements of
+ETB-SYS3-001 §5 it realises (#364). The device plugins (AD-29) realise SE-PLUGINS
+through CORE-ARC-003's registry and VIEW-ARC-001's panels.
+
+| Software element | System elements |
+|---|---|
+| CORE-ARC-001 | SE-CORE |
+| CORE-ARC-002 | SE-CORE |
+| CORE-ARC-003 | SE-CORE |
+| CORE-ARC-004 | SE-CORE |
+| CORE-ARC-005 | SE-CORE |
+| CORE-ARC-006 | SE-CORE |
+| CORE-ARC-007 | SE-CORE |
+| ANA-ARC-001 | SE-ANALYSIS |
+| ANA-ARC-002 | SE-ANALYSIS |
+| INST-ARC-001 | SE-DRIVERS |
+| SCOPE-ARC-001 | SE-DRIVERS, SE-SCOPE |
+| PSCOPE-ARC-001 | SE-DRIVERS, SE-PSCOPE |
+| BLE-ARC-001 | SE-DRIVERS, SE-DONGLE |
+| JLINK-ARC-001 | SE-DRIVERS, SE-PROBE |
+| S2LP-ARC-001 | SE-DRIVERS, SE-S2LP |
+| PSU-ARC-001 | SE-DRIVERS, SE-PSU |
+| DMM-ARC-001 | SE-DRIVERS, SE-DMM |
+| PICO-ARC-001 | SE-DRIVERS, SE-PICO2 |
+| SER-ARC-001 | SE-DRIVERS, SE-SERIAL |
+| PPK-ARC-001 | SE-DRIVERS, SE-PPK |
+| RUN-ARC-001 | SE-RUNNER |
+| VIEW-ARC-001 | SE-VIEWER, SE-PLUGINS |
+
+---
+
+## 27. Review & Approval
 
 Review and approval of this document are not entered in this table. They are
 given by the merge of the pull request that last changed the document, and that

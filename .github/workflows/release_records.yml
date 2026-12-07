@@ -1,0 +1,55 @@
+# The release records check (ETB-SUP8-001 §5.6, #433).
+#
+# Every release makes the records RR1 to RR10 (#423). RR1 to RR8 are made on
+# the release branch before its pull request into main merges, so a pull
+# request from release/v<version> into main fails here when any of them is
+# missing. A hotfix is checked for RR6 to RR8. RR9 and RR10 need the tag; the
+# next release's check confirms the previous release's. On any other pull
+# request into main there is nothing to check, and the job passes, except
+# one from a release/ or hotfix/ branch with a malformed name, which fails.
+#
+# scripts/release_records.py does the checking; its docstring lists the
+# heading each record is looked for under.
+
+name: release records
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'A release or hotfix branch to check, e.g. release/v0.04.0000'
+        required: true
+
+concurrency:
+  # Keyed on the branch checked, so that manual runs for two branches do not
+  # cancel each other.
+  group: release-records-${{ github.event_name == 'pull_request' && github.head_ref || inputs.branch }}
+  cancel-in-progress: true
+
+jobs:
+  release-records:
+    name: Release records
+    runs-on: ubuntu-24.04
+
+    steps:
+      # The whole history and the tags, so that the previous release can be
+      # found for its RR9 and RR10.
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          # A manual run checks the branch it names; a pull request run its
+          # merge ref, the default.
+          ref: ${{ inputs.branch || '' }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Check the release records
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || inputs.branch }}
+        run: python scripts/release_records.py check --branch "$BRANCH"

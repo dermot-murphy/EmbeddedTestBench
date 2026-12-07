@@ -423,10 +423,10 @@ class TestNameAndManufacturer:
     KEPLER_ADDRESS = "D1:8D:3B:4C:19:96"
     SCAN_RESPONSE = bytes.fromhex("05ff550f0102")
 
-    def kepler(self, protocol: str = None) -> NordicDongle:
-        name = self.KEPLER_NAME.encode()
+    def kepler(self, protocol: str = None, advertised: str = KEPLER_NAME) -> NordicDongle:
+        name = advertised.encode()
         simulator = SimulatedDongle(sensors=(SimulatedSensor(
-            address=self.KEPLER_ADDRESS, name=self.KEPLER_NAME,
+            address=self.KEPLER_ADDRESS, name=advertised,
             payload=b"\x02\x01\x06" + bytes([len(name) + 1, 0x09]) + name,
             scan_response=self.SCAN_RESPONSE),))
         if protocol is not None:
@@ -472,6 +472,61 @@ class TestNameAndManufacturer:
             sensor = dongle.scan(1.0, active=True)[0]
             assert sensor.manufacturer_id is None
             assert sensor.scan_response == b""
+        finally:
+            dongle.close()
+
+    @staticmethod
+    def spaced_name_warnings(caplog):
+        return [record for record in caplog.records
+                if getattr(record, "event_kind", "") == "ble_name_with_space"]
+
+    def test_a_name_with_a_space_survives_the_scan_and_the_selection(self, caplog):
+        """The line protocol splits on spaces; the name is joined back (#415)."""
+        spaced = "KAPPA 5C1712  V11"
+        dongle = self.kepler(advertised=spaced)
+        try:
+            with caplog.at_level("WARNING"):
+                sensor = dongle.scan(1.0, active=True)[0]
+            assert sensor.name == spaced
+            assert dongle.select(self.KEPLER_ADDRESS).name == spaced
+            warnings = self.spaced_name_warnings(caplog)
+            assert len(warnings) == 1
+            assert warnings[0].event_data == {"address": self.KEPLER_ADDRESS, "name": spaced}
+        finally:
+            dongle.close()
+
+    def test_a_spaced_name_holding_an_equals_is_kept_whole_and_reported(self, caplog):
+        """The case the parser cannot recover elsewhere is the one to report."""
+        spaced = "KAPPA a=b"
+        dongle = self.kepler(advertised=spaced)
+        try:
+            with caplog.at_level("WARNING"):
+                sensor = dongle.scan(1.0, active=True)[0]
+            assert sensor.name == spaced
+            assert len(self.spaced_name_warnings(caplog)) == 1
+            assert dongle.select(self.KEPLER_ADDRESS).name == spaced
+        finally:
+            dongle.close()
+
+    @pytest.mark.parametrize("spaced", ["KAPPA ", "   "])
+    def test_a_trailing_space_survives_the_scan_and_is_reported(self, caplog, spaced):
+        """BLE-FR-001 keeps the whole name, a trailing space too (F3, #430)."""
+        dongle = self.kepler(advertised=spaced)
+        try:
+            with caplog.at_level("WARNING"):
+                sensor = dongle.scan(1.0, active=True)[0]
+            assert sensor.name == spaced
+            assert dongle.select(self.KEPLER_ADDRESS).name == spaced
+            assert len(self.spaced_name_warnings(caplog)) == 1
+        finally:
+            dongle.close()
+
+    def test_a_name_without_a_space_is_not_reported(self, caplog):
+        dongle = self.kepler()
+        try:
+            with caplog.at_level("WARNING"):
+                dongle.scan(1.0, active=True)
+            assert self.spaced_name_warnings(caplog) == []
         finally:
             dongle.close()
 
@@ -602,7 +657,8 @@ class TestResponseTiming:
             linked.measure_response_time("version", repeat=0)
 
     def test_the_replies_are_kept(self, linked):
-        assert linked.measure_response_time("id", repeat=2).responses == ["SENS-0A1B2C", "SENS-0A1B2C"]
+        responses = linked.measure_response_time("id", repeat=2).responses
+        assert responses == ["SENS-0A1B2C", "SENS-0A1B2C"]
 
 
 class TestAdvertisingProfile:
@@ -659,6 +715,32 @@ class TestAdvertisingProfile:
         assert profile.is_complete is False
         assert profile.dongle_dropped > 0
 
+    def test_drop_notices_add_up_to_the_dongle_s_own_count(self, dongle):
+        """Each +drop counts the lines lost since the last one, as the firmware
+        sends it, so the notices sum to the total adv stats reports (#396)."""
+        responder = dongle.session.transport.responder
+        responder.drop_every = 3
+        dongle.scan(1.0)
+        dongle.select(SENSOR_NAME)
+        profile = dongle.measure_advertising_profile(2.0, expected_interval=0.1)
+        assert responder.dropped > 1
+        assert dongle.session.dropped_notices == responder.dropped
+        assert profile.dongle_dropped == responder.dropped
+
+    def test_drop_notices_of_whole_runs_add_up_too(self, dongle):
+        """A notice counting a run of lost lines, as the firmware sends after a
+        burst, is added in full, not taken as one line (#429)."""
+        responder = dongle.session.transport.responder
+        responder.drop_every = 5
+        responder.drop_burst = 3
+        dongle.scan(1.0)
+        dongle.select(SENSOR_NAME)
+        profile = dongle.measure_advertising_profile(2.0, expected_interval=0.1)
+        assert responder.dropped >= 6                 # two runs at least
+        assert dongle.session.dropped_notices == responder.dropped
+        assert profile.dongle_dropped == responder.dropped
+        assert profile.is_complete is False
+
     def test_duration_must_be_positive(self, scanned):
         with pytest.raises(ConfigurationError, match="must be positive"):
             scanned.measure_advertising_profile(0.0)
@@ -667,7 +749,7 @@ class TestAdvertisingProfile:
         with pytest.raises(ConfigurationError, match="no sensor is selected"):
             dongle.measure_advertising_profile(1.0)
 
-    def test_a_silent_sensor_gives_no_statistics_rather_than_zero(self, dongle):
+    def test_a_silent_sensor_gives_no_statistics_rather_than_zero(self):
         """Nothing heard is the absence of a measurement, not a rate of zero."""
         quiet = SimulatedSensor(address="AA:BB:CC:DD:EE:FF", name="QUIET",
                                 interval_us=10_000_000)
@@ -710,7 +792,8 @@ class TestLogging:
         path = str(tmp_path / "ble.log")
         with NordicDongle.connect("sim://", log_path=path) as instrument:
             instrument.identify()
-        assert "> ver" in open(path).read()
+        with open(path, encoding="utf-8") as log:
+            assert "> ver" in log.read()
 
 
 class TestMiscellany:

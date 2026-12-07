@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **Document ID** | ETB-SUP8-001 | **Version** | [latest, §2](#2-revision-history) |
 | **Project** | Embedded Test Bench | **Date** | [latest, §2](#2-revision-history) |
-| **Status** | Draft | **Classification** | Internal |
+| **Status** | [by location, ETB-SUP1-001 §6.3](EmbeddedTestBench_SUP1_Quality_Assurance_Plan.md#63-document-status) | **Classification** | Internal |
 | **Author** | Claude | **Reviewer** | Dermot Murphy |
 | **Approver** | Dermot Murphy | **Related Process** | SUP.8 |
 
@@ -45,6 +45,24 @@
 | 0.19 | 2026-10-27 | Claude | #305: §6.2 - the conflict style is read from the clone being merged. |
 | 0.20 | 2026-11-14 | Claude | #70: §4 - the prototype bench image (`docker/bench/`) added as a configuration item. |
 | 0.21 | 2026-11-14 | Claude | #195: §5.8 - `Home` and the home page both carry the README's "At a glance" section. |
+| 0.22 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §6 document versions: the rule that a version moves to 1.0 on leaving Draft is removed, since status no longer moves out of Draft; §6.2 drops the same example. |
+| 0.23 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). §6.2: the rule for the versions a Referenced Documents table cites (the last numbered version, with its two exceptions), set by `number` and checked by `check`. |
+| 0.24 | 2026-11-17 | Claude | #374: §4 - Document ID column reads `ETB-…`, documents versioned by their last history row, firmware source lists all three trees. §6.2 - ETB-SVD-001 has taken the links, `HELD_BACK` is empty. §7.1 added: configuration audit CA1 to CA7 per release baseline, recorded in ETB-SUP8-002. §9 - current document version is the last history row. §10 - the recovery check, recorded in ETB-SUP8-002. |
+| 0.25 | 2026-11-17 | Claude | #379: §4 - the C rule configuration is `.cstylecheck.yml` with its per-step files and `.cppcheck-misra-suppressions.txt`; `.cstylecheck-baseline.json` is deleted. |
+| 0.26 | 2026-11-17 | Claude | #379: §4 - the Python rule configuration is `[tool.pylint]` alone; `.pylint-baseline.json` deleted, and any pylint finding fails the check. |
+| 0.27 | 2026-11-18 | Claude | #385: §5.5 - `pytest (3.14, Windows)` is a required status check; the reason it is required, and the owner's decision. Changed together with CLAUDE.md. |
+| 0.28 | 2026-11-18 | Claude | #387: §10 - the GitHub-only records (issues, pull requests, reviews, review threads, check results) are exported at each release by `scripts/export_github_records.py`, kept outside the repository with the recovery check, and recorded in ETB-SUP8-002. |
+| 0.29 | 2026-11-18 | Claude | #387, review round 1 (PR #408): §10 - the export also holds the issue events, the GitHub releases and the milestones; what it leaves out, and the `gh` it needs. |
+| 0.30 | 2026-11-18 | Claude | #387: §10 - the export is kept in `U:\GitHub\EmbeddedTestBench_Export`, one directory per release, on the owner's decision. |
+| 0.31 | 2026-11-20 | Claude | #413: §5.9 added - the rules for working a ticket (ownership check, opening the pull request without asking, the review loop with the *PR Review* session, closing after the merge, new findings), the owner's instructions of 2026-10-25 first recorded in the closed work plan #300. Changed together with CLAUDE.md. |
+| 0.32 | 2026-12-03 | Claude | #423: §5.6 - the release records RR1 to RR10 that each release makes, before and after the tag. §5.9 - labels on the issue and on the pull request, and the QA review posted on the pull request, its presence on the current head checked before the owner is told the pull request is ready (#419's corrective action). Review round 1 (PR #424): §5.6 - RR7 checks CA2 to CA7 on the branch, CA1 needs the tag (RR9). §5.9 - the label rule and the review check in full, as in `CLAUDE.md`. §7.1 - which checks run on the branch and which on the tag. §10 - the export is made once the tag exists. |
+| 0.33 | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
+| 0.34 | 2026-12-03 | Claude | #433: §5.5 - the `Release records` check runs on every pull request into `main`; not yet required. §5.6 - what the check looks for, by heading, and that a release is not merged while it fails. Review round 1 (PR #434): §5.5 - making it required needs a ruleset on `main` alone. §5.6 - a hotfix is not checked for the previous release's RR9 and RR10; the headings are those ETB-MAN3-002 and ETB-SUP8-002 §3.1 define, matched from the start of the title; a malformed release or hotfix branch fails. |
+| 0.35 | 2026-12-03 | Claude | #433: §5.5 - `Release records` is a required check on `main`, through the ruleset "Release records on main" (28658633), created on the owner's instruction of 2026-12-03 and read back; probe pull requests #435 and #436, opened after it, showed it failing on a release branch without its records and passing on any other branch. |
+| 0.36 | 2026-12-04 | Claude | #427: §3.2 - ETB-SUP9-001 added. §5.5 - `pytest (3.14, Windows)` is required because of four Windows-only problems, not five: #384 came after the tag and its cause was the test's load timing (PR #409); the Windows leg matches the bench PC in OS family and minor version only; the owner's decision of 2026-11-17 is recorded only by #385's closing comment; the ruleset read back on 2026-12-04 (#406 review F1, F3 to F5). |
+| 0.37 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
+| 0.38 | 2026-12-04 | Claude | #445: §5.5 - every parameter of the ruleset's pull request rule, read 2026-12-04, including `require_extra_approval_for_unattributed_changes`. |
+| 0.39 | 2026-12-07 | Claude | #410: §5.5 - both required-status-check rules record `do_not_enforce_on_create: true`, found by the configuration audit of `v0.04.0000` (ETB-SUP8-002 §5.1); its effect is not verified. |
 
 ---
 
@@ -64,11 +82,12 @@ input to the run is an identified configuration item.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.1 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.1 |
-| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.1 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.1 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.1 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
 
 ### 3.3 Scope
 
@@ -81,10 +100,10 @@ physical bench instruments whose identity affects a result.
 
 | Class | Items | Identification | Versioned by |
 |---|---|---|---|
-| Documents | `docs/aspice/*.md`, `docs/templates/*.md`, guides in `docs/` | Document ID (TB-…) | Version field + git |
+| Documents | `docs/aspice/*.md`, `docs/templates/*.md`, guides in `docs/` | Document ID (ETB-…) | Last revision history row (§6.2) + git |
 | Python source | `benchtools/**` | Module path | git |
 | Tests | `tests/**` | pytest node ID | git |
-| Firmware source | `firmware/nordic_dongle/**` | Path | git |
+| Firmware source | `firmware/nordic_dongle/**`, `firmware/pico2_test_board/**`, `firmware/s2lp_kit/**` | Path | git; the PICO2 Test Board application also by its own semantic version (ETB-SVD-001 §5.2) |
 | Firmware images | `.hex`, `.zip` DFU packages | Filename + manifest | `firmware_manifest.json` beside the image |
 | Bench descriptions | `benches/**` | Bench name | git |
 | Bench specifications | `specs/**` | Spec filename | git |
@@ -93,10 +112,10 @@ physical bench instruments whose identity affects a result.
 | CI image | `docker/ci/Dockerfile`, `docker/ci/etb-ci` | Filename | git — base image pinned by digest, uv and the Python patch versions pinned in the Dockerfile; built by `ci_image.yml`, not published |
 | Bench image (prototype) | `docker/bench/Dockerfile`, `docker/bench/Dockerfile.dockerignore` | Filename | git - base image pinned by digest, uv by tag; Python, the Arm GNU Toolchain release and its SHA-256 pinned in the Dockerfile; libraries from `constraints/py3.12.txt`; not built by CI, not published, not used for evidence (ETB-DOCK-001) |
 | Generated outputs | GitHub wiki; `gh-pages` branch (home page) | Wiki page name; file path | Regenerated from `main` by `wiki_publish.yml` and `pages_publish.yml`; never edited by hand (§5.8) |
-| C rule configuration | `.cstylecheck.yml`, `.cstylecheck-baseline.json` | Filename | git — the baseline changes only with a recorded reason |
-| Python rule configuration | `[tool.pylint]` in `pyproject.toml`, `.pylint-baseline.json` | Filename | git — as above |
+| C rule configuration | `.cstylecheck.yml` and its per-step `.cstylecheck-*` aliases and exclusions; `.cppcheck-misra-suppressions.txt` | Filename | git — an exclusion or suppression changes only with a recorded reason; each MISRA suppression is a row of ETB-STD-002 §72.5. No C baseline since #379 |
+| Python rule configuration | `[tool.pylint]` in `pyproject.toml`; no baseline, any finding fails (#379) | Filename | git — a rule is switched off only with its reason beside it |
 | Build tools | Python, `nrfutil`, GNU Arm toolchain, nRF5 SDK | Name + exact version | Pinned in the workflow; recorded in ETB-SVD-001 |
-| External actions | `dermot-murphy/CStyleCheck@v1.6.1` | Repository + tag | Pinned in the workflow |
+| External actions | `dermot-murphy/CStyleCheck@v2.0.0` | Repository + tag | Pinned in the workflow |
 | Bench instruments | Scope, supply, J-Link, dongle | Model + serial + firmware revision | Queried at run time and written into every report |
 
 ### 4.1 Instruments Are Configuration Items
@@ -201,9 +220,10 @@ against the API rather than assumed (ETB-RISK-004).
 | Ruleset | Name, enforcement, bypass | "Protect main and develop", active, no bypass actors |
 | Ruleset | Target branches | `refs/heads/main`, `refs/heads/develop` (two patterns) |
 | Ruleset | Deletion, force push | Both blocked |
-| Ruleset | Pull request | Required; 0 approvals, because review and approval are given by the merge itself (§5.7) and the single maintainer cannot approve their own pull request; merge method **merge** only |
-| Ruleset | Required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pylint`, `Embedded C standard`, `Simulated bench`; branch need not be up to date |
+| Ruleset | Pull request | Required; 0 approvals, because review and approval are given by the merge itself (§5.7) and the single maintainer cannot approve their own pull request; merge method **merge** only. The rule's other parameters, read 2026-12-04: `dismiss_stale_reviews_on_push`, `require_code_owner_review`, `require_last_push_approval` and `required_review_thread_resolution` false, no `required_reviewers`, and `require_extra_approval_for_unattributed_changes` true. What that last parameter does when 0 approvals are required has not been verified |
+| Ruleset | Required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`; branch need not be up to date; `do_not_enforce_on_create: true` (read 2026-12-07; its effect is not verified) |
 | Ruleset | Linear history | Not required: it would block the merge commits §5.2 requires |
+| Ruleset | "Release records on main" | Active, no bypass actors, on `refs/heads/main` only: required status check `Release records`; branch need not be up to date; `do_not_enforce_on_create: true` (read 2026-12-07; its effect is not verified) (#433, created and read back 2026-12-03) |
 | Tag ruleset | "Protect release tags" | Active, no bypass actors, on `refs/tags/v*`: deletion and update blocked, so a published release tag cannot be moved (#188) |
 | Merge | Merge commits / squash / rebase | On / off / off |
 | Merge | Automatically delete head branches | On (see below) |
@@ -220,6 +240,31 @@ against the API rather than assumed (ETB-RISK-004).
 The required checks are the jobs that run on every push and pull request. The
 firmware workflow's jobs are path-filtered and are therefore not required: a
 pull request that does not touch firmware would wait for them indefinitely.
+
+`Release records` (`.github/workflows/release_records.yml`, #433) runs on
+every pull request into `main`. It checks a release or hotfix pull request for
+its release records (§5.6), and passes any other. It is a required check on
+`main` through its own ruleset, "Release records on main", on the owner's
+instruction of 2026-12-03. It is not in "Protect main and develop": the
+workflow runs only for pull requests into `main`, so there it would leave
+every pull request into `develop` waiting for it. Once the ruleset was
+created, throwaway pull requests into `main` showed the workflow failing on
+`release/v9.99.9999`, which had none of its records (#435), and passing with
+nothing to check on another branch (#436); both were closed unmerged.
+
+`pytest (3.14, Windows)` runs the suite on Windows at Python 3.14, the bench
+PC's OS family and minor version (#385). It is required because four problems up
+to v0.03.0000 appeared only on Windows: #79, #81, #214 and #305
+(ETB-SUP9-001 §9.1). A check that may fail without blocking the merge would let
+the next one through. #384, raised after the v0.03.0000 tag, was first counted
+with them; its cause was load timing in the test, not Windows (PR #409). The
+check was made required on the owner's decision of 2026-11-17. That decision
+is not written on #385 or PR #406; the only record is #385's closing comment,
+which cites it. The ruleset was updated through the API on 2026-11-18 and read
+back, as that comment records; the time, 11:54Z, is the ruleset's `updated_at`.
+Read back again on 2026-12-04 (#427): "Protect main and develop" (24468152),
+last updated 2026-11-18T11:54:26Z, requires `pytest (3.14, Windows)` with the
+six checks listed above, on `main` and `develop`.
 
 **Enforcement observed, 2026-10-05.** With the ruleset temporarily extended to
 a probe branch, a direct push, a force push and a deletion were each rejected
@@ -269,6 +314,58 @@ A release is made only on the repository owner's instruction.
 
 The version is semantic and the tag always has a lowercase `v` (#188). The tag
 together with the SVD is the release baseline (§7).
+
+**Release records.** Each release also makes the records the plans ask for at
+a release, so that no release depends on remembering them (#423). On the
+release branch, before the pull request into `main` is merged:
+
+| # | Record | Plan | Recorded in |
+|---|---|---|---|
+| RR1 | Process QA audit (PQ1 to PQ10) over every pull request merged since the previous tag, and the QA summary for the release. The first step on the release branch: the session preparing the release asks the QA reviewer for it | ETB-SUP1-001 §6.7 | ETB-SUP1-003 |
+| RR2 | Release progress review: milestones and schedule, work packages, measures with effort against the estimates, process objectives, feasibility, skills, actions | ETB-MAN3-001 §10.2 | ETB-MAN3-002 |
+| RR3 | Risk review, as part of RR2 | ETB-MAN5-001 §7 | ETB-MAN3-002 |
+| RR4 | Deviations reviewed: each open deviation confirmed, extended or closed, with its counts (for example ETB-DEV-004's cases and ETB-DEV-005's partial cases) | ETB-MAN3-001 §10.2 | ETB-MAN3-002 |
+| RR5 | Problem trend analysis for the release, stating whether any S1 problem occurred | ETB-SUP9-001 §9 | ETB-SUP9-001 §9.1 |
+| RR6 | ETB-SVD-001 and the other release documents; the `next` revision rows numbered | §6.2 | ETB-SVD-001 |
+| RR7 | Configuration audit CA2 to CA7 against the release branch head, with CA7 read back from the live rulesets; CA1 needs the tag (RR9) | §7.1 | ETB-SUP8-002 |
+| RR8 | Recovery check | §10 | ETB-SUP8-002 |
+
+After the tag exists:
+
+| # | Record | Plan | Recorded in |
+|---|---|---|---|
+| RR9 | Configuration audit CA1 to CA7 on the tag | §7.1 | ETB-SUP8-002 |
+| RR10 | Export of the GitHub-only records, checked with `sha256sum -c SHA256SUMS` | §10 | ETB-SUP8-002: the directory, the counts from `manifest.json` and its hash |
+
+RR9 and RR10 reach `develop` through a pull request after the back-merge,
+because the tag does not exist until the release pull request has merged. The
+release ticket lists RR1 to RR10 and is closed only when all are recorded.
+
+**The check.** `scripts/release_records.py`, run by the `Release records`
+workflow on the release pull request (§5.5, #433), fails when a record made on
+the release branch is missing, and when the previous release's RR9 or RR10 is
+missing (from `v0.04.0000`). It finds each record by the heading its record
+document defines (ETB-MAN3-002 §3.1, ETB-SUP8-002 §3.1). A section heading's
+title, less its section number, starts with the text below; a heading inside
+the section has exactly the title given:
+
+| Record | Document | Heading |
+|---|---|---|
+| RR1 | ETB-SUP1-003 | ``QA Summary: `v<version>` `` |
+| RR2 | ETB-MAN3-002 | ``Review: `v<version>` ``, holding `Risk Review` (RR3) and `Deviation Review` (RR4) |
+| RR5 | ETB-SUP9-001 §9.1 | ``Release `v<version>` `` |
+| RR6 | ETB-SVD-001 | The text ``Release baseline `v<version>` ``; and no `next` revision row left in any controlled document |
+| RR7, RR8 | ETB-SUP8-002 | ``Baseline `v<version>` ``, holding `Configuration Audit` (RR7) and `Recovery Check` (RR8) |
+| RR9, RR10 | ETB-SUP8-002 | The previous release's ``Baseline `v<version>` ``, holding `Configuration Audit on the Tag` (RR9) and `Export of the GitHub-only Records` (RR10) |
+
+A hotfix makes RR6 to RR10; RR1 to RR5 wait for the next release. A hotfix
+pull request is checked for RR6 to RR8 only. A hotfix branches from `main`,
+and the previous release's RR9 and RR10 went to `develop`, so they are
+confirmed by the next release instead. Any other pull request into `main`
+passes, except one from a `release/` or `hotfix/` branch not named
+`release/v<version>` or `hotfix/v<version>`, which fails. The output names
+the previous release checked, or says none was found. The release or hotfix
+is not merged while the check fails.
 
 The back-merge keeps `develop` a descendant of every release, so the two
 branches do not diverge. Before gitflow, `main` gained commits that `develop`
@@ -371,13 +468,31 @@ The ASPICE pages were first published by hand on 2026-10-05 from `develop`
 (393d310), before these workflows existed; the generator keeps those page
 names, so its first run replaces those pages rather than duplicating them.
 
+### 5.9 Working a Ticket
+
+**Owner's instructions, 2026-10-25.** First recorded in the work plan #300.
+When that plan closed on 2026-11-19, they moved to `CLAUDE.md`, "Working a
+ticket", and to this section (#413). A session works on a ticket only when the
+owner asks for that ticket.
+
+| Step | Rule |
+|---|---|
+| Ownership | Before starting, check that no open pull request names the issue, no unmerged branch carries its number, and no other Claude Code session's title names it |
+| Dependencies | A ticket that depends on work not merged into `develop` is stopped and reported to the owner, not stacked (§5.2) |
+| Labels | The issue is labelled when it is opened. A problem (ETB-SUP9-001) carries `bug` and exactly one `severity:` label, `S1` to `S4`, set when it is raised (§5). A change request (ETB-SUP10-001 §3.3: a requirement, a design decision, a baselined item, a public interface, or these processes) carries `change-request`; before the first push its issue holds an impact analysis (affected items, effort, risk) and the owner's approval, quoted with its date. Quoting records the instruction; it is not an approval written on the owner's behalf (ETB-SUP10-001 §5). The pull request carries the same labels as its issue, set when it is opened (#423) |
+| Pull request | Opened into `develop` as soon as the ticket is complete, without asking |
+| Review loop | The *PR Review* session reviews the pull request (ETB-SUP1-001 §6.5) and posts its review on the pull request as a review, not only as comments or a message. Each finding is fixed, or answered on the pull request with the reason. Before the owner is told the pull request is ready, the session reads the pull request's reviews through the API and confirms that the QA review is there for the current head: its `commit_id` is the head commit and its body carries the `claude-auto-review` marker (#419, #423). At most 4 rounds of fixes; findings still open after that are commented on the pull request and reported to the owner |
+| Merge | Not made by the session working the ticket. The owner is told the pull request is ready, with its link, the rounds and the CI result (§5.7) |
+| Closing | The ticket is closed after its pull request merges, with green CI (§5.1) |
+| New findings | Small and related: fixed on the ticket in their own commit, listed as "Also fixed". Otherwise an existing issue is looked for first, open or closed. If none exists, a new issue is created and the owner told it is unplanned. At most 4 new issues per ticket; more go to the owner in chat. Findings in `innovateuk-sensor` are reported to the owner, not raised here |
+
 ---
 
 ## 6. Versioning
 
 | Item | Scheme |
 |---|---|
-| Documents | `major.minor`, starting at 0.1; 0.x while Draft, 1.0 at first approval. Held in the last revision history row and numbered at release (§6.2) |
+| Documents | `major.minor`, starting at 0.1. Status is not part of the version (ETB-SUP1-001 §6.3). Held in the last revision history row and numbered at release (§6.2) |
 | Python package and releases | Semantic versioning, written `MAJOR.MINOR.PATCH` as `0.01.0000`, in `pyproject.toml` and `benchtools/__init__.py`. A release is tagged `v<version>` with a lowercase `v`, e.g. `v0.01.0000`. Python packaging normalises the version under PEP 440, so the wheel's metadata reads `0.1.0` for `0.01.0000`; the tag and `__version__` keep the project's form (ETB-SVD-001 §5.1) |
 | Firmware | `major.minor.patch`, reported by the `rd version` command and recorded in the firmware manifest |
 | Baselines | Annotated git tags |
@@ -411,21 +526,37 @@ shows the values in place of the links (§5.8).
 | Feature, fix or docs branch | `next`, with the date of the change |
 | Release or hotfix branch | Each `next` row is numbered by `python scripts/doc_versions.py number`: one minor version above the row before it, in table order. The same command sets the version column of ETB-SVD-001 §5.3 (§5.6) |
 
-A row is numbered by hand only where the number is itself the change, such as
-1.0 at first approval (§6). Between releases `develop` can hold several `next`
+A row is numbered by hand only where the number is itself the change. Between releases `develop` can hold several `next`
 rows in one document.
 
+**Referenced documents (#377).** A Referenced Documents table with the
+columns Document ID, Title and Version cites each controlled document at its
+*last numbered version*: the version of its last numbered revision history
+row. `next` rows are not counted, since they are not yet a version anyone can
+cite. This is the released version, with two exceptions: a new document's first
+row, 0.1, is numbered by hand and counts before any release contains it; and a
+row numbered by hand on a branch counts at once. Such a row fails `check` in
+every document that cites the document until those citations are updated in
+the same change.
+So a change on a branch does not touch the tables that cite the document, and
+`number` sets every such table when it numbers the `next` rows on the release
+or hotfix branch. A table that cites another baseline, such as ETB-SUP1-002's
+"Version at `v0.03.0000`", has another header and is not changed. A cited ID that
+is not a controlled document in this repository is not checked.
+
 ETB-SVD-001 describes the released baseline and is changed only on a release
-or hotfix branch (§7). It keeps literal values, which must equal its last
-history row, until it is next revised; it then takes the links, and is removed
-from `HELD_BACK` in `scripts/doc_versions.py`.
+or hotfix branch (§7). It held literal Version and Date values until its 0.10
+(#325), when it took the links; `HELD_BACK` in `scripts/doc_versions.py` is
+now empty (#374), so `check` holds it to the same rule as every other
+document.
 
 `scripts/doc_versions.py check`, run by `tests/test_doc_versions.py`
 (SWE4-UT-DOCVER), fails if a controlled document lacks either link or links
 elsewhere than its own history, if its numbered rows do not increase, if a
 numbered row follows a `next` row, or if a history row's version is neither
 `major.minor` nor `next` (a typo such as `Next` or `0.7.1` would otherwise be
-skipped). `tests/test_traceability.py`
+skipped), or if a Referenced Documents table cites a controlled document at
+other than its last numbered version. `tests/test_traceability.py`
 (SWE4-UT-TRACE) also fails if any history table's version column decreases
 from one row to the next.
 
@@ -523,6 +654,28 @@ document versions, firmware versions, tool versions and known problems.
 A baseline is never edited. A correction produces a new baseline with a new
 SVD, and the reason is recorded in the SVD's revision history.
 
+### 7.1 Configuration Audit
+
+Each release baseline is audited on its release or hotfix branch before the
+pull request into `main` is merged, and again on the tag once it exists. On the
+branch, CA2 to CA7 are checked against the branch head; CA1 needs the tag and
+is checked only on it. On the tag, CA1 to CA7 are all checked. The
+audit answers whether the baseline is what its SVD says it is. The record is a
+new entry in ETB-SUP8-002, one per baseline.
+
+| # | Check | How |
+|---|---|---|
+| CA1 | The tag is annotated and points at the merge commit of the release pull request on `main` | `git cat-file -t <tag>`; `git rev-parse <tag>^{commit}`; the pull request's merge commit |
+| CA2 | The version in `pyproject.toml` and `benchtools/__init__.py` is the tag's | `grep` at the tag |
+| CA3 | Every controlled document is in ETB-SVD-001 §5.3 at its version at the tag, and no other | `scripts/doc_versions.py` at the tag, compared with §5.3 |
+| CA4 | Every document passes `scripts/doc_versions.py check` at the tag | `check` at the tag |
+| CA5 | Every firmware image named in the SVD has its `firmware_manifest.json` | `find` at the tag |
+| CA6 | Every required check passed on the release pull request | `gh pr view <n> --json statusCheckRollup` |
+| CA7 | The repository settings are those of §5.5 | `gh api` for the rulesets and merge settings |
+
+A failed check is a problem under ETB-SUP9-001. A baseline that fails CA1 to
+CA4 is corrected by a hotfix, not by editing the tag (§7).
+
 ---
 
 ## 8. Change Control
@@ -544,7 +697,7 @@ The state of any configuration item is answered from the repository:
 |---|---|
 | What is in this release? | ETB-SVD-001 for that baseline |
 | What changed since the last baseline? | `git log <previous-tag>..<tag>` |
-| Which document version is current? | The Version field in the document, on `develop`; on `main` for a released baseline |
+| Which document version is current? | The last row of its revision history (§6.2), on `develop`; at the release tag for a released baseline |
 | What produced this report? | The report's own header: spec revision, bench, instrument identities, simulated or not |
 | What tool versions built this firmware? | The workflow file at that revision, plus ETB-SVD-001 |
 
@@ -557,6 +710,43 @@ full clone and therefore a copy of the history. Build artefacts are reproducible
 from a tagged revision and are not separately archived, with one exception:
 firmware images that were flashed to a device during a recorded test run are
 kept with that run's records, because the run cannot otherwise be reproduced.
+
+**Recovery check.** At each release, and whenever the storage changes, a fresh
+mirror is cloned from GitHub into an empty directory and shown to be complete:
+`git fsck --full` passes; every release tag's tree is the same as in a working
+clone; `develop` and `main` are at the commits GitHub shows; a working tree
+restored from the mirror at the latest tag passes
+`scripts/doc_versions.py check`; the wiki and the `gh-pages` branch can be
+fetched. The result is recorded in ETB-SUP8-002 with the baseline's
+configuration audit.
+
+**Export of the GitHub-only records.** A mirror does not hold the issue
+tracker or the pull request records, which are the problem, change request,
+review and approval records (§5.7, ETB-RISK-016). At each release, once the
+tag exists (§5.6, RR10), they are exported:
+
+```sh
+python scripts/export_github_records.py U:\GitHub\EmbeddedTestBench_Export\v<version> --ref v<version>
+```
+
+The export is kept on the bench PC in `U:\GitHub\EmbeddedTestBench_Export`,
+one directory per release named by its tag (the owner's decision,
+2026-11-18). The script takes any empty directory outside the repository. It writes every
+issue and pull request, every conversation comment, every issue event (labels
+added and removed and by whom, closes, reopens, renames, milestones, review
+requests, base changes), the GitHub releases with their notes, the
+milestones, and for each pull request
+its base and head, who merged it and when, its merge commit, its reviews, its
+review threads with their comments and resolution, and the check results of
+its last commit. It writes a manifest with each file's record count and
+SHA-256, and a `SHA256SUMS` file. It fails rather than writing a partial
+export when GitHub reports a nested list longer than one page. ETB-SUP8-002
+records, for each release, the export's directory, the manifest's counts, and
+the hash of `manifest.json`. CI logs are not exported; GitHub keeps them for a limited
+time, and the export holds each pull request's check results instead. The
+wiki and `gh-pages` are git repositories, fetched by the recovery check above;
+the repository settings are recorded in §5.5. The script needs a `gh` whose
+`gh api` has `--slurp`.
 
 ---
 

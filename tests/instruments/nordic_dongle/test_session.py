@@ -86,7 +86,9 @@ class TestCommands:
 class TestEventsAroundCommands:
     def test_an_event_before_the_reply_is_not_mistaken_for_it(self, session, scripted):
         """The reply is the line that says ok, whatever arrived first."""
-        scripted.script["list"] = "+sensor t=1 idx=0 addr=E4:1C:7B:02:9A:11 name=SENS-0A1B2C\nok sensors=1"
+        scripted.script["list"] = (
+            "+sensor t=1 idx=0 addr=E4:1C:7B:02:9A:11 name=SENS-0A1B2C\nok sensors=1"
+        )
         reply = session.execute("list")
         assert reply.ok and reply.fields["sensors"] == "1"
         assert [event.name for event in session.take_events()] == ["sensor"]
@@ -108,6 +110,23 @@ class TestEventsAroundCommands:
     def test_non_protocol_lines_are_ignored(self, session, scripted):
         scripted.script["ver"] = "SEGGER J-Link banner\nok"
         assert session.execute("ver").ok
+
+    def test_a_line_repeating_a_key_is_reported(self, session, scripted, caplog):
+        """A name part that would overwrite a field is not silent (F2, #430)."""
+        scripted.stream = ["+adv t=1 name=A t=99 rssi=-60", "+adv t=2 name=B data=ff"]
+        with caplog.at_level("WARNING"):
+            session.collect(0.2)
+        records = [record for record in caplog.records
+                   if getattr(record, "event_kind", "") == "ble_repeated_field"]
+        assert len(records) == 1
+        assert records[0].event_data == {"line": "+adv t=1 name=A t=99 rssi=-60",
+                                         "keys": ["t"]}
+
+    def test_a_trailing_space_reaches_the_parser(self, session, scripted):
+        """Only the line end comes off a line, so a name keeps its own (F3, #430)."""
+        scripted.script["list"] = "+sensor t=1 idx=0 addr=E4:1C:7B:02:9A:11 name=A \nok sensors=1"
+        session.execute("list")
+        assert session.take_events("sensor")[0].get("name") == "A "
 
     def test_host_time_is_recorded_on_every_event(self, session, scripted):
         scripted.stream = ["+adv t=1000 addr=A"]
@@ -171,7 +190,7 @@ class TestLogging:
         assert "< ok Nordic PCA10059 proto=1.0" in text
         assert "session opened" in text and "session closed" in text
 
-    def test_the_log_is_flushed_per_line(self, session, scripted, tmp_path):
+    def test_the_log_is_flushed_per_line(self, session, tmp_path):
         """A session that then hangs must still have a complete log."""
         path = tmp_path / "session.log"
         session.log_to(str(path))

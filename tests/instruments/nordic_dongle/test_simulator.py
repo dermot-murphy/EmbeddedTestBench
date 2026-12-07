@@ -142,6 +142,41 @@ class TestAdvertising:
         assert int(reply.fields["dropped"]) > 0
         assert int(reply.fields["reported"]) < int(reply.fields["received"])
 
+    def test_a_run_of_lost_lines_is_reported_once_when_there_is_room(self):
+        """As the firmware's ``cdc_acm_report_drops`` does (#429): nothing
+        while the lines are being lost, then one +drop counting the whole run,
+        ahead of the next line that gets through."""
+        simulator = SimulatedDongle(drop_every=4, drop_burst=3)
+        send(simulator, "scan start 5000")
+        send(simulator, "adv start E4:1C:7B:02:9A:11")
+
+        lines = []
+        for _ in range(200):
+            lines.extend(parse_line(text) for text in simulator.poll().decode().splitlines())
+            if sum(1 for line in lines if line.name == "adv") >= 2:
+                break
+
+        # One line through, three lost silently, one report, the next line.
+        assert [line.name for line in lines] == ["adv", "drop", "adv"]
+        assert lines[1].integer("count") == 3
+        assert lines[1].timestamp_us == lines[2].timestamp_us
+        assert simulator.dropped == 3
+
+    def test_a_report_owed_when_a_command_arrives_goes_before_its_reply(self):
+        """The firmware's main loop reports drops before it reads a command, so
+        a run lost at the end of a capture is still reported (#429)."""
+        simulator = SimulatedDongle(drop_every=2)
+        send(simulator, "scan start 5000")
+        send(simulator, "adv start E4:1C:7B:02:9A:11")
+        simulator.poll()
+        assert simulator.poll() == b""                # the second line is lost
+
+        lines = send(simulator, "adv stats")
+        assert lines[0].name == "drop" and lines[0].integer("count") == 1
+        assert int(reply_of(lines).fields["dropped"]) == 1
+        # Reported once: the next command finds nothing owed.
+        assert all(getattr(line, "name", "") != "drop" for line in send(simulator, "time"))
+
 
 class TestScanAndSelect:
     def test_scanning_finds_sensors(self, simulator):

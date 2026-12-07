@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **Document ID** | ETB-PA2-001 | **Version** | [latest, §2](#2-revision-history) |
 | **Project** | Embedded Test Bench | **Date** | [latest, §2](#2-revision-history) |
-| **Status** | Draft | **Classification** | Internal |
+| **Status** | [by location, ETB-SUP1-001 §6.3](EmbeddedTestBench_SUP1_Quality_Assurance_Plan.md#63-document-status) | **Classification** | Internal |
 | **Author** | Claude | **Reviewer** | Dermot Murphy |
 | **Approver** | Dermot Murphy | **Related Process** | PA 2.1, PA 2.2 |
 
@@ -29,6 +29,15 @@
 | 0.3 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 0.4 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.5 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
+| 0.6 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. GP 2.2.1 cites the content requirements, ETB-SUP1-001 §6.6. GP 2.2.4 no longer says no review exists: it describes review by merge (#204), the QA review per pull request (#371) and the status rule. The ratings are not changed here; the re-audit sets them (#380). §8 lists the templates under GP 2.2.4. |
+| 0.7 | 2026-11-17 | Claude | #374: §8 work product index lists ETB-SUP8-002, the configuration audit and recovery check record. |
+| 0.8 | 2026-11-17 | Claude | #373: §8 lists ETB-SUP1-003 and ETB-DEV-003. |
+| 0.9 | 2026-11-17 | Claude | #372: §8 lists ETB-MAN3-002. |
+| 0.10 | 2026-11-17 | Claude | #362: GP 2.1.4 says the instruments have been available since 2026-10-04 and that the integration cases' bench time is deferred by ETB-DEV-004; §8 lists ETB-DEV-004. The rating is not changed here (#380). |
+| 0.11 | 2026-12-02 | Claude | #380: GP 2.1.2 - the schedule of ETB-MAN3-001 §7.1 exists. GP 2.1.3 - human resource is estimated in ETB-MAN3-001 §8.1, with no actuals yet. GP 2.1.5 - the release progress review of `v0.03.0000` was held and recorded in ETB-MAN3-002. Text only: no rating changed; the final ratings follow the re-audit (#380). |
+| 0.12 | 2026-12-04 | Claude | #445: §8 - the Deviations row lists ETB-DEV-005 and SWE.5, SWE.6. |
+| 0.13 | 2026-12-04 | Claude | #449: §8 - the Deviations row lists ETB-DEV-006 and SUP.9. |
+| 0.14 | 2026-12-07 | Claude | #410: §8 - the Deviations row lists ETB-DEV-007 and ACQ.4, SUP.10. |
 
 ---
 
@@ -83,10 +92,11 @@ things this project can judge itself on.
 **Rating: L**
 
 ETB-MAN3-001 defines the work packages, their dependencies, the life cycle and
-the milestones; the support processes each have their own plan. No schedule
-exists, deliberately.
+the milestones; the support processes each have their own plan. Since
+2026-11-17 a coarse schedule sets a target date for each of the next two
+releases, each a GitHub milestone (ETB-MAN3-001 §7.1).
 
-*Evidence:* ETB-MAN3-001 §6, §7; ETB-SUP1-001; ETB-SUP8-001; ETB-SUP9-001;
+*Evidence:* ETB-MAN3-001 §6, §7, §7.1; ETB-SUP1-001; ETB-SUP8-001; ETB-SUP9-001;
 ETB-SUP10-001; ETB-MAN5-001; ETB-ACQ4-001.
 
 ### GP 2.1.3 — Determine resource requirements
@@ -94,23 +104,31 @@ ETB-SUP10-001; ETB-MAN5-001; ETB-ACQ4-001.
 **Rating: P**
 
 Tool and platform requirements are determined and pinned (ETB-SVD-001 §5.5).
-Human resource is one person, which is stated rather than planned. Bench
-instruments are named but their availability is an open risk (ETB-RISK-010),
-and it is the resource gap that currently blocks milestone M6.
+Since 2026-11-17 the human resource is estimated for each of the next two
+releases in ETB-MAN3-001 §8.1: the owner's review and bench time, and the
+Claude Code authoring and QA sessions. No actual effort has yet been recorded
+against those estimates; that starts at the `v0.04.0000` release review. Bench
+instruments are named, and each integration case states the instruments and
+bench time it needs (ETB-SYS4-001 §5). Their availability is an open risk
+(ETB-RISK-010), and the bench time is the resource gap that blocks milestone M6.
 
-*Evidence:* ETB-SVD-001 §5.5; ETB-MAN3-001 §5; ETB-MAN5-001 ETB-RISK-010.
+*Evidence:* ETB-SVD-001 §5.5; ETB-MAN3-001 §5, §8.1; ETB-SYS4-001 §5;
+ETB-MAN5-001 ETB-RISK-010.
 
 ### GP 2.1.4 — Identify and make available resources
 
 **Rating: P**
 
-Software resources are available and pinned. **Hardware is not**: no instrument
-has been attached, which is why ETB-SYS4-001 §5 records sixteen cases as not
-performed and ETB-SYS5-001 §6 shows one hardware pass out of eight scenarios.
-This is the single largest gap in the project's capability, and it is a
-resource gap rather than a process one.
+Software resources are available and pinned. The bench instruments are
+available and have been used since 2026-10-04: the qualification campaign
+(ETB-SYS5-002) and the bench runs since then. The exception is the TDS3014B
+oscilloscope, which has not been on the bench. What is not yet done is
+allocating bench time to the system integration cases: their execution is
+deferred to `v0.05.0000` (ETB-DEV-004). Each case now states its resources
+(ETB-SYS4-001 §5), and the bench time is estimated in ETB-MAN3-001 §8.1.
 
-*Evidence:* ETB-SYS4-001 §5, §6; ETB-SYS5-001 §6, §7.
+*Evidence:* ETB-SYS4-001 §5, §6, §8; ETB-SYS5-002; ETB-DEV-004;
+ETB-MAN3-001 §8.1.
 
 ### GP 2.1.5 — Monitor and adjust the performance of the process
 
@@ -120,9 +138,14 @@ Performance is monitored continuously and mechanically: the suite and the
 traceability check on every change, the firmware and style workflows on every
 push, with the measures in ETB-MAN3-001 §8. Adjustment happens in the open —
 when a plan could not be followed, the plan changed or a deviation was recorded.
-Milestone reviews are defined but none has been formally held.
+The release progress review is defined in ETB-MAN3-001 §10.2. One has been
+held, for `v0.03.0000` on 2026-11-17, after the release rather than on the
+release branch, and is recorded in ETB-MAN3-002 §4. That review set the process
+objectives of ETB-MAN3-001 §4.1, so no review has yet monitored performance
+against them. A schedule check between releases was made on 2026-12-02
+(ETB-MAN3-002 §5).
 
-*Evidence:* ETB-MAN3-001 §8, §10; ETB-SUP1-001 §6; CI run history.
+*Evidence:* ETB-MAN3-001 §8, §10; ETB-MAN3-002; ETB-SUP1-001 §6; CI run history.
 
 ### GP 2.1.6 — Identify and involve stakeholders
 
@@ -145,10 +168,11 @@ of stakeholder communication beyond the repository, and none is claimed.
 
 Requirements for work products are defined: the document layout is uniform and
 stated, ETB-SUP1-001 §5 lists which checks apply to which work product, and
-ETB-TMPL-001 §6 states what each kind of work product must satisfy. The
-weakness is authorship competence, recorded as ETB-DEV-001.
+ETB-TMPL-001 §6 states what each kind of work product must satisfy, and
+ETB-SUP1-001 §6.6 states what each type must contain (#371). The weakness is
+authorship competence, recorded as ETB-DEV-001.
 
-*Evidence:* ETB-SUP1-001 §5; ETB-TMPL-001 §6; ETB-DEV-001.
+*Evidence:* ETB-SUP1-001 §5, §6.6; ETB-TMPL-001 §6; ETB-DEV-001.
 
 ### GP 2.2.2 — Define the requirements for documentation and control
 
@@ -182,16 +206,23 @@ architecture, 1 878 tests at 94% coverage bind behaviour to requirements. These
 catch the class of defect a human reviewer most often misses, and they cannot be
 skipped.
 
-What does not exist: **a single recorded human review**. The review form
-(ETB-TMPL-001) and the test case form (ETB-TMPL-002) ship blank. Every document in
-this baseline is Draft and none has been through the review its own process
-requires. Reviewer and approver are the same person, recorded as ETB-DEV-002.
+What exists for human review: since #204 (2026-10-05) every change is reviewed
+and approved by the merge of its pull request, by the Reviewer or on his
+instruction (ETB-SUP1-001 §6.5, ETB-SUP8-001 §5.7). What the audit of
+`v0.03.0000` found missing (ETB-SUP1-002, AUD-v0.03-110, -111) is a record that
+checks C1 to C6 were applied: the reviews on the pull requests were automated
+comments, and the merge records only the approval. Since #371 (2026-11-17) the
+*PR Review* session posts a QA review with C1 to C6 per work product on every
+pull request before the merge (ETB-SUP1-001 §6.5, ETB-DEV-002 §4). A document's
+status follows from where it is (ETB-SUP1-001 §6.3), so no document is left in
+Draft. Reviewer and approver are the same person, recorded as ETB-DEV-002.
 
 Filing review records for reviews that did not happen would have raised this
 rating on paper and destroyed the only thing this document is for.
 
 *Evidence:* `tests/test_traceability.py`; `tests/test_layering.py`;
-ETB-SWE4-002; ETB-TMPL-001; ETB-DEV-002; ETB-SVD-001 §5.3.
+ETB-SWE4-002; ETB-TMPL-001; ETB-DEV-002; ETB-SUP1-001 §6.3, §6.5; the QA
+review on each pull request.
 
 ---
 
@@ -242,15 +273,17 @@ Neither is a documentation exercise. That is the point of rating them P.
 | All | Traceability Matrix | ETB-RTM-001 |
 | MAN.3 | Project Management Plan | ETB-MAN3-001 |
 | MAN.5 | Risk Management Plan | ETB-MAN5-001 |
+| MAN.3, MAN.5 | Release Progress and Risk Review Record | ETB-MAN3-002 |
 | SUP.1 | Quality Assurance Plan | ETB-SUP1-001 |
-| SUP.8 | Configuration Management Plan / SVD | ETB-SUP8-001 / ETB-SVD-001 |
+| SUP.8 | Configuration Management Plan / SVD / Configuration Audit Record | ETB-SUP8-001 / ETB-SVD-001 / ETB-SUP8-002 |
 | SUP.9 | Problem Resolution Management Plan | ETB-SUP9-001 |
 | SUP.10 | Change Request Management Plan | ETB-SUP10-001 |
 | ACQ.4 | Supplier Monitoring Plan | ETB-ACQ4-001 |
 | SWE.3/4, SUP.1 | C coding standard, style guide, standards applicability | ETB-STD-002, ETB-STY-001, ETB-STD-001 |
 | SUP.1 | Repository Analysis Report | ETB-ANA-001 |
-| GP 2.2.3 | Review and test case templates | ETB-TMPL-001, ETB-TMPL-002 |
-| GP 2.1, GP 2.2 | Deviations | ETB-DEV-001, ETB-DEV-002 |
+| GP 2.2.4 | Review and test case templates | ETB-TMPL-001, ETB-TMPL-002 |
+| SUP.1 | Process QA Record | ETB-SUP1-003 |
+| GP 2.1, GP 2.2, SUP.1, SUP.9, SUP.10, SYS.4, SYS.5, SWE.5, SWE.6, ACQ.4 | Deviations | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005, ETB-DEV-006, ETB-DEV-007 |
 
 ---
 

@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Document ID | BENCHTOOLS-BLE-001 |
-| Version | 1.2 |
-| Date | 2026-09-13 |
+| Version | 1.3 |
+| Date | 2026-12-04 |
 | Element | `BLE-` — `benchtools.instruments.nordic_dongle` + `firmware/nordic_dongle` |
 | Firmware target | nRF52840 USB dongle (PCA10059), S140 7.2.0, nRF5 SDK 17.1.0, SEGGER Embedded Studio |
-| Status | Host driver verified against a simulated dongle. Firmware has 131 unit tests (§5.1) and **compiles** against real SDK headers (§5.2); not yet linked, flashed or run |
+| Status | Host driver verified against a simulated dongle. Firmware has 197 unit tests (§5.1), and builds, links and packages against nRF5 SDK 17.1.0 in CI (§5.4). It has been flashed and run on the bench dongle since 2026-10-04 (ETB-SYS5-002 §6.1; CON-07 of ETB-SWE1-001). Open on silicon: BLE-OPEN-02 and BLE-OPEN-03 (§5.3) |
 
 The engineering note for the BLE dongle: why it needs firmware of its own, what
 the protocol is, how to build and flash it, how to read the numbers it produces,
@@ -82,17 +82,20 @@ Every event carries `t=`, microseconds on the dongle's clock.
 | Event | Fields |
 |---|---|
 | `+adv` | `t addr type rssi pdu ch name data` — one advertising report |
-| `+sensor` | `t idx addr type rssi seen mfr sr name` — one entry of the scan result. From protocol 1.6: `mfr` is the company ID of a manufacturer-specific record in either payload (`0x0F55` for Sensoteq), empty if none; `sr` is the latest scan response in hex, only after an active scan; the name is kept up to 31 bytes (#241) |
+| `+sensor` | `t idx addr type rssi seen mfr sr name` — one entry of the scan result. From protocol 1.6: `mfr` is the company ID of a manufacturer-specific record in either payload (`0x0F55` for Sensoteq), empty if none; `sr` is the latest scan response in hex, only after an active scan; the name is kept up to 31 bytes (#241). An advertised name should hold no space: lines are split on spaces. The name is last here, so the host takes the rest of the line as the name. In `+adv` and the `select` and `selected` replies the name comes before the line's last field (`data=`, `known=`, `connected=`), so the host takes everything between `name=` and that field as the name, a word holding `=` included (#430); the `connect` reply carries no name. Only the line end comes off a line, so a trailing space is part of the name. The host warns (`ble_name_with_space`) for each sensor whose name holds a space (#415), and (`ble_repeated_field`) for any line that carries a key twice (#430). This is from the firmware sources and the simulator; no spaced name has been seen from a real dongle |
 | `+rx` | `t len data` — bytes notified by the sensor |
 | `+conn` | `t addr state interval_us` — `state=linked` then `state=ready` |
 | `+disc` | `t reason` — HCI reason code; `timeout` when the connect window closed; `cancelled` when `disconnect` stopped a connection being made (1.5) |
 | `+scan` | `t state` — `started` or `stopped` |
-| `+drop` | `t count` — lines the dongle could not send |
+| `+drop` | `t count` — lines the dongle could not send since the last `+drop`. From firmware 1.9.0 (#396); earlier firmware counted them only in `ver` and `adv stats` |
 | `+dfu` | `t state error att_mtu` — the link's DFU service: `ready`, `incomplete`, `failed`, or `error` for a queued write that failed (1.7); `att_mtu` is the link's effective ATT MTU, 0 with no link (1.8, #274) |
 
 `+drop` is the important one. It is how the host knows its stream was lossy
 rather than the sensor quiet, and it is why `AdvertisingProfile.is_complete`
-exists.
+exists. The main loop sends it once the queue has room again, so it arrives
+after the burst that overflowed the queue, not in its place. The counts add up
+to the `dropped=` total of `ver` and `adv stats`; the driver takes the larger
+of the two, so it also reads a dongle older than 1.9.0 correctly.
 
 ### 2.3 Errors
 
@@ -104,7 +107,7 @@ exists.
 | 4 | not valid in this state | 9 | payload too long |
 | 5 | no sensor selected | 10 | the BLE stack refused the request |
 
-The definitive list is `PROTO_ERROR_TABLE` in `include/protocol.h`, which the
+The definitive list is `PROTOCOL_ERROR_TABLE` in `include/protocol.h`, which the
 driver's `DongleError` mirrors and `test_firmware_protocol.py` checks.
 
 From protocol 1.5, `connect` adds the SoftDevice's own code to error 10, as in
@@ -452,7 +455,7 @@ cmake --build build/firmware-tests
 ctest --test-dir build/firmware-tests --output-on-failure
 ```
 
-128 cases across five binaries. Unity is fetched at configure time; pass
+197 cases across eight binaries, one per `test_*.c` file. Unity is fetched at configure time; pass
 `-DUNITY_DIR=/path/to/Unity` to use a local copy instead. Nothing else is
 needed - no SDK, no toolchain, no dongle - because fake SDK headers sit at the
 SDK boundary and the firmware's own sources are what run.
@@ -558,3 +561,14 @@ reproduces it.
 | A sensor whose console is not Nordic's UART Service | Would need a different GATT client in the firmware, not a driver change |
 | Sniffing another device's connection | A different tool entirely (and different silicon) |
 | RSSI statistics over a capture | Each report carries its RSSI; aggregate statistics were not required |
+
+---
+
+## Revision History
+
+This note had no revision history before 1.3. Earlier changes are in the git
+log of this file.
+
+| Version | Date | Author | Description of Change |
+|---|---|---|---|
+| 1.3 | 2026-12-04 | Claude | #445: identification block and Status brought up to date (the firmware has been built, flashed and run since 2026-10-04); §5.1 case count 128 → 197, in eight binaries; this history added (#416 QA review F8). |

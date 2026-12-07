@@ -36,7 +36,7 @@ __all__ = ["SimulatedSensor", "SimulatedDongle", "DEFAULT_SENSORS"]
 
 
 @dataclass
-class SimulatedSensor:
+class SimulatedSensor:  # pylint: disable=too-many-instance-attributes  # one field per modelled sensor property
     """A sensor the simulated dongle can hear.
 
     :param interval_us: Nominal advertising interval.
@@ -211,7 +211,7 @@ DEFAULT_SENSORS: Tuple[SimulatedSensor, ...] = (
 )
 
 
-class SimulatedDongle:
+class SimulatedDongle:  # pylint: disable=too-many-instance-attributes  # mirrors the dongle firmware's state
     """An in-process model of the dongle firmware.
 
     Satisfies :class:`~benchtools.core.simulator.Streamer`: it answers commands
@@ -219,8 +219,21 @@ class SimulatedDongle:
     :meth:`poll`.
 
     :param sensors: The population it can hear.
-    :param drop_every: Drop one outgoing event in this many, to model a USB
-        queue that could not keep up. 0 never drops.
+    :param drop_every: Drop outgoing events in cycles of this many, to model a
+        USB queue that could not keep up. 0 never drops.
+    :param drop_burst: How many events in a row each cycle drops, the last
+        ones of the cycle: a full queue loses lines in runs, not singly.
+        Taken as 1 when below 1 and as *drop_every* when above it.
+
+    As the firmware does (``cdc_acm_report_drops``, #396, #429), the lost
+    lines are reported in one ``+drop`` once the queue has room again, not one
+    per line, each report counting the lines lost since the previous one. The
+    firmware sends it from its main loop, so it usually, but not always, goes
+    before the next line: a line an event handler queues first goes ahead of
+    it, and the report carries the time of that main-loop pass. The simulator
+    always puts the report first, before the next line sent or the next
+    command's reply, and stamps it with that line's time or the time of the
+    command.
     """
 
     #: What ``ver`` reports, in the same shape the firmware uses.
@@ -228,14 +241,15 @@ class SimulatedDongle:
 
     #: The build the simulated dongle is running. A test that exercises the
     #: update path changes these, as flashing a real dongle would.
-    DEFAULT_FIRMWARE_VERSION = "1.8.0"
-    DEFAULT_FIRMWARE_BUILT = "2026-10-28T12:00:00Z"
+    DEFAULT_FIRMWARE_VERSION = "1.9.1"
+    DEFAULT_FIRMWARE_BUILT = "2026-11-18T12:00:00Z"
     DEFAULT_PROTOCOL = "1.8"
 
     def __init__(
         self,
         sensors: Optional[Tuple[SimulatedSensor, ...]] = None,
         drop_every: int = 0,
+        drop_burst: int = 1,
     ) -> None:
         # Copied, not shared. DEFAULT_SENSORS is a module-level tuple of
         # dataclasses holding mutable dicts: a test that changed one sensor's
@@ -246,10 +260,12 @@ class SimulatedDongle:
             for sensor in (sensors if sensors is not None else DEFAULT_SENSORS)
         ]
         self.drop_every = int(drop_every)
+        self.drop_burst = int(drop_burst)
 
         self.clock_us = 1_000_000              # a dongle that has been up a second
         self.command_log: List[str] = []
         self.dropped = 0
+        self._drop_reported = 0
 
         self.firmware_version = self.DEFAULT_FIRMWARE_VERSION
         self.firmware_built = self.DEFAULT_FIRMWARE_BUILT
@@ -299,6 +315,8 @@ class SimulatedDongle:
             return None
 
         lines = self._flush_queue()
+        # The firmware's main loop reports drops before it reads a command.
+        lines.extend(self._owed_drop_report())
         lines.extend(self._dispatch(line))
         return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -326,10 +344,22 @@ class SimulatedDongle:
     def _emit(self, line: str) -> Optional[str]:
         """Apply the drop model to one outgoing event line."""
         self._emitted += 1
-        if self.drop_every and (self._emitted % self.drop_every == 0):
-            self.dropped += 1
-            return None
+        if self.drop_every:
+            burst = max(1, min(self.drop_burst, self.drop_every))
+            position = (self._emitted - 1) % self.drop_every
+            if position >= self.drop_every - burst:
+                self.dropped += 1
+                return None
         return line
+
+    def _owed_drop_report(self) -> List[str]:
+        """The ``+drop`` owed since the last report, if any: one line for the
+        whole run, stamped with the simulator's clock now."""
+        if self.dropped == self._drop_reported:
+            return []
+        report = "+drop t=%d count=%d" % (self.clock_us, self.dropped - self._drop_reported)
+        self._drop_reported = self.dropped
+        return [report]
 
     def _advance(self) -> List[str]:
         """Advance to the next advertising event and report it."""
@@ -369,11 +399,11 @@ class SimulatedDongle:
         if self._profiling and self._wants(sensor):
             self._profile_received += 1
             line = self._emit(self._advertising_line(sensor, when_us))
-            if line is None:
-                lines.append(
-                    "+drop t=%d count=%d" % (when_us, self.dropped)
-                )
-            else:
+            if line is not None:
+                # The queue has room again: the report of the run just lost,
+                # then the line. The firmware usually sends them in this order,
+                # though an event handler can put a line first (#396, #429).
+                lines.extend(self._owed_drop_report())
                 self._profile_reported += 1
                 lines.append(line)
         return lines
@@ -398,7 +428,8 @@ class SimulatedDongle:
 
     def _schedule_next(self, sensor: SimulatedSensor) -> None:
         index = self._delay_index.get(sensor.address, 0)
-        delay = sensor.delay_pattern_us[index % len(sensor.delay_pattern_us)] if sensor.delay_pattern_us else 0
+        pattern = sensor.delay_pattern_us
+        delay = pattern[index % len(pattern)] if pattern else 0
         self._delay_index[sensor.address] = index + 1
         self._next_us[sensor.address] = self.clock_us + sensor.interval_us + delay
 
@@ -460,7 +491,7 @@ class SimulatedDongle:
     def _error(code: DongleError, text: str) -> str:
         return "err %d %s" % (int(code), text)
 
-    def _cmd_ver(self, arguments: List[str]) -> List[str]:
+    def _cmd_ver(self, _arguments: List[str]) -> List[str]:
         return [
             "ok %s fw=%s built=%s proto=%s uptime_us=%d dropped=%d"
             % (
@@ -473,7 +504,7 @@ class SimulatedDongle:
             )
         ]
 
-    def _cmd_dfu(self, arguments: List[str]) -> List[str]:
+    def _cmd_dfu(self, _arguments: List[str]) -> List[str]:
         """Answer, then go quiet: the link comes back as the bootloader's."""
         self.dfu_requests += 1
         self.in_bootloader = True
@@ -484,7 +515,7 @@ class SimulatedDongle:
         reported = tuple(int(part) for part in self.protocol.split(".")[:2])
         return reported >= (major, minor)
 
-    def _cmd_time(self, arguments: List[str]) -> List[str]:
+    def _cmd_time(self, _arguments: List[str]) -> List[str]:
         return ["ok t=%d hz=1000000" % self.clock_us]
 
     def _cmd_scan(self, arguments: List[str]) -> List[str]:
@@ -507,7 +538,7 @@ class SimulatedDongle:
         self._scan_until_us = (self.clock_us + duration_ms * 1000) if duration_ms else None
         return ["ok scanning=1 ms=%s" % arguments[1]]
 
-    def _cmd_list(self, arguments: List[str]) -> List[str]:
+    def _cmd_list(self, _arguments: List[str]) -> List[str]:
         lines = []
         for index, sensor in enumerate(self._found):
             extra = ""
@@ -559,7 +590,7 @@ class SimulatedDongle:
             % (sensor.address, int(sensor.address_type), sensor.name)
         ]
 
-    def _cmd_selected(self, arguments: List[str]) -> List[str]:
+    def _cmd_selected(self, _arguments: List[str]) -> List[str]:
         if self._selected is None:
             return [self._error(DongleError.NO_SENSOR, "no sensor selected")]
         return [
@@ -664,7 +695,7 @@ class SimulatedDongle:
         self.clock_us += 5_000_000
         self._queue.append("+disc t=%d reason=timeout" % self.clock_us)
 
-    def _cmd_disconnect(self, arguments: List[str]) -> List[str]:
+    def _cmd_disconnect(self, _arguments: List[str]) -> List[str]:
         if self.connecting is not None and self._protocol_at_least(1, 5):
             self.connecting = None
             self.clock_us += 1_000
@@ -841,7 +872,7 @@ class SimulatedDongle:
         self.in_bootloader = False
         self._cmd_reset([])
 
-    def _cmd_reset(self, arguments: List[str]) -> List[str]:
+    def _cmd_reset(self, _arguments: List[str]) -> List[str]:
         self._scanning = False
         self._scan_until_us = None
         self._profiling = False

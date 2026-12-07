@@ -4,6 +4,8 @@
  *
  * hal_l053.c implements it on the NUCLEO-L053R8; test/support/fake_hal.c
  * implements it for the unit tests, which run on the host.
+ *
+ * Traces to: S2LP-DD-KITFW.
  */
 
 #ifndef HAL_H
@@ -47,5 +49,16 @@ uint32_t hal_irq_save(void);
 
 /** Restore the interrupt state hal_irq_save returned. */
 void hal_irq_restore(uint32_t state);
+
+/* Interrupt handlers, named in startup.c's vector table; target only. */
+
+/** EXTI lines 0 and 1: the radio's nIRQ on line 0. */
+void hal_exti0_1_isr(void);
+
+/** TIM2 update: the upper half of the microsecond timer. */
+void hal_tim2_isr(void);
+
+/** USART2: a byte from the host. */
+void hal_usart2_isr(void);
 
 #endif /* HAL_H */

@@ -49,6 +49,7 @@ static uint32_t				m_timer_compare_value;
 static uint32_t				m_timer_compare_shorts;
 static uint32_t				m_timer_init_result;
 static bool				m_timer_enabled;
+static void				(*m_timer_capture_hook)(void);
 
 uint32_t nrfx_timer_init(const nrfx_timer_t *		p_instance,
 			 const nrfx_timer_config_t *	p_config,
@@ -85,9 +86,23 @@ void nrfx_timer_extended_compare(const nrfx_timer_t *		p_instance,
 
 uint32_t nrfx_timer_capture(const nrfx_timer_t * p_instance, nrf_timer_cc_channel_t cc_channel)
 {
+	void (*hook)(void) = m_timer_capture_hook;
+
 	(void)p_instance;
 	(void)cc_channel;
+	/* One shot, cleared before it runs, so a hook that reads the clock
+	 * itself does not run again. */
+	m_timer_capture_hook = NULL;
+	if (hook != NULL)
+	{
+		hook();
+	}
 	return m_timer_counter;
+}
+
+void fake_timer_set_capture_hook(void (*hook)(void))
+{
+	m_timer_capture_hook = hook;
 }
 
 void fake_timer_set_counter(uint32_t ticks)
@@ -117,6 +132,7 @@ void fake_timer_reset(void)
 	m_timer_compare_shorts = 0U;
 	m_timer_init_result    = NRF_SUCCESS;
 	m_timer_enabled        = false;
+	m_timer_capture_hook   = NULL;
 	(void)memset(&m_timer_config, 0, sizeof(m_timer_config));
 }
 

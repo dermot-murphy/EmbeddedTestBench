@@ -5,6 +5,8 @@ Traces to: JLINK-FR-002, SWE4-UT-GDBSESSION.
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from benchtools.core.errors import TransportTimeoutError
@@ -12,7 +14,7 @@ from benchtools.core.transport.mock import MockTransport
 from benchtools.instruments.jlink.session import GdbError, GdbMiSession
 
 
-class ScriptedResponder:
+class ScriptedResponder:  # pylint: disable=too-few-public-methods  # the one-method Responder protocol
     """Returns a canned reply per command, for exercising the session alone."""
 
     idn = "SCRIPT,SCRIPT,0,0"
@@ -158,3 +160,42 @@ class TestDiagnostics:
     def test_timeout_is_settable(self, session):
         session.timeout = 3.0
         assert session.timeout == 3.0
+
+
+class TestBufferedStop:
+    """``take_buffered_stop`` (#428): the latest stop, once, without waiting."""
+
+    def test_none_when_no_stop_has_arrived(self):
+        instance, _ = session_for({})
+        assert instance.take_buffered_stop() is None
+
+    def test_latest_of_several_stops_and_only_once(self):
+        instance, _ = session_for({
+            "-exec-continue": (
+                '{t}^running\n*running,thread-id="all"\n'
+                '*stopped,reason="breakpoint-hit",bkptno="1"\n'
+                '=thread-group-added,id="i2"\n'
+                '*stopped,reason="breakpoint-hit",bkptno="2"\n(gdb)'
+            ),
+        })
+        instance.execute("-exec-continue")
+        stop = instance.take_buffered_stop()
+        assert stop is not None and stop["bkptno"] == "2"
+        assert instance.take_buffered_stop() is None
+
+    def test_other_records_are_left(self):
+        instance, _ = session_for({
+            "-exec-continue": (
+                '{t}^running\n*running,thread-id="all"\n'
+                '*stopped,reason="breakpoint-hit",bkptno="1"\n(gdb)'
+            ),
+        })
+        instance.execute("-exec-continue")
+        instance.take_buffered_stop()
+        assert instance.wait_for_async("running", timeout=0.1).message == "running"
+
+    def test_it_does_not_wait(self):
+        instance, _ = session_for({}, timeout=5.0)
+        started = time.monotonic()
+        assert instance.take_buffered_stop() is None
+        assert time.monotonic() - started < 1.0

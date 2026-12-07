@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **Document ID** | ETB-IF-002 | **Version** | [latest, §2](#2-revision-history) |
 | **Project** | Embedded Test Bench | **Date** | [latest, §2](#2-revision-history) |
-| **Status** | Draft | **Classification** | Internal |
+| **Status** | [by location, ETB-SUP1-001 §6.3](EmbeddedTestBench_SUP1_Quality_Assurance_Plan.md#63-document-status) | **Classification** | Internal |
 | **Author** | Claude | **Reviewer** | Dermot Murphy |
 | **Approver** | Dermot Murphy | **Related Process** | SYS.3, SWE.2 |
 
@@ -25,6 +25,9 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-11-13 | Claude | #200: first issue. How Embedded Test Bench drives the PicoScope 3000D MSO, and everything that has to be present for it to do so. |
+| 0.2 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.3 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.4 | 2026-12-04 | Claude | #447: the `set_signal_generator` row escapes the two pipes around `offset` in its limit cell, which split the cell. |
 
 ---
 
@@ -64,13 +67,13 @@ none of them.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements (ETB-SYS2-065) | latest |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | latest |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification, §17 | latest |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description (PSCOPE-ARC-001) | latest |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design (PSCOPE-DD-*) | latest |
-| ETB-ACQ4-001 | Supplier Monitoring Plan, §4.4 (the `ps3000a` library) | latest |
-| ETB-PICO-002 | PICO2 Test Board User Manual, §5.3 (the known signal on channel A) | latest |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements (ETB-SYS2-065) | 0.17 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification, §17 | 1.85 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description (PSCOPE-ARC-001) | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design (PSCOPE-DD-*) | 1.105 |
+| ETB-ACQ4-001 | Supplier Monitoring Plan, §4.4 (the `ps3000a` library) | 0.22 |
+| ETB-PICO-002 | PICO2 Test Board User Manual, §5.3 (the known signal on channel A) | 0.5 |
 | — | `docs/picoscope3000/PicoScope3000_Notes.md`: measurements, sources and open items | — |
 | — | Pico Technology, *PicoScope 3000 Series specifications* (web page, read 2026-11-13) | Manufacturer's |
 | — | Pico Technology, *PicoScope 3000 Series (A API) Programmer's Guide* | Manufacturer's; not read (§11) |
@@ -237,7 +240,7 @@ the unit resets the generator was not observed.
 | `configure_edge_trigger(src, level, slope, auto_ms, delay)` | `ps3000aSetSimpleTrigger(h, 1, src, threshold, direction, delay, auto_ms)` | The level, plus the channel's offset, within the channel's range |
 | `configure_digital_trigger({bit: cond}, auto_ms)` | `ps3000aSetSimpleTrigger(h, 0, …)` (clears the analogue trigger); `ps3000aSetTriggerChannelConditionsV2(h, &c, 1)` with only `digital` TRUE; `ps3000aSetTriggerDigitalPortProperties(h, dirs, n)`; `ps3000aSetTriggerChannelProperties(h, NULL, 0, 0, auto_ms)` | Bits 0 to 15, each in a port that is on. Unverified on the unit (§11) |
 | `disable_trigger()` | `ps3000aSetSimpleTrigger(h, 0, 0, 0, 2, 0, 0)` | — |
-| `set_signal_generator(wave, f, vpp, offset)` | `ps3000aSetSigGenBuiltInV2(h, offset µV, vpp µV, wave, f, f, 0, 0, 0, 0, 0, 0, 0, 0, 0)` | `|offset| + vpp/2` ≤ 2 V, 0 ≤ f ≤ 1 MHz (spec page). Unverified on the unit (§11) |
+| `set_signal_generator(wave, f, vpp, offset)` | `ps3000aSetSigGenBuiltInV2(h, offset µV, vpp µV, wave, f, f, 0, 0, 0, 0, 0, 0, 0, 0, 0)` | `\|offset\| + vpp/2` ≤ 2 V, 0 ≤ f ≤ 1 MHz (spec page). Unverified on the unit (§11) |
 | `signal_generator_off()` | `ps3000aSetSigGenBuiltInV2` with 0 µV, 0 µV, `DC_VOLTAGE`, 0 Hz | — |
 
 ### 7.3 Capture

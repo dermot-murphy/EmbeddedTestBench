@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import copy
 import json
-import xml.etree.ElementTree as ElementTree
+import pathlib
+from xml.etree import ElementTree
 
 import pytest
 
@@ -58,11 +59,21 @@ class TestSummary:
         line = summary_line(run)
         assert "Mixed suite" in line and "1 passed" in line and "1 errored" in line
 
+    def test_a_simulated_run_says_so_on_the_console_line(self, run):
+        """ETB-IT-07, ETB-QT-17: the console line is an output too (#431)."""
+        assert run.simulated
+        assert summary_line(run).startswith("Mixed suite: ERROR (simulated) - ")
+
+    def test_a_hardware_run_does_not(self, run):
+        hardware = copy.copy(run)
+        hardware.simulated = False
+        assert "simulated" not in summary_line(hardware)
+
 
 class TestJson:
     def test_round_trips(self, run, tmp_path):
         path = write_json(run, str(tmp_path / "r.json"))
-        data = json.loads(open(path, encoding="utf-8").read())
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
         assert data["status"] == "ERROR"
         assert data["totals"] == {"total": 4, "passed": 1, "failed": 1,
                                   "errored": 1, "skipped": 1}
@@ -73,13 +84,13 @@ class TestJson:
 
     def test_measurements_are_included(self, run, tmp_path):
         path = write_json(run, str(tmp_path / "r.json"))
-        data = json.loads(open(path, encoding="utf-8").read())
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
         passing = next(case for case in data["cases"] if case["name"] == "passes")
         assert passing["steps"][0]["measurements"][0]["name"] == "period"
 
     def test_nested_directories_are_created(self, run, tmp_path):
         path = write_json(run, str(tmp_path / "deep" / "nested" / "r.json"))
-        assert open(path, encoding="utf-8").read()
+        assert pathlib.Path(path).read_text(encoding="utf-8")
 
 
 class TestMarkdown:
@@ -112,9 +123,9 @@ class TestMarkdown:
 
     def test_file_is_written(self, run, tmp_path):
         path = write_markdown(run, str(tmp_path / "r.md"))
-        assert open(path, encoding="utf-8").read().startswith("# Bench test report")
+        assert pathlib.Path(path).read_text(encoding="utf-8").startswith("# Bench test report")
 
-    def test_setup_failure_report_is_explicit(self, tmp_path):
+    def test_setup_failure_report_is_explicit(self):
         spec = TestSpec.from_mapping({
             "name": "S",
             "setup": [{"do": "scope.configure_channel", "with": {"channel": 99}}],
@@ -216,7 +227,7 @@ class TestInstrumentsSection:
 
     def test_json_carries_the_same_facts(self, dongle_run, tmp_path):
         path = write_json(dongle_run, str(tmp_path / "r.json"))
-        data = json.loads(open(path, encoding="utf-8").read())
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
         assert data["instruments"]["dongle"]["driver"] == "NordicDongle"
 
     def test_an_instrument_that_would_not_identify_is_shown_as_such(self, run):

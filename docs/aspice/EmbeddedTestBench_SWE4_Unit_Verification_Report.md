@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **Document ID** | ETB-SWE4-002 | **Version** | [latest, §2](#2-revision-history) |
 | **Project** | Embedded Test Bench | **Date** | [latest, §2](#2-revision-history) |
-| **Status** | Draft | **Classification** | Internal |
+| **Status** | [by location, ETB-SUP1-001 §6.3](EmbeddedTestBench_SUP1_Quality_Assurance_Plan.md#63-document-status) | **Classification** | Internal |
 | **Author** | Claude | **Reviewer** | Dermot Murphy |
 | **Approver** | Dermot Murphy | **Related Process** | SWE.4 |
 
@@ -80,7 +80,6 @@
 | 1.44 | 2026-10-28 | Claude | #243: SWE4-UT-S2LPMEASURES added, 77, pass; SWE4-UT-BLE 116 → 121 and SWE4-UT-KEPLERSIM 131 → 132 (after #314), pass, from runs of `test_frame_measures.py` (77 passed), `test_dongle.py` (121 passed) and `test_kepler_simulated.py` with `test_simulated_air.py` (132 passed) on this branch on 2026-10-28. The §5 total is still the 1.32 whole-suite run's. |
 | 1.45 | 2026-10-28 | Claude | #274: SWE4-UT-BLEDFU 40 → 47 and SWE4-UT-BLESIM 30 → 35, pass, from a run of `tests/instruments/nordic_dongle` on this branch on 2026-10-28; SWE4-UT-FWUNIT 189 → 192, pass (CTest, 8 binaries, bench PC). The §5 total is still the 1.32 whole-suite run's. BLE-OPEN-05 (BENCHTOOLS-BLE-001 §5.3) closed on hardware on 2026-10-28: through bootloader V1.01.0000 and V2.00.0000 on 5C1712, dongle 1.8.0 reported an ATT MTU of 23 and 20-byte pieces, PASS (`docs/aspice/qualification/2026-10-28/274_dfu_piece_mtu/`). |
 | 1.46 | 2026-10-28 | Claude | #181: SWE4-UT-DMM 34 → 43 and SWE4-UT-DMMPANEL 7 → 9, pass, from a run of `tests/instruments/tti1604` on this branch on 2026-10-28. SWE4-UT-DMMBENCH run on the real TTi 1604 (COM13, FTDI A9LQ0R81A, inputs open) on 2026-10-28: 9 passed, 5 skipped (no reference wired), 0 failed, against 6 passed and 4 failed in QS-09; evidence in `docs/aspice/qualification/2026-10-28/181_tti1604/`. The section 5 total is still the 1.32 whole-suite run's. |
-
 | 1.47 | 2026-10-28 | Claude | #247: §5 rows for SWE4-UT-SER (37), -SERCONSOLE (49), -SERSIM (6) and -SERCLI (7), pass, from a run of `tests/instruments/serial_capture` on this branch on 2026-10-28 (99 passed, Windows). The section 5 total is still the 1.32 whole-suite run's. |
 | 1.48 | 2026-10-29 | Claude | #247, review of #318: SWE4-UT-SER 37 → 54 and SWE4-UT-SERCLI 7 → 8, pass, from a run of `tests/instruments/serial_capture` on this branch on 2026-10-29 (117 passed, Windows). The section 5 total is still the 1.32 whole-suite run's. |
 | 1.49 | 2026-10-29 | Claude | #247, review of #318 round 2: SWE4-UT-SER 54 → 61, pass, from a run of `tests/instruments/serial_capture` on this branch on 2026-10-29 (124 passed, Windows). The section 5 total is still the 1.32 whole-suite run's. |
@@ -122,6 +121,26 @@
 | 1.85 | 2026-11-15 | Claude | #352: §5 SWE4-UT-JLINK 121 -> 126 (`test_variable_address.py`), pass, from a run of `instruments/jlink/` on this branch on 2026-11-15. The §5 total is still the 1.32 whole-suite run's. |
 | 1.86 | 2026-11-15 | Claude | #352 review round 1: §5 SWE4-UT-JLINK 126 -> 130 (`test_variable_address.py` 5 -> 9), pass, from a run of `instruments/jlink/` on this branch on 2026-11-15. |
 | 1.87 | 2026-11-15 | Claude | #352 review round 2: §5 SWE4-UT-JLINK 130 -> 132 (`>>=` and `<<=` cases), pass, from a run of `instruments/jlink/` on this branch on 2026-11-15. |
+| 1.88 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 1.89 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 1.90 | 2026-11-17 | Claude | #369: §4.0 gives the results of the release `v0.03.0000` per Python leg and firmware job, from the CI runs on `4b71a51`, with the per-test JUnit kept in `docs/aspice/unit_results/v0.03.0000/`. §5 is regenerated from that run, and its rows sum to the run's total. §16 - PC-1, PC-2, PC-3 and PC-8 and the verdict are current; the retired ID BENCHTOOLS-TRACE-001 is replaced by ETB-RTM-001 §18; the dongle has run on hardware. §17 is marked as earlier revisions' checks. |
+| 1.91 | 2026-11-17 | Claude | #369, review round 1 (PR #395): §5's total is the release run's, 4 557, and the paragraphs after it describe that run, not revision 1.32's. |
+| 1.92 | 2026-11-17 | Claude | #370: SWE4-UT-INTEGRATION row; its first release result will be the next release's. |
+| 1.93 | 2026-11-18 | Claude | #387: §5 row for SWE4-UT-EXPORT (18), pass, from a run of `test_export_github_records.py` on this branch on 2026-11-18 (18 passed). The §5 total is still the `v0.03.0000` release run's. |
+| 1.94 | 2026-11-18 | Claude | #387, review round 1 (PR #408): SWE4-UT-EXPORT 18 → 19, pass, from a run of `test_export_github_records.py` on this branch on 2026-11-18 (19 passed). The §5 total is still the `v0.03.0000` release run's. |
+| 1.95 | 2026-11-19 | Claude | #411: SWE4-UT-TIMING 29 → 30, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (30 passed). The §5 total is still the `v0.03.0000` release run's. |
+| 1.96 | 2026-11-19 | Claude | #411, review round 1 (PR #412): SWE4-UT-TIMING 30 → 31, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (31 passed). The §5 total is still the `v0.03.0000` release run's. |
+| 1.97 | 2026-12-02 | Claude | #380: §5 - the three rows changed after the release (SWE4-UT-EXPORT, -TIMING, -INTEGRATION) are marked with the pull request and run they come from, SWE4-UT-INTEGRATION 8 → 9 from a run on this branch on 2026-12-02, and the totals are given separately: the release run's 4 557 and the table's 4 587. §16 - PC-7, PC-8, PC-9, PC-10, PC-11 and PC-12 cite the sections that hold their evidence. §15 - D-52 and D-53 have their regression tests in their own cell, so each row has the table's five cells. |
+| 1.98 | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, 33 tests, added after the release; the table's total is 4 620. Review round 1 (PR #434): SWE4-UT-RELREC 33 → 49, the total 4 636; the intro says four rows changed after the release. |
+| 1.99 | 2026-12-03 | Claude | #430, review round 1 (PR #438): §5 - SWE4-UT-BLE, -BLEPROTO and -BLESESSION gained tests after the release (#430); their rows keep the release run's counts. |
+| 1.100 | 2026-12-03 | Claude | #431: §5 - SWE4-UT-INTEGRATION 9 → 25, from a run on its branch on 2026-12-03, and the table's sum 4 636 → 4 652. SWE4-UT-RUNCLI, -REPORT and -SCOPE gained tests (#431); their rows keep the release run's counts. |
+| 1.101 | 2026-12-04 | Claude | #427: §5 - SWE4-UT-CONSTRAINTS gained tests after the release (#385, #427); its row keeps the release run's count. |
+| 1.102 | 2026-12-04 | Claude | #445: §4.1, §7.5, §15, §16 and §17 cite the current sections (§4.1, §7.2 to §7.6), not the old §1 and §4.2 to §4.6; §17 gives 4 557 as the suite at `v0.03.0000`, not the current one. |
+| 1.103 | 2026-12-04 | Claude | #447: §15 - each run of defect rows that a blank line or a paragraph had cut off its table has its own header and separator, so it renders as a table. §5 - SWE4-UT-TRACE gained tests after the release (#447); its row keeps the release run's count. |
+| 1.104 | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
+| 1.105 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F18, §7.4 listed the 5 dongle CTest binaries of the first issue (131 cases), while CI runs 8. §7.4 now lists the 8 of `firmware/nordic_dongle/test/CMakeLists.txt`, adding `test_firmware_version`, `test_cmd_dfu` and `test_dfu_client`, all passed in `firmware.yml` run 47325489781 (8 of 8), with the cases counted from the `RUN_TEST` calls at `3116450` (197); PC-12 cites that run. |
+| 1.106 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §4.0.1, the per-test record of `v0.04.0000` is kept in `docs/aspice/unit_results/v0.04.0000/`: `pytest-3.12.xml` from `tests.yml` run 47395407280 and the three firmware JUnit files from `firmware.yml` run 47325489781, each listed with its artefact's expiry date (2027-03-04 for `pytest`, 2027-01-03 for the firmware). §4.0.2 gives the expiry dates of the `v0.03.0000` artefacts (2026-12-17 and 2027-02-15) instead of "after 90 days", which was wrong for the firmware artefacts, kept for 30 days; on the owner's decision of 2026-12-07 |
+
 ---
 
 ## 3. Purpose & Scope
@@ -136,18 +155,156 @@ It is deliberately a separate work product from the specification. A specificati
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.1 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 0.1 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.1 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 0.1 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 0.1 |
-| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 0.1 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.120 |
 
 ---
 
 ## 4. Execution summary
 
-Revision 1.32's run (#286), the one §5 is generated from:
+### 4.0 Release results
+
+One subsection per release, newest first. Each keeps the results it recorded
+when it was written.
+
+#### 4.0.1 Release `v0.04.0000` (#410)
+
+These are the results of CI on `develop` at `3116450` (2026-12-04), the commit
+the branch `release/v0.04.0000` was cut from. The release branch adds to it
+only the version number and documents, so no code or test differs. They are
+recorded before the release pull request merges, as ETB-MAN3-002 §6.9 asks.
+The release pull request's own CI, and the CI on its merge commit, will confirm
+them on the release head; those runs are not recorded here. §5 is generated
+from this run.
+
+| Metric | Python 3.8 | Python 3.9 | Python 3.12 | Python 3.14, Windows |
+|---|---|---|---|---|
+| Tests executed | 4 752 | 4 752 | 4 752 | 4 752 |
+| Passed | **4 750** | **4 750** | **4 750** | **4 752** |
+| Failed | 0 | 0 | 0 | 0 |
+| Errors | 0 | 0 | 0 | 0 |
+| Skipped | 2 | 2 | 2 | 0 |
+| Statement coverage | 95.33 % (22 381 statements, 1 046 missed) | 95.34 % (22 381, 1 044) | 95.36 % (22 423, 1 040) | 95.36 % (22 423, 1 041) |
+| Run | `tests.yml` run 47395407280, 2026-12-04 | As 3.8 | As 3.8 | As 3.8 |
+
+The figures are the pytest summary and coverage lines of each leg's log
+(`gh run view 47395407280 --log`, read on 2026-12-07). Every leg reached the
+required 90 % coverage.
+
+The two skips on the Linux legs are the same two Windows-only tests as at
+`v0.03.0000` (§4.0.2). The log does not name them, because pytest runs with
+`-q` and without `-rs`. They were identified from the position of the two `s`
+marks in each Linux leg's progress output, 296th and 1 060th, against the
+collection order of the suite at `3116450` (`pytest --collect-only`, 4 752
+tests):
+
+- `test_plugins.py::TestRoundTwoOfReview::test_a_folder_named_in_another_case_is_the_same_plugin`;
+- `test_segger.py::TestRtt::test_on_windows_the_logger_is_stopped_with_ctrl_break`.
+
+Both passed on the Windows leg, which skipped nothing.
+
+The other CI checks on `3116450`, all successful:
+
+| Check | Run | Result |
+|---|---|---|
+| `lint` (`pylint`) | 47395406774 | `pylint: 0 finding(s)` |
+| `style` (`Embedded C standard`) | 47395407307 | CStyleCheck v2.0.0, four uses: 0 errors, 0 warnings, 0 info in each (files checked: dongle sources 23, PICO2 Test Board 23, S2-LP kit 19, dongle unit tests 15). Cppcheck MISRA C:2012: exit code 0 for each of `nordic_dongle`, `pico2_test_board` and `s2lp_kit` |
+| `bench` (`Simulated bench`) | 47395406922 | 9 passed, 0 failed, 0 errored, 0 skipped across 2 specifications (`specs/sensor_bringup.yaml` 7, `specs/sensor_commands.yaml` 2), simulated |
+
+The firmware unit tests did not run on `3116450`: `firmware.yml` runs only
+when `firmware/**` or the workflow itself changes (ETB-SWE4-001 §4.8). Its last
+run on `develop` is run 47325489781 on `8a0614e` (2026-12-04), and nothing
+under `firmware/` or in `.github/workflows/firmware.yml` changed between
+`8a0614e` and `3116450` (`git log 8a0614e..3116450 -- firmware
+.github/workflows/firmware.yml`: no commits). Its results therefore stand for
+`3116450`:
+
+| Firmware | CTest binaries | Result |
+|---|---|---|
+| Dongle (`firmware/nordic_dongle/test`) | 8 | All pass (8 of 8) |
+| PICO2 Test Board (`firmware/pico2_test_board/test`), ASan and UBSan | 4 | All pass (4 of 4) |
+| S2-LP kit (`firmware/s2lp_kit/test`) | 2 | All pass (2 of 2) |
+
+The three firmware build jobs of the same run also succeeded.
+
+**Per-test record (SWE.4.BP4).** The JUnit XML of the Python 3.12 leg and of
+the three firmware jobs is kept in `docs/aspice/unit_results/v0.04.0000/`, the
+same set as for `v0.03.0000` (§4.0.2). It was added in review round 1 of the
+release pull request #453 (finding F7), on the owner's decision of 2026-12-07;
+when this subsection was first written it was not kept. Each file is the CI
+artefact as downloaded, unchanged:
+
+| File | CI artefact | Run | Testcases | Result | Artefact expires |
+|---|---|---|---|---|---|
+| `pytest-3.12.xml` | `pytest-3.12` (`pytest.xml`) | `tests.yml` 47395407280 on `3116450` | 4 752 | 4 750 passed, 2 skipped, 0 failed, 0 errors | 2027-03-04 |
+| `firmware-nordic_dongle.xml` | `firmware-unit-test-results` (`results.xml`) | `firmware.yml` 47325489781 on `8a0614e` | 8 | 8 passed | 2027-01-03 |
+| `firmware-pico2_test_board.xml` | `pico-unit-test-results` (`results.xml`) | As above | 4 | 4 passed | 2027-01-03 |
+| `firmware-s2lp_kit.xml` | `s2lp-kit-unit-test-results` (`results.xml`) | As above | 2 | 2 passed | 2027-01-03 |
+
+The expiry dates are those the GitHub API gives for each artefact (read
+2026-12-07). `firmware.yml` keeps its unit-test results for 30 days
+(`retention-days: 30`); the `pytest` artefacts are kept for the repository's
+default of 90 days. The JUnit of the Python 3.8, 3.9 and 3.14 (Windows) legs
+is not kept, as for `v0.03.0000`; their totals are in the table above, and
+their artefacts expire on 2027-03-04. The per-group counts of §5 were taken
+from the collection of the suite at `3116450`, whose total, 4 752, equals each
+leg's count and the number of testcases in `pytest-3.12.xml`.
+
+**Not run.** SWE4-UT-DMMBENCH (`tests/bench/tti1604`) needs a physical
+TTi 1604 and is outside the default run (ETB-SWE4-001 §4.1), as at
+`v0.03.0000`.
+
+#### 4.0.2 Release `v0.03.0000` (#369)
+
+The results for the released baseline. These come from the CI runs on the
+release's merge commit `4b71a51`, the commit the tag `v0.03.0000` points at.
+§5 was generated from them until `v0.04.0000` (§4.0.1).
+
+| Metric | Python 3.8 | Python 3.9 | Python 3.12 |
+|---|---|---|---|
+| Tests executed | 4 557 | 4 557 | 4 557 |
+| Passed | **4 555** | **4 555** | **4 555** |
+| Failed | 0 | 0 | 0 |
+| Errors | 0 | 0 | 0 |
+| Skipped | 2 | 2 | 2 |
+| Statement coverage | 95.25 % (22 272 statements, 1 058 missed) | 95.28 % (22 265, 1 051) | 95.31 % (22 308, 1 046) |
+| Run | `tests.yml` run 44057132180, 2026-11-17 | As 3.8 | As 3.8 |
+
+The two skips are platform skips, as designed. Both tests run only on
+Windows, and CI runs on Linux:
+
+- `test_plugins.py::TestRoundTwoOfReview::test_a_folder_named_in_another_case_is_the_same_plugin` ("case-insensitive paths are Windows'");
+- `test_segger.py::TestRtt::test_on_windows_the_logger_is_stopped_with_ctrl_break` ("Windows only").
+
+The firmware unit tests, from `firmware.yml` run 44057131868 on the same
+commit:
+
+| Firmware | CTest binaries | Result |
+|---|---|---|
+| Dongle (`firmware/nordic_dongle/test`) | 8 | All pass |
+| PICO2 Test Board (`firmware/pico2_test_board/test`), ASan and UBSan | 4 | All pass |
+| S2-LP kit (`firmware/s2lp_kit/test`) | 2 | All pass |
+
+**Per-test record (SWE.4.BP4).** The JUnit XML of the Python 3.12 leg and of
+the three firmware jobs is kept in `docs/aspice/unit_results/v0.03.0000/`.
+Each test's result for the release can therefore be read without the CI
+artefacts, which GitHub deletes when they expire: the three firmware
+unit-test artefacts of run 44057131868 on 2026-12-17 (30 days), and the
+`pytest` artefacts of run 44057132180 on 2027-02-15 (90 days), as the GitHub
+API gives them (read 2026-12-07). The Python 3.8 and 3.9 legs' artefacts give
+the same totals; they were not kept.
+
+**Not run in the release run.** SWE4-UT-DMMBENCH (`tests/bench/tti1604`) needs a
+physical TTi 1604 and is outside the default run (ETB-SWE4-001 §4.1). Its
+last run is the 2026-10-04 one (ETB-SYS5-002 QS-09).
+
+### 4.1 Earlier runs
+
+Revision 1.32's run (#286), which §5 was generated from until #369:
 
 | Metric | Result |
 |---|---|
@@ -252,28 +409,41 @@ module (PICO-OPEN-02).
 
 **The dongle firmware is built but not executed** (CON-07): no dongle is
 available. It is verified against the driver it must agree with, against the
-hygiene rules of §4.3, by its own unit tests (§4.4), and by a real
-cross-compile, link and DFU package against nRF5 SDK 17.1.0 in CI (§4.6).
+hygiene rules of §7.3, by its own unit tests (§7.4), and by a real
+cross-compile, link and DFU package against nRF5 SDK 17.1.0 in CI (§7.6).
 Behaviour on silicon remains BLE-OPEN-02 to -04.
 
 ## 5. Results by test group
 
-Regenerated for revision 1.32 (#286) from one run of the whole suite on this
-revision's branch with `develop` 9b7da17 merged in (§4): one row for each test group in ETB-SWE4-001, in that
-document's order, with the count and verdict from the run's JUnit XML. Earlier
-revisions added rows by hand, and 19 groups had none. `tests/test_traceability.py`
-now fails when a group in ETB-SWE4-001 has no row here.
+Regenerated for the release `v0.04.0000` (#410) from one run: CI on `develop`
+at `3116450`, the release branch's base (§4.0.1). Each pytest row's count is
+the number of tests that `pytest --collect-only` finds in its files at
+`3116450`; the rows sum to 4 752, the count of every leg of `tests.yml` run
+47395407280. Its result is that run's: 0 failed and 0 errors on every leg, and
+on the Windows leg all 4 752 passed. The firmware rows come from `firmware.yml`
+run 47325489781, which stands for `3116450` (§4.0.1). There is one row for each
+test group in ETB-SWE4-001, in that document's order. A firmware row counts
+CTest binaries, not Unity cases. SWE4-UT-JLINK names `test_gdb_view.py`, as
+ETB-SWE4-001 does since #396; it was missing from this row.
+
+The table for `v0.03.0000` (#369), generated from that release's JUnit (§4.0.2),
+is in this document's history and in `docs/aspice/unit_results/v0.03.0000/`.
+Revision 1.32 (#286) first generated this table from a branch run; earlier
+revisions added rows by hand. `tests/test_traceability.py` fails when a group
+in ETB-SWE4-001 has no row here.
 
 | Test group | File | Tests | Result |
 |---|---|---|---|
-| SWE4-UT-DMMBENCH | `bench/tti1604/test_bench.py` | 14 | Not run: needs a real TTi 1604 named by `BENCHTOOLS_TTI1604`; `tests/bench` is outside the default run |
-| SWE4-UT-LAYERING | `test_layering.py` | 125 | Pass |
-| SWE4-UT-CONSTRAINTS | `test_constraints.py` | 10 | Pass |
-| SWE4-UT-LINT | `test_lint_script.py` | 3 | Pass |
+| SWE4-UT-DMMBENCH | `bench/tti1604/test_bench.py` | 0 | Not run: needs a real TTi 1604 named by `BENCHTOOLS_TTI1604`; `tests/bench` is outside the default run |
+| SWE4-UT-LAYERING | `test_layering.py` | 152 | Pass |
+| SWE4-UT-CONSTRAINTS | `test_constraints.py` | 17 | Pass |
+| SWE4-UT-LINT | `test_lint_script.py` | 5 | Pass |
 | SWE4-UT-PUBLISH | `test_publish_docs.py` | 48 | Pass |
-| SWE4-UT-PLUGINS | `core/test_plugins.py` | 74 | Pass (on Linux CI 73 and 1 skipped: the case-insensitive folder test is Windows-only) |
-| SWE4-UT-DOCVER | `test_doc_versions.py` | 63 | Pass |
-| SWE4-UT-TRACE | `test_traceability.py` | 30 | Pass |
+| SWE4-UT-PLUGINS | `core/test_plugins.py` | 74 | Pass, 1 skipped (on the Linux legs, Windows only; passed on the Windows leg) |
+| SWE4-UT-DOCVER | `test_doc_versions.py` | 70 | Pass |
+| SWE4-UT-RELREC | `test_release_records.py` | 49 | Pass |
+| SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass |
+| SWE4-UT-TRACE | `test_traceability.py` | 51 | Pass |
 | SWE4-UT-SCPI | `core/test_scpi.py` | 28 | Pass |
 | SWE4-UT-INSTRUMENT | `core/test_instrument.py` | 20 | Pass |
 | SWE4-UT-PROCESS | `core/transport/test_process.py` | 20 | Pass |
@@ -288,38 +458,39 @@ now fails when a group in ETB-SWE4-001 has no row here.
 | SWE4-UT-MEASURE | `analysis/test_measure.py` | 35 | Pass |
 | SWE4-UT-PLOT | `analysis/test_plotting.py` | 15 | Pass |
 | SWE4-UT-SAMPLES | `analysis/test_samples.py` | 9 | Pass |
-| SWE4-UT-SCOPE | `instruments/tek3014b/test_scope.py` | 87 | Pass |
+| SWE4-UT-SCOPE | `instruments/tek3014b/test_scope.py` | 89 | Pass |
 | SWE4-UT-ENV | `instruments/tek3014b/test_simulator.py` | 19 | Pass |
 | SWE4-UT-CLI | `instruments/tek3014b/test_cli.py` | 20 | Pass |
 | SWE4-UT-GDBMI | `instruments/jlink/test_gdbmi.py` | 38 | Pass |
-| SWE4-UT-GDBSESSION | `instruments/jlink/test_session.py` | 18 | Pass |
-| SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_variable_address.py` | 132 | Pass |
+| SWE4-UT-GDBSESSION | `instruments/jlink/test_session.py` | 22 | Pass |
+| SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_gdb_view.py`, `instruments/jlink/test_variable_address.py` | 143 | Pass |
 | SWE4-UT-RTT | `instruments/jlink/test_rtt.py` | 22 | Pass |
 | SWE4-UT-SWO | `instruments/jlink/test_swo.py` | 20 | Pass |
-| SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 29 | Pass |
+| SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 31 | Pass |
 | SWE4-UT-JLINKSERVER | `instruments/jlink/test_server.py` | 45 | Pass |
 | SWE4-UT-JLINKSOCKETS | `instruments/jlink/test_sockets.py` | 16 | Pass |
 | SWE4-UT-JLINKSIM | `instruments/jlink/test_simulator.py` | 32 | Pass |
 | SWE4-UT-JLINKCLI | `instruments/jlink/test_cli.py` | 30 | Pass |
 | SWE4-UT-JLINKRTTONLY | `instruments/jlink/test_rtt_only.py` | 6 | Pass |
-| SWE4-UT-JLINKSEGGER | `instruments/jlink/test_segger.py` | 122 | Pass |
+| SWE4-UT-JLINKSEGGER | `instruments/jlink/test_segger.py` | 122 | Pass, 1 skipped (on the Linux legs, Windows only; passed on the Windows leg) |
 | SWE4-UT-JLINKIMAGE | `instruments/jlink/test_image.py` | 15 | Pass |
 | SWE4-UT-SERIAL | `core/transport/test_serial.py` | 39 | Pass |
-| SWE4-UT-BLE | `instruments/nordic_dongle/test_dongle.py` | 121 | Pass |
+| SWE4-UT-BLE | `instruments/nordic_dongle/test_dongle.py` | 128 | Pass |
 | SWE4-UT-BLESAMPLE | `instruments/nordic_dongle/test_sampling.py` | 21 | Pass |
-| SWE4-UT-BLEPROTO | `instruments/nordic_dongle/test_protocol.py` | 34 | Pass |
-| SWE4-UT-FWUNIT | `firmware/nordic_dongle/test/*.c` | 192 | Pass (CTest, 8 binaries, bench PC; not in the pytest total; §7.4) |
+| SWE4-UT-BLEPROTO | `instruments/nordic_dongle/test_protocol.py` | 67 | Pass |
+| SWE4-UT-FWUNIT | `firmware/nordic_dongle/test/*.c` | 8 | Pass (8 of 8 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-BLEFW | `instruments/nordic_dongle/test_firmware_protocol.py` | 22 | Pass |
-| SWE4-UT-BLESESSION | `instruments/nordic_dongle/test_session.py` | 23 | Pass |
+| SWE4-UT-BLESESSION | `instruments/nordic_dongle/test_session.py` | 25 | Pass |
 | SWE4-UT-BLEPROFILE | `instruments/nordic_dongle/test_profile.py` | 30 | Pass |
 | SWE4-UT-BLESCRIPT | `instruments/nordic_dongle/test_script.py`, `test_script_links.py`, `test_script_timeouts.py` | 147 | Pass |
 | SWE4-UT-BLELATENCY | `instruments/nordic_dongle/test_latency.py` | 24 | Pass |
-| SWE4-UT-BLESIM | `instruments/nordic_dongle/test_simulator.py` | 35 | Pass |
+| SWE4-UT-BLESIM | `instruments/nordic_dongle/test_simulator.py` | 37 | Pass |
 | SWE4-UT-BLECLI | `instruments/nordic_dongle/test_cli.py` | 50 | Pass |
 | SWE4-UT-BLEFIRMWARE | `instruments/nordic_dongle/test_firmware.py` | 50 | Pass |
 | SWE4-UT-LIMITS | `runner/test_limits.py` | 45 | Pass |
 | SWE4-UT-COMPARE | `runner/test_compare_steps.py` | 62 | Pass |
 | SWE4-UT-RESOLVE | `runner/test_resolve.py` | 27 | Pass |
+| SWE4-UT-INTEGRATION | `runner/test_integration_cases.py` | 25 | Pass |
 | SWE4-UT-BRINGUP | `runner/test_sensor_bringup.py` | 18 | Pass |
 | SWE4-UT-KEPLERSIM | `runner/test_kepler_simulated.py`, `instruments/s2lp/test_simulated_air.py` | 132 | Pass |
 | SWE4-UT-SELFCHECK | `runner/test_bench_self_check.py` | 7 | Pass |
@@ -327,7 +498,7 @@ now fails when a group in ETB-SWE4-001 has no row here.
 | SWE4-UT-BLEDFU | `instruments/nordic_dongle/test_dfu.py` | 47 | Pass |
 | SWE4-UT-EVENTS | `core/test_events.py` | 54 | Pass |
 | SWE4-UT-TESTBENCH | `tools/test_test_bench.py` | 32 | Pass |
-| SWE4-UT-EVENTNAMES | `runner/test_event_names.py` | 21 | Pass |
+| SWE4-UT-EVENTNAMES | `runner/test_event_names.py` | 25 | Pass |
 | SWE4-UT-COREFW | `core/test_firmware.py` | 13 | Pass |
 | SWE4-UT-SPEC | `runner/test_spec.py` | 39 | Pass |
 | SWE4-UT-PARAMS | `runner/test_parameters.py` | 7 | Pass |
@@ -372,13 +543,13 @@ now fails when a group in ETB-SWE4-001 has no row here.
 | SWE4-UT-DMMSIM | `instruments/tti1604/test_simulator.py` | 28 | Pass |
 | SWE4-UT-DMMPANEL | `instruments/tti1604/test_front_panel_check.py` | 9 | Pass |
 | SWE4-UT-DMMCLI | `instruments/tti1604/test_cli.py` | 8 | Pass |
-| SWE4-UT-PICO | `instruments/pico2_test_board/test_thermometer.py` | 44 | Pass |
-| SWE4-UT-PICOSIM | `instruments/pico2_test_board/test_simulator.py` | 36 | Pass |
-| SWE4-UT-PICOCLI | `instruments/pico2_test_board/test_cli.py` | 16 | Pass |
+| SWE4-UT-PICO | `instruments/pico2_test_board/test_thermometer.py` | 58 | Pass |
+| SWE4-UT-PICOSIM | `instruments/pico2_test_board/test_simulator.py` | 45 | Pass |
+| SWE4-UT-PICOCLI | `instruments/pico2_test_board/test_cli.py` | 33 | Pass |
 | SWE4-UT-PICOFLASH | `instruments/pico2_test_board/test_flash.py` | 35 | Pass |
 | SWE4-UT-PICOFWPROTO | `instruments/pico2_test_board/test_firmware_protocol.py` | 9 | Pass |
 | SWE4-UT-PICOFGEN | `instruments/pico2_test_board/test_freq_generator.py` | 66 | Pass |
-| SWE4-UT-PICOSPEC | `instruments/pico2_test_board/test_spec.py` | 2 | Pass (this file alone, Python 3.11 on Windows, 2026-11-13, #330; not part of the run above) |
+| SWE4-UT-PICOSPEC | `instruments/pico2_test_board/test_spec.py` | 2 | Pass |
 | SWE4-UT-SER | `instruments/serial_capture/test_capture.py` | 78 | Pass |
 | SWE4-UT-SERCONSOLE | `instruments/serial_capture/test_console.py` | 52 | Pass |
 | SWE4-UT-SERSIM | `instruments/serial_capture/test_simulator.py` | 6 | Pass |
@@ -391,34 +562,22 @@ now fails when a group in ETB-SWE4-001 has no row here.
 | SWE4-UT-PPKPROTO | `instruments/ppk2/test_protocol.py` | 23 | Pass |
 | SWE4-UT-PPKMEAS | `instruments/ppk2/test_measurement.py` | 15 | Pass |
 | SWE4-UT-PPKCLI | `instruments/ppk2/test_cli.py` | 13 | Pass |
-| SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 83 | Pass (CTest with ASan/UBSan, 3 binaries, CI run 39938471355; not in the pytest total; §13A) |
-| SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 21 | Pass (CTest, 2 binaries, local run 2026-11-14; not in the pytest total; on the bench: `docs/aspice/qualification/2026-11-14/84_kit_firmware/`) |
-| SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass (on the bench: `docs/aspice/qualification/2026-11-14/84_kit_driver/`) |
-| SWE4-UT-BENCH | `runner/test_bench.py`, `runner/test_shipped_benches.py` | 67 | Pass |
+| SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 4 | Pass (4 of 4 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
+| SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 2 | Pass (2 of 2 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
+| SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass |
+| SWE4-UT-BENCH | `runner/test_bench.py`, `runner/test_shipped_benches.py` | 70 | Pass |
 | SWE4-UT-ENGINE | `runner/test_runner.py` | 33 | Pass |
-| SWE4-UT-REPORT | `runner/test_report.py` | 24 | Pass |
-| SWE4-UT-RUNCLI | `runner/test_cli.py` | 25 | Pass |
-| SWE4-UT-PATHS | `core/test_paths.py`, `runner/test_input_paths.py` | 72 | Pass |
-| **Total (pytest)** | | **3 374** (3 374 passed) | **Pass** |
+| SWE4-UT-REPORT | `runner/test_report.py` | 26 | Pass |
+| SWE4-UT-RUNCLI | `runner/test_cli.py` | 26 | Pass |
+| SWE4-UT-PATHS | `core/test_paths.py`, `runner/test_input_paths.py` | 75 | Pass |
+| **Total (pytest), CI at `3116450` for `v0.04.0000`** | | **4 752** (4 750 passed and 2 skipped on each Linux leg; 4 752 passed on the Windows leg) | **Pass** |
 
-The Total row is the 1.32 whole-suite run (3 374). The group rows are not all
-from that run, so they do not add up to it. SWE4-UT-SELFCHECK and
-SWE4-UT-FIVEINST were added by #292 after this run; their rows give that run's
-results for the two files, which it ran but no group then named. These rows
-are from later runs of their own files, after cases were added:
-SWE4-UT-TRACE (30, #292), SWE4-UT-VIEWSERVER (36, #294; 44, #201),
-SWE4-UT-VIEWSTEPS (31, #201), SWE4-UT-TRANSPORT (31) and SWE4-UT-S2LPFRAME
-(10, #293). The whole suite passed on 2026-10-25 on
-the #293 branch with #292 and #294 merged in: 3 392 passed.
-
-The firmware unit tests run under CTest, not pytest, and are not in the pytest
-total. The dongle's 8 binaries (189 cases) were built and run on the bench PC
-for this revision. The Pico 2 thermometer's 3 binaries (83 cases) are built
-with AddressSanitizer and UndefinedBehaviorSanitizer, which the bench PC's
-MinGW gcc cannot build (it stops with an internal compiler error), so their
-result is CI run 39938471355 on 7507bda. No file under `firmware/` has changed
-between 7507bda and 9b7da17. `SWE4-UT-DMMBENCH` needs the real meter and is not
-part of the default run.
+Every row is from the one run of §4.0.1, so the pytest rows sum to that run's
+4 752. At `v0.03.0000` the suite had 4 557 tests (§4.0.2); 195 were added
+between the two releases. A row changed after this release is marked with the
+pull request and run it comes from, until the next release regenerates the
+table. `SWE4-UT-DMMBENCH` needs the real meter and is not part of the default
+run.
 
 ## 6. Coverage detail
 
@@ -575,14 +734,23 @@ The firmware now has unit tests of its own: Unity, built by CMake, run by CTest,
 with fake SDK headers at the SDK boundary so the firmware's sources compile
 unchanged and the logic under test is the logic that runs on the dongle.
 
+The table gives the suite as CI runs it at the release: the 8 CTest binaries of
+`firmware/nordic_dongle/test/CMakeLists.txt`, all passed in `firmware.yml` run
+47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1). The cases are
+the `RUN_TEST` calls in each test file at `3116450`. The first issue of this
+report had five binaries and 131 cases.
+
 | Binary | Cases | Result |
 |---|---|---|
-| `test_cmd_parser` | 50 | Pass |
-| `test_ble_scanner` | 30 | Pass |
-| `test_nus_client` | 20 | Pass |
-| `test_cdc_acm` | 20 | Pass |
-| `test_timestamp` | 11 | Pass |
-| **Total** | **131** | **Pass** |
+| `test_cmd_parser` | 63 | Pass |
+| `test_ble_scanner` | 34 | Pass |
+| `test_nus_client` | 30 | Pass |
+| `test_cdc_acm` | 26 | Pass |
+| `test_dfu_client` | 19 | Pass |
+| `test_timestamp` | 14 | Pass |
+| `test_cmd_dfu` | 8 | Pass |
+| `test_firmware_version` | 3 | Pass |
+| **Total** | **197** | **Pass (8 of 8)** |
 
 ```
 cmake -S firmware/nordic_dongle/test -B build/firmware-tests
@@ -627,7 +795,7 @@ removed - both then compile with 0 warnings.
 **What this establishes:** syntax, types, every SDK API this firmware calls that
 exists in both versions, and the `sdk_config.h` keys the SDK's own headers
 static-assert on. **What it does not:** that the firmware links, fits in flash,
-or runs. That is §4.6, which is where BLE-OPEN-01 is discharged.
+or runs. That is §7.6, which is where BLE-OPEN-01 is discharged.
 
 It found seven defects (D-20 to D-26), one of which was a concurrency error that
 no amount of reading had caught.
@@ -1256,7 +1424,7 @@ Host build for #131: clang 21.1.0 on Windows 10 (Ninja, CMake 3.27), C11,
 `-Wall -Wextra -Wconversion -Wshadow -Wstrict-prototypes -Werror`,
 `-fsanitize=address,undefined -fno-sanitize-recover=all`, Unity v2.6.0, with
 `-D_CRT_SECURE_NO_WARNINGS` and the AddressSanitizer runtime on `PATH`
-(ETB-SWE4-001 §1.4b). The bench PC's MinGW GCC 6.3 cannot be used: it stops with
+(ETB-SWE4-001 §4.4b). The bench PC's MinGW GCC 6.3 cannot be used: it stops with
 an internal compiler error on `-fsanitize=address`, which it did before #131
 too. The #104 run, 61 cases, was with GCC on Linux.
 
@@ -1949,6 +2117,8 @@ specification (`temp.name`, `temp.version`, `temp.read`) was run with
 | D-06 — an all-simulated bench was not reported as simulated | **Major** (evidence integrity) | **Closed** | `test_all_sim_resources_count_as_simulated`, `test_a_mixed_bench_is_not_simulated`, `test_simulation_is_disclosed`, `test_properties_record_the_bench` |
 | D-07 — a scope CLI test asked for a plot without guarding on `matplotlib`, so the suite did not in fact pass with the optional extras absent (a **test** defect, not a product defect) | Minor | **Closed** | The test now skips without the extra; verified by the extras-blocked run in §1 |
 
+| ID | Severity | Status | Regression test |
+|---|---|---|---|
 | D-08 — `TimingResult` reported no resolution for the `TARGET_TIMER` method, and an unknown resolution was treated as trustworthy. A target-timer figure below one tick of the firmware's timer would have been presented as a measurement | **Major** (evidence integrity; JLINK-FR-065, JLINK-NFR-004) | **Closed** | `TestResolutionIsAlwaysReported` (6), notably `test_the_target_timer_resolves_its_own_rate_not_the_core_clock`, `test_an_unknown_resolution_is_not_trusted`, `test_every_method_reports_a_resolution_through_the_probe` |
 | D-09 — the ITM decoder classified a source packet by bit 0 of its header instead of the two-bit size field, so every 16-bit ITM write was read as a protocol packet and silently dropped | **Major** (silent data loss on hardware) | **Closed** | `TestSourcePackets` — the 1-, 2- and 4-byte cases |
 | D-10 — `RttClient.history` returned only the lines not yet consumed by a read, while documented and used as the complete log. An RTT log would have been missing exactly the lines a test had examined | **Major** (evidence integrity) | **Closed** | `test_history_survives_consuming_reads`, `test_pending_count` |
@@ -1957,12 +2127,16 @@ specification (`temp.name`, `temp.version`, `temp.read`) was run with
 | D-13 — `--simulate` gave every alias in a bench the oscilloscope driver, so a specification needing a probe failed several steps later on a missing method instead of at once | Minor (diagnosis quality) | **Closed** | `test_simulated_from_a_mapping_uses_the_right_driver`, `test_the_wrong_kind_of_instrument_is_reported` |
 | D-14 — `jlink/server.py` had no tests at all: JLINK-FR-003 to -005 were implemented and traced but unverified, and three test names cited in the traceability matrix did not exist | Minor (**verification gap**, found by checking the matrix against the suite) | **Closed** | `SWE4-UT-JLINKSERVER` (32 tests) |
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-15 | `AdvertisingProfile.intervals` subtracted two floats, so an exactly nominal 100 ms interval came out as 0.09999999999999998 and failed a limit written as ">= 0.1" | **Major** (a conforming sensor failed by floating-point representation rather than by behaviour). Found by `test_a_conforming_sensor_is_within_specification`, whose last interval is exactly nominal | **Closed** — intervals are subtracted as integer microseconds and converted once | `test_exactly_nominal_intervals_are_exact`, `test_a_conforming_sensor_is_within_specification` |
 | D-16 | An advertising capture was bounded by the host's wall clock, so against a simulator - whose clock advances as fast as it is read - a two second capture collected 430 seconds of events and overflowed the event backlog | Minor (simulation only; on hardware the two clocks agree). Found by reading the first profile the driver produced | **Closed** — `DongleSession.collect` takes a `stop` predicate, and the capture is bounded by the **dongle's** clock with the wall clock as a backstop | `test_collect_stops_early_when_asked`, `test_the_capture_covers_the_window_asked_for` |
 | D-17 | `AdvertisingProfile.as_dict` was documented to survive a capture too short for statistics, but `expected_events` reached the interval arithmetic outside the guard and raised | Minor (a failing capture produced an exception instead of a report, which is when a report is most needed) | **Closed** — `expected_events` and `gaps` fall back when there is no interval to reason with | `test_as_dict_survives_too_few_events` |
 | D-18 | The simulated dongle rolled an advertising event scheduled for the *current* instant forward by a whole interval, so whenever two sensors coincided the quieter one was never heard | Minor (**test double** defect; a scan silently found fewer sensors than it should) | **Closed** — only a schedule strictly in the past is rolled forward | `test_scan_finds_the_sensors`, `test_scanning_finds_sensors` |
 | D-19 | The serial transport reported a write the far end would not take as a connection failure | Minor (diagnosis quality: it sends the reader to look at the cable when the port is fine and flow control is asserted) | **Closed** — reported as a timeout naming flow control | `test_a_write_the_far_end_will_not_take_is_a_timeout` |
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-20 | `ble_scanner.h` declared functions taking `ble_evt_t` but included only `ble_gap.h`, which does not define it | Minor (would not compile) | **Closed** — includes `ble.h` | `compile_check.sh`: `ble_scanner.c` |
 | D-21 | The scan filter policy was written `BLE_GAP_SCAN_FILTER_POLICY_ACCEPT_ALL`; no SoftDevice header has ever spelled it that way (`BLE_GAP_SCAN_FP_ACCEPT_ALL`) | Minor (would not compile) | **Closed** | `compile_check.sh`: `ble_scanner.c`, `nus_client.c` |
 | D-22 | `command_list` declared a local `count` shadowing the parameter of the same name, left behind when the handlers were given a uniform signature | Minor (would not compile) | **Closed** — renamed to `found` | `compile_check.sh`: `cmd_parser.c` |
@@ -1976,6 +2150,8 @@ Missing SES project entries were corrected with them: `nrf_sortlist.c` and
 and the include paths for `sortlist`, `atomic_flags`, `nrf_ble_gq` and
 `ble_link_ctx_manager`.
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-27 | An advertising line the transmit queue **refused** was still counted as reported, so the firmware's "reported" and "received" counters always agreed | **Major** (evidence integrity): the host compares those counters to tell a lossy link from a quiet sensor, and this made `AdvertisingProfile.is_complete` incapable of ever being false for a firmware-side drop | **Closed** — counted only when the queue accepts the line | `test_a_dropped_line_is_counted_as_not_reported` |
 | D-28 | After an over-long command the receiver started a **new** line where the buffer overflowed, instead of discarding to the terminator. The tail of a truncated command therefore became a command: `xxx…xxxreset` would have executed `reset` | **Major** (a command nobody sent) | **Closed** — bytes are discarded until the terminator | `test_the_tail_of_an_over_long_command_is_not_a_command` |
 | D-29 | The driver refused to connect to a dongle whose protocol version differed from its own. Since refreshing the firmware runs **over that connection**, an out-of-date dongle could not be reached to be fixed - the check made the recovery path impossible | **Major** (the fault excluded its own remedy) | **Closed** — only a *major* version difference is fatal, a minor one warns, and `update_firmware=True` suspends the check | `test_an_incompatible_dongle_can_still_be_reached_to_update_it`, `test_a_different_minor_version_is_survivable` |
@@ -1986,23 +2162,37 @@ that after a soft restart as much as the tests do); and the sources that use
 `UNUSED_PARAMETER` now include `app_util_platform.h` rather than relying on the
 SDK to provide it transitively.
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-30 | The driver treated the supply's **global** output switch as the state of each channel. Connecting to a supply whose output was off therefore marked both channels off, after which `set_voltage` parked the value instead of sending it - and the supply was never programmed at all | **Major**: `configure_channel` then `output_on` would energise a rail at the *previous* setpoint, silently, and every subsequent reading would be consistent with it | **Closed** — a channel is parked if and only if the driver parked it; there is now one fact where there were two that could disagree | `test_configure_sets_the_limit_before_the_voltage`, `TestReset` (3), `test_it_can_be_turned_on` |
 | D-31 | The simulated supply's command pattern allowed only a channel digit, so `OUT0` matched nothing and was silently refused. Every "switch off" in a simulated test appeared to succeed while the model stayed on | **Major** (in the test double, so the whole class of switching tests was vacuous — see the note on D-11 and D-12 below) | **Closed** — the digit position is parsed as a digit, and a channel that does not exist is refused explicitly rather than by failing to parse | `test_out0_is_understood`, `test_a_channel_that_does_not_exist_is_refused` |
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-32 | The S2-LP driver read the firmware's ``{rssi:D4}`` tag as decimal. ST's firmware writes that tag with its ``%x`` specifier, so it carries **bare hex**: ``D4`` read as decimal is 4, and the driver reported -144 dBm for a signal at -40 dBm | **Major** (evidence integrity): a plausible number, wrong by 104 dB, in every received packet and in the packet log | **Closed** — tags the firmware writes in hex are read in hex, explicitly, by `Reply.hex_number` | `test_a_hex_tag_has_no_0x_in_front_of_it`, `test_the_rssi_is_the_one_the_board_reported` |
 | D-33 | The reply parser's number pattern had no sign, so a negative value arrived positive. `S2LPQiGetRssidBm` answers in dBm: -110 dBm was read as +110 dBm | **Major**, and of the worst kind: the result is not merely wrong but physically impossible, and nothing downstream would have questioned it | **Closed** — the pattern accepts a leading minus, and the driver's RSSI test asserts the sign | `test_rssi_is_read_in_dbm`, `TestNumbers` |
 | D-34 | A polled capture counted a re-arm per iteration with no bound on iterations. Against a radio that answers "nothing" immediately it spent the whole timeout re-arming - 35 006 times in two seconds - and reported that as a capture | **Minor** on hardware, where each arm blocks; **major** as a measurement claim, because the gap count is what tells a reader whether a capture was continuous | **Closed** — the polled path is bounded by an attempt count as well as by time, and reports `stopped_early` | `test_a_polled_capture_is_bounded_by_attempts` |
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-35 | The simulated kit modelled the **SRES strobe as restoring register defaults**. ST's own command header calls it a "reset of all digital part, except SPI registers", and the driver's own docstring said so - but the simulator disagreed, and the test asserting `reset()` restored defaults passed against it | **Major** (in the test double, so the error was invisible): a driver using `reset()` to reach a known state would have passed every test here and left every register exactly as it was on the bench, with a configuration file then applied on top of an unknown state | **Closed** — SRES empties the FIFOs and leaves the register file; `SdkEvalSdn` (shutdown and back) is modelled as the power-on reset, which on the part is the only thing that restores defaults. `power_cycle()` added, and `apply_configuration(reset=...)` uses it | `test_the_reset_strobe_does_not_restore_register_defaults`, `test_the_reset_strobe_leaves_the_register_file_alone`, `test_a_power_cycle_does` |
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-36 | The dongle's GATT queue was left at the SDK's default write size of 20 bytes while the host protocol sends commands up to `PROTO_MAX_PAYLOAD` (96). `nrf_ble_gq` refuses a longer write with `NRF_ERROR_DATA_SIZE` | **Major**, and invisible to every check that had been run: it compiles, links and passes the host-side tests, and fails only on the part, on any command over 20 bytes | **Closed** — `NRF_BLE_GQ_DATAPOOL_ELEMENT_SIZE` and `NRF_BLE_GQ_GATTC_WRITE_MAX_DATA_LEN` are taken from `protocol.h`, so the queue is sized from the protocol rather than alongside it | Structural: `sdk_config.h` includes `protocol.h`; the sizes cannot now disagree |
 | D-37 | The Makefile's source list had never been exercised against a real SDK tree. It named `nrfx_power_clock.c`, which does not exist in nrfx 2.x, and omitted `nrf_section_iter.c`, `nrf_drv_power.c` and `utf.c`, which were on the include path but never compiled. Nordic's `Makefile.common` only **warns** about a source it cannot find | **Major**: the firmware could not be built as delivered — the first three faults are compile or link failures, and the warning meant the cause was in the middle of the output rather than at the end | **Closed** — the source list is corrected, and the Makefile now stops with the list of names it cannot find and what to check, rather than warning | The `firmware` workflow: a missing source is a hard error, so a recurrence cannot reach a green build |
 | D-38 | `sdk_config.h`, written by hand, was missing seven keys the SDK's own modules expand into static assertions (`NRF_SORTLIST_CONFIG_LOG_ENABLED` and `_LOG_LEVEL`, `POWER_CONFIG_SOC_OBSERVER_PRIO`, `POWER_CONFIG_STATE_OBSERVER_PRIO`, the `APP_USBD_STRING_ID_*` and string descriptors, `NRF_SDH_BLE_GAP_DATA_LENGTH`) | **Major** as a build fault, and awkward to diagnose: the error surfaces in an unrelated SDK file, and `nrf_sortlist.h` needs its logging key present even with logging off because it expands the name through a **ternary in C code**, not through the preprocessor | **Closed** — every key is present, each with the comment saying which module asserts on it and why | The `firmware` workflow, which compiles every unit against the real SDK headers |
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-39 | The simulated target modelled **reset-and-run as reset-and-halt**: `monitor reset 0` left the core halted and silent. Writing the bring-up specification is what found it - the board was started and never said anything | **Major in the model** (the class of D-31 and D-35): the simulator contradicted the thing it stands for, so "start the firmware and check it is running" could not be demonstrated, and any test of it would have been measuring the simulator | **Closed** — a reset with the run argument resets and then runs, emitting whatever the firmware emits along its flow, exactly as a resume does. **Replaced by D-48** (2026-10-05): on a real probe `monitor reset 0` leaves the core halted, so this model was itself wrong and hid a driver defect | `test_a_running_target_produces_lines`, `test_a_halted_target_produces_none`, `TestItPasses` |
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-40 | `DEFAULT_SENSORS` is a module-level tuple of dataclasses holding mutable dicts, and every `SimulatedDongle` shared them. A test that changed one sensor's replies changed them for every simulator built afterwards | **Major in the test double**, and of the worst kind to diagnose: the tests it broke were in other files, and the failures described the sensor rather than the test that had altered it. Found by writing a test that silenced a sensor and watching six unrelated tests fail | **Closed** — a simulated dongle deep-copies the sensors it is given, so one simulator cannot poison another. The test that found it now models silence with a stub instead, which is the honest way to model a sensor the simulator does not have | `test_the_default_population_is_not_shared_between_simulators`, `TestASensorThatDoesNotAnswer` (4) |
 
+| ID | Defect | Severity | Status | Regression test |
+|---|---|---|---|---|
 | D-42 | `RttClient._pump()` runs on the background reader thread and on the caller's thread (from `read()` and `read_lines()`), and it called `self._backend.rtt_poll()` **before** taking `self._lock`. Two pumps could therefore poll at once. The simulator's drain is check-then-pop, and on Python 3.9 CI it raised `IndexError: pop from an empty deque` in `test_a_line_already_waiting_is_not_a_reading` (PR #105, run 36668656206) | **Minor on hardware**, where two polls at once could split one RTT line between two callers; **major as a test-suite fault**, because it failed an unrelated PR's CI intermittently and looked like a flake. Found by reading that failure to its cause instead of re-running it | **Closed** — the poll is now taken under the client's lock with the rest of the pump. A deterministic test replaces the scheduler's luck: a backend that detects overlapping polls, driven from four threads; it counted 99 overlaps before the fix and 0 after | `TestConcurrency.test_the_backend_is_never_polled_twice_at_once` |
 | D-43 | The TTi 1604 driver read the link with `Transport.read_raw()`, which waits for an end-of-message that a serial port never signals. On a real port every read timed out with the received bytes left in the transport's buffer, so connecting always failed - and the error blamed DTR and RTS. The unit tests passed because the mock transport signals end-of-message after every reply | **Critical** - the driver could not talk to any real meter. Found by comparing it with the reverted #106 driver and reproduced over pyserial's `loop://` (#115) | **Closed** - `Transport.read_available()` and `discard_input()` (CORE-FR-061); the driver reads with a fixed short poll it never varies (LL-07) and loops to its own deadline. A virtual-clock simulator is now given the read timeout (CORE-FR-062), and the simulator keeps the meter's reading rate, so a wait shorter than the meter's fails in the tests. The frequency gate, which the old 2 s settling time could not wait for, is allowed for (DMM-FR-032) | `TestTheSerialLink` (2), `TestStreamReading` (7), `test_the_ten_second_gate_is_waited_for`, `test_a_read_shorter_than_the_measurement_times_out` |
 | D-44 | Two annunciator bits were at the wrong positions: Touch-Hold at bit 0 of the function byte and auto-range-set at bit 2 of the status byte, from a summary, where the manufacturer's note gives bit 1 for both. A Touch-Hold display was not reported as held | **Major** - a frozen reading could pass as live. Found by reading the manufacturer's note, now in `docs/dmm/reference/` | **Closed** - both moved to bit 1 | `TestTheManufacturersNote` (4) |
@@ -2013,8 +2203,8 @@ SDK to provide it transitively.
 | D-49 | Registers read straight after `JLinkProbe.reset()` were the ones GDB had cached before the reset. `monitor reset` and `monitor halt` go to the GDB Server, and GDB never sees them change the core. Found in the hardware qualification (#176, QS-01b, where the first PC read was `0x00000000`), ticketed as #178. The simulator hid it: it answered every register read from the core | **Major**: a register read after a reset, a common first step of a debug test, returned a value the core did not hold (ETB-SYS2-004) | **Closed** - `reset` sends `maintenance flush register-cache` after the reset; the simulator models GDB's register cache. Cause and fix confirmed on hardware 2026-10-05 (§9.4) | `test_registers_read_after_a_reset_are_the_reset_s`, `test_a_reset_flushes_gdb_s_register_cache`, `test_gdb_s_registers_are_stale_after_a_monitor_reset`, `test_gdb_reads_the_registers_again_when_the_target_stops` |
 | D-50 | `NordicDongle.sample_command` timed its interval with `time.monotonic()`, which before Python 3.13 on Windows is `GetTickCount64()` at 15.6 ms. A command could be sent up to one tick before it was due and the recorded times were quantised to a tick. Found by `test_readings_are_spaced_by_the_interval` failing intermittently on the bench PC (CPython 3.11.1), ticketed as #214 | **Minor**: commands spaced up to 15.6 ms closer than the `interval` documented as the minimum, and times coarser than they appear | **Closed** - timed with `time.perf_counter()`, and the sleep repeated until the command is due (§10.4) | `test_readings_are_spaced_by_the_interval`, `test_no_command_is_sent_before_it_is_due_when_a_sleep_ends_early` |
 | D-51 | `NordicDongle.open_link` made one attempt. A link the dongle ended with HCI reason 0x3E ("connection failed to be established") errored the step, although a command document's `connect` step tried the link up to three times. Found in the hardware qualification (#176): 2 of about 10 `open_link` calls failed so, each within a minute of `ECURESET HARD`, and the next attempt linked each time. Ticketed as #180 | **Minor**: a rerun succeeds, but a specification step errors for a reason that has nothing to do with the target | **Closed** in the simulator - `open_link` tries a link that fails to establish again, up to `CONNECT_ATTEMPTS` (3) in all, logging each failed attempt as a warning and a `ble_connect_attempt` record and in the session log; no other failure is retried; a `connect` step asks for one attempt per try, so the two retries do not multiply, and logs each failed try. `SimulatedSensor.not_established` reproduces the failure. Confirmed on hardware 2026-10-06 (§10.5): 6 of 18 links made just after `ECURESET HARD` ended with 0x3E, and each linked on the next attempt | `TestLinkNotEstablished` (7), `test_each_failed_connect_attempt_is_logged`, `test_a_connect_step_makes_no_more_attempts_than_it_is_allowed` |
-| D-52 | `send_package` read an object's CRC only after writing all of it, and on a mismatch raised. 5C1712's SDK 15.2 bootloader, at a 30 ms interval with 20-byte pieces, lost one piece of each image's first data object, said so in its next Packet Receipt Notification (offset 0, CRC 0), and refused the object created again. Found in Kepler TX-1184 on bootloader V1.01.0000, which every V10 field unit runs. Ticketed as #271 | **Major**: no package could be sent to a V10 unit, so Kepler's field-upgrade test could not pass | **Closed** on hardware (§10.7) - every receipt is checked; at the first loss the image is sent again from its init packet, 0.15 s after each data create, doubled on each retry, up to 3 retries, each logged. Regression tests in `test_dfu.py` (`TestLostData`) |
-| D-53 | `send_package` opened each bootloader link with one attempt, so a link the dongle ended with HCI 0x3E (failed to establish) errored the step; `open_link` had retried that since D-51 (#180), and #244 added the DFU link without it. Found in Kepler TX-1184 on `v0.02.0001`: both bootloader links in one run linked and were lost with 0x3E 0.15 s later. Ticketed as #275 | **Major**: an intermittent link failure ended a firmware update before any data was sent | **Closed** - each bootloader link that fails to establish is tried again through the loop `open_link` uses, up to `CONNECT_ATTEMPTS` (3), each attempt logged; tests in `test_dfu.py`; a regression run on hardware (§10.8), where no bootloader link happened to fail |
+| D-52 | `send_package` read an object's CRC only after writing all of it, and on a mismatch raised. 5C1712's SDK 15.2 bootloader, at a 30 ms interval with 20-byte pieces, lost one piece of each image's first data object, said so in its next Packet Receipt Notification (offset 0, CRC 0), and refused the object created again. Found in Kepler TX-1184 on bootloader V1.01.0000, which every V10 field unit runs. Ticketed as #271 | **Major**: no package could be sent to a V10 unit, so Kepler's field-upgrade test could not pass | **Closed** on hardware (§10.7) - every receipt is checked; at the first loss the image is sent again from its init packet, 0.15 s after each data create, doubled on each retry, up to 3 retries, each logged | `test_dfu.py` (`TestLostData`) |
+| D-53 | `send_package` opened each bootloader link with one attempt, so a link the dongle ended with HCI 0x3E (failed to establish) errored the step; `open_link` had retried that since D-51 (#180), and #244 added the DFU link without it. Found in Kepler TX-1184 on `v0.02.0001`: both bootloader links in one run linked and were lost with 0x3E 0.15 s later. Ticketed as #275 | **Major**: an intermittent link failure ended a firmware update before any data was sent | **Closed** - each bootloader link that fails to establish is tried again through the loop `open_link` uses, up to `CONNECT_ATTEMPTS` (3), each attempt logged; a regression run on hardware (§10.8), where no bootloader link happened to fail | `test_a_bootloader_link_that_fails_to_establish_is_tried_again`, `test_each_failed_bootloader_link_is_in_the_session_log`, `test_a_bootloader_link_gives_up_after_the_attempts_allowed` (`test_dfu.py`, `TestSendPackage`) |
 
 No open defects.
 
@@ -2032,8 +2222,8 @@ Notes on process effectiveness:
 - **D-07 was found by actually running the suite with the extras removed**, rather
   than assuming the skip markers were complete. CORE-NFR-001 and CORE-NFR-003 are
   claims about a configuration nobody develops in, so they are only credible if
-  that configuration is exercised. It now is, and the figures are in §1. The same
-  reasoning produced the parsed check described in §4.2, since the extras-blocked
+  that configuration is exercised. It now is, and the figures are in §4.1. The same
+  reasoning produced the parsed check described in §7.2, since the extras-blocked
   run cannot see a module no test imports.
 - **D-08, D-09 and D-10 are the same defect in three places**: a figure or a log
   that is wrong in a way nothing visibly fails on. Each was caught by writing the
@@ -2084,18 +2274,18 @@ Notes on process effectiveness:
 
 | ID | Criterion | Result |
 |---|---|---|
-| PC-1 | All tests pass | **Pass** — 2 558/2 558 run (1 skipped: `tests/tools/test_test_bench.py` needs `tkinter`, absent in the build environment), and 61/61 thermometer firmware cases (§13A.1) |
-| PC-2 | Statement coverage ≥ 90% | **Pass** — 95% |
-| PC-3 | Every requirement covered | **Pass** — see BENCHTOOLS-TRACE-001 |
+| PC-1 | All tests pass | **Pass** for `v0.04.0000`, from CI at `3116450`, the release branch's base: 4 750 of 4 752 passed on each Linux leg and 4 752 of 4 752 on the Windows leg, 0 failed. The 2 Linux skips are the Windows-only tests named in §4.0.1. Every firmware CTest binary passed: 8 dongle, 4 PICO2 Test Board, 2 S2-LP kit (§4.0.1). At `v0.03.0000`: 4 555 of 4 557 on each leg (§4.0.2) |
+| PC-2 | Statement coverage ≥ 90% | **Pass** for `v0.04.0000`: 95.33 % to 95.36 % across the four legs (§4.0.1). At `v0.03.0000`: 95.25 % to 95.31 % (§4.0.2) |
+| PC-3 | Every requirement covered | **Pass**: see ETB-RTM-001 §18 |
 | PC-4 | Injected skews recovered to < 0.1 sample interval | **Pass** — worst case 0.055 |
 | PC-5 | Layering constraints hold | **Pass** |
 | PC-6 | Work-product consistency checks hold | **Pass** |
-| PC-7 | Every timing method recovers the injected 1.000 ms interval, except the host clock, which flags itself | **Pass** — §6.1 |
-| PC-8 | No test requires a probe, target, debugger or GDB server | **Pass** — §1 |
-| PC-9 | No module imports a third-party package at module level | **Pass** — §4.2 |
-| PC-10 | Firmware and driver agree; firmware hygiene holds | **Pass** — §4.3 |
-| PC-12 | Firmware unit tests pass; the firmware still compiles | **Pass** — §4.4, §4.5 |
-| PC-11 | A simulated 100 ms sensor reads as 105 ms mean, 10 ms spread; a sensor that skips beacons is reported as missing them | **Pass** — §7.1 |
+| PC-7 | Every timing method recovers the injected 1.000 ms interval, except the host clock, which flags itself | **Pass** — §9.1 |
+| PC-8 | No test requires a probe, target, debugger or GDB server | **Pass** for the default suite (§4.0.1, §4.0.2, §4.1). The opt-in bench tests under `tests/bench` (SWE4-UT-DMMBENCH) need a meter and are outside it, by design |
+| PC-9 | No module imports a third-party package at module level | **Pass** — §7.2 |
+| PC-10 | Firmware and driver agree; firmware hygiene holds | **Pass** — §7.3 |
+| PC-12 | Firmware unit tests pass; the firmware still compiles | **Pass** — §7.4 (8 of 8 dongle CTest binaries, `firmware.yml` run 47325489781), §7.5 |
+| PC-11 | A simulated 100 ms sensor reads as 105 ms mean, 10 ms spread; a sensor that skips beacons is reported as missing them | **Pass** — §10.1 |
 
 **Overall verdict: PASS**, subject to the bench confirmation items that cannot be
 discharged without physical hardware:
@@ -2106,16 +2296,20 @@ discharged without physical hardware:
   reported figure);
 - `docs/dmm/TTi1604_Notes.md` §5, for the multimeter (DMM-OPEN-01 … -08), by
   running `tests/bench/tti1604` and the front-panel check with a meter attached;
-- `docs/ble/BLE_Dongle_Notes.md` §5, for the dongle. The firmware now has unit
-  tests (§4.4), **compiles** against real SDK headers (§4.5) and **builds,
-  links and packages** against nRF5 SDK 17.1.0 in CI (§4.6), which is a
-  materially stronger position than this report's first issue described. The
-  verdict covers the host driver, the protocol agreement, the firmware's
-  source-level rules, its compilation and its link. It does not cover behaviour
-  on silicon: nothing here has run on a dongle, which BLE-OPEN-02 to -04 exist
-  to establish.
+- `docs/ble/BLE_Dongle_Notes.md` §5, for the dongle. The firmware has unit
+  tests (§7.4), **compiles** against real SDK headers (§7.5), and **builds,
+  links and packages** against nRF5 SDK 17.1.0 in CI (§7.6). Since 2026-10-04 it
+  has also **run on the bench dongle**: QS-01 over BLE (ETB-SYS5-002 §6.1), and
+  the bench runs in §10.5 to §10.8. The items still open on silicon are those in
+  the notes' §5.
 
 ## 17. Supplementary checks performed
+
+These checks were made by hand on earlier revisions, up to 1.32. Their results
+are those of that time, and they were not repeated for `v0.03.0000` or `v0.04.0000`. The
+releases' results are in §4.0 and §5. The extras-blocked run, for example, last
+gave 1 807 passed with the suite of that time; the suite at `v0.03.0000` had
+4 557 tests (§4.0.2), and at `v0.04.0000` 4 752 (§4.0.1).
 
 | Check | Result |
 |---|---|
@@ -2137,7 +2331,7 @@ discharged without physical hardware:
 | `python -m benchtools` | Runs |
 | `benchtools` console script after `pip install -e .` | Installs and runs |
 | Full suite with `matplotlib`, `pyvisa`, `pyyaml` and `pyserial` blocked | 1 807 passed, 40 skipped, 0 failed |
-| `firmware/nordic_dongle/scripts/compile_check.sh` in `canembed/canembed-arm` | All six firmware units compile, 0 warnings, apart from four listed SDK 17-only lines (§4.5) |
+| `firmware/nordic_dongle/scripts/compile_check.sh` in `canembed/canembed-arm` | All six firmware units compile, 0 warnings, apart from four listed SDK 17-only lines (§7.5) |
 | `ctest --test-dir build/firmware-tests` | 5 binaries, 131 cases, all pass in 0.01 s |
 | `make SDK_ROOT=…` against SDK 15.2 | Drives a real build to the compile stage; stops only on files SDK 15.2 places elsewhere or lacks, which is the expected result for an SDK 17 project |
 | Import with those extras blocked | Package imports; only the plot, VISA and YAML paths raise, each naming its extra |

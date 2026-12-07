@@ -85,7 +85,7 @@ passes on `benches/simulated_bench.yaml` and fails with `--simulate`
 ## 2. Installing
 
 Python **3.8 or later** (`requires-python = ">=3.8"` in `pyproject.toml`). CI
-tests 3.8, 3.9 and 3.12.
+tests 3.8, 3.9 and 3.12 on Linux, and 3.14 on Windows.
 
 ### 2.1 From the release tag, without cloning
 
@@ -174,12 +174,13 @@ and [J-Link Integration Notes](jlink/JLink_Integration_Notes.md).
 
 ### 2.6 Running CI's Python legs before pushing
 
-CI runs the suite on Python 3.8, 3.9 and 3.12 (`tests.yml`) and pylint on
-3.12 (`lint.yml`). A change that passes on your Python can still fail on one of
-those: #281 passed on 3.14 and failed collection on 3.8 and 3.9. The CI image,
-`docker/ci/Dockerfile`, holds all four legs, each with the library versions
-CI installs, so you can run them first. It needs Docker (Docker Desktop on
-Windows).
+CI runs the suite on Python 3.8, 3.9 and 3.12 on Linux and 3.14 on Windows
+(`tests.yml`, #385), and pylint on 3.12 (`lint.yml`). A change that passes on
+your Python can still fail on one of those: #281 passed on 3.14 and failed
+collection on 3.8 and 3.9. The CI image, `docker/ci/Dockerfile`, holds the
+four Linux legs, each with the library versions CI installs, so you can run
+them first. It needs Docker (Docker Desktop on
+Windows). The Windows leg is not in the image; the bench PC runs it natively.
 
 Build it once, and again when `constraints/` or `docker/ci/` changes. It takes
 about 4 minutes and makes an image of about 1.5 GB:
@@ -225,7 +226,8 @@ docker run --rm -v /tmp/at:/src:ro etb-ci 3.8
 ```
 
 **The library versions** are pinned per Python in `constraints/py3.8.txt`,
-`py3.9.txt`, `py3.12.txt` and `lint.txt`. CI installs from the same files, so
+`py3.9.txt`, `py3.12.txt`, `py3.14.txt` (resolved for Windows, for the
+Windows leg) and `lint.txt`. CI installs from the same files, so
 the image and CI cannot drift apart. The pylint version is stated in
 `constraints/lint.in`. To take newer releases, or after changing a requirement
 in `pyproject.toml`, regenerate them with the image and commit the result:
@@ -277,7 +279,7 @@ python -m benchtools run specs/sensor_bringup.yaml \
 `\`.)
 
 ```
-Sensor bring-up: PASS - 7 passed, 0 failed, 0 errored, 0 skipped in 0.05 s
+Sensor bring-up: PASS (simulated) - 7 passed, 0 failed, 0 errored, 0 skipped in 0.05 s
   JSON    : out/run.json
   Markdown: out/run.md
   JUnit   : out/run.xml
@@ -307,7 +309,7 @@ To run a single test case, name it exactly; the others are reported as skipped:
 
 ```
 > python -m benchtools run specs/sensor_bringup.yaml --bench benches/simulated_bench.yaml --test "The board identifies itself"
-Sensor bring-up: PASS - 1 passed, 0 failed, 0 errored, 6 skipped in 0.01 s
+Sensor bring-up: PASS (simulated) - 1 passed, 0 failed, 0 errored, 6 skipped in 0.01 s
 ```
 
 Several specifications in one command write one report each, suffixed `_1`,
@@ -315,9 +317,9 @@ Several specifications in one command write one report each, suffixed `_1`,
 
 ```
 > python -m benchtools run specs/sensor_bringup.yaml specs/dongle_firmware.yaml --bench benches/simulated_bench.yaml --markdown out/multi.md
-Sensor bring-up: PASS - 7 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
+Sensor bring-up: PASS (simulated) - 7 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
   Markdown: out/multi_1.md
-BLE dongle firmware identity: PASS - 3 passed, 0 failed, 0 errored, 0 skipped in 0.00 s
+BLE dongle firmware identity: PASS (simulated) - 3 passed, 0 failed, 0 errored, 0 skipped in 0.00 s
   Markdown: out/multi_2.md
 ```
 
@@ -340,7 +342,7 @@ BLE dongle firmware identity: PASS - 3 passed, 0 failed, 0 errored, 0 skipped in
 
 | Alias | Event | Driver | Model | Firmware | Resource |
 |---|---|---|---|---|---|
-| dongle | BLE | NordicDongle | PCA10059 | 1.8.0 (built 2026-10-28T12:00:00Z) | sim:// |
+| dongle | BLE | NordicDongle | PCA10059 | 1.9.1 (built 2026-11-18T12:00:00Z) | sim:// |
 | probe | JLINK | JLinkProbe | J-Link V11 | V7.94e | sim:// |
 | psu | PSU | Gpd3303D | GPD-3303D | V1.09 | sim:// |
 ...
@@ -586,7 +588,7 @@ SAFETY WARNING - Bench self-check
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 DISCONNECT EVERYTHING FROM THE INSTRUMENTS BEFORE RUNNING THIS TEST.
 ...
-Bench self-check: PASS - 5 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
+Bench self-check: PASS (simulated) - 5 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
 ```
 
 `--acknowledge` is an operator's statement that the warning has been acted on.
@@ -747,7 +749,7 @@ prints its port:
 ```
 > python -m benchtools run specs/sensor_bringup.yaml --bench benches/simulated_bench.yaml --event-log out/ev.jsonl --control 0
 control channel on 127.0.0.1:50250
-Sensor bring-up: PASS - 7 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
+Sensor bring-up: PASS (simulated) - 7 passed, 0 failed, 0 errored, 0 skipped in 0.01 s
 ```
 
 The viewer attaches to it (Start / attach, or `view --event-log out/ev.jsonl`)
@@ -928,14 +930,19 @@ Read `CLAUDE.md` itself. In short:
 - The repository uses gitflow. Never commit to `main` or `develop`.
 - Every change starts with an issue. Branch `feature/`, `docs/` or `fix/<topic>`
   from `develop`, and put the issue number in each commit message.
-- Push with `git push -u origin <branch>`. Open a pull request only if asked,
-  and its base is **`develop`**, set explicitly. Release and hotfix branches are
-  the only defined exceptions.
+- Before starting, check that nobody else holds the ticket: no open pull
+  request, unmerged branch or other session for it (`CLAUDE.md`, "Working a
+  ticket").
+- Push with `git push -u origin <branch>`. Open the pull request as soon as the
+  ticket is complete, without asking; its base is **`develop`**, set explicitly.
+  Release and hotfix branches are the only defined exceptions. Then ask the
+  "PR Review" session to review it, at most 4 rounds (`CLAUDE.md`, "Review
+  loop").
 - **Merge only when the repository owner says so.**
 - Stack pull requests only when told to, and follow `CLAUDE.md`'s retargeting
   procedure if you do.
-- Update the issue with what was done. Close it when CI is green, or say that no
-  workflow applies.
+- Update the issue with what was done. Close it once its pull request is merged
+  and CI is green, or say that no workflow applies.
 - A change to a controlled document under `docs/aspice/` appends one
   revision-history row as the last row, with the version `next`. The Version
   and Date in the identification table are links to that history and are not

@@ -12,7 +12,7 @@
 |---|---|---|---|
 | **Document ID** | ETB-SWE3-001 | **Version** | [latest, §2](#2-revision-history) |
 | **Project** | Embedded Test Bench | **Date** | [latest, §2](#2-revision-history) |
-| **Status** | Draft | **Classification** | Internal |
+| **Status** | [by location, ETB-SUP1-001 §6.3](EmbeddedTestBench_SUP1_Quality_Assurance_Plan.md#63-document-status) | **Classification** | Internal |
 | **Author** | Claude | **Reviewer** | Dermot Murphy |
 | **Approver** | Dermot Murphy | **Related Process** | SWE.3 |
 
@@ -83,7 +83,6 @@
 | 1.47 | 2026-10-28 | Claude | #243: ANA-DD-FRAMES and S2LP-DD-MEASURES added (ANA count 4 → 5, S2LP 13 → 14, total 77 → 79); ANA-DD-SAMPLES - `instants`; S2LP-DD-PACKETS - `monotonic_s`; S2LP-DD-TRAFFIC - `where` and the frame's `monotonic_s`; S2LP-DD-S2LP - `FrameMeasuresMixin`; BLE-DD-SESSION - event `monotonic_s` and `last_disconnect_s`; BLE-DD-DONGLE - `link_times`; S2LP-DD-KEPLER - the `frame_positions` hook. |
 | 1.48 | 2026-10-28 | Claude | #274: BLE-DD-DFU - `dfupkt` answers with `piece=`, `pieces=` and `att_mtu=`, every `+dfu` carries `att_mtu=` (`dfu_client_att_mtu`); protocol 1.8, firmware 1.8.0. BLE-DD-DFUHOST - `DfuResult.att_mtu`, `piece_size` and `links`, in the `ble_dfu` record and a session note per image; None from a 1.7 dongle. BLE-DD-DFUSIM - `SimulatedBootloader.att_mtu`, each `dfupkt` split into pieces of it less 3; 5C1712's at 23. |
 | 1.49 | 2026-10-28 | Claude | #181: DMM-DD-DMM - blank frames while ranging (`Reading.blank`, `RANGING_TIME`, `measure`), frequency with no signal (`_silent_in_hertz`, `_stalled_in_hertz`), and `_await` reports no reading as none; DMM-DD-SIM - `stalled`, `press_front_panel`, `ranging_frames`. |
-
 | 1.50 | 2026-10-28 | Claude | #247: section 5.9, SER - SER-DD-CONST, SER-DD-DRIVER, SER-DD-CONSOLE, SER-DD-SIM and SER-DD-CLI, the serial capture instrument (total 79 → 84); RUN and VIEW renumbered 5.10 and 5.11; CORE-DD-EVENTS - the default name `SERIAL`. |
 | 1.51 | 2026-10-29 | Claude | #247, review of #318: SER-DD-DRIVER - `split_lines` and `_LineState` (CR, LF and CRLF, escaped bytes, `_MAX_LINE_BYTES`), `read_available` in place of `read_message`, a stop event per run and the reader joined (`_join_reader`), a line after the window left out, a port error ending the capture with `error`, `output_lock` and `_show`, the start result taken before the reader starts; SER-DD-CONSOLE - the pattern as sent; SER-DD-SIM - `ending`; SER-DD-CLI - the driver's `output_lock`. |
 | 1.52 | 2026-10-29 | Claude | #247, review of #318 round 2: SER-DD-DRIVER - LFCR pairs and the ending after a cut line in `split_lines`, lines timed and windowed by arrival (`_read_lines` returns the time), `_record` keeps nothing once the run has ended, `CaptureBusyError` moved to `errors.py` so the command set can catch it without an import cycle; SER-DD-CONSOLE - `BUSY` from `CaptureBusyError`, a trailing space kept in the pattern. |
@@ -125,6 +124,22 @@
 | 1.88 | 2026-11-15 | Claude | #352: JLINK-DD-PROBE - `read_variable`, `write_variable` and `variable_address` refuse a variable at address 0 (`_refuse_address_zero`, `_address_of`). |
 | 1.89 | 2026-11-15 | Claude | #352 review round 1: JLINK-DD-PROBE - the address-0 check takes `&(name)` and skips an expression that may have a side effect. |
 | 1.90 | 2026-11-15 | Claude | #352 review round 2: JLINK-DD-PROBE - the side-effect skip covers `>>=` and `<<=`, and says a cast is skipped too. |
+| 1.91 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 1.92 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 1.93 | 2026-11-17 | Claude | #379: BLE-DD-PROTOCOL, BLE-DD-SCANNER, BLE-DD-CMD, BLE-DD-CMDARGS, BLE-DD-BUILD and BLE-DD-TEST follow the dongle firmware's conformance to ETB-STD-002: `PROTOCOL_*` names and parameterised tables, the `ble_scanner_*` interface, one exit per handler, numbers read with `errno` tested, no `<stdio.h>` outside the formatter, `-std=gnu11` and `-Wextra`, and the stand-ins the MISRA check reads `main.c` against. PICO-DD-HAL and PICO-DD-TEXT no longer list the board unique ID and the token, milli-unit and 8-bit hex formats, removed because nothing used them. |
+| 1.94 | 2026-11-17 | Claude | #367: §4 catalogue counted from the §5 headings: 150 units in 15 elements, with DMM and VIEW rows and each element's unit IDs; §4.1 package tree regenerated from the tracked files. §5.14 added: dynamic design for the units with state or timing (J-Link probe, dongle session and DFU, S2-LP on both firmwares, GPD-3303D, TTi 1604, PICO2 generator, serial capture, PicoScope, PPK2, runner control channel, viewer hub), including the J-Link rule that GDB's view is resynchronised after an attach or a reset. |
+| 1.95 | 2026-11-17 | Claude | #396: §5.14.1 - `monitor()` flushes the register cache after every command; `_halted` follows `*running`/`*stopped` (`take_exec_state`, `_sync_run_state`); `close()` and a caller's `monitor go` documented. BLE-DD-CDC - `cdc_acm_report_drops` sends `+drop`. |
+| 1.96 | 2026-11-23 | Claude | #415: BLE-DD-PROTOCOL - a token with no `=` after `name=` is joined back onto the name, spacing kept; `name_has_space`. BLE-DD-DONGLE - `refresh_sensors` reports a sensor whose name holds a space (`_report_spaced_name`). |
+| 1.97 | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-DD-PROTOCOL - a `+sensor` name takes the rest of the line, so a part holding `=` is kept; trailing spaces lost and not reported; `name_has_space` tests any whitespace. BLE-DD-DONGLE - why the report is still needed. |
+| 1.98 | 2026-11-23 | Claude | #415, review round 2 (PR #416): BLE-DD-DONGLE - `select()` takes the name from the sensor table entry when it has one. |
+| 1.99 | 2026-12-03 | Claude | #430: BLE-DD-PROTOCOL - a name before the last field of `+adv`, `select` or `selected` is sliced up to that field, so a part holding `=` overwrites no field; a repeated key is listed in `repeated`; only the line terminator comes off a line, so trailing spaces are kept; `TestFirmwareFieldOrder` pins the order; the `connect` reply carries no name; how the firmware behaviour was established. BLE-DD-SESSION - a `ble_repeated_field` warning. BLE-DD-DONGLE - why a spaced name is still reported. |
+| 1.100 | 2026-12-03 | Claude | #431: RUN-DD-REPORT - `summary_line` says `(simulated)` after the verdict of a simulated run. |
+| 1.101 | 2026-12-04 | Claude | #427: BLE-DD-PROTOCOL - the host-only decision of #415 recorded with the alternatives it rules out, firmware escaping with a protocol version change and `name=` last in every line, and why neither was taken (#416 review F7). |
+| 1.102 | 2026-12-04 | Claude | #429: BLE-DD-SIM - the simulated dongle reports a run of lost lines in one `+drop` once there is room, as `cdc_acm_report_drops` does, and `drop_burst` loses lines in runs (#405 review F5). |
+| 1.103 | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
+| 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
+| 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
+
 ---
 
 ## 3. Purpose & Scope
@@ -143,12 +158,12 @@ Design and Unit Construction**.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 0.1 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.1 |
-| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 0.2 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 0.6 |
-| ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.1 |
-| ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.1 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
+| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.120 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.6 |
+| ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.6 |
 
 ### 3.3 Unit Identification
 
@@ -161,41 +176,115 @@ not declare.
 
 ## 4. Unit Catalogue
 
-| # | Element | Package | Design units |
-|---|---|---|---|
-| 5.1 | CORE | `benchtools.core` | 18 |
-| 5.2 | ANA | `benchtools.analysis` | 5 |
-| 5.3 | INST | `benchtools.instruments` | 5 |
-| 5.4 | JLINK | `benchtools.instruments.jlink` | 10 |
-| 5.5 | BLE | `benchtools.instruments.nordic_dongle` and `firmware/nordic_dongle` | 20 |
-| 5.6 | S2LP | `benchtools.instruments.s2lp` | 14 |
-| 5.7 | PSU | `benchtools.instruments.gpd3303d` | 4 |
-| 5.8 | PICO | `benchtools.instruments.pico2_test_board` and `firmware/pico2_test_board` | 15 |
-| 5.9 | SER | `benchtools.instruments.serial_capture` | 5 |
-| 5.10 | PSCOPE | `benchtools.instruments.picoscope3000` | 5 |
-| 5.11 | PPK | `benchtools.instruments.ppk2` | 6 |
-| 5.12 | RUN | `benchtools.runner` | 8 |
-| | **Total** | | **95** |
+One row per element, in the order of §5. The count is the number of
+`#### <ELEMENT>-DD-<NAME>` headings in that section of §5; every unit is
+declared once.
+
+| # | Element | Package | Design units | Unit IDs |
+|---|---|---|---|---|
+| 5.1 | CORE | `benchtools.core`, `benchtools.core.transport` | 18 | CORE-DD-ERR, -ENUMS, -VALIDATE, -TRANSPORT, -VXI11, -SOCKET, -VISA, -FIRMWARE, -PATHS, -PLUGINS, -PROCESS, -SERIAL, -MOCK, -FACTORY, -INSTRUMENT, -SCPI, -SIM, -EVENTS |
+| 5.2 | ANA | `benchtools.analysis` | 5 | ANA-DD-WAVEFORM, -MEASURE, -PLOT, -SAMPLES, -FRAMES |
+| 5.3 | INST | `benchtools.instruments` (`generic.py`) | 1 | INST-DD-GENERIC |
+| 5.3 | SCOPE | `benchtools.instruments.tek3014b` | 4 | SCOPE-DD-CONST, -SCOPE, -SIM, -CLI |
+| 5.4 | JLINK | `benchtools.instruments.jlink` | 14 | JLINK-DD-GDBMI, -SESSION, -SERVER, -RTT, -SWO, -TIMING, -CONST, -SIM, -PROBE, -SEGGER, -COMMANDER, -SIMCOMMANDER, -IMAGE, -CLI |
+| 5.5 | BLE | `benchtools.instruments.nordic_dongle`, `benchtools.simulated`, `firmware/nordic_dongle` | 27 | BLE-DD-PROTOCOL, -SESSION, -PROFILE, -SCRIPT, -SCRIPTRUN, -LATENCY, -CONST, -DONGLE, -FIRMWARE, -VERSION, -BOOTLOADER, -SIM, -SIMWORLD, -KEPLERSIM, -DFUHOST, -DFUSIM, -CLI, -TEST, -CDC, -TIMESTAMP, -SCANNER, -NUS, -CMD, -DFU, -CMDARGS, -MAIN, -BUILD |
+| 5.6 | S2LP | `benchtools.instruments.s2lp`, `firmware/s2lp_kit`, `plugins/kepler` (`decoder.py`, `tables.py`) | 16 | S2LP-DD-CONST, -REGS, -CONFIG, -PROTOCOL, -SESSION, -PACKETS, -S2LP, -TRAFFIC, -MEASURES, -EEPROM, -PREAMBLE, -KEPLER, -SIM, -CLI, -KITFW, -KITHOST |
+| 5.7 | PSU | `benchtools.instruments.gpd3303d` | 4 | PSU-DD-CONST, -PSU, -SIM, -CLI |
+| 5.7 | DMM | `benchtools.instruments.tti1604` | 5 | DMM-DD-CONST, -PROTO, -DMM, -SIM, -CLI |
+| 5.8 | PICO | `benchtools.instruments.pico2_test_board`, `firmware/pico2_test_board` | 16 | PICO-DD-PROTOCOL, -VERSION, -BOARD, -HAL, -SHT30, -TEXT, -PARSER, -FGEN, -MAIN, -BUILD, -TEST, -CONST, -DRIVER, -SIM, -CLI, -FLASH |
+| 5.9 | SER | `benchtools.instruments.serial_capture` | 5 | SER-DD-CONST, -DRIVER, -CONSOLE, -SIM, -CLI |
+| 5.10 | PSCOPE | `benchtools.instruments.picoscope3000` | 5 | PSCOPE-DD-CONST, -SDK, -SIM, -SCOPE, -CLI |
+| 5.11 | PPK | `benchtools.instruments.ppk2` | 6 | PPK-DD-CONST, -PROTOCOL, -MEASUREMENT, -DRIVER, -SIM, -CLI |
+| 5.12 | RUN | `benchtools.runner`, `benchtools/cli.py` | 9 | RUN-DD-SPEC, -LIMITS, -RESOLVE, -BENCH, -RESULTS, -RUNNER, -CONTROL, -REPORT, -CLI |
+| 5.13 | VIEW | `benchtools.viewer`, `plugins/kepler` (panels, series, TWF, diagnostics), `benchtools/analysis/spectrum.py` | 15 | VIEW-DD-STATE, -SERVER, -TRAFFIC, -RADIO, -GRAPHS, -TAGS, -STEPEVENTS, -STATUS, -KEPLER, -SENSOR, -TWF, -DIAG, -REPORT, -STGUI, -PAGE |
+| | **Total** | | **150** | |
+
+Two sections hold two elements each:
+
+- **§5.3** holds INST (the generic driver) and SCOPE (the Tektronix
+  TDS3014B).
+- **§5.7**, the PSU section, also holds the five DMM units of the TTi 1604
+  multimeter. Their headings name `constants.py`, `protocol.py`, `dmm.py`,
+  `simulator.py` and `cli.py`, which are the files in
+  `benchtools/instruments/tti1604/`, not in `gpd3303d/`.
+
+`tests/test_traceability.py` checks the units against the code in both
+directions: every source file names a unit declared here, and every unit here is
+named by some file of the code (#368). The element prefixes it uses are read
+from ETB-SWE1-001 §5, so VIEW and DMM are checked too.
 
 ### 4.1 Package Structure
 
+Directories and modules as tracked in the repository. Tests, test fakes and
+static assets are summarised, not listed.
+
 ```
 benchtools/
-├── core/          instrument lifecycle, transports, SCPI base, validation, build manifests
-├── analysis/      waveform model, measurement, plotting
-├── instruments/   one subpackage per instrument, plus the generic driver
-│   ├── tek3014b/      oscilloscope
-│   ├── picoscope3000/ PicoScope 3000D MSO: analogue, digital, signal generator
-│   ├── ppk2/          Nordic Power Profiler Kit II: current, charge and pulses
-│   ├── jlink/         debug probe
-│   ├── nordic_dongle/ BLE dongle - host half of the element
-│   ├── gpd3303d/      bench supply
-│   ├── s2lp/          sub-1 GHz development kit
-│   └── serial_capture/ a device's serial output, recorded
-└── runner/        bench configuration, specifications, limits, execution, reports
+├── __init__.py, __main__.py, cli.py   package, `python -m benchtools`, top-level CLI
+├── core/                instrument lifecycle, SCPI base, validation, build manifests
+│   ├── enums.py, errors.py, events.py, firmware.py, instrument.py,
+│   │   paths.py, plugins.py, scpi.py, simulator.py, validation.py
+│   └── transport/       base, constants, factory, mock, process, serial_port,
+│                        socket_raw, visa_backend, vxi11
+├── analysis/            frames, measure, plotting, samples, spectrum, waveform
+├── instruments/
+│   ├── generic.py           any instrument that answers *IDN?
+│   ├── tek3014b/            Tektronix TDS3014B oscilloscope:
+│   │                        cli, constants, scope, simulator
+│   ├── picoscope3000/       PicoScope 3000D MSO:
+│   │                        cli, constants, scope, sdk, simulator
+│   ├── ppk2/                Nordic Power Profiler Kit II:
+│   │                        cli, constants, measurement, ppk2, protocol, simulator
+│   ├── jlink/               SEGGER J-Link debug probe: cli, commander, constants,
+│   │                        gdbmi, image, probe, rtt, segger, server, session,
+│   │                        simcommander, simfirmware, simulator, swo, timing
+│   ├── nordic_dongle/       nRF52840 BLE dongle, host half: cli, constants, dfu,
+│   │                        dfu_target, dongle, firmware, latency, profile,
+│   │                        protocol, script, script_run, session, simulator
+│   ├── gpd3303d/            GW Instek GPD-3303D supply: cli, constants, psu, simulator
+│   ├── tti1604/             TTi 1604 multimeter: cli, constants, dmm, protocol, simulator
+│   ├── s2lp/                S2-LP sub-1 GHz kit, host half: cli, configuration,
+│   │                        constants, eeprom, kit_driver, kit_firmware, measures,
+│   │                        packets, preamble, protocol, registers, s2lp, session,
+│   │                        simulator, traffic
+│   ├── pico2_test_board/    PICO2 Test Board, host half:
+│   │                        cli, constants, flash, simulator, thermometer
+│   └── serial_capture/      a device's serial output, recorded:
+│                            capture, cli, console, constants, errors, simulator
+├── simulated/           devices shared by the simulators: kepler, world
+├── runner/              bench, cli, control, limits, report, resolve, results,
+│                        runner, spec
+└── viewer/              test run viewer: graphs, plugin_panels, radio, report,
+    │                    server, st_gui, state, status, step_events, tags, traffic
+    └── static/          the page: index.html, app.js, app.css, and one script
+                         per view (graphs, notes, plugins, status, stgui)
 
-firmware/nordic_dongle/    the dongle's own half of the BLE element, in C
-plugins/kepler/            the Kepler device plugin (#238), until #240 removes it
+firmware/
+├── nordic_dongle/       the dongle's half of BLE, in C (nRF5 SDK)
+│   ├── src/             ble_scanner, bootloader, cdc_acm, cmd_args, cmd_dfu,
+│   │                    cmd_parser, dfu_client, firmware_version, main,
+│   │                    nus_client, timestamp
+│   ├── include/         app_ble_config.h, firmware_version.h, protocol.h
+│   ├── config/          sdk_config.h
+│   ├── gcc/, ses/       linker script; SEGGER Embedded Studio project
+│   ├── scripts/         compile check, DFU packaging
+│   ├── Makefile
+│   └── test/            host unit tests, with SDK fakes in support/
+├── pico2_test_board/    the PICO2 Test Board's half of PICO, in C (Pico SDK)
+│   ├── src/             cmd_fgen, cmd_parser, fgen, firmware_version, hal_pico,
+│   │                    main, sht30, text
+│   ├── include/         board_config.h, firmware_version.h, hal.h, protocol.h
+│   ├── CMakeLists.txt, pico_sdk_import.cmake, README.md
+│   └── test/            host unit tests
+└── s2lp_kit/            the ETB S2-LP kit firmware, part of S2LP, in C (STM32L053)
+    ├── src/             cmd, hal_l053, main, ring, rx, s2lp, startup
+    ├── include/         firmware_version.h, hal.h, protocol.h
+    ├── stm32l053r8.ld, Makefile, README.md
+    └── test/            host unit tests
+
+plugins/kepler/          the Kepler device plugin (#238): decoder, tables (S2LP);
+                         panel, view, series, twf, diagnostics, static/ (VIEW);
+                         configs/ (an S2-LP register file)
 ```
 
 ---
@@ -1343,8 +1432,10 @@ firmware units; `BLE-DD-PROTOCOL` is the interface both sides are built from.
 #### BLE-DD-PROTOCOL — `protocol.py` and `firmware/include/protocol.h`
 
 The header is the contract: command table, event table, error table and size
-limits, as X-macro tables the firmware expands into its dispatch table and the
-host's test suite parses. `protocol.py` is the host's parser for the same
+limits (`PROTOCOL_*`), as X-macro tables the firmware expands into its dispatch
+table and the host's test suite parses. Each table takes its entry macro as
+the parameter `X`, so each user passes a macro of its own and none is
+`#undef`'d (#379). `protocol.py` is the host's parser for the same
 grammar: `parse_line` returns a `Reply`, an `Event`, or `None` for a line that
 is not ours - a boot banner, a stray newline.
 
@@ -1354,6 +1445,46 @@ Points that matter:
   contain `=`; only the first `=` of a token separates. A token with no `=` is
   kept under its own name, which is how the positional words of
   `ok Nordic PCA10059 proto=1.0` survive.
+- The advertised name is the one value that may hold a space: the firmware
+  writes it as received, last in `+sensor` (`cmd_parser.c`), and before the
+  last field of its line elsewhere: `data=` in `+adv` (`ble_scanner.c`),
+  `known=` in the `select` reply and `connected=` in the `selected` reply
+  (`cmd_parser.c`); the `connect` reply carries no name. The name is sliced
+  from the line, never re-joined, so its spacing is kept (#415):
+  - in a `+sensor` line everything after the first `name=` token is the
+    name, a part holding `=` included (`_NAME_LAST_EVENTS`);
+  - in a line that ends in one of the fields of `_FIELDS_AFTER_NAME`, the
+    name is everything between `name=` and the single space before that
+    field, so a part holding `=` is kept and overwrites no field (#430);
+  - in a line where no later token holds `=`, the name is the rest of the
+    line;
+  - only in a line of some other shape, which the firmware does not write,
+    is each word with no `=` joined onto the name and a part holding `=`
+    read as a field. Each key that a line carries more than once is listed
+    in the line's `repeated`, so an overwrite is reported, not silent
+    (BLE-DD-SESSION).
+
+  `test_protocol.py` `TestFirmwareFieldOrder` reads the firmware's format
+  strings and fails if `+sensor` stops ending in `name=%s` or another line
+  stops ending in one field of `_FIELDS_AFTER_NAME` after the name (#430).
+  The firmware behaviour is taken from its sources and the simulator; no
+  spaced name has yet been seen from a real dongle or sensor.
+
+  **Decision: host side only** (the owner's choice on #415). Alternatives,
+  named by what #415 rules out ("no dongle firmware change and no protocol
+  version change"), not listed in the decision itself:
+  - the firmware escapes or quotes the name, with a protocol version change;
+  - the firmware writes `name=` last in every line, as it does in `+sensor`.
+
+  Neither was taken: each needs every dongle reflashed, and a host that also
+  reads the older protocol still needs this parser. The host can recover the
+  name from the field order the firmware already writes, and
+  `TestFirmwareFieldOrder` fails if that order changes. No Kepler sensor
+  advertises a name with a space (#415). Recorded by #427.
+- Only the line terminator (`\r`, `\n`) comes off the end of a line, here
+  and in `DongleSession`, so a name's own trailing spaces are kept and a
+  name of spaces only is not read as no name (#430). `name_has_space` tests
+  for any whitespace, matching the split.
 - Addresses are validated and upper-cased, and carry an optional `/<type>`
   suffix. The type travels with the address everywhere because connecting with
   the wrong one fails by never finding the device - the least diagnosable
@@ -1378,6 +1509,10 @@ Points that matter:
 - Each event gets `host_time` (wall clock) and `monotonic_s`
   (`time.perf_counter`, the clock S2-LP packets are stamped with) as its line
   is read, and the latest `+disc`'s is kept as `last_disconnect_s` (#243).
+- A line whose `repeated` is not empty is logged as a `ble_repeated_field`
+  warning, with the line and the keys, and noted in the session log, because
+  one of its fields may have been replaced by a part of an advertised name
+  (#430).
 - Session logging lives here because this is the only place that sees the whole
   conversation, including lines the driver ignored. A log that omits what the
   tooling discarded cannot explain why it discarded it. Flushed per line.
@@ -1539,6 +1674,16 @@ reply; None when a group took no part). A command that fails is counted
 (`_poll_once`) and the states are kept. It returns `states`, `times`,
 `sequence`, `count`, `polls`, `skipped`, `unmatched` and `failed`.
 
+`refresh_sensors()` passes each sensor of the table to `_report_spaced_name`,
+which logs a `ble_name_with_space` warning, with the address and the name, and
+notes it in the session log for a name that holds a space (#415), a trailing
+space or a name of spaces only included (#430): the host parses such a name
+whole, but it breaks the rule that a name holds no space, and a line of a
+shape the parser does not know could still cut it, so it is reported rather
+than trusted silently (BLE-FR-001). `select()` takes the name from the table
+entry when it has one, not from the reply, so a selected sensor carries the
+name the scan reported.
+
 `NordicDongle`, the façade: an `Instrument` (CORE-DD-INSTRUMENT) whose transport
 is a serial port or a simulator.
 
@@ -1695,7 +1840,16 @@ identifier as six hex digits because that is how these boards name themselves,
 and `SENS-0A1B2C` is the identity record the simulated part carries (JLINK-DD-SIM)
 - the two have to agree or the bring-up specification could not be run without
 hardware. `drop_every` models a dongle
-whose USB queue could not keep up, which is what `is_complete` exists to detect.
+whose USB queue could not keep up, which is what `is_complete` exists to detect;
+`drop_burst` makes each cycle lose a run of lines rather than one (taken as 1
+when below 1, and as `drop_every` when above it). As the firmware does
+(`cdc_acm_report_drops`, BLE-DD-CDC), the lost lines are reported in one
+`+drop` once there is room, each counting the lines lost since the previous one
+(#429). The firmware sends the report from its main loop, so it usually goes
+before the next line, but a line an event handler queues first goes ahead of
+it, and the report carries the time of that main-loop pass. The simulator
+always puts the report first, before the next line sent or the next command's
+reply, and stamps it with that line's time or the time of the command.
 `SimulatedSensor.not_established` makes that many connection attempts link and
 then end with reason 0x3e, as seen on hardware after a sensor reset (#180).
 `connect_outcome="pending"` leaves a connection being made (`connecting`), so
@@ -1953,6 +2107,11 @@ writing, with everything after them made order-independent by measuring deltas.
 The critical-region fakes keep the SDK's brace-pair shape rather than being flat
 calls, so the misuse of defect D-23 cannot compile here either.
 
+`app_timer.h`, `nrf_drv_clock.h` and `nrf_sdh_soc.h` in `test/support/include/`
+are used by no test: no test links `main.c`. They declare what `main.c` calls,
+so that the MISRA C:2012 check in `style.yml`, which reads the firmware against
+these stand-ins, sees every function declared (Rule 17.3, #379).
+
 #### BLE-DD-CDC — `firmware/src/cdc_acm.c`
 
 USB CDC ACM as a line transport, with a 32-line outgoing queue.
@@ -1963,6 +2122,14 @@ handler would delay the next radio event and corrupt the very measurement being
 made. When the queue is full a whole line is **dropped and counted**, never
 truncated - half a line is a parse error in the host and would look like a
 protocol fault rather than congestion.
+
+`cdc_acm_process()`, in the main loop, reports drops: when `m_dropped` has
+moved since the last report and a slot is free, it queues
+`+drop t=<us> count=<lost since the last report>` (`cdc_acm_report_drops`,
+#396). It never queues the report into a full queue, so a full queue does not
+make every pass of the main loop one more dropped line. If an event handler
+takes the free slot first, the report is itself dropped and counted, and the
+next pass reports it with the rest; the counts always add up to `m_dropped`.
 
 Input is read a byte at a time (which is how the CDC driver reports it) and
 assembled into a line; an over-long line is discarded rather than acted on in
@@ -2009,7 +2176,10 @@ Scanning, the sensor table and advertising-report timestamping.
   response (TX-941). `+sensor` reports them as `mfr=` and `sr=`, before the
   name, which stays last because it may hold a space.
 - Addresses are formatted most significant octet first, as they are written,
-  while the stack stores them the other way round.
+  while the stack stores them the other way round. They are written and read,
+  as `AA:BB:CC:DD:EE:FF` with an optional `/<type>`, without `<stdio.h>`
+  (MISRA C:2012 Rule 21.6), and payloads written as lower-case hex likewise.
+- The module's interface is `ble_scanner_*` (`scanner_*` before #379).
 
 #### BLE-DD-NUS — `firmware/src/nus_client.c`
 
@@ -2035,8 +2205,10 @@ sensor the dongle was linked without the host knowing (#251).
 
 The dispatcher: one line in, exactly one `ok` or `err` line out.
 
-Argument bounds come from `PROTO_COMMAND_TABLE`, so the checks and the
-documented command set cannot drift. Handlers are attached **by name** rather
+Argument bounds come from `PROTOCOL_COMMAND_TABLE`, so the checks and the
+documented command set cannot drift. Each handler has one exit (ETB-STD-002
+§23.1): a refusal is kept in a local and sent as the one `err` reply at the
+end, so a command still replies exactly once. Handlers are attached **by name** rather
 than by position, and `cmd_parser_init` verifies at start-up that every
 documented command has one - a command documented with no implementation would
 otherwise answer "unknown command" at a bench. A timeout waiting for a sensor is
@@ -2099,7 +2271,15 @@ are new in 1.8, #274).
 gives - `PROTOCOL_CONNECT_*` or `PROTOCOL_CMD_*` - and says separately whether
 the token was a timeout and whether its value was good, so a malformed one is
 refused rather than read as an address. `cmd_args_connect` reads `connect`'s
-address and timeout in either order.
+address and timeout in either order, and `cmd_args_scan_filter` the options of
+`scan start`.
+
+Numbers are read by `cmd_args_unsigned` and `cmd_args_signed`, which clear
+`errno` before `strtoull`/`strtoll` and test it after (MISRA C:2012 Rules 22.8,
+22.9): a number that does not fit in 32 bits is refused (`err 3`) rather than
+wrapped. Hex is decoded and encoded without `<stdio.h>`; a token that is not
+an even number of hex digits is refused whole, where `sscanf` had accepted a
+lone first digit.
 
 #### BLE-DD-MAIN — `firmware/src/main.c`
 
@@ -2122,7 +2302,12 @@ The Makefile beside the SES project is the headless build: CI cannot licence an
 IDE, and "the firmware builds" is worth knowing on every push. It is modelled on
 Nordic's own armgcc makefiles and includes the SDK's `Makefile.common`, with
 `gcc/nordic_dongle_gcc_nrf52.ld` repeating the flash and RAM figures the SES
-project carries - if the SoftDevice changes, both change together.
+project carries - if the SoftDevice changes, both change together. It states
+the language, `-std=gnu11`, which overrides the `-std=c99` that
+`Makefile.common` puts before `CFLAGS`, and adds `-Wextra` to the objects of
+`src/*.c` only, with the SDK's include folders as `-isystem` for them so that
+the SDK's own warnings are not reported against this project's code (#379,
+ETB-STD-002 §7.1, §7.2).
 
 `compile_check.sh` compiles every unit against real SDK headers inside the
 `canembed/canembed-arm` image, which carries GCC 10.2.1 and nRF5 SDK 15.2.0.
@@ -3156,12 +3341,12 @@ two or three and `routine` two or three. `help` lists `help`, `rd`, `wr`,
 
 | Code | Symbol | Meaning |
 |---|---|---|
-| 1 | `PROTO_ERR_UNKNOWN` | unknown command |
-| 2 | `PROTO_ERR_ARGS` | wrong number of arguments |
-| 3 | `PROTO_ERR_TOO_LONG` | line too long |
-| 4 | `PROTO_ERR_NO_SENSOR` | the sensor did not acknowledge |
-| 5 | `PROTO_ERR_CRC` | the sensor checksum did not match |
-| 6 | `PROTO_ERR_BUS` | I2C bus timeout |
+| 1 | `PROTO_ERROR_UNKNOWN` | unknown command |
+| 2 | `PROTO_ERROR_ARGS` | wrong number of arguments |
+| 3 | `PROTO_ERROR_TOO_LONG` | line too long |
+| 4 | `PROTO_ERROR_NO_SENSOR` | the sensor did not acknowledge |
+| 5 | `PROTO_ERROR_CRC` | the sensor checksum did not match |
+| 6 | `PROTO_ERROR_BUS` | I2C bus timeout |
 
 #### PICO-DD-VERSION — `firmware/pico2_test_board/include/firmware_version.h`, `src/firmware_version.c`
 
@@ -3209,7 +3394,7 @@ not part of the owner's statement.
 
 The only seam between portable code and the board (PICO-NFR-001): I2C write
 and read with STOP, returning `HAL_STATUS_OK`, `HAL_STATUS_ERR_NACK` or `HAL_STATUS_ERR_TIMEOUT`;
-millisecond delay; line output (the HAL appends LF); board unique ID; uptime;
+millisecond delay; line output (the HAL appends LF); uptime;
 reboot; reboot to bootloader; and the indicator LEDs (#328): `hal_led_set(led, on)`
 lights or extinguishes one, and `hal_led_get(led)` says whether it is lit, for a
 `hal_led_t` of `HAL_LED_RED`, `HAL_LED_YELLOW` or `HAL_LED_GREEN`; an
@@ -3228,8 +3413,9 @@ the bench, it does nothing and the DAC is never muted (PICO-DD-BOARD).
 `hal_pico.c` implements it on the Pico SDK -
 `i2c_write_timeout_us`/`i2c_read_timeout_us` (a short count or
 `PICO_ERROR_GENERIC` is a NACK, `PICO_ERROR_TIMEOUT` a timeout),
-`stdio_puts_raw` for output (no CRLF translation), `pico_get_unique_board_id_string`,
-`watchdog_reboot` and `reset_usb_boot`. Both reboots flush stdio and wait 50 ms
+`stdio_puts_raw` for output (no CRLF translation), `watchdog_reboot` and
+`reset_usb_boot`. The board unique ID went with #379: nothing read it
+(MISRA C:2012 Rule 8.7). Both reboots flush stdio and wait 50 ms
 first so the `ok` reaches the host. It is the only file that includes SDK
 headers, and it holds the two MISRA deviations (Rule 21.6 for the SDK's own
 output routine, Dir 4.6 for SDK prototypes).
@@ -3257,10 +3443,10 @@ pointer is `SHT30_STATUS_ERR_PARAM`. Status-register bits are `SHT30_STATREG_*`.
 A bounded line builder in place of `snprintf` (MISRA Rules 21.6, 17.1).
 `text_t` holds the caller's buffer, its capacity, the length and an `overflow`
 flag; every append is bounded and sets the flag rather than writing past the
-end. Formats: string, token (spaces to `_`), unsigned decimal, milli-units to
-three places with the sign on the whole value (negation done in unsigned
-arithmetic so `INT32_MIN` is defined), and fixed-width upper-case hex (8 and
-16 bit). `text_centi` (#131, PICO-FR-027) writes milli-units to two places:
+end. Formats: string, unsigned decimal and fixed-width upper-case hex (16
+bit). The token, milli-unit and 8-bit hex formats went with #379: nothing in
+the firmware used them (MISRA C:2012 Rule 8.7). `text_centi` (#131,
+PICO-FR-027) writes milli-units to two places:
 it rounds the magnitude half away from zero (`(|m| + 5) / 10`, in unsigned
 arithmetic, which holds for `INT32_MIN`), then adds the sign only if the
 rounded value is not zero, so that −0.004 is `0.00` and never `-0.00`.
@@ -3293,7 +3479,7 @@ because it is measured: `cmd_rd_temperature` calls `sht30_measure` and writes
 `text_centi` of the milli-degrees, or `Error` on any sensor failure, still as an
 `ACK` - the command was understood, and it is the reading that failed
 (PICO-FR-027). Any other option is answered `NAK rd <option> = Error`, the option
-echoed as received (PICO-FR-007). `rd` always returns `PROTO_ERR_NONE`; an
+echoed as received (PICO-FR-007). `rd` always returns `PROTO_ERROR_NONE`; an
 option count other than one is refused by the generic argument check with
 `err 2`. *(Revised by #328:)* an option not in `cmd_rd_fields` is then looked
 up in `cmd_leds` (below) and answered with `cmd_led_state`, also without
@@ -3321,7 +3507,7 @@ and `hal_led_set` is not called, so nothing changes. Any option that is not an
 LED goes to the generator's `cmd_fgen_wr` (PICO-DD-FGEN), which NAKs one it does
 not know: `wr led-blue on` answers `NAK wr led-blue = Error`. `routine` is passed
 to `cmd_fgen_routine`. `rd` of a plain option and `wr` of an LED return
-`PROTO_ERR_ARGS` for a wrong count and `PROTO_ERR_NONE` otherwise.
+`PROTO_ERROR_ARGS` for a wrong count and `PROTO_ERROR_NONE` otherwise.
 `cmd_value_begin` writes the `<ACK|NAK> <rd|wr> <option> = ` prefix that every
 `rd` and `wr` reply shares; `cmd_rd_begin` is a wrapper on it for `rd`.
 
@@ -4298,7 +4484,8 @@ nor saved earlier in that walk. An abort in setup becomes the setup error.
 requirements, then problems, then all measurements; simulation disclosed), and
 `write_junit` (a limit failure is `<failure>`, an execution error is `<error>`, the
 requirement is the classname). `summary_line` gives a one-line console or commit
-status.
+status; a simulated run's line says `(simulated)` after the verdict, as every
+report file does (RUN-FR-006, #431).
 
 The markdown report carries an **Instruments** table - alias, driver, model,
 firmware, resource - from `RunRecord.instruments`, omitted when the run recorded
@@ -4725,6 +4912,436 @@ time, source and text, with a checkbox per source. The start form fills from
 cases, or none when all are ticked. Colours are CSS variables with a dark set
 under `prefers-color-scheme`; the layout narrows to a phone's width without
 scrolling sideways.
+
+### 5.14 Dynamic design
+
+This section gives the behaviour over time of the units that hold state or
+keep time. §5.1 to §5.13 say what each unit is. This section says what each
+unit does over time: the states it moves through and the messages it
+exchanges. Each diagram is drawn from the code and names the class and
+methods that implement it. A timing value is cited by the name of its constant.
+A literal default parameter is cited by parameter name and value.
+
+Units not listed here hold no state between calls beyond their configuration,
+or the state they hold is a cache whose behaviour §5 already describes.
+
+#### 5.14.1 J-Link probe: attach, halt and run, reset
+
+Unit: **JLINK-DD-PROBE**. Class `JLinkProbe` (`jlink/probe.py`). The driver
+tracks `_attached` and `_halted`. GDB has its own view of the core, and the
+driver keeps that view in line with the core.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Detached : connect()
+    Detached --> Halted : attach() - target-select, monitor halt, flush register cache
+    Halted --> Running : run() / resume() - exec-continue
+    Running --> Halted : halt() - exec-interrupt, wait_for_halt()
+    Running --> Halted : breakpoint or step - wait_for_halt()
+    Halted --> Halted : reset(halt=True) - monitor reset, monitor halt, flush
+    Halted --> Running : reset(halt=False) - monitor reset 0, flush, run()
+    Running --> Halted : reset() first calls _stop_if_running()
+    Halted --> Detached : close() - monitor go unless leave_halted, target-detach
+    Running --> Detached : close() - target-detach
+```
+
+**The rule.** GDB does not see what a `monitor` command does to the core. It
+also does not see what happened before it attached. After an attach, and after
+any `monitor` command that changes the core, GDB's view must be
+re-synchronised before a register is read or the core is resumed:
+
+- `attach()` sends `monitor halt` and then `_flush_register_cache()`
+  (`maintenance flush register-cache`). An earlier client may have left the
+  core running with `monitor go`. GDB would then take a running core for a
+  halted one, and the registers read `0xDEADBEEF` (#349).
+- `reset()` flushes the register cache after `monitor reset`. Without the
+  flush, `program_counter()` returned the PC from before the reset (#178).
+- `reset(halt=False)` resumes with `-exec-continue` through `run()`, not
+  with `monitor go`, so that GDB knows the core is running. The GDB Server
+  halts the core after every `monitor reset` (#177).
+- `reset()` first calls `_stop_if_running()`. GDB refuses every `monitor`
+  command while the target runs (#259).
+
+`monitor()` is the escape hatch for commands the driver does not wrap. It
+flushes the register cache after every command, and `monitor("halt")` marks
+the core halted (#396). `_halted` also follows GDB's `*running` and
+`*stopped` records: `GdbMiSession.take_exec_state()` returns the last one seen
+since it was last read, and `_sync_run_state()` applies it in `is_halted`,
+`halt()`, `run()` and `_stop_if_running()`. GDB cannot be brought back in step
+after a `monitor go`, so `monitor()` refuses `go` and `g` with a
+`ConfigurationError` that says to use `run()` (#428). `halt()` on a core
+already halted reports the latest buffered `*stopped` record, with its reason
+and breakpoint number, when the core stopped by itself since `run()`
+(`GdbMiSession.take_buffered_stop()`, #428); with none buffered it reports
+`signal-received` at the innermost frame, as after an attach (#349). Each
+buffered stop is reported once, and `monitor()` discards any still buffered,
+because the command may have changed the core since.
+`close()` sends `monitor go` without telling GDB, because it detaches straight
+after; the next `attach()` re-synchronises (#349).
+
+Timing: `attach()` allows 30 s for `-target-select`. `reset()` defaults to
+`timeout=30.0` and `halt()` to `timeout=10.0`. `close()` allows 5 s each for
+`monitor go` and `-target-detach`.
+
+#### 5.14.2 Dongle session: a command, its reply, and the events between
+
+Unit: **BLE-DD-SESSION**. Class `DongleSession` (`nordic_dongle/session.py`).
+Replies and unsolicited events share one line-oriented link. Every line is
+classified by `_read_line()` through `parse_line()`.
+
+```mermaid
+sequenceDiagram
+    participant Driver as NordicDongle
+    participant S as DongleSession
+    participant T as Transport
+    participant FW as Dongle firmware
+    Driver->>S: execute(command, args)
+    S->>S: _drain() queues events already received
+    S->>T: write(line)
+    FW-->>T: +sensor ... (event)
+    S->>S: _read_line() queues Event with host_time
+    FW-->>T: ok ... (reply)
+    S-->>Driver: Reply, or DongleCommandError on err
+    Driver->>S: wait_for_event(name) or collect(duration)
+    S-->>Driver: queued events first, then new ones
+```
+
+Timing: `execute()` waits for the session timeout (`DongleSession(timeout=5.0)`
+by default) and then raises `TransportTimeoutError`. `collect()` and
+`wait_for_event()` read in slices of at most 0.25 s. `poll()` and `_drain()`
+wait at most 10 ms per line. `start()` discards what arrives in its first
+0.3 s. At most `_EVENT_BACKLOG` (4096) unread events are kept.
+
+#### 5.14.3 Dongle DFU: one image to a bootloader
+
+Unit: **BLE-DD-DFUHOST**. `NordicDongle.send_package()` (`dongle.py`) runs
+`run_images()` with `SecureDfu` (`dfu.py`). Each image goes over its own link,
+because the bootloader resets after it executes an image.
+
+```mermaid
+sequenceDiagram
+    participant D as NordicDongle
+    participant U as SecureDfu
+    participant B as Bootloader
+    D->>B: connect: _find_dfu_target(), _open_dfu_link() until +dfu state=ready
+    U->>B: RECEIPT_NOTIF_SET, then SELECT, CREATE, write, CRC_GET, EXECUTE for the init packet
+    loop each data object
+        U->>B: CREATE data object, sleep create_pause
+        U->>B: Packet writes via dfupkt
+        B-->>U: receipts, checked by _check_receipts()
+        U->>B: CRC_GET, then EXECUTE
+    end
+    Note over U,B: a loss raises _Lost and send_image() starts again from the init packet
+    D->>B: disconnect, then the next image
+```
+
+Timing: each Control Point request waits 10 s (`_request(timeout=10.0)`) and
+an EXECUTE waits `execute_timeout` (30 s by default). `DEFAULT_RETRIES` (3)
+bounds the restarts after a loss. `create_pause` rises to `RETRY_CREATE_PAUSE`
+(0.15 s) on the first retry and doubles on each later one (#271). Link setup
+allows `connect_timeout` plus `SERVICE_DISCOVERY_TIMEOUT` (10 s), and the whole
+transfer is bounded by `send_package(timeout=...)`.
+
+#### 5.14.4 S2-LP stream on ST's firmware (batch mode)
+
+Units: **S2LP-DD-TRAFFIC** and **S2LP-DD-SESSION**.
+`TrafficMixin.stream(mode="batch")` (`s2lp/traffic.py`) runs
+`_stream_batch()` over `S2lpSession` (`s2lp/session.py`). A reply is complete
+when its braces balance (`_read_one_reply()`).
+
+```mermaid
+sequenceDiagram
+    participant C as Caller
+    participant D as S2lpDevkit
+    participant S as S2lpSession
+    participant B as ST CLI firmware
+    C->>D: stream(count, timeout, until)
+    D->>S: _turn_report_all_on(), send S2LPGetNBytesBatch
+    loop each frame
+        B-->>S: report reply
+        S-->>D: read_reply()
+        D-->>C: yield Packet
+    end
+    D->>S: stop() sends S, without a line end
+    B-->>S: remaining reports, then StopCmd
+    D->>D: _put_aside() keeps frames the caller did not take
+```
+
+A stream that ends by count reads the loop's closing reply in
+`_read_loop_end()`. A stream that ends by time, by `until`, or because the
+caller stops iterating calls `_stop_and_collect()`. The set-aside frames are
+valid only until the next command, by `commands_sent` (#293).
+
+Timing: `S2lpSession.stop(wait=2.0)` waits for `STOP_ACK`. If the
+acknowledgement does not come, `stop()` ends the line and swallows the `no such command` that
+follows. Each read polls for `READ_POLL` (0.05 s). The command timeout is
+`DEFAULT_TIMEOUT` (5.0 s). `_read_loop_end()` waits 2.0 s.
+
+#### 5.14.5 S2-LP stream on the ETB kit firmware
+
+Units: **S2LP-DD-KITHOST** and **S2LP-DD-KITFW**. `KitFirmwareMixin._stream_kit()`
+(`s2lp/kit_driver.py`) over `KitSession` (`s2lp/kit_firmware.py`). The board
+re-arms the radio itself and reads up to `MAX_REGISTERS` registers per frame.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle : _choose_session() - probe(), rx_stop() if stat() says running
+    Idle --> Receiving : rx_start(addresses) - receiving = True
+    Receiving --> Receiving : next_record() - one KitRecord per frame
+    Receiving --> Idle : rx_stop() answered - records left and counters
+    Receiving --> Receiving : rx_stop() not answered - receiving stays True
+    Idle --> [*]
+```
+
+`_stream_kit()` sets `running` before `rx_start()`. However the stream ends,
+`_stop_kit()` then stops the board and restores `QI` if the PQI check was
+switched on. A stop that the board does not answer leaves `receiving` set, so
+`KitSession.stop()` tries again (#348).
+
+Timing: `probe()` waits `PROBE_TIMEOUT` (1.0 s) for the `id` answer. `rx stop`
+waits at least `STOP_TIMEOUT` (5.0 s), because the board first sends every
+queued record.
+
+#### 5.14.6 GPD-3303D: tracking guard and parked channels
+
+Unit: **PSU-DD-PSU**. Class `Gpd3303D` (`gpd3303d/psu.py`). The tracking mode
+is a front-panel switch. `_check_tracking()` reads it from `STATUS?` at each
+write to `TRACKED_CHANNEL` (2) and never caches it. The guard runs in
+`set_voltage()`, `set_current_limit()`, `output_on()` and `output_off()`.
+
+```mermaid
+stateDiagram-v2
+    state mode <<choice>>
+    [*] --> mode : write to channel 2, status().tracking
+    mode --> Sent : independent
+    mode --> Sent : unknown - warning logged
+    mode --> Refused : series or parallel - ConfigurationError
+    Sent --> [*]
+    Refused --> [*]
+```
+
+A channel is switched off by parking it. `output_off()` remembers the setpoint
+in `_parked` and sends `VSETn:0.000`. When every channel is parked it sends
+`OUT0`. `output_on()` restores the parked setpoint and sends `OUT1`.
+`all_outputs_off()` and `reset()` act on the real switch and on channel 1, and
+are not guarded, so a safe state can always be reached.
+
+Timing: `_pace()` holds each command until `DEFAULT_COMMAND_INTERVAL` (0.05 s)
+has passed since the last one. A simulated link is not paced. `reset()`
+waits `settle` (0.2 s by default).
+
+#### 5.14.7 TTi 1604: confirmed key presses, ranging and blank frames
+
+Unit: **DMM-DD-DMM**. Class `Tti1604` (`tti1604/dmm.py`). The meter streams a
+frame after each measurement once it is in remote mode. A key press is
+accepted only when the readings show the state that was asked for.
+
+```mermaid
+sequenceDiagram
+    participant C as Caller
+    participant M as Tti1604
+    participant DMM as Meter
+    C->>M: set_range(full_scale)
+    M->>DMM: press(up, down or auto) - _send_character()
+    DMM-->>M: echo of the key
+    DMM-->>M: frames
+    M->>M: _await() until range_index and auto_range change
+    C->>M: measure()
+    M->>M: _discard_input(), read() and discard one frame
+    DMM-->>M: next frame, read again while blank
+    M-->>C: Reading
+```
+
+`measure()` throws away everything already received. It then discards the
+next frame, which may straddle the call. Frames that are blank while the
+meter auto-ranges are read past, up to `RANGING_TIME` (#181).
+
+Timing: the meter sends a frame every `READING_INTERVAL` (0.4 s). An echo is
+awaited for `ECHO_TIMEOUT` (0.3 s), with up to 2 resends. A key's effect is
+confirmed within `CONFIRM_TIMEOUT` (4.0 s), or within `_patience()` if that is
+longer. `_patience()` is `SETTLING_TIME` (2.0 s), plus two gate times
+(`GATE_TIME`) when the meter is measuring frequency. Blank frames are read for
+up to `RANGING_TIME` (6.0 s). Reads poll for `READ_POLL` (0.05 s). A meter
+that is silent in Hz is detected within `STALL_CHECK` (2.5 s).
+
+#### 5.14.8 PICO2 Test Board: frequency generator routines
+
+Unit: **PICO-DD-FGEN**. `fgen.c` keeps a `fgen_state_t` for each of the
+`FGEN_CHANNEL_COUNT` (3) channels. The host drives it with
+`Pico2TestBoard.freq_start()`, `start_freq()`, `abort_freq()` and
+`freq_status()` (`thermometer.py`), through `routine freq start|abort|results`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> NotStarted : fgen_init()
+    NotStarted --> Running : fgen_start()
+    Running --> Complete : cycles done - fgen_render() or fgen_gpio_done()
+    Running --> Aborted : fgen_abort(), fgen_abort_all()
+    Running --> Running : fgen_start() on a finite run restarts it
+    Complete --> Running : fgen_start()
+    Aborted --> Running : fgen_start()
+```
+
+`fgen_start()` refuses a channel that is running with `cycles` 0: the reply is
+`NAK`, and the host raises `CommandRefusedError`. Channels 1 and 2 are DAC
+channels and reach Complete in `fgen_render()`. Channel 3
+(`FGEN_CHANNEL_GPIO`) is PWM and reaches Complete in the PWM interrupt
+`fgen_gpio_done()`. Each state change is made inside `hal_critical_enter()`
+and `hal_critical_exit()`.
+
+Timing: on a start from mute, the DAC is unmuted and the firmware waits
+`FGEN_UNMUTE_SETTLE_MS` (50 ms). `fgen_poll()` mutes the DAC again once no DAC
+channel has run for `FGEN_MUTE_HOLD_US` (50 ms).
+
+#### 5.14.9 Serial capture: one capture run
+
+Unit: **SER-DD-DRIVER**. Class `SerialCapture` (`serial_capture/capture.py`).
+Each capture is a `_Run`, read by a `serial-capture` thread
+(`_read_until_done()`). A `serial-capture-lines` thread shows the live lines.
+The status values are in `constants.py`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> NotStarted
+    NotStarted --> Running : start_capture() - discard input, start threads
+    Running --> Complete : _finish() - window ended, or pattern matched
+    Running --> Aborted : abort_capture() or close() - _stop_reader()
+    Running --> Aborted : port failure in _read_run() - error kept
+    Complete --> Running : start_capture()
+    Aborted --> Running : start_capture()
+```
+
+`start_capture()` raises `CaptureBusyError` while a run is Running, or while
+the last run's threads have not stopped. A line counts as inside the window by
+when it arrived, not by when it was handled.
+
+Timing: the window is `window_ms` (`DEFAULT_WINDOW_MS`, 5000 ms). Reads poll
+for `READ_POLL` (0.05 s). Threads are joined within `_JOIN_TIMEOUT` (5.0 s).
+`wait_capture()` waits for what is left of the window plus the connect
+timeout.
+
+#### 5.14.10 PicoScope: block acquisition
+
+Unit: **PSCOPE-DD-SCOPE**. `PicoScope3000.capture()`
+(`picoscope3000/scope.py`) over the SDK wrapper (PSCOPE-DD-SDK).
+
+```mermaid
+sequenceDiagram
+    participant C as Caller
+    participant P as PicoScope3000
+    participant SDK as sdk
+    C->>P: capture(timeout)
+    P->>SDK: timebase(timebase, samples)
+    P->>SDK: run_block(pre, post, timebase)
+    loop until is_ready()
+        P->>SDK: is_ready()
+    end
+    P->>SDK: get_values(samples, channels, ports)
+    P-->>C: BlockCapture, scaled by _scale()
+    Note over P,SDK: past the deadline, stop() and AcquisitionTimeoutError
+```
+
+Timing: `is_ready()` is polled every 5 ms until `timeout`. The default is
+`PicoScope3000(timeout=10.0)`. The pre-trigger fraction is 0.2 by default.
+
+#### 5.14.11 PPK2: sample stream
+
+Unit: **PPK-DD-DRIVER**. `Ppk2.measure()` calls `_record()`
+(`ppk2/ppk2.py`). Raw bytes are kept and decoded only after sampling stops,
+because decoding takes longer than the kit takes to send.
+
+```mermaid
+sequenceDiagram
+    participant C as Caller
+    participant K as Ppk2
+    participant HW as PPK2
+    C->>K: measure(duration)
+    K->>K: discard_input(), read timeout set to _STREAM_READ
+    K->>HW: start_command()
+    loop until duration x SAMPLE_RATE samples
+        HW-->>K: read_available()
+    end
+    K->>HW: stop_command(), sleep STOP_SETTLE, discard_input()
+    K->>K: SampleDecoder.feed(raw)
+    K-->>C: Measurement
+```
+
+`_post_open()` sends a stop first, waits `STOP_SETTLE` and discards input. A
+measurement left running by a session that died would otherwise stream into
+the metadata reply. `_open()` retries for `REENUMERATE_WAIT` while the kit
+enumerates again after a close.
+
+Timing: `SAMPLE_RATE` is 100 000 samples a second, `SAMPLE_BYTES` (4) each.
+A read with nothing for `_STREAM_READ` (0.5 s) means the kit stopped. The
+whole record must finish within its duration plus the timeout
+(`DEFAULT_TIMEOUT`, 5.0 s). `MAX_DURATION` is 120 s, `STOP_SETTLE` 0.05 s,
+`REENUMERATE_WAIT` 3.0 s and `METADATA_TIMEOUT` 3.0 s.
+
+#### 5.14.12 Runner control channel
+
+Unit: **RUN-DD-CONTROL**. Class `RunControl` (`runner/control.py`), served by
+`ControlServer` as JSON Lines on `HOST` (127.0.0.1). The runner calls
+`begin()`, then `checkpoint()` between steps, then `finish()`. Operator requests
+arrive through `request()`. All state sits under one `threading.Condition`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Running : begin(suite, validator)
+    Running --> Paused : pause
+    Paused --> Running : resume
+    Running --> Running : abort, restart_test, restart_from - pending, returned at checkpoint()
+    Paused --> Running : abort or restart - ends the pause, pending set
+    Running --> Running : read_setup - Command(READ_SETUP) at next checkpoint()
+    Running --> Idle : finish()
+    Paused --> Idle : finish()
+```
+
+`checkpoint()` blocks while the run is paused and nothing is pending. It never
+blocks, and returns nothing, when `interruptible` is false (teardown).
+`_refusal()` refuses every request except `status` during teardown. It also
+refuses a restart during setup, and any abort or restart while an abort is
+pending. Each request and each
+applied command is logged as a `control` or `control_applied` event.
+
+Timing: the runner acts on a command only at its next checkpoint, so no
+instrument call is interrupted. A request line is at most `_MAX_LINE`
+(4096 bytes).
+
+#### 5.14.13 Viewer hub: following a run
+
+Unit: **VIEW-DD-SERVER**, with VIEW-DD-STATE. Class `Hub` (`viewer/server.py`)
+follows one event log on a `viewer-tail` thread. `_Handler._events()` streams
+to each page as Server-Sent Events. Control requests go to the runner through
+`send_control()`.
+
+```mermaid
+sequenceDiagram
+    participant Log as Event log
+    participant H as Hub
+    participant P as Page via _events()
+    participant R as RunControl
+    loop every interval
+        H->>Log: poll() - EventTail.read()
+        H->>H: _apply(record) to RunState and views, sequence += 1, notify
+    end
+    P->>H: since(sequence, generation)
+    H-->>P: event reset if replaced, then record events and a state event
+    P->>H: wait(sequence, KEEPALIVE_S)
+    P->>R: POST /api/control - send_control(port, body)
+    R-->>P: reply, via the server
+```
+
+`follow()` replaces every per-log view (`_PER_LOG`) and increments
+`generation`. A page with an older generation is sent `reset` and every
+record again.
+
+Timing: the log is read every `interval` (`Hub(interval=0.2)`). A page
+with nothing new gets a keep-alive comment every `KEEPALIVE_S` (15.0 s). At
+most `KEEP_RECORDS` (5000) records are kept. `send_control()` waits 5.0 s
+for the runner's reply.
+
+---
 
 ## 6. Review & Approval
 
