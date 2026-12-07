@@ -39,6 +39,7 @@
 | 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §8.1 - the bench day for the new scenarios covers QS-12 to QS-18 (300 minutes); QS-11, an inspection, is not bench time. GitHub milestone 1 no longer holds #380, so it matches §7.1: the re-audit follows the release. |
 | 0.14 | 2026-12-04 | Claude | #449: §7.1 - `v0.04.0000` also holds #447 and #449, as GitHub milestone 1 does. |
 | 0.15 | 2026-12-07 | Claude | #410, review round 1 (PR #453), F5: revised at the `v0.04.0000` release review, as §10.2 requires (ETB-MAN3-002 §6.3, §6.5). §8.1 - `v0.05.0000` estimates about 20 pull requests and 5 hours of the owner's review, not about 10 and 3 hours, since `v0.04.0000` needed 42 against about 20; the three instruments are a precondition of the bench days that use them, and also come before ETB-SIT-20 and -23. §7.2 - `v0.05.0000` evaluated again on 2026-12-07: no bench days booked, about 6 weeks left, ETB-RISK-010 fired; feasible only if the bench days are booked and the instruments brought onto the bench. §3.2 adds ETB-DEV-004 and ETB-MAN3-002. |
+| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-01 - §7 adds the `v0.04.0000` row to the release-to-milestone table: milestone 1 delivered; M5 and M6 not met at the release (ETB-MAN3-002 §6.1). |
 
 ---
 
@@ -208,6 +209,7 @@ Releases map to milestones as below. Each release is a baseline
 | `v0.02.0000` | 2026-10-23 | M2 and M3 extended: firmware update over BLE (DFU), the simulated Kepler sensor, dongle fixes, default timeouts in command documents |
 | `v0.02.0001`, `v0.02.0002` | 2026-10-23 | Hotfixes |
 | `v0.03.0000` | 2026-11-17 | M2 extended: PicoScope 3000D, PPK2, serial capture, the S2-LP kit's own firmware, the PICO2 Test Board (renamed from the thermometer); the first internal audit (ETB-SUP1-002) |
+| `v0.04.0000` | 2026-12-07 | GitHub milestone 1 (§7.1): the findings of the first internal audit closed (#362 to #377, #379), the `Release records` check, the first export of the GitHub-only records. M5 not met at the release: it needs the re-audit of this tag (#380; ETB-MAN3-002 §6.1). M6 not met: no hardware execution, by ETB-DEV-004 |
 
 M1 to M4 are met. #371 redefined M5. There is no Draft status to leave, and the
 baseline is reviewed and approved by the merge of each change. M5 is therefore

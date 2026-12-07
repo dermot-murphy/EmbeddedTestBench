@@ -38,6 +38,7 @@
 | 0.12 | 2026-12-04 | Claude | #445: §8 - the Deviations row lists ETB-DEV-005 and SWE.5, SWE.6. |
 | 0.13 | 2026-12-04 | Claude | #449: §8 - the Deviations row lists ETB-DEV-006 and SUP.9. |
 | 0.14 | 2026-12-07 | Claude | #410: §8 - the Deviations row lists ETB-DEV-007 and ACQ.4, SUP.10. |
+| next | 2026-12-07 | Claude | #380: final ratings from the re-audit of `v0.04.0000` (ETB-SUP1-002 §10). Every generic practice rated F for every process, GP 2.1.4 by ETB-DEV-004 for SYS.4, SYS.5 and SWE.1 to SWE.6; text that described the earlier weaknesses brought up to date. §7 gives the earlier and the final rating per practice, and §7.1 the final ratings per process: PA 1.1, PA 2.1 and PA 2.2 F, CL2 for all 17, on the owner's rules (deviations count as F; C1 to C4), with the deviation basis for SYS.4, SYS.5 and ACQ.4. §7.2 lists what remains. §3.1 and §3.2 cite ETB-SUP1-002 and the deviations. |
 
 ---
 
@@ -52,9 +53,25 @@ where the rating is **Partially achieved** or **Not achieved**.
 It is a self-assessment, not an audit. No independent assessor has looked at
 this project, and this document does not stand in for one.
 
+Since `v0.04.0000` the rating of each practice is the one set by the internal
+audit of that release, ETB-SUP1-002 §10, for every process (#380). That audit
+was performed by Claude Code and is itself not independent (ETB-SUP1-002
+§10.3). §7 records the final ratings per process.
+
 ### 3.2 Referenced Documents
 
-Every document of the set; each generic practice below cites its own.
+Every document of the set; each generic practice below cites its own. The
+documents the final ratings of §7 rest on:
+
+| Document ID | Title | Version |
+|---|---|---|
+| ETB-SUP1-002 | Internal Audit Report — Releases v0.03.0000 and v0.04.0000 | 0.3 |
+| ETB-DEV-003 | Deviation Record — Independence of Quality Assurance | 0.3 |
+| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-DEV-005 | Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
+| ETB-DEV-006 | Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
+| ETB-DEV-007 | Deviation Record — Dependabot Still Ignores CStyleCheck | 0.2 |
+| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.7 |
 
 ### 3.3 Scope
 
@@ -78,18 +95,21 @@ SUP.9, SUP.10, MAN.3, MAN.5, ACQ.4.
 
 ### GP 2.1.1 — Identify the objectives for the performance of the process
 
-**Rating: L**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated L
+before the re-audit.
 
 Objectives are stated and measurable: ETB-MAN3-001 §4 for the project,
-ETB-SUP1-001 §4 for quality, each with a stated measure. The weakness is that
-they carry no dates (ETB-MAN3-001 §7 explains why), so "on time" is not among the
-things this project can judge itself on.
+ETB-SUP1-001 §4 for quality, each with a stated measure. Process performance
+objectives are set in ETB-MAN3-001 §4.1, and the release progress review of
+`v0.04.0000` reviewed performance against them (ETB-MAN3-002 §6.4). The
+schedule of ETB-MAN3-001 §7.1 gives each release a target date.
 
-*Evidence:* ETB-MAN3-001 §4, §7; ETB-SUP1-001 §4.
+*Evidence:* ETB-MAN3-001 §4, §4.1, §7, §7.1; ETB-MAN3-002 §6.4; ETB-SUP1-001 §4.
 
 ### GP 2.1.2 — Plan the performance of the process
 
-**Rating: L**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated L
+before the re-audit.
 
 ETB-MAN3-001 defines the work packages, their dependencies, the life cycle and
 the milestones; the support processes each have their own plan. Since
@@ -101,23 +121,32 @@ ETB-SUP10-001; ETB-MAN5-001; ETB-ACQ4-001.
 
 ### GP 2.1.3 — Determine resource requirements
 
-**Rating: P**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated P
+before the re-audit.
 
 Tool and platform requirements are determined and pinned (ETB-SVD-001 §5.5).
 Since 2026-11-17 the human resource is estimated for each of the next two
 releases in ETB-MAN3-001 §8.1: the owner's review and bench time, and the
-Claude Code authoring and QA sessions. No actual effort has yet been recorded
-against those estimates; that starts at the `v0.04.0000` release review. Bench
+Claude Code authoring and QA sessions. Actual effort is reviewed against those
+estimates at the release progress review (ETB-MAN3-002 §6.3). Bench
 instruments are named, and each integration case states the instruments and
 bench time it needs (ETB-SYS4-001 §5). Their availability is an open risk
 (ETB-RISK-010), and the bench time is the resource gap that blocks milestone M6.
 
-*Evidence:* ETB-SVD-001 §5.5; ETB-MAN3-001 §5, §8.1; ETB-SYS4-001 §5;
-ETB-MAN5-001 ETB-RISK-010.
+*Evidence:* ETB-SVD-001 §5.5; ETB-MAN3-001 §5, §8.1; ETB-MAN3-002 §6.3;
+ETB-SYS4-001 §5; ETB-MAN5-001 ETB-RISK-010.
 
 ### GP 2.1.4 — Identify and make available resources
 
-**Rating: P**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated P
+before the re-audit.
+
+For SYS.4, SYS.5 and SWE.1 to SWE.6 the rating is F **by deviation**:
+ETB-DEV-004 covers the SYS.4 bench time and, widened by the owner's decision
+C4 of 2026-12-03, the instruments not available on the bench (the PPK2 with a
+load, a USB serial adapter and the TDS3014B). The owner's rule of 2026-12-02
+rates a gap that an accepted deviation covers as F (ETB-SUP1-002 §10.2).
+Without that rule SYS.4 GP 2.1.4 would be P (ETB-SUP1-002 §10.6).
 
 Software resources are available and pinned. The bench instruments are
 available and have been used since 2026-10-04: the qualification campaign
@@ -132,7 +161,8 @@ ETB-MAN3-001 §8.1.
 
 ### GP 2.1.5 — Monitor and adjust the performance of the process
 
-**Rating: L**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated L
+before the re-audit.
 
 Performance is monitored continuously and mechanically: the suite and the
 traceability check on every change, the firmware and style workflows on every
@@ -141,15 +171,18 @@ when a plan could not be followed, the plan changed or a deviation was recorded.
 The release progress review is defined in ETB-MAN3-001 §10.2. One has been
 held, for `v0.03.0000` on 2026-11-17, after the release rather than on the
 release branch, and is recorded in ETB-MAN3-002 §4. That review set the process
-objectives of ETB-MAN3-001 §4.1, so no review has yet monitored performance
-against them. A schedule check between releases was made on 2026-12-02
-(ETB-MAN3-002 §5).
+objectives of ETB-MAN3-001 §4.1. A schedule check between releases was made on
+2026-12-02 (ETB-MAN3-002 §5). The release progress review of `v0.04.0000`
+monitored performance against those objectives and recorded its actions
+(ETB-MAN3-002 §6).
 
 *Evidence:* ETB-MAN3-001 §8, §10; ETB-MAN3-002; ETB-SUP1-001 §6; CI run history.
 
 ### GP 2.1.6 — Identify and involve stakeholders
 
-**Rating: L**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated L
+before the re-audit. The re-audit records it as borderline for SWE.1 to SWE.3:
+#405 and #416 were QA-reviewed only after merge (#419).
 
 The stakeholders are identified (ETB-MAN3-001 §5) and the stakeholder
 requirements are recorded and traced (ETB-SWE1-001 §4, ETB-SYS2-001 §14). With a
@@ -164,19 +197,21 @@ of stakeholder communication beyond the repository, and none is claimed.
 
 ### GP 2.2.1 — Define the requirements for the work products
 
-**Rating: L**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated L
+before the re-audit.
 
 Requirements for work products are defined: the document layout is uniform and
 stated, ETB-SUP1-001 §5 lists which checks apply to which work product, and
 ETB-TMPL-001 §6 states what each kind of work product must satisfy, and
-ETB-SUP1-001 §6.6 states what each type must contain (#371). The weakness is
-authorship competence, recorded as ETB-DEV-001.
+ETB-SUP1-001 §6.6 states what each type must contain (#371). Authorship by an
+AI assistant is recorded as ETB-DEV-001.
 
 *Evidence:* ETB-SUP1-001 §5, §6.6; ETB-TMPL-001 §6; ETB-DEV-001.
 
 ### GP 2.2.2 — Define the requirements for documentation and control
 
-**Rating: F**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated F
+before the re-audit.
 
 Every work product carries a Document ID, version, status, author, reviewer,
 approver and revision history. ETB-SUP8-001 defines the configuration items,
@@ -186,7 +221,8 @@ versioning, baselines and status accounting, and git enforces the history.
 
 ### GP 2.2.3 — Identify, document and control the work products
 
-**Rating: L**
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated L
+before the re-audit.
 
 All work products are in the repository under version control, identified and
 versioned. Control is real: no change reaches `main` except through a pull
@@ -196,13 +232,17 @@ request with a green build.
 
 ### GP 2.2.4 — Review and adjust work products
 
-**Rating: P**
-
-This is the weakest practice in the set and the rating says so.
+**Rating at `v0.04.0000`: F** for every process (ETB-SUP1-002 §10.5). Rated P
+before the re-audit, when it was the weakest practice in the set. The re-audit
+records it as borderline for SWE.1 to SWE.4: #405, #406 and #416 were
+QA-reviewed only after merge (#419, corrected by #423). Of the 42 pull requests
+in the period, 37 had the QA review before merge, and every pull request from
+#424 on has it on its merged head (ETB-SUP1-002 §10.5, SUP.1).
 
 What exists: mechanical review that runs on every change — the traceability
 check binds documents to code, the layering test binds code to the
-architecture, 1 878 tests at 94% coverage bind behaviour to requirements. These
+architecture, 4 750 tests at about 95 % statement coverage (CI run
+47923253847 on the `v0.04.0000` tag) bind behaviour to requirements. These
 catch the class of defect a human reviewer most often misses, and they cannot be
 skipped.
 
@@ -228,31 +268,73 @@ review on each pull request.
 
 ## 7. Summary
 
-| Practice | Rating |
-|---|---|
-| GP 2.1.1 Identify objectives | L |
-| GP 2.1.2 Plan performance | L |
-| GP 2.1.3 Determine resources | P |
-| GP 2.1.4 Make resources available | P |
-| GP 2.1.5 Monitor and adjust | L |
-| GP 2.1.6 Involve stakeholders | L |
-| GP 2.2.1 Requirements for work products | L |
-| GP 2.2.2 Documentation and control | F |
-| GP 2.2.3 Identify and control work products | L |
-| GP 2.2.4 Review and adjust | P |
+| Practice | Rating before the re-audit (0.14) | Rating at `v0.04.0000` |
+|---|---|---|
+| GP 2.1.1 Identify objectives | L | F |
+| GP 2.1.2 Plan performance | L | F |
+| GP 2.1.3 Determine resources | P | F |
+| GP 2.1.4 Make resources available | P | F; by ETB-DEV-004 for SYS.4, SYS.5, SWE.1 to SWE.6 |
+| GP 2.1.5 Monitor and adjust | L | F |
+| GP 2.1.6 Involve stakeholders | L | F |
+| GP 2.2.1 Requirements for work products | L | F |
+| GP 2.2.2 Documentation and control | F | F |
+| GP 2.2.3 Identify and control work products | L | F |
+| GP 2.2.4 Review and adjust | P | F |
 
-**Overall: Capability Level 2 is not achieved.** Three practices are Partially
-achieved, and CL2 requires all Level 1 and Level 2 practices to be at least
-Largely achieved.
+### 7.1 Final Ratings per Process, `v0.04.0000`
 
-### 7.1 What Would Close the Gap
+These are the final ratings of #380 step 3, taken without change from the
+re-audit of the `v0.04.0000` release (ETB-SUP1-002 §10.5, audit date
+2026-12-07, tag on commit 31d24bb).
+
+| Process | PA 1.1 | PA 2.1 | PA 2.2 | Capability level | Ratings that rest on a deviation |
+|---|---|---|---|---|---|
+| SYS.2 | F | F | F | CL2 | — |
+| SYS.3 | F | F | F | CL2 | — |
+| SYS.4 | F | F | F | CL2 | BP3, BP5, GP 2.1.4: ETB-DEV-004. Without the rule CL1 |
+| SYS.5 | F | F | F | CL2 | BP3, GP 2.1.4: ETB-DEV-004. Without the rule CL1 |
+| SWE.1 | F | F | F | CL2 | GP 2.1.4: ETB-DEV-004 |
+| SWE.2 | F | F | F | CL2 | GP 2.1.4: ETB-DEV-004 |
+| SWE.3 | F | F | F | CL2 | GP 2.1.4: ETB-DEV-004 |
+| SWE.4 | F | F | F | CL2 | GP 2.1.4: ETB-DEV-004 |
+| SWE.5 | F | F | F | CL2 | BP3: ETB-DEV-005. GP 2.1.4: ETB-DEV-004 |
+| SWE.6 | F | F | F | CL2 | GP 2.1.4: ETB-DEV-004 |
+| MAN.3 | F | F | F | CL2 | — |
+| MAN.5 | F | F | F | CL2 | — |
+| SUP.1 | F | F | F | CL2 | BP1, BP7: ETB-DEV-003 |
+| SUP.8 | F | F | F | CL2 | — |
+| SUP.9 | F | F | F | CL2 | BP4: ETB-DEV-006 (closed). BP2 F on cause records made after closure on 2026-12-07 (ETB-SUP1-002 §10.7) |
+| SUP.10 | F | F | F | CL2 | BP5, BP6: ETB-DEV-007 |
+| ACQ.4 | F | F | F | CL2 | BP4: ETB-DEV-007. Without the rule CL1 |
+
+**Overall: Capability Level 2 is achieved for all 17 processes, on the owner's
+rules.** Three qualifications apply, and each is part of the result:
+
+- **Deviations count as F.** On the owner's decision of 2026-12-02 (#380), a
+  gap that a recorded, accepted deviation covers is rated F, with the deviation
+  as the evidence. SYS.4 and SYS.5 reach CL2 only through ETB-DEV-004: no
+  system integration case has been performed (0 of 24) and no qualification
+  scenario was run on hardware for this release. ACQ.4 reaches CL2 only through
+  ETB-DEV-007. Without the rule, these three would be at CL1 (ETB-SUP1-002
+  §10.6).
+- **Rating rules C1 to C4** of 2026-12-03 (#380) apply: change requests are
+  rated from 2026-12-03, SUP.9 BP3 is rated on the defined rule as no S1
+  problem occurred, partly realised cases are accepted by ETB-DEV-005, and
+  ETB-DEV-004 covers the instruments not on the bench.
+- **The assessment is not independent.** The re-audit was performed by Claude
+  Code, which wrote and QA-reviewed the work it audited (ETB-SUP1-002 §10.3).
+
+### 7.2 What Remains
 
 | Practice | What is needed |
 |---|---|
-| GP 2.1.3, GP 2.1.4 | Bench instruments made available, and the integration and qualification cases performed against them |
-| GP 2.2.4 | Reviews held on the work products and recorded on ETB-TMPL-001; separation of reviewer and approver would close ETB-DEV-002 as well |
+| SYS.4 BP3, BP5; SYS.5 BP3; GP 2.1.4 | The hardware work of `v0.05.0000` (#421): the integration cases performed and the qualification scenarios run on the bench, which closes ETB-DEV-004 |
+| ACQ.4 BP4; SUP.10 BP5, BP6 | Dependabot proposing CStyleCheck again (#452), which closes ETB-DEV-007 |
+| SWE.5 BP3 | ETB-IT-03 and ETB-IT-16 realised in full, which closes ETB-DEV-005 |
+| SUP.1 BP1, BP7; GP 2.2.4 | A QA party and a reviewer independent of the author, which would close ETB-DEV-003 and ETB-DEV-002 |
 
-Neither is a documentation exercise. That is the point of rating them P.
+None of these is a documentation exercise. A rating that rests on a deviation
+is F by the owner's rule, not by a record of the work.
 
 ---
 

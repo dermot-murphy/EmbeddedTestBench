@@ -2,7 +2,7 @@
 
 # Deviation Record — Dependabot Still Ignores CStyleCheck
 
-*Automotive SPICE® PAM v4.0 | ACQ.4.BP4, SUP.10.BP5*
+*Automotive SPICE® PAM v4.0 | ACQ.4.BP4, SUP.10.BP5, SUP.10.BP6*
 
 ---
 
@@ -26,6 +26,7 @@
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Claude | #410: initial. Dependabot still ignores every CStyleCheck version above 1.5.1, after the unignore of #420; accepted for the release `v0.04.0000`, on the owner's instruction of 2026-12-07. The investigation is #452. |
 | 0.2 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F16, §9 adds ETB-SUP8-001, cited in §8 and now in §6, and ETB-MAN3-002, now cited in §6. §6 item 2 put the check of the CStyleCheck pin at RR2 and §7 put the review at RR4; both now say the check is made at each release review in its deviation review (RR4), as ETB-MAN3-002 §6.8 did for `v0.04.0000`. |
+| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-03 - §3 Standard Clause and the line under the title: the clause titles corrected to those of ETB-SUP1-002 §6. ACQ.4.BP4 is "Review progress of the supplier" (not "Act to correct deviations", which is BP5); SUP.10.BP5 is "Confirm the implementation of change requests" (the implementation of #420 not confirmed), and SUP.10.BP6, "Track change requests to closure", is added (#420 closed with its acceptance item unverified). §9 adds ETB-SUP1-002. |
 
 ---
 
@@ -35,7 +36,7 @@
 |---|---|
 | **Deviation ID** | ETB-DEV-007 |
 | **Severity** | SEV-3 Minor, because no CStyleCheck release is missed today: the pin is v2.0.0, the latest release |
-| **Standard Clause** | ASPICE PAM v4.0: ACQ.4.BP4 (act to correct deviations), as ETB-ACQ4-001 §6 applies it to CStyleCheck; and SUP.10.BP5 (track change requests to closure), for the acceptance item of #420 "The Dependabot log no longer shows the CStyleCheck ignore" |
+| **Standard Clause** | ASPICE PAM v4.0: ACQ.4.BP4 (review progress of the supplier), as ETB-ACQ4-001 §6 applies it to CStyleCheck through Dependabot; SUP.10.BP5 (confirm the implementation of change requests), because the implementation of #420 was not confirmed: the ignore it was to lift is still in force; and SUP.10.BP6 (track change requests to closure), because #420 was closed on 2026-12-03 with its acceptance item "The Dependabot log no longer shows the CStyleCheck ignore" unverified. Titles as ETB-SUP1-002 §6 gives them |
 | **Affected Work Products** | `.github/dependabot.yml` as Dependabot applies it to `dermot-murphy/CStyleCheck`; the change request #420 |
 | **Disposition** | **Accepted** for the release `v0.04.0000` only. It is reviewed at the next release review, and is closed when #452 is |
 | **Decided by** | The owner, 2026-12-07, in the Claude Code session working #410: "Deviation now, raise an issue to investigate this, start 410" |
@@ -134,3 +135,4 @@ request.
 | ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.14 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
 | ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
+| ETB-SUP1-002 | Embedded Test Bench Internal Audit Report — Release v0.03.0000 | 0.3 |

@@ -119,6 +119,7 @@
 | 1.83 | 2026-12-04 | Claude | #429: §22.1 - BLE-FR-003 and BLE-FR-005 verification cites the firmware send-fail tests and the host test of a `+drop` counting a run (#405 review F5, F7). |
 | 1.84 | 2026-12-04 | Claude | #428: §22.1 - JLINK-FR-031 and JLINK-FR-032 unchanged; the defects against them fixed, and their verification cites the new tests (#405 review F3, F4). |
 | 1.85 | 2026-12-04 | Claude | #428, review round 1 (PR #442): §22.1 - the JLINK-FR-031, JLINK-FR-032 row gains its Findings cell (None). |
+| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-07 - §22.1, SCOPE row: the TDS3014B gap is carried by ETB-DEV-004, not by #363, which closed on 2026-11-17; the bench work is #421. §3.2 adds ETB-DEV-004. |
 
 ---
 
@@ -170,6 +171,7 @@ Requirements Analysis**.
 | ETB-SWE4-001 | Embedded Test Bench Software Unit Verification | 1.120 |
 | ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
 
 ### 3.3 Scope
 
@@ -1473,7 +1475,7 @@ when one of its requirements changes, and the change's pull request says so.
 | CORE | Consistent with ETB-SYS2-001 to -016 and -094; no requirement conflicts with another | Implemented; standard library only (CORE-NFR-001) | Every requirement by test | None |
 | ANA | Consistent with ETB-SYS2-062 to -064 | Implemented | By test against synthetic records of known values | None |
 | INST | Consistent with ETB-SYS2-011 to -016 | Implemented in every driver | By test | None |
-| SCOPE | Consistent with STK-01 to -05 | Implemented; never run on the instrument (CON-02) | By test against the simulator; command spellings need a bench check (CON-02) | The hardware gap is the TDS3014B's, carried by #363 |
+| SCOPE | Consistent with STK-01 to -05 | Implemented; never run on the instrument (CON-02) | By test against the simulator; command spellings need a bench check (CON-02) | The hardware gap is the TDS3014B's, carried by ETB-DEV-004 (#363 closed on 2026-11-17 with that deviation; the bench work is #421) |
 | JLINK | Consistent with STK-09, -10 | Shown on hardware (CON-04) | By test; SWO scaling needs a part (CON-05) | None new |
 | BLE | Consistent with STK-14 to -17 | Shown on hardware (CON-07) | By test, on both halves (host and firmware) | None |
 | S2LP | Consistent with STK-19, -20 and ETB-SYS2-046, -047 | Shown on hardware with both firmwares (#84) | By test | STK-20 prefers ST's firmware; the own firmware is justified by #293 and SD-05 |
