@@ -30,16 +30,16 @@
 | 0.4 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 0.5 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.6 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #362: §3.3 covers ETB-SIF-01 to -19. §5 - each case traces to its system elements and requirements, states its resources and its status at `v0.03.0000`, and the evidence other bench runs give; ETB-SIT-17 to -24 added for the PicoScope, PPK2, TTi 1604, PICO2 Test Board, serial capture and the S2-LP kit firmware. §5.1 restated: the bench has been assembled; performing the cases is deferred by ETB-DEV-004. §5.2 adds the selection and regression rule. §6 E3 and E4 are met. §8 adds the integration report for `v0.03.0000`; Review & Approval is now §9. |
-| next | 2026-11-17 | Claude | #362, review round 1 (PR #398): ETB-SIT-05 has no hardware evidence; ETB-SIT-07, -14 and -21 give the verdict of the run they cite; §8.1 counts 18 of 24 with evidence and 6 without; §5.2 cites §8. |
-| next | 2026-11-17 | Claude | #362, review round 2 (PR #398): ETB-SIT-21 lists every QS-09 failure. |
-| next | 2026-11-17 | Claude | #364: ETB-SIT-10 and -12 also support ETB-SYS2-054 and -055, the requirements #364 adds for the advertising profile and firmware update over BLE. |
-| next | 2026-12-02 | Claude | #380: §1 and §2 - the delimiter rows of the identification table and the revision history have four cells, matching their headers; #362 had given them eight. §5 - ETB-SIT-23 no longer cites a #247 bench run, which never took place. |
-| next | 2026-12-04 | Claude | #445: §8.1 - 17 of 24 cases have evidence from other bench runs and 7 have none: ETB-SIT-23 added, after #380 found that its #247 run never took place. §6 E3 - not met for the three instruments of ETB-DEV-004 §4. |
-| next | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
-| next | 2026-12-07 | Claude | #410: §8.2 adds the integration report for `v0.04.0000`: all 24 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004), 17 with evidence from other bench runs and 7 with none, and the elements changed in the release diff. §5 - ETB-SIT-10 cites the #396 check of 2026-11-17. |
+| 0.7 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.8 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.9 | 2026-11-17 | Claude | #362: §3.3 covers ETB-SIF-01 to -19. §5 - each case traces to its system elements and requirements, states its resources and its status at `v0.03.0000`, and the evidence other bench runs give; ETB-SIT-17 to -24 added for the PicoScope, PPK2, TTi 1604, PICO2 Test Board, serial capture and the S2-LP kit firmware. §5.1 restated: the bench has been assembled; performing the cases is deferred by ETB-DEV-004. §5.2 adds the selection and regression rule. §6 E3 and E4 are met. §8 adds the integration report for `v0.03.0000`; Review & Approval is now §9. |
+| 0.10 | 2026-11-17 | Claude | #362, review round 1 (PR #398): ETB-SIT-05 has no hardware evidence; ETB-SIT-07, -14 and -21 give the verdict of the run they cite; §8.1 counts 18 of 24 with evidence and 6 without; §5.2 cites §8. |
+| 0.11 | 2026-11-17 | Claude | #362, review round 2 (PR #398): ETB-SIT-21 lists every QS-09 failure. |
+| 0.12 | 2026-11-17 | Claude | #364: ETB-SIT-10 and -12 also support ETB-SYS2-054 and -055, the requirements #364 adds for the advertising profile and firmware update over BLE. |
+| 0.13 | 2026-12-02 | Claude | #380: §1 and §2 - the delimiter rows of the identification table and the revision history have four cells, matching their headers; #362 had given them eight. §5 - ETB-SIT-23 no longer cites a #247 bench run, which never took place. |
+| 0.14 | 2026-12-04 | Claude | #445: §8.1 - 17 of 24 cases have evidence from other bench runs and 7 have none: ETB-SIT-23 added, after #380 found that its #247 run never took place. §6 E3 - not met for the three instruments of ETB-DEV-004 §4. |
+| 0.15 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
+| 0.16 | 2026-12-07 | Claude | #410: §8.2 adds the integration report for `v0.04.0000`: all 24 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004), 17 with evidence from other bench runs and 7 with none, and the elements changed in the release diff. §5 - ETB-SIT-10 cites the #396 check of 2026-11-17. |
 
 ---
 
@@ -58,12 +58,12 @@ that fits the **instrument**. Everything below is about the second.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.8 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.7 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.5 |
-| ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.5 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
+| ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
 
 ### 3.3 Scope
 

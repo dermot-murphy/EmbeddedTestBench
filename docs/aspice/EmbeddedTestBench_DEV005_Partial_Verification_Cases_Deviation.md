@@ -25,8 +25,8 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-12-03 | Claude | #423: initial. Six software integration cases and six software qualification cases that are realised only in part are accepted, on the owner's decision of 2026-12-03 (#380): two as bench limits, ten until their tests are written (#431). |
-| next | 2026-12-03 | Claude | #431: narrowed to ETB-IT-03 and ETB-IT-16. The ten cases accepted until `v0.05.0000` are realised in full by the tests #431 added, and marked so in ETB-SWE5-001 §6 and ETB-SWE6-001 §5. §3, §4, §5 and §7 say so; §4 keeps the ten as the record of what was closed. |
-| next | 2026-12-04 | Claude | #445: §4 and §5 - the ETB-IT-16 gap also states, as ETB-SWE5-001 §6 does, that the tests do not show that replies carry dongle-side timestamps. |
+| 0.2 | 2026-12-03 | Claude | #431: narrowed to ETB-IT-03 and ETB-IT-16. The ten cases accepted until `v0.05.0000` are realised in full by the tests #431 added, and marked so in ETB-SWE5-001 §6 and ETB-SWE6-001 §5. §3, §4, §5 and §7 say so; §4 keeps the ten as the record of what was closed. |
+| 0.3 | 2026-12-04 | Claude | #445: §4 and §5 - the ETB-IT-16 gap also states, as ETB-SWE5-001 §6 does, that the tests do not show that replies carry dongle-side timestamps. |
 
 ---
 
@@ -152,13 +152,13 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.5 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.7 |
-| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.87 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.4 |
-| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.5 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.1 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.1 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.13 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
+| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.104 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.10 |
+| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.6 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |

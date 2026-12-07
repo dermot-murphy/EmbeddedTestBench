@@ -126,34 +126,34 @@
 | 1.90 | 2026-11-15 | Claude | #349: SWE4-UT-JLINK adds `test_attach.py` (a core left running by the GDB Server is halted on attach); SWE4-UT-JLINKSIM covers `monitor` commands after an attach and a running core's registers. |
 | 1.91 | 2026-11-15 | Claude | #352: SWE4-UT-JLINK adds `test_variable_address.py`: a variable at address 0 refused. |
 | 1.92 | 2026-11-15 | Claude | #352 review round 1: SWE4-UT-JLINK: the address-0 check's `&(name)` and side-effect skip; #351's attach wording brought in line with its review. |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #379: SWE4-UT-PICOFW 140 → 136: the four `test_text.c` cases of `text_token` and `text_milli` went with the functions, which nothing in the firmware used (MISRA C:2012 Rule 8.7). `INT32_MIN` is still covered, by `text_centi`. |
-| next | 2026-11-17 | Claude | #379: SWE4-UT-LINT restated - the pylint gate has no baseline; any finding fails it, none passes it, and findings are reported with forward slashes. |
-| next | 2026-11-17 | Claude | #368: SWE4-UT-TRACE also checks that each file names a declared design unit and each unit is named by code, firmware included, that no retired or undeclared ID is cited, and reads the element prefixes from ETB-SWE1-001 §5. |
-| next | 2026-11-17 | Claude | #369: §4.1 says skips are optional-dependency or platform skips, the opt-in bench tests are outside the default run, and lists the unit verification measures, pylint among them. §4.2 gives the Python versions CI runs. §1.4a, §1.4b, §1.4 and §1.5 renumbered and cited as §4.4a, §4.4b, §4.4 and §4.5. §4.8 states the selection and regression rule, including the path-filtered firmware runs. |
-| next | 2026-11-17 | Claude | #370: SWE4-UT-INTEGRATION added (`runner/test_integration_cases.py`). |
-| next | 2026-11-17 | Claude | #364: SWE4-UT-TRACE also checks the system trace in ETB-RTM-001: every stakeholder need, system requirement, software requirement and software element traced. |
-| next | 2026-11-17 | Claude | #364, review round 1 (PR #401): SWE4-UT-TRACE also checks that ETB-RTM-001's SYS.4 and SYS.5 sections name every system requirement and only declared cases and scenarios. |
-| next | 2026-11-17 | Claude | #396: SWE4-UT-JLINK adds `test_gdb_view.py` (rule J1: a register-cache flush after every `monitor` command, the run state from `*running` and `*stopped`); SWE4-UT-BLE covers the `+drop` counts adding up to the dongle's own; SWE4-UT-FWUNIT covers the firmware's `+drop` report. |
-| next | 2026-11-18 | Claude | #385: §4.2 and §4.8 - CI runs the suite on Windows at Python 3.14, the bench PC's platform and Python, as a required check. SWE4-UT-CONSTRAINTS covers `constraints/py3.14.txt`. |
-| next | 2026-11-18 | Claude | #387: SWE4-UT-EXPORT added: the export of the GitHub-only records (`scripts/export_github_records.py`). |
-| next | 2026-11-18 | Claude | #387, review round 1 (PR #408): SWE4-UT-EXPORT also covers the issue events, releases and milestones, and LF line endings. |
-| next | 2026-11-19 | Claude | #411: SWE4-UT-TIMING - the host-clock trustworthiness cases run on a fixed host clock, on both sides of the threshold. |
-| next | 2026-11-19 | Claude | #411, review round 1 (PR #412): SWE4-UT-TIMING - the threshold case is exactly at the threshold, and a just-below case is added. |
-| next | 2026-11-23 | Claude | #415: SWE4-UT-BLEPROTO - an advertised name holding a space, in `+sensor`, `+adv` and a `select` reply, its spacing, and the part holding `=` that cannot be recovered. SWE4-UT-BLE - a spaced name survives the scan and the selection and is reported once; a name without one is not. |
-| next | 2026-11-23 | Claude | #415, review round 1 (PR #416): SWE4-UT-BLEPROTO - a `+sensor` name holding `=` kept whole, an empty or missing name, a key ending in `name`, a repeated key in `+adv`, a tab. SWE4-UT-BLE - a spaced name holding `=` is kept and reported. |
-| next | 2026-11-23 | Claude | #415, review round 2 (PR #416): SWE4-UT-BLE - the selection of a sensor whose name holds `=` carries the whole name. |
-| next | 2026-12-02 | Claude | #380: §4.1 and §4.8 - `pylint` fails on any finding, since #379 removed the baseline; the Cppcheck MISRA C:2012 check in `style.yml` is listed as a unit verification measure, with its suppression file and ETB-STD-002 §72.5. |
-| next | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, the release records check. Review round 1 (PR #434): the row has the table's four cells, and covers the hotfix rule, exact headings, the previous-release note and malformed branch names. |
-| next | 2026-12-03 | Claude | #430: SWE4-UT-BLEPROTO - a name part holding `=` overwrites no field of `+adv`, `select` or `selected`, a repeated key is listed, trailing spaces and a name of spaces only are kept, and `TestFirmwareFieldOrder` pins where the firmware writes the name. SWE4-UT-BLESESSION - a line repeating a key is reported, and a trailing space reaches the parser. SWE4-UT-BLE - a name with a trailing space, or of spaces only, survives the scan and the selection and is reported. |
-| next | 2026-12-04 | Claude | #427: §4.2 and §4.8 - the Windows leg shares the bench PC's OS family and minor version, not its Windows edition or patch release (#406 review F5). SWE4-UT-CONSTRAINTS checks that `py3.14.txt` is resolved for Windows: it pins `colorama` and no Linux leg's file does (#406 review F2). SWE4-UT-FWUNIT 192 → 195 cases, and traces to BLE-FR-005 (#405 review F2). |
-| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): §4.2 - `setup-python` chooses the patch release; it is not pinned and need not be the newest. |
-| next | 2026-12-04 | Claude | #429: SWE4-UT-FWUNIT 195 → 197 cases - a write the endpoint refuses is counted and reported, and a `+drop` report that loses its slot to an event is counted and reported with the next (#405 review F7). SWE4-UT-BLESIM - the simulated dongle reports a run of lost lines in one `+drop`, as the firmware does (#405 review F5). |
-| next | 2026-12-04 | Claude | #429, review round 1 (PR #441): SWE4-UT-BLESIM wording - the report goes before a command's reply in the simulator; the firmware's order is not claimed. |
-| next | 2026-12-04 | Claude | #428: SWE4-UT-JLINK covers `halt()` after a buffered breakpoint stop, a `monitor` command discarding it, and `monitor go` refused (#405 review F3, F4). |
-| next | 2026-12-04 | Claude | #428, review round 1 (PR #442): SWE4-UT-GDBSESSION covers `take_buffered_stop`. |
-| next | 2026-12-04 | Claude | #447: SWE4-UT-TRACE also checks that every table in `docs/` is intact, that the ETB-RTM-001 §18 requirement figures match ETB-SWE1-001, and that ETB-RTM-001 §22 mirrors ETB-SWE5-001 §6 and ETB-SWE6-001 §5. |
+| 1.93 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 1.94 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 1.95 | 2026-11-17 | Claude | #379: SWE4-UT-PICOFW 140 → 136: the four `test_text.c` cases of `text_token` and `text_milli` went with the functions, which nothing in the firmware used (MISRA C:2012 Rule 8.7). `INT32_MIN` is still covered, by `text_centi`. |
+| 1.96 | 2026-11-17 | Claude | #379: SWE4-UT-LINT restated - the pylint gate has no baseline; any finding fails it, none passes it, and findings are reported with forward slashes. |
+| 1.97 | 2026-11-17 | Claude | #368: SWE4-UT-TRACE also checks that each file names a declared design unit and each unit is named by code, firmware included, that no retired or undeclared ID is cited, and reads the element prefixes from ETB-SWE1-001 §5. |
+| 1.98 | 2026-11-17 | Claude | #369: §4.1 says skips are optional-dependency or platform skips, the opt-in bench tests are outside the default run, and lists the unit verification measures, pylint among them. §4.2 gives the Python versions CI runs. §1.4a, §1.4b, §1.4 and §1.5 renumbered and cited as §4.4a, §4.4b, §4.4 and §4.5. §4.8 states the selection and regression rule, including the path-filtered firmware runs. |
+| 1.99 | 2026-11-17 | Claude | #370: SWE4-UT-INTEGRATION added (`runner/test_integration_cases.py`). |
+| 1.100 | 2026-11-17 | Claude | #364: SWE4-UT-TRACE also checks the system trace in ETB-RTM-001: every stakeholder need, system requirement, software requirement and software element traced. |
+| 1.101 | 2026-11-17 | Claude | #364, review round 1 (PR #401): SWE4-UT-TRACE also checks that ETB-RTM-001's SYS.4 and SYS.5 sections name every system requirement and only declared cases and scenarios. |
+| 1.102 | 2026-11-17 | Claude | #396: SWE4-UT-JLINK adds `test_gdb_view.py` (rule J1: a register-cache flush after every `monitor` command, the run state from `*running` and `*stopped`); SWE4-UT-BLE covers the `+drop` counts adding up to the dongle's own; SWE4-UT-FWUNIT covers the firmware's `+drop` report. |
+| 1.103 | 2026-11-18 | Claude | #385: §4.2 and §4.8 - CI runs the suite on Windows at Python 3.14, the bench PC's platform and Python, as a required check. SWE4-UT-CONSTRAINTS covers `constraints/py3.14.txt`. |
+| 1.104 | 2026-11-18 | Claude | #387: SWE4-UT-EXPORT added: the export of the GitHub-only records (`scripts/export_github_records.py`). |
+| 1.105 | 2026-11-18 | Claude | #387, review round 1 (PR #408): SWE4-UT-EXPORT also covers the issue events, releases and milestones, and LF line endings. |
+| 1.106 | 2026-11-19 | Claude | #411: SWE4-UT-TIMING - the host-clock trustworthiness cases run on a fixed host clock, on both sides of the threshold. |
+| 1.107 | 2026-11-19 | Claude | #411, review round 1 (PR #412): SWE4-UT-TIMING - the threshold case is exactly at the threshold, and a just-below case is added. |
+| 1.108 | 2026-11-23 | Claude | #415: SWE4-UT-BLEPROTO - an advertised name holding a space, in `+sensor`, `+adv` and a `select` reply, its spacing, and the part holding `=` that cannot be recovered. SWE4-UT-BLE - a spaced name survives the scan and the selection and is reported once; a name without one is not. |
+| 1.109 | 2026-11-23 | Claude | #415, review round 1 (PR #416): SWE4-UT-BLEPROTO - a `+sensor` name holding `=` kept whole, an empty or missing name, a key ending in `name`, a repeated key in `+adv`, a tab. SWE4-UT-BLE - a spaced name holding `=` is kept and reported. |
+| 1.110 | 2026-11-23 | Claude | #415, review round 2 (PR #416): SWE4-UT-BLE - the selection of a sensor whose name holds `=` carries the whole name. |
+| 1.111 | 2026-12-02 | Claude | #380: §4.1 and §4.8 - `pylint` fails on any finding, since #379 removed the baseline; the Cppcheck MISRA C:2012 check in `style.yml` is listed as a unit verification measure, with its suppression file and ETB-STD-002 §72.5. |
+| 1.112 | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, the release records check. Review round 1 (PR #434): the row has the table's four cells, and covers the hotfix rule, exact headings, the previous-release note and malformed branch names. |
+| 1.113 | 2026-12-03 | Claude | #430: SWE4-UT-BLEPROTO - a name part holding `=` overwrites no field of `+adv`, `select` or `selected`, a repeated key is listed, trailing spaces and a name of spaces only are kept, and `TestFirmwareFieldOrder` pins where the firmware writes the name. SWE4-UT-BLESESSION - a line repeating a key is reported, and a trailing space reaches the parser. SWE4-UT-BLE - a name with a trailing space, or of spaces only, survives the scan and the selection and is reported. |
+| 1.114 | 2026-12-04 | Claude | #427: §4.2 and §4.8 - the Windows leg shares the bench PC's OS family and minor version, not its Windows edition or patch release (#406 review F5). SWE4-UT-CONSTRAINTS checks that `py3.14.txt` is resolved for Windows: it pins `colorama` and no Linux leg's file does (#406 review F2). SWE4-UT-FWUNIT 192 → 195 cases, and traces to BLE-FR-005 (#405 review F2). |
+| 1.115 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §4.2 - `setup-python` chooses the patch release; it is not pinned and need not be the newest. |
+| 1.116 | 2026-12-04 | Claude | #429: SWE4-UT-FWUNIT 195 → 197 cases - a write the endpoint refuses is counted and reported, and a `+drop` report that loses its slot to an event is counted and reported with the next (#405 review F7). SWE4-UT-BLESIM - the simulated dongle reports a run of lost lines in one `+drop`, as the firmware does (#405 review F5). |
+| 1.117 | 2026-12-04 | Claude | #429, review round 1 (PR #441): SWE4-UT-BLESIM wording - the report goes before a command's reply in the simulator; the firmware's order is not claimed. |
+| 1.118 | 2026-12-04 | Claude | #428: SWE4-UT-JLINK covers `halt()` after a buffered breakpoint stop, a `monitor` command discarding it, and `monitor go` refused (#405 review F3, F4). |
+| 1.119 | 2026-12-04 | Claude | #428, review round 1 (PR #442): SWE4-UT-GDBSESSION covers `take_buffered_stop`. |
+| 1.120 | 2026-12-04 | Claude | #447: SWE4-UT-TRACE also checks that every table in `docs/` is intact, that the ETB-RTM-001 §18 requirement figures match ETB-SWE1-001, and that ETB-RTM-001 §22 mirrors ETB-SWE5-001 §6 and ETB-SWE6-001 §5. |
 
 ---
 
@@ -169,12 +169,12 @@ This document satisfies **Automotive SPICE® PAM v4.0, SWE.4 — Software Unit V
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.70 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.33 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.90 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.83 |
-| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.87 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.104 |
 
 ---
 

@@ -25,10 +25,10 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-11-17 | Claude | #374: initial. Configuration audit CA1 to CA7 of `v0.03.0000` (ETB-SUP8-001 §7.1) and the first recovery check (ETB-SUP8-001 §10). |
-| next | 2026-11-17 | Claude | #374, review round 1 (PR #386): §4.2 - the gap in what a clone holds is carried by #387 and ETB-RISK-016; R2 is a completeness check, not a backup check. |
-| next | 2026-11-18 | Claude | #387: §4.2 - from the next release, the recovery check records the export of the GitHub-only records: where it is kept, its counts and its manifest hash. |
-| next | 2026-11-18 | Claude | #387: §4.2 - the export's directory is `U:\GitHub\EmbeddedTestBench_Export\v<version>`. |
-| next | 2026-12-03 | Claude | #433, review round 1 (PR #434): §3.1 - the headings of a baseline entry, which `scripts/release_records.py` looks for (ETB-SUP8-001 §5.6, RR7 to RR10): the audit on the tag and the export, made after the tag, have headings of their own. §4.2 - the export's record is in that heading, not a row of the recovery check. |
+| 0.2 | 2026-11-17 | Claude | #374, review round 1 (PR #386): §4.2 - the gap in what a clone holds is carried by #387 and ETB-RISK-016; R2 is a completeness check, not a backup check. |
+| 0.3 | 2026-11-18 | Claude | #387: §4.2 - from the next release, the recovery check records the export of the GitHub-only records: where it is kept, its counts and its manifest hash. |
+| 0.4 | 2026-11-18 | Claude | #387: §4.2 - the export's directory is `U:\GitHub\EmbeddedTestBench_Export\v<version>`. |
+| 0.5 | 2026-12-03 | Claude | #433, review round 1 (PR #434): §3.1 - the headings of a baseline entry, which `scripts/release_records.py` looks for (ETB-SUP8-001 §5.6, RR7 to RR10): the audit on the tag and the export, made after the tag, have headings of their own. §4.2 - the export's record is in that heading, not a row of the recovery check. |
 
 ---
 
@@ -62,9 +62,9 @@ is the one addition allowed to an entry after it is merged.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.10 |
-| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.1 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.12 |
+| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
 
 ### 3.3 Scope
 

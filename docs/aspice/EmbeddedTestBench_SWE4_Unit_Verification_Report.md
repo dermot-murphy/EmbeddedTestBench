@@ -121,23 +121,23 @@
 | 1.85 | 2026-11-15 | Claude | #352: §5 SWE4-UT-JLINK 121 -> 126 (`test_variable_address.py`), pass, from a run of `instruments/jlink/` on this branch on 2026-11-15. The §5 total is still the 1.32 whole-suite run's. |
 | 1.86 | 2026-11-15 | Claude | #352 review round 1: §5 SWE4-UT-JLINK 126 -> 130 (`test_variable_address.py` 5 -> 9), pass, from a run of `instruments/jlink/` on this branch on 2026-11-15. |
 | 1.87 | 2026-11-15 | Claude | #352 review round 2: §5 SWE4-UT-JLINK 130 -> 132 (`>>=` and `<<=` cases), pass, from a run of `instruments/jlink/` on this branch on 2026-11-15. |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #369: §4.0 gives the results of the release `v0.03.0000` per Python leg and firmware job, from the CI runs on `4b71a51`, with the per-test JUnit kept in `docs/aspice/unit_results/v0.03.0000/`. §5 is regenerated from that run, and its rows sum to the run's total. §16 - PC-1, PC-2, PC-3 and PC-8 and the verdict are current; the retired ID BENCHTOOLS-TRACE-001 is replaced by ETB-RTM-001 §18; the dongle has run on hardware. §17 is marked as earlier revisions' checks. |
-| next | 2026-11-17 | Claude | #369, review round 1 (PR #395): §5's total is the release run's, 4 557, and the paragraphs after it describe that run, not revision 1.32's. |
-| next | 2026-11-17 | Claude | #370: SWE4-UT-INTEGRATION row; its first release result will be the next release's. |
-| next | 2026-11-18 | Claude | #387: §5 row for SWE4-UT-EXPORT (18), pass, from a run of `test_export_github_records.py` on this branch on 2026-11-18 (18 passed). The §5 total is still the `v0.03.0000` release run's. |
-| next | 2026-11-18 | Claude | #387, review round 1 (PR #408): SWE4-UT-EXPORT 18 → 19, pass, from a run of `test_export_github_records.py` on this branch on 2026-11-18 (19 passed). The §5 total is still the `v0.03.0000` release run's. |
-| next | 2026-11-19 | Claude | #411: SWE4-UT-TIMING 29 → 30, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (30 passed). The §5 total is still the `v0.03.0000` release run's. |
-| next | 2026-11-19 | Claude | #411, review round 1 (PR #412): SWE4-UT-TIMING 30 → 31, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (31 passed). The §5 total is still the `v0.03.0000` release run's. |
-| next | 2026-12-02 | Claude | #380: §5 - the three rows changed after the release (SWE4-UT-EXPORT, -TIMING, -INTEGRATION) are marked with the pull request and run they come from, SWE4-UT-INTEGRATION 8 → 9 from a run on this branch on 2026-12-02, and the totals are given separately: the release run's 4 557 and the table's 4 587. §16 - PC-7, PC-8, PC-9, PC-10, PC-11 and PC-12 cite the sections that hold their evidence. §15 - D-52 and D-53 have their regression tests in their own cell, so each row has the table's five cells. |
-| next | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, 33 tests, added after the release; the table's total is 4 620. Review round 1 (PR #434): SWE4-UT-RELREC 33 → 49, the total 4 636; the intro says four rows changed after the release. |
-| next | 2026-12-03 | Claude | #430, review round 1 (PR #438): §5 - SWE4-UT-BLE, -BLEPROTO and -BLESESSION gained tests after the release (#430); their rows keep the release run's counts. |
-| next | 2026-12-03 | Claude | #431: §5 - SWE4-UT-INTEGRATION 9 → 25, from a run on its branch on 2026-12-03, and the table's sum 4 636 → 4 652. SWE4-UT-RUNCLI, -REPORT and -SCOPE gained tests (#431); their rows keep the release run's counts. |
-| next | 2026-12-04 | Claude | #427: §5 - SWE4-UT-CONSTRAINTS gained tests after the release (#385, #427); its row keeps the release run's count. |
-| next | 2026-12-04 | Claude | #445: §4.1, §7.5, §15, §16 and §17 cite the current sections (§4.1, §7.2 to §7.6), not the old §1 and §4.2 to §4.6; §17 gives 4 557 as the suite at `v0.03.0000`, not the current one. |
-| next | 2026-12-04 | Claude | #447: §15 - each run of defect rows that a blank line or a paragraph had cut off its table has its own header and separator, so it renders as a table. §5 - SWE4-UT-TRACE gained tests after the release (#447); its row keeps the release run's count. |
-| next | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
+| 1.88 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 1.89 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 1.90 | 2026-11-17 | Claude | #369: §4.0 gives the results of the release `v0.03.0000` per Python leg and firmware job, from the CI runs on `4b71a51`, with the per-test JUnit kept in `docs/aspice/unit_results/v0.03.0000/`. §5 is regenerated from that run, and its rows sum to the run's total. §16 - PC-1, PC-2, PC-3 and PC-8 and the verdict are current; the retired ID BENCHTOOLS-TRACE-001 is replaced by ETB-RTM-001 §18; the dongle has run on hardware. §17 is marked as earlier revisions' checks. |
+| 1.91 | 2026-11-17 | Claude | #369, review round 1 (PR #395): §5's total is the release run's, 4 557, and the paragraphs after it describe that run, not revision 1.32's. |
+| 1.92 | 2026-11-17 | Claude | #370: SWE4-UT-INTEGRATION row; its first release result will be the next release's. |
+| 1.93 | 2026-11-18 | Claude | #387: §5 row for SWE4-UT-EXPORT (18), pass, from a run of `test_export_github_records.py` on this branch on 2026-11-18 (18 passed). The §5 total is still the `v0.03.0000` release run's. |
+| 1.94 | 2026-11-18 | Claude | #387, review round 1 (PR #408): SWE4-UT-EXPORT 18 → 19, pass, from a run of `test_export_github_records.py` on this branch on 2026-11-18 (19 passed). The §5 total is still the `v0.03.0000` release run's. |
+| 1.95 | 2026-11-19 | Claude | #411: SWE4-UT-TIMING 29 → 30, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (30 passed). The §5 total is still the `v0.03.0000` release run's. |
+| 1.96 | 2026-11-19 | Claude | #411, review round 1 (PR #412): SWE4-UT-TIMING 30 → 31, pass, from a run of `instruments/jlink/test_timing.py` on this branch on 2026-11-19 (31 passed). The §5 total is still the `v0.03.0000` release run's. |
+| 1.97 | 2026-12-02 | Claude | #380: §5 - the three rows changed after the release (SWE4-UT-EXPORT, -TIMING, -INTEGRATION) are marked with the pull request and run they come from, SWE4-UT-INTEGRATION 8 → 9 from a run on this branch on 2026-12-02, and the totals are given separately: the release run's 4 557 and the table's 4 587. §16 - PC-7, PC-8, PC-9, PC-10, PC-11 and PC-12 cite the sections that hold their evidence. §15 - D-52 and D-53 have their regression tests in their own cell, so each row has the table's five cells. |
+| 1.98 | 2026-12-03 | Claude | #433: §5 - SWE4-UT-RELREC, 33 tests, added after the release; the table's total is 4 620. Review round 1 (PR #434): SWE4-UT-RELREC 33 → 49, the total 4 636; the intro says four rows changed after the release. |
+| 1.99 | 2026-12-03 | Claude | #430, review round 1 (PR #438): §5 - SWE4-UT-BLE, -BLEPROTO and -BLESESSION gained tests after the release (#430); their rows keep the release run's counts. |
+| 1.100 | 2026-12-03 | Claude | #431: §5 - SWE4-UT-INTEGRATION 9 → 25, from a run on its branch on 2026-12-03, and the table's sum 4 636 → 4 652. SWE4-UT-RUNCLI, -REPORT and -SCOPE gained tests (#431); their rows keep the release run's counts. |
+| 1.101 | 2026-12-04 | Claude | #427: §5 - SWE4-UT-CONSTRAINTS gained tests after the release (#385, #427); its row keeps the release run's count. |
+| 1.102 | 2026-12-04 | Claude | #445: §4.1, §7.5, §15, §16 and §17 cite the current sections (§4.1, §7.2 to §7.6), not the old §1 and §4.2 to §4.6; §17 gives 4 557 as the suite at `v0.03.0000`, not the current one. |
+| 1.103 | 2026-12-04 | Claude | #447: §15 - each run of defect rows that a blank line or a paragraph had cut off its table has its own header and separator, so it renders as a table. §5 - SWE4-UT-TRACE gained tests after the release (#447); its row keeps the release run's count. |
+| 1.104 | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
 
 ---
 
@@ -153,12 +153,12 @@ It is deliberately a separate work product from the specification. A specificati
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.70 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.33 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.90 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.83 |
-| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.92 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.120 |
 
 ---
 

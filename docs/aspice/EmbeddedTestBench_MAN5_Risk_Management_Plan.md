@@ -31,16 +31,16 @@
 | 0.5 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.6 | 2026-10-06 | Claude | #229: ETB-RISK-011 - CStyleCheck pin moved to v1.6.1, which fixes the v1.6.0 action defect (CStyleCheck#439). |
 | 0.7 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #372: §6 - ETB-RISK-001's status gives its treatment so far. ETB-RISK-014 (product coupling and the paused Kepler move), -015 (AI supplier change), -016 (records held only by GitHub) and -017 (Windows-only defects, trigger fired) added. §7 - risks are reviewed at each release in the release progress review, recorded in ETB-MAN3-002, with corrective actions on issues. The first review was held 2026-11-17. |
-| next | 2026-11-18 | Claude | #387: §6 - ETB-RISK-016's treatment names the export script and ETB-SUP8-001 §10. |
-| next | 2026-11-18 | Claude | #387: §6 - ETB-RISK-016's first export is scheduled for `v0.04.0000` (#410), not `v0.05.0000`. |
-| next | 2026-12-02 | Claude | #380: §4 - triggers are checked at each release review, as §7 and ETB-MAN3-001 §10 say, not at each milestone review. §6 - ETB-RISK-017's treatment is in place: the Windows leg has been a required check since PR #406 (#385), 2026-11-18. |
-| next | 2026-12-03 | Claude | #420: ETB-RISK-011 - the pin is v2.0.0. |
-| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): §6 - ETB-RISK-017 fired on four Windows-only problems (#79, #81, #214, #305); #384 came after the tag and was not Windows-only (PR #409). |
-| next | 2026-12-04 | Claude | #445: §6 - ETB-RISK-011's status records the move to CStyleCheck v2.0.0 (#420). |
-| next | 2026-12-07 | Claude | #410: §6 - the `v0.04.0000` risk review (ETB-MAN3-002 §6.7): ETB-RISK-010's trigger fired (the TDS3014B, a PPK2 load and a USB serial adapter not on the bench for milestone 1), P2 to P3, exposure 6; ETB-RISK-001's status names #421, since #363 closed with ETB-DEV-004. |
+| 0.8 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.9 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.10 | 2026-11-17 | Claude | #372: §6 - ETB-RISK-001's status gives its treatment so far. ETB-RISK-014 (product coupling and the paused Kepler move), -015 (AI supplier change), -016 (records held only by GitHub) and -017 (Windows-only defects, trigger fired) added. §7 - risks are reviewed at each release in the release progress review, recorded in ETB-MAN3-002, with corrective actions on issues. The first review was held 2026-11-17. |
+| 0.11 | 2026-11-18 | Claude | #387: §6 - ETB-RISK-016's treatment names the export script and ETB-SUP8-001 §10. |
+| 0.12 | 2026-11-18 | Claude | #387: §6 - ETB-RISK-016's first export is scheduled for `v0.04.0000` (#410), not `v0.05.0000`. |
+| 0.13 | 2026-12-02 | Claude | #380: §4 - triggers are checked at each release review, as §7 and ETB-MAN3-001 §10 say, not at each milestone review. §6 - ETB-RISK-017's treatment is in place: the Windows leg has been a required check since PR #406 (#385), 2026-11-18. |
+| 0.14 | 2026-12-03 | Claude | #420: ETB-RISK-011 - the pin is v2.0.0. |
+| 0.15 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §6 - ETB-RISK-017 fired on four Windows-only problems (#79, #81, #214, #305); #384 came after the tag and was not Windows-only (PR #409). |
+| 0.16 | 2026-12-04 | Claude | #445: §6 - ETB-RISK-011's status records the move to CStyleCheck v2.0.0 (#420). |
+| 0.17 | 2026-12-07 | Claude | #410: §6 - the `v0.04.0000` risk review (ETB-MAN3-002 §6.7): ETB-RISK-010's trigger fired (the TDS3014B, a PPK2 load and a USB serial adapter not on the bench for milestone 1), P2 to P3, exposure 6; ETB-RISK-001's status names #421, since #363 closed with ETB-DEV-004. |
 
 ---
 
@@ -59,12 +59,12 @@ challenge and nobody should believe. Most of the register below is about that.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.5 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 
 ### 3.3 Scope
 

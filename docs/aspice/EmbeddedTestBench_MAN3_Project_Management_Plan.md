@@ -29,15 +29,15 @@
 | 0.3 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 0.4 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.5 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §10: the work product review is the QA review on every pull request and the approval by its merge, not a step out of Draft. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #372: §4 adds ETB-OBJ-006, and §4.1 the process performance objectives and strategy for each process. §5 names the QA reviewer; §5.1 adds the skills and how they are monitored. §6 adds WP8 to WP12 and their monitoring. §7 maps the releases to milestones and restates M5; §7.1 adds the schedule, with GitHub milestones 1 and 2; §7.2 adds the feasibility evaluation. §8 gives the figures at `v0.03.0000`, and §8.1 adds the resource and effort estimates. §9 adds Pico Technology, Aim-TTi, Raspberry Pi and the AI supplier, and §9.1 the agreed commitments. §10.2 adds the release progress review, recorded in ETB-MAN3-002. |
-| next | 2026-11-17 | Claude | #365, review of PR #393: §7 - what each release added, corrected against the tags. |
-| next | 2026-12-02 | Claude | #380: §4.1 - 73 system requirements, not 67. §7.1 - `v0.04.0000` also holds #387, #410 and #419, as GitHub milestone 1 does; `v0.05.0000`'s bench work is #421; the schedule is also checked when a milestone's due date is near, recorded in ETB-MAN3-002. §7.2 - what has and has not been run on the PicoScope, the PPK2 and the serial capture instrument, and what SYS.4 still needs wired. §8.1 - SYS.4 bench time from the 24 cases' own times; SYS.5 has 19 scenarios, 8 of them not yet in the 3-day estimate. |
-| next | 2026-12-03 | Claude | #423: §10.2 - the release review also reviews each open deviation, and is one of the release records of ETB-SUP8-001 §5.6. |
-| next | 2026-12-04 | Claude | #445: §4.1 - the SUP.9 and SUP.10 target counts from the 2026-12-03 cut-off (#380), not from #375. §7.1 - `v0.04.0000` holds the issues delivered in it, as GitHub milestone 1 now does; the re-audit and M5 follow the release. §7.2 and §8.1 - at least 5 bench days: QS-11 to QS-18 estimated per scenario, 1 day. |
-| next | 2026-12-04 | Claude | #445, review round 1 (PR #448): §8.1 - the bench day for the new scenarios covers QS-12 to QS-18 (300 minutes); QS-11, an inspection, is not bench time. GitHub milestone 1 no longer holds #380, so it matches §7.1: the re-audit follows the release. |
-| next | 2026-12-04 | Claude | #449: §7.1 - `v0.04.0000` also holds #447 and #449, as GitHub milestone 1 does. |
+| 0.6 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §10: the work product review is the QA review on every pull request and the approval by its merge, not a step out of Draft. |
+| 0.7 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.8 | 2026-11-17 | Claude | #372: §4 adds ETB-OBJ-006, and §4.1 the process performance objectives and strategy for each process. §5 names the QA reviewer; §5.1 adds the skills and how they are monitored. §6 adds WP8 to WP12 and their monitoring. §7 maps the releases to milestones and restates M5; §7.1 adds the schedule, with GitHub milestones 1 and 2; §7.2 adds the feasibility evaluation. §8 gives the figures at `v0.03.0000`, and §8.1 adds the resource and effort estimates. §9 adds Pico Technology, Aim-TTi, Raspberry Pi and the AI supplier, and §9.1 the agreed commitments. §10.2 adds the release progress review, recorded in ETB-MAN3-002. |
+| 0.9 | 2026-11-17 | Claude | #365, review of PR #393: §7 - what each release added, corrected against the tags. |
+| 0.10 | 2026-12-02 | Claude | #380: §4.1 - 73 system requirements, not 67. §7.1 - `v0.04.0000` also holds #387, #410 and #419, as GitHub milestone 1 does; `v0.05.0000`'s bench work is #421; the schedule is also checked when a milestone's due date is near, recorded in ETB-MAN3-002. §7.2 - what has and has not been run on the PicoScope, the PPK2 and the serial capture instrument, and what SYS.4 still needs wired. §8.1 - SYS.4 bench time from the 24 cases' own times; SYS.5 has 19 scenarios, 8 of them not yet in the 3-day estimate. |
+| 0.11 | 2026-12-03 | Claude | #423: §10.2 - the release review also reviews each open deviation, and is one of the release records of ETB-SUP8-001 §5.6. |
+| 0.12 | 2026-12-04 | Claude | #445: §4.1 - the SUP.9 and SUP.10 target counts from the 2026-12-03 cut-off (#380), not from #375. §7.1 - `v0.04.0000` holds the issues delivered in it, as GitHub milestone 1 now does; the re-audit and M5 follow the release. §7.2 and §8.1 - at least 5 bench days: QS-11 to QS-18 estimated per scenario, 1 day. |
+| 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §8.1 - the bench day for the new scenarios covers QS-12 to QS-18 (300 minutes); QS-11, an inspection, is not bench time. GitHub milestone 1 no longer holds #380, so it matches §7.1: the re-audit follows the release. |
+| 0.14 | 2026-12-04 | Claude | #449: §7.1 - `v0.04.0000` also holds #447 and #449, as GitHub milestone 1 does. |
 
 ---
 
@@ -57,15 +57,15 @@ to believe them.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.7 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.5 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.5 |
-| ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.5 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
+| ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
 
 ### 3.3 Scope
 

@@ -29,14 +29,14 @@
 | 0.3 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 0.4 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.5 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #370: §4 adds stages I9 to I13 (viewer, plugins, the two firmware protocols, serial capture). §5 adds the matching groups. §6 - each case names its tests and its `v0.03.0000` result, and partial cases state their gap. ETB-IT-04's property is restated; ETB-IT-11 to -15 are added; the selection rule is stated. §9 gives the release's results, and points to ETB-SWE4-002 §15 for defects, not §17. |
-| next | 2026-11-17 | Claude | #370, review round 1 (PR #400): ETB-IT-10 is the runner reaching drivers only through the registry in `runner/bench.py`; its test now resolves relative imports. |
-| next | 2026-12-02 | Claude | #380: §6 - each case names the integration stage of §4 it belongs to and the architecture elements of ETB-SWE2-001 §6 it joins. ETB-IT-16 added for stage I8 (host driver and dongle firmware protocol), realised by `instruments/nordic_dongle/test_firmware_protocol.py`, which ran in the `v0.03.0000` release run. §5 and §9.1 count it. §4 - stage I4 names the bench model `runner.bench`; `core.bench` does not exist. |
-| next | 2026-12-03 | Claude | #423: §6 - partial cases are accepted by ETB-DEV-005. |
-| next | 2026-12-03 | Claude | #431: §6 - ETB-IT-02, -07, -08 and -09 are realised in full, each with the tests that close its gap. ETB-IT-03 and ETB-IT-16 stay partial, accepted by ETB-DEV-005 as bench limits. The console summary line now says a run was simulated (ETB-IT-07). |
-| next | 2026-12-07 | Claude | #410: §6 - each case gives its `v0.04.0000` result, from CI on `develop` at `3116450`, the release branch's base (run 47395407280), with its `v0.03.0000` result kept; every named test passed. §9.1 gives the results of `v0.04.0000`; the `v0.03.0000` results move to §9.2, unchanged. |
+| 0.6 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.7 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.8 | 2026-11-17 | Claude | #370: §4 adds stages I9 to I13 (viewer, plugins, the two firmware protocols, serial capture). §5 adds the matching groups. §6 - each case names its tests and its `v0.03.0000` result, and partial cases state their gap. ETB-IT-04's property is restated; ETB-IT-11 to -15 are added; the selection rule is stated. §9 gives the release's results, and points to ETB-SWE4-002 §15 for defects, not §17. |
+| 0.9 | 2026-11-17 | Claude | #370, review round 1 (PR #400): ETB-IT-10 is the runner reaching drivers only through the registry in `runner/bench.py`; its test now resolves relative imports. |
+| 0.10 | 2026-12-02 | Claude | #380: §6 - each case names the integration stage of §4 it belongs to and the architecture elements of ETB-SWE2-001 §6 it joins. ETB-IT-16 added for stage I8 (host driver and dongle firmware protocol), realised by `instruments/nordic_dongle/test_firmware_protocol.py`, which ran in the `v0.03.0000` release run. §5 and §9.1 count it. §4 - stage I4 names the bench model `runner.bench`; `core.bench` does not exist. |
+| 0.11 | 2026-12-03 | Claude | #423: §6 - partial cases are accepted by ETB-DEV-005. |
+| 0.12 | 2026-12-03 | Claude | #431: §6 - ETB-IT-02, -07, -08 and -09 are realised in full, each with the tests that close its gap. ETB-IT-03 and ETB-IT-16 stay partial, accepted by ETB-DEV-005 as bench limits. The console summary line now says a run was simulated (ETB-IT-07). |
+| 0.13 | 2026-12-07 | Claude | #410: §6 - each case gives its `v0.04.0000` result, from CI on `develop` at `3116450`, the release branch's base (run 47395407280), with its `v0.03.0000` result kept; every named test passed. §9.1 gives the results of `v0.04.0000`; the `v0.03.0000` results move to §9.2, unchanged. |
 
 ---
 
@@ -54,13 +54,13 @@ requirements (ETB-SWE6-001).
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.33 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.90 |
-| ETB-SWE4-001 | Embedded Test Bench Unit Verification Specification | 1.92 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.87 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.7 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.6 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-SWE4-001 | Embedded Test Bench Unit Verification Specification | 1.120 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.104 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.13 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.16 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
 
 ### 3.3 Scope
 

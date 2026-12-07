@@ -25,10 +25,10 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-11-17 | Claude | #373: initial. The first process QA audit (ETB-SUP1-001 §6.7): the 15 pull requests merged into `develop` from 2026-11-14 to 2026-11-17, and the QA summary for `v0.03.0000`. |
-| next | 2026-11-17 | Claude | #373, review round 1 (PR #390): §4 states the sample's cutoff, the merge of #381 (`83443f7`), and that later pull requests belong to the next audit. |
-| next | 2026-11-17 | Claude | #373, review round 2 (PR #390): §3.1 names PQ1 to PQ9. Audit 1 predates PQ9, which is n/a for it. |
-| next | 2026-12-04 | Claude | #445: §3.1 - each entry uses the PQ criteria in force at the time: PQ1 to PQ9 up to `v0.03.0000`, PQ1 to PQ10 from #423. |
-| next | 2026-12-07 | Claude | #410: §5 - Audit 2, release `v0.04.0000` (RR1): the process QA audit and QA summary made by the PR Review session, entered unchanged from its comment on #410 (2026-12-07, at release head 0c93644). Review & Approval is now §6. A note below §5.4 records that F3 was closed on 2026-12-07. |
+| 0.2 | 2026-11-17 | Claude | #373, review round 1 (PR #390): §4 states the sample's cutoff, the merge of #381 (`83443f7`), and that later pull requests belong to the next audit. |
+| 0.3 | 2026-11-17 | Claude | #373, review round 2 (PR #390): §3.1 names PQ1 to PQ9. Audit 1 predates PQ9, which is n/a for it. |
+| 0.4 | 2026-12-04 | Claude | #445: §3.1 - each entry uses the PQ criteria in force at the time: PQ1 to PQ9 up to `v0.03.0000`, PQ1 to PQ10 from #423. |
+| 0.5 | 2026-12-07 | Claude | #410: §5 - Audit 2, release `v0.04.0000` (RR1): the process QA audit and QA summary made by the PR Review session, entered unchanged from its comment on #410 (2026-12-07, at release head 0c93644). Review & Approval is now §6. A note below §5.4 records that F3 was closed on 2026-12-07. |
 
 ---
 
@@ -46,9 +46,9 @@ appended, oldest first, and are not edited afterwards.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.1 |
-| ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.1 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
+| ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.3 |
 
 ### 3.3 Scope
 

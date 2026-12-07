@@ -123,8 +123,8 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
-| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.5 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.5 |
-| ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.5 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
+| ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.14 |

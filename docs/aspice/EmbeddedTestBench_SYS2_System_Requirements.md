@@ -34,13 +34,13 @@
 | 0.8 | 2026-10-28 | Claude | #247: ETB-SYS2-037 - capture a target's serial output, record every line, write nothing to the port; traced to STK-24 and `SER-` (ETB-SWE1-001 §16). The software requirement sections referred to are §6 to §17 (RUN is now §17). |
 | 0.9 | 2026-11-13 | Claude | #200: ETB-SYS2-065 - capture analogue and logic signals together on one time base, and drive a stimulus from a signal generator; traced to STK-02, STK-04, STK-05 and STK-07 and to `PSCOPE-` (ETB-SWE1-001 §17). The software requirement sections referred to are §6 to §18 (RUN is now §18). |
 | 0.10 | 2026-11-14 | Claude | #342: ETB-SYS2-026 - measure the target's current at 100 000 samples a second, as its supply or in its supply line, with the average, charge and pulses, within the bench's voltage limit; traced to STK-25 and `PPK-` (ETB-SWE1-001 §18). The software requirement sections referred to are §6 to §19 (RUN is now §19). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #365: §3.4 - the verification criterion is the requirement's text; each requirement carries its first release, read from the tags; the priority rule. §3.5 - each change records its impact on the system context. §4 - the context lists the PicoScope, PPK2, TTi 1604, PICO2 Test Board, the target's serial port and product repositories. ETB-SYS2-010 lists every instrument, method T as ETB-SYS5-002. ETB-SYS2-017 added for the PICO2 Test Board. ETB-SYS2-104 records the TTi 1604 hardware runs. §15 - requirements analysis per group, and the impact of each requirement added since `v0.01.0000`. Review & Approval is now §16. |
-| next | 2026-11-17 | Claude | #365, review round 1 (PR #393): ETB-SYS2-017's capability dates from `v0.01.0000`, when the Pico 2 thermometer shipped. |
-| next | 2026-11-17 | Claude | #364: ETB-SYS2-018 (device plugins), -054 (advertising profile), -055 (firmware update over BLE), -085 (watch and control a run, STK-23) and -086 (safety warning) added, so that every software requirement has a system parent. ETB-SYS2-017 no longer promises humidity (#131) and covers the board's firmware identity (STK-22). §14 traces every stakeholder requirement to its system requirements and points to the per-requirement trace in ETB-RTM-001. |
-| next | 2026-12-02 | Claude | #380: §3.1 - the trace down is in §14, not §12. §4 - the test engineer also watches and controls runs and acknowledges a safety warning (-085, -086). §15.1 - the groups take in -018, -054, -055, -085 and -086, with their analysis; the power group cites QS-03 and the BLE group QS-01 and QS-02, as ETB-SYS5-001 §5 numbers them (they were cited the wrong way round). §15.2 - impact statements for -018, -054, -055, -085 and -086. |
-| next | 2026-12-04 | Claude | #445: §15.2 - the impact of the #364 change to ETB-SYS2-017. |
+| 0.11 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 0.12 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.13 | 2026-11-17 | Claude | #365: §3.4 - the verification criterion is the requirement's text; each requirement carries its first release, read from the tags; the priority rule. §3.5 - each change records its impact on the system context. §4 - the context lists the PicoScope, PPK2, TTi 1604, PICO2 Test Board, the target's serial port and product repositories. ETB-SYS2-010 lists every instrument, method T as ETB-SYS5-002. ETB-SYS2-017 added for the PICO2 Test Board. ETB-SYS2-104 records the TTi 1604 hardware runs. §15 - requirements analysis per group, and the impact of each requirement added since `v0.01.0000`. Review & Approval is now §16. |
+| 0.14 | 2026-11-17 | Claude | #365, review round 1 (PR #393): ETB-SYS2-017's capability dates from `v0.01.0000`, when the Pico 2 thermometer shipped. |
+| 0.15 | 2026-11-17 | Claude | #364: ETB-SYS2-018 (device plugins), -054 (advertising profile), -055 (firmware update over BLE), -085 (watch and control a run, STK-23) and -086 (safety warning) added, so that every software requirement has a system parent. ETB-SYS2-017 no longer promises humidity (#131) and covers the board's firmware identity (STK-22). §14 traces every stakeholder requirement to its system requirements and points to the per-requirement trace in ETB-RTM-001. |
+| 0.16 | 2026-12-02 | Claude | #380: §3.1 - the trace down is in §14, not §12. §4 - the test engineer also watches and controls runs and acknowledges a safety warning (-085, -086). §15.1 - the groups take in -018, -054, -055, -085 and -086, with their analysis; the power group cites QS-03 and the BLE group QS-01 and QS-02, as ETB-SYS5-001 §5 numbers them (they were cited the wrong way round). §15.2 - impact statements for -018, -054, -055, -085 and -086. |
+| 0.17 | 2026-12-04 | Claude | #445: §15.2 - the impact of the #364 change to ETB-SYS2-017. |
 
 ---
 
@@ -66,13 +66,13 @@ They live in ETB-SWE1-001, and §14 traces down to them.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.8 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.6 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.7 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.70 |
-| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.83 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.7 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.16 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
 
 ### 3.3 Scope
 

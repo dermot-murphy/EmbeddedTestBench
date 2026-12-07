@@ -29,17 +29,17 @@
 | 0.3 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 0.4 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.5 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #375: the plan follows the practice. §5 records severity by `severity: S1` to `S4` label and priority by milestone; §5.1 authorises urgent resolution of an S1; §5.2 alert notifications. §6 - a problem is an issue labelled `bug`, its ID the issue number. §7 - each state as the issue shows it. §9 - trend analysis per milestone and release, the first in §9.1. Review round 1 (PR #389): pattern 3 lists #177, #178, #259 and #349; the cause counts are reconciled; the current milestone is defined. |
-| next | 2026-11-17 | Claude | #403: §9.1 records that the `severity:` labels were applied to the 39 closed `bug` issues, matching the table; it no longer says they were not. |
-| next | 2026-12-03 | Claude | #423: §5.1 - a period with no S1 is recorded in the trend analysis, and the S1 and alert rules are then rated on the rule as defined, on the owner's decision of 2026-12-03 (#380). §6 - the fixing pull request carries the problem's labels. |
-| next | 2026-12-04 | Claude | #427: §9.1 pattern 2 - #384 was raised after the tag, and its cause was load timing in the test, not Windows (PR #409). |
-| next | 2026-12-04 | Claude | #449: §5.2 - the S2 alert not raised for #419, #427 and #432 is accepted by ETB-DEV-006, and recorded in the `v0.04.0000` trend analysis; the rule applies in full from 2026-12-04. |
-| next | 2026-12-04 | Claude | #449, on the owner's instruction of 2026-12-04 ("Adjust the wording"): §5.2 - a raised problem is alerted by the session that raises it telling the owner, with the issue number. GitHub's new-issue notification is not counted: sessions open issues through the owner's account, and whether GitHub notifies a user of their own issue is not verified. |
-| next | 2026-12-04 | Claude | #449, review round 2 (PR #450), S1, on the owner's instruction of 2026-12-04 ("Yes add"): §5.2 - the in-session alert is recorded on the issue in a comment, `Owner told in the session, YYYY-MM-DD`. Round 3 (F1): the placeholder is in a code span with a date format, because GitHub dropped `<date>` as an HTML tag. |
-| next | 2026-12-07 | Claude | #410: §9.1 - the trend analysis of the release `v0.04.0000` (RR5): 14 problems, no S1, the S2 alerts not performed for #419, #427 and #432 (ETB-DEV-006, #446), and the open #452 (ETB-DEV-007). |
-| next | 2026-12-07 | Claude | #410: §9.1 `v0.04.0000` - #403 is counted (15 problems, S4 3), after the `bug` label was added on the owner's instruction of 2026-12-07 (ETB-SUP1-003 §5.2, F3). |
+| 0.6 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.7 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.8 | 2026-11-17 | Claude | #375: the plan follows the practice. §5 records severity by `severity: S1` to `S4` label and priority by milestone; §5.1 authorises urgent resolution of an S1; §5.2 alert notifications. §6 - a problem is an issue labelled `bug`, its ID the issue number. §7 - each state as the issue shows it. §9 - trend analysis per milestone and release, the first in §9.1. Review round 1 (PR #389): pattern 3 lists #177, #178, #259 and #349; the cause counts are reconciled; the current milestone is defined. |
+| 0.9 | 2026-11-17 | Claude | #403: §9.1 records that the `severity:` labels were applied to the 39 closed `bug` issues, matching the table; it no longer says they were not. |
+| 0.10 | 2026-12-03 | Claude | #423: §5.1 - a period with no S1 is recorded in the trend analysis, and the S1 and alert rules are then rated on the rule as defined, on the owner's decision of 2026-12-03 (#380). §6 - the fixing pull request carries the problem's labels. |
+| 0.11 | 2026-12-04 | Claude | #427: §9.1 pattern 2 - #384 was raised after the tag, and its cause was load timing in the test, not Windows (PR #409). |
+| 0.12 | 2026-12-04 | Claude | #449: §5.2 - the S2 alert not raised for #419, #427 and #432 is accepted by ETB-DEV-006, and recorded in the `v0.04.0000` trend analysis; the rule applies in full from 2026-12-04. |
+| 0.13 | 2026-12-04 | Claude | #449, on the owner's instruction of 2026-12-04 ("Adjust the wording"): §5.2 - a raised problem is alerted by the session that raises it telling the owner, with the issue number. GitHub's new-issue notification is not counted: sessions open issues through the owner's account, and whether GitHub notifies a user of their own issue is not verified. |
+| 0.14 | 2026-12-04 | Claude | #449, review round 2 (PR #450), S1, on the owner's instruction of 2026-12-04 ("Yes add"): §5.2 - the in-session alert is recorded on the issue in a comment, `Owner told in the session, YYYY-MM-DD`. Round 3 (F1): the placeholder is in a code span with a date format, because GitHub dropped `<date>` as an HTML tag. |
+| 0.15 | 2026-12-07 | Claude | #410: §9.1 - the trend analysis of the release `v0.04.0000` (RR5): 14 problems, no S1, the S2 alerts not performed for #419, #427 and #432 (ETB-DEV-006, #446), and the open #452 (ETB-DEV-007). |
+| 0.16 | 2026-12-07 | Claude | #410: §9.1 `v0.04.0000` - #403 is counted (15 problems, S4 3), after the `bug` label was added on the owner's instruction of 2026-12-07 (ETB-SUP1-003 §5.2, F3). |
 
 ---
 
@@ -54,11 +54,11 @@ classified, resolved and closed, and what may never be done to make one go away.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
-| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.5 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.7 |
-| ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.6 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.9 |
 
 ### 3.3 Scope
 

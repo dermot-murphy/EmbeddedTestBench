@@ -104,21 +104,21 @@
 | 1.68 | 2026-11-15 | Claude | #349: JLINK-FR-004 - the driver halts the core on attaching, since a GDB Server already running does not; JLINK-FR-006's reason follows it. |
 | 1.69 | 2026-11-15 | Claude | #349 review round 1: JLINK-FR-004's reason narrowed to what #349 showed: the attach after an earlier client's `monitor go` finds the core running. |
 | 1.70 | 2026-11-15 | Claude | #352: JLINK-FR-041 - a variable at address 0 is refused. |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #368: §5 lists the `DMM-` element, which had requirements but no row; the traceability check now reads its element prefixes from this table. |
-| next | 2026-11-17 | Claude | #366: §3.1 states each requirement's attributes, the verification criterion (its text together with its ETB-RTM-001 row) and the priority rule; every requirement carries its first release, read from the tags. CON-01 and CON-07 record the hardware runs since 2026-10-04. §22 - requirements analysis per element, and the impact of each element on the host, the target and the bench. Review & Approval is now §23. |
-| next | 2026-11-17 | Claude | #366, review round 1 (PR #394): the Requirements Analysis section is numbered §22, after §21 Requirements Traceability. |
-| next | 2026-11-17 | Claude | #364: §21 - each software requirement traces upward to the system requirements it refines, and each non-functional one to its source, in ETB-RTM-001, checked by the suite. |
-| next | 2026-11-17 | Claude | #396: BLE-FR-003 - the firmware reports the lines it could not send in a `+drop` event, each counting those lost since the last. |
-| next | 2026-11-23 | Claude | #415: BLE-FR-001 - an advertised name should hold no space; the host joins a spaced name back together where its parts hold no `=`, and reports each sensor whose name holds a space. |
-| next | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-FR-001 - a `+sensor` line keeps the whole name, a part holding `=` included. |
-| next | 2026-12-02 | Claude | #380: CON-04 - #177 and #178 are closed, fixed by PRs #212 and #213. CON-10 - #181 is closed, fixed by PR #317. VIEW-FR-035 - the pipes in `\|X(k)\|` are escaped, so the row no longer splits the table. §22.1 and §22.2 - the re-analysis and operating-environment impact of the #396 change to BLE-FR-003 and the #415 change to BLE-FR-001. |
-| next | 2026-12-04 | Claude | #427: the `+drop` report #396 added to BLE-FR-003 after `v0.03.0000` is now BLE-FR-005, and BLE-FR-003 is back to its baselined text (#405 review F11). §22.1 re-analysis and §22.2 impact rows. |
-| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): BLE-FR-003 keeps its baselined "shall count lines it could not send"; only the post-baseline `+drop` clause moves to BLE-FR-005. |
-| next | 2026-12-04 | Claude | #429: §22.1 - BLE-FR-003 and BLE-FR-005 verification cites the firmware send-fail tests and the host test of a `+drop` counting a run (#405 review F5, F7). |
-| next | 2026-12-04 | Claude | #428: §22.1 - JLINK-FR-031 and JLINK-FR-032 unchanged; the defects against them fixed, and their verification cites the new tests (#405 review F3, F4). |
-| next | 2026-12-04 | Claude | #428, review round 1 (PR #442): §22.1 - the JLINK-FR-031, JLINK-FR-032 row gains its Findings cell (None). |
+| 1.71 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 1.72 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 1.73 | 2026-11-17 | Claude | #368: §5 lists the `DMM-` element, which had requirements but no row; the traceability check now reads its element prefixes from this table. |
+| 1.74 | 2026-11-17 | Claude | #366: §3.1 states each requirement's attributes, the verification criterion (its text together with its ETB-RTM-001 row) and the priority rule; every requirement carries its first release, read from the tags. CON-01 and CON-07 record the hardware runs since 2026-10-04. §22 - requirements analysis per element, and the impact of each element on the host, the target and the bench. Review & Approval is now §23. |
+| 1.75 | 2026-11-17 | Claude | #366, review round 1 (PR #394): the Requirements Analysis section is numbered §22, after §21 Requirements Traceability. |
+| 1.76 | 2026-11-17 | Claude | #364: §21 - each software requirement traces upward to the system requirements it refines, and each non-functional one to its source, in ETB-RTM-001, checked by the suite. |
+| 1.77 | 2026-11-17 | Claude | #396: BLE-FR-003 - the firmware reports the lines it could not send in a `+drop` event, each counting those lost since the last. |
+| 1.78 | 2026-11-23 | Claude | #415: BLE-FR-001 - an advertised name should hold no space; the host joins a spaced name back together where its parts hold no `=`, and reports each sensor whose name holds a space. |
+| 1.79 | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-FR-001 - a `+sensor` line keeps the whole name, a part holding `=` included. |
+| 1.80 | 2026-12-02 | Claude | #380: CON-04 - #177 and #178 are closed, fixed by PRs #212 and #213. CON-10 - #181 is closed, fixed by PR #317. VIEW-FR-035 - the pipes in `\|X(k)\|` are escaped, so the row no longer splits the table. §22.1 and §22.2 - the re-analysis and operating-environment impact of the #396 change to BLE-FR-003 and the #415 change to BLE-FR-001. |
+| 1.81 | 2026-12-04 | Claude | #427: the `+drop` report #396 added to BLE-FR-003 after `v0.03.0000` is now BLE-FR-005, and BLE-FR-003 is back to its baselined text (#405 review F11). §22.1 re-analysis and §22.2 impact rows. |
+| 1.82 | 2026-12-04 | Claude | #427, review round 1 (PR #440): BLE-FR-003 keeps its baselined "shall count lines it could not send"; only the post-baseline `+drop` clause moves to BLE-FR-005. |
+| 1.83 | 2026-12-04 | Claude | #429: §22.1 - BLE-FR-003 and BLE-FR-005 verification cites the firmware send-fail tests and the host test of a `+drop` counting a run (#405 review F5, F7). |
+| 1.84 | 2026-12-04 | Claude | #428: §22.1 - JLINK-FR-031 and JLINK-FR-032 unchanged; the defects against them fixed, and their verification cites the new tests (#405 review F3, F4). |
+| 1.85 | 2026-12-04 | Claude | #428, review round 1 (PR #442): §22.1 - the JLINK-FR-031, JLINK-FR-032 row gains its Findings cell (None). |
 
 ---
 
@@ -163,13 +163,13 @@ Requirements Analysis**.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture Description | 0.8 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.33 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.90 |
-| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification | 1.92 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.83 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture Description | 0.14 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification | 1.120 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
 
 ### 3.3 Scope
 

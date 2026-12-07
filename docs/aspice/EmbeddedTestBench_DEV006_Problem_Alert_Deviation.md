@@ -25,9 +25,9 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-12-04 | Claude | #449: initial. The ETB-SUP9-001 §5.2 alert not raised for the S2 problems #419, #427 and #432 is accepted, on the owner's instruction of 2026-12-04. |
-| next | 2026-12-04 | Claude | #449, review round 1 (PR #450): §5 does not rely on GitHub's new-issue notification, which no record shows reached the owner; §4 says that a severity label added to an already-closed issue, as under #403, raises no alert. |
-| next | 2026-12-04 | Claude | #449: §5 - the new-issue notification is unverified rather than stated as not sent; ETB-SUP9-001 §5.2 no longer names it. |
-| next | 2026-12-07 | Claude | #410: closed at the release review of `v0.04.0000` (ETB-MAN3-002 §6.8, RR4), after RR5 recorded the three misses in ETB-SUP9-001 §9.1, ``Release `v0.04.0000` ``. §3 Disposition and §7 say so, with the references. |
+| 0.2 | 2026-12-04 | Claude | #449, review round 1 (PR #450): §5 does not rely on GitHub's new-issue notification, which no record shows reached the owner; §4 says that a severity label added to an already-closed issue, as under #403, raises no alert. |
+| 0.3 | 2026-12-04 | Claude | #449: §5 - the new-issue notification is unverified rather than stated as not sent; ETB-SUP9-001 §5.2 no longer names it. |
+| 0.4 | 2026-12-07 | Claude | #410: closed at the release review of `v0.04.0000` (ETB-MAN3-002 §6.8, RR4), after RR5 recorded the three misses in ETB-SUP9-001 §9.1, ``Release `v0.04.0000` ``. §3 Disposition and §7 say so, with the references. |
 
 ---
 
@@ -160,10 +160,10 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.1 |
-| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.5 |
-| ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.5 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.6 |
+| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
+| ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.14 |

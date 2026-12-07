@@ -35,17 +35,17 @@
 | 0.9 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
 | 0.10 | 2026-11-13 | Claude | #200: Pico Technology added - §4.1 the PicoScope 3405D MSO, §4.4 the `ps3000a` library (from PicoScope 7 T&M Stable, unit driver version 2.2.160.7569; WinUSB driver 2.4.0.2 of 2022-06-10), not pinned, its licence not yet reviewed; §5 what the library is trusted to do. |
 | 0.11 | 2026-11-14 | Claude | #342: §4.1 Nordic's Power Profiler Kit II and its serial protocol, read from Nordic's Power Profiler app; facts only, no code copied (AD-31). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #376: §3.1 and §4.5 - the AI model supplier (Anthropic, Claude Code) is listed: what is depended upon, what is agreed and exchanged, and how it is monitored. §4.3 - CPython versions as CI runs them (3.8, 3.9, 3.12; 3.10 for `nrfutil`). §4.4 and §6 - the Pico licence review tracked on #382. §6 - Dependabot reads its configuration from `main`, which is why pip pull requests #320 to #324 and #355 to #359 opened after #284; #355 to #359 closed. §9 - supplier corrective action requests are raised on the supplier's tracker (CStyleCheck#439, #447). |
-| next | 2026-11-17 | Claude | #379: §4.3 lists Cppcheck, installed from the Ubuntu archive for the MISRA C:2012 check. §7 - the CStyleCheck baseline is gone, so moving the pin means dealing with what the newer version finds. |
-| next | 2026-11-18 | Claude | #385: §4.3 - CPython 3.14 and the `windows-2025` runner image for the Windows test leg. |
-| next | 2026-11-18 | Claude | #382: §4.1 and §4.4 - Pico Technology's licence terms read on 2026-11-18 (the 3000A programmer's guide `ps3000apg.en-15` §1.2, and the software licence on Pico's legal-information page); each condition checked against this project's use, and the use is within them. §6 - the Pico licence review is no longer open. |
-| next | 2026-12-02 | Claude | #380: §4.3 - CPython 3.12 also for `wiki_publish.yml` and `pages_publish.yml`; CStyleCheck v2.0.0 not yet taken. §6 - the Dependabot ignore set on #222 for v1.6.0 was stored as every version above 1.5.1, and hides v2.0.0 (#420). §7 - CStyleCheck#447 is closed and its fix released in v2.0.0; moving the pin and lifting the exclusion is open work (#420). |
-| next | 2026-12-03 | Claude | #420: §4.3 and §7 - CStyleCheck pinned at v2.0.0, the `hal_pico.c` exclusion lifted, and the dongle's X-macro exclusion added, with what v2.0.0 found. §6 - the Dependabot ignore asked to be removed on #222. |
-| next | 2026-12-04 | Claude | #427: §4.4 - the bench-PC installation is dated 2026-11-17, apart from the reading of the terms on 2026-11-18; the copyright row says what `ps3000apg.en-15` §1.2 says; the 6000A and 4000A sources are recorded as not identified, and the outcome rests on the first two sources only (#407 review F1 to F3). |
-| next | 2026-12-04 | Claude | #425: §7 item 6 - the dongle's X-macro exclusion is lifted: its error type is `protocol_error_t`, with members `PROTOCOL_ERROR_*` and the table `PROTOCOL_ERROR_TABLE`, so `.cstylecheck-dongle-exclusions.yml` is removed. |
-| next | 2026-12-07 | Claude | #410: §6 - the Dependabot run of 2026-12-07 still logged the CStyleCheck ignore; ETB-DEV-007 accepts it for `v0.04.0000`, and #452 investigates. |
+| 0.12 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.13 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.14 | 2026-11-17 | Claude | #376: §3.1 and §4.5 - the AI model supplier (Anthropic, Claude Code) is listed: what is depended upon, what is agreed and exchanged, and how it is monitored. §4.3 - CPython versions as CI runs them (3.8, 3.9, 3.12; 3.10 for `nrfutil`). §4.4 and §6 - the Pico licence review tracked on #382. §6 - Dependabot reads its configuration from `main`, which is why pip pull requests #320 to #324 and #355 to #359 opened after #284; #355 to #359 closed. §9 - supplier corrective action requests are raised on the supplier's tracker (CStyleCheck#439, #447). |
+| 0.15 | 2026-11-17 | Claude | #379: §4.3 lists Cppcheck, installed from the Ubuntu archive for the MISRA C:2012 check. §7 - the CStyleCheck baseline is gone, so moving the pin means dealing with what the newer version finds. |
+| 0.16 | 2026-11-18 | Claude | #385: §4.3 - CPython 3.14 and the `windows-2025` runner image for the Windows test leg. |
+| 0.17 | 2026-11-18 | Claude | #382: §4.1 and §4.4 - Pico Technology's licence terms read on 2026-11-18 (the 3000A programmer's guide `ps3000apg.en-15` §1.2, and the software licence on Pico's legal-information page); each condition checked against this project's use, and the use is within them. §6 - the Pico licence review is no longer open. |
+| 0.18 | 2026-12-02 | Claude | #380: §4.3 - CPython 3.12 also for `wiki_publish.yml` and `pages_publish.yml`; CStyleCheck v2.0.0 not yet taken. §6 - the Dependabot ignore set on #222 for v1.6.0 was stored as every version above 1.5.1, and hides v2.0.0 (#420). §7 - CStyleCheck#447 is closed and its fix released in v2.0.0; moving the pin and lifting the exclusion is open work (#420). |
+| 0.19 | 2026-12-03 | Claude | #420: §4.3 and §7 - CStyleCheck pinned at v2.0.0, the `hal_pico.c` exclusion lifted, and the dongle's X-macro exclusion added, with what v2.0.0 found. §6 - the Dependabot ignore asked to be removed on #222. |
+| 0.20 | 2026-12-04 | Claude | #427: §4.4 - the bench-PC installation is dated 2026-11-17, apart from the reading of the terms on 2026-11-18; the copyright row says what `ps3000apg.en-15` §1.2 says; the 6000A and 4000A sources are recorded as not identified, and the outcome rests on the first two sources only (#407 review F1 to F3). |
+| 0.21 | 2026-12-04 | Claude | #425: §7 item 6 - the dongle's X-macro exclusion is lifted: its error type is `protocol_error_t`, with members `PROTOCOL_ERROR_*` and the table `PROTOCOL_ERROR_TABLE`, so `.cstylecheck-dongle-exclusions.yml` is removed. |
+| 0.22 | 2026-12-07 | Claude | #410: §6 - the Dependabot run of 2026-12-07 still logged the CStyleCheck ignore; ETB-DEV-007 accepts it for `v0.04.0000`, and #452 investigates. |
 
 ---
 
@@ -68,11 +68,11 @@ not apply and are recorded as not applicable in §9 rather than invented.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.7 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.10 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.17 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.12 |
 
 ### 3.3 Scope
 

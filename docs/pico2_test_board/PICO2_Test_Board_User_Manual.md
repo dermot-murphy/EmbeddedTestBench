@@ -765,6 +765,6 @@ The event-log name is still `TEMP`.
 |---|---|---|---|
 | 0.1 | 2026-11-13 | Claude | #330: first issue. |
 | 0.2 | 2026-11-13 | Claude | #200: §5.3 measured accuracy, resolution and limits of the generator, channel 1 on the PicoScope 3405D MSO; §5.2 and §10 updated to match. |
-| next | 2026-11-17 | Claude | #379: the firmware is V1.00.0001, a patch: MISRA C:2012 conformance; unused helpers removed; no protocol or behaviour change for valid commands. |
-| next | 2026-12-04 | Claude | #431: §8 - the simulated run's console line reads `PASS (simulated) - ...`, as the runner now prints it. |
-| next | 2026-12-04 | Claude | #425: the firmware is V1.00.0002, a patch: the error codes are renamed `PROTO_ERROR_*` in the source; no protocol or behaviour change. |
+| 0.3 | 2026-11-17 | Claude | #379: the firmware is V1.00.0001, a patch: MISRA C:2012 conformance; unused helpers removed; no protocol or behaviour change for valid commands. |
+| 0.4 | 2026-12-04 | Claude | #431: §8 - the simulated run's console line reads `PASS (simulated) - ...`, as the runner now prints it. |
+| 0.5 | 2026-12-04 | Claude | #425: the firmware is V1.00.0002, a patch: the error codes are renamed `PROTO_ERROR_*` in the source; no protocol or behaviour change. |

@@ -34,8 +34,8 @@
 | 0.8 | 2026-10-23 | Claude | #271: revised for the release baseline `v0.02.0001`, a hotfix. §4 identifies the new tag, branched from `main` at 213fe0a, and its one change; §5 brought up to date (package 0.02.0001, document versions); §6 records the tests on the hotfix branch and the DFU retry on hardware; §7 item 14 restated for the SDK 15.2 bootloader. |
 | 0.9 | 2026-10-23 | Claude | #275: revised for the release baseline `v0.02.0002`, a hotfix. §4 identifies the new tag, branched from `main` at 677f681, and its one change; §5 brought up to date (package 0.02.0002, document versions); §6 records the tests on the hotfix branch and the bench run; §7 item 14 notes the bootloader link retry. |
 | 0.10 | 2026-11-17 | Claude | #325: revised for the release baseline `v0.03.0000`, a minor release of `develop` at a274967. §1 Version and Date link to the revision history (#210, held back from this document until now). §4 identifies the new tag and lists the changes since `v0.02.0002`; §5 brought up to date (package 0.03.0000, dongle firmware 1.8.0 and protocol 1.8, the PICO2 Test Board and S2-LP kit firmware, document versions, the Kepler plugin, workflows and pins); §6 records the tests on the release branch, CI on `develop`, and the regression run of Kepler's bench specifications on Kepler V11.03.0000 (2026-11-15 to 2026-11-16), the firmware this release is qualified against; §7 drops #179, #181 and the J-Link backend switch (#71), all fixed, restates the simulated Kepler limitation now that #122 is done, and adds the Kepler plugin interface still in transition (#238, #240, #243) and the instruments verified by unit tests only. |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-12-07 | Claude | #410: revised for the release baseline `v0.04.0000`, a minor release of `develop` at 3116450. §3.2 adds ETB-SYS4-001, ETB-SUP1-001, ETB-MAN3-001, ETB-STD-001, ETB-DEV-004 and ETB-DEV-007. §4 identifies the new tag and lists the changes since `v0.03.0000`. §5 brought up to date: package 0.04.0000; dongle firmware 1.9.1, PICO2 Test Board V1.00.0002, S2-LP kit V1.00.0001; the flash and RAM row cites ETB-SWE4-002 §7.6, not §4.6; §5.3 lists the records and deviations added since `v0.03.0000` and gives status by location (ETB-SUP1-001 §6.3), not Draft; the release records and Windows test workflows; CStyleCheck v2.0.0 (#420), Cppcheck's MISRA addon, and no lint or C baseline (#379). §6 records CI on `develop` at 3116450, the base of the release branch, and the hardware check of #396. §7 gives the instruments as the record shows them (PicoScope 2026-11-13, PPK2 2026-11-14 with nothing wired, serial capture never run on hardware), drops the MISRA, compiler-flag and baseline items closed by #379, adds the integration cases not performed and the partial cases, and adds §7.2, the problems open at release (#452) and the open deviations ETB-DEV-001 to ETB-DEV-007. §8 names the new tag. |
+| 0.11 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.12 | 2026-12-07 | Claude | #410: revised for the release baseline `v0.04.0000`, a minor release of `develop` at 3116450. §3.2 adds ETB-SYS4-001, ETB-SUP1-001, ETB-MAN3-001, ETB-STD-001, ETB-DEV-004 and ETB-DEV-007. §4 identifies the new tag and lists the changes since `v0.03.0000`. §5 brought up to date: package 0.04.0000; dongle firmware 1.9.1, PICO2 Test Board V1.00.0002, S2-LP kit V1.00.0001; the flash and RAM row cites ETB-SWE4-002 §7.6, not §4.6; §5.3 lists the records and deviations added since `v0.03.0000` and gives status by location (ETB-SUP1-001 §6.3), not Draft; the release records and Windows test workflows; CStyleCheck v2.0.0 (#420), Cppcheck's MISRA addon, and no lint or C baseline (#379). §6 records CI on `develop` at 3116450, the base of the release branch, and the hardware check of #396. §7 gives the instruments as the record shows them (PicoScope 2026-11-13, PPK2 2026-11-14 with nothing wired, serial capture never run on hardware), drops the MISRA, compiler-flag and baseline items closed by #379, adds the integration cases not performed and the partial cases, and adds §7.2, the problems open at release (#452) and the open deviations ETB-DEV-001 to ETB-DEV-007. §8 names the new tag. |
 
 ---
 
@@ -51,18 +51,18 @@ a known configuration.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.7 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.4 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.87 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
-| ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.5 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.6 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-STD-001 | Embedded Test Bench Industry C Coding Standards — Applicability | 0.6 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.1 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.38 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.16 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.10 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.104 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.14 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.16 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.14 |
+| ETB-STD-001 | Embedded Test Bench Industry C Coding Standards — Applicability | 0.10 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
 | ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.1 |
 
 ### 3.3 Scope
@@ -173,50 +173,50 @@ baseline. Its manifests are under `specs/qualification/firmware/`.
 
 | Document ID | Title | Version | Status |
 |---|---|---|---|
-| ETB-SYS2-001 | System Requirements Specification | 0.10 | Released |
-| ETB-SYS3-001 | System Architecture | 0.8 | Released |
-| ETB-SYS4-001 | System Integration & Integration Test | 0.6 | Released |
-| ETB-SYS5-001 | System Qualification Test | 0.7 | Released |
-| ETB-SYS5-002 | System Qualification Test Report | 1.4 | Released |
-| ETB-SWE1-001 | Software Requirements Specification | 1.70 | Released |
-| ETB-SWE2-001 | Software Architecture Description | 0.33 | Released |
-| ETB-SWE3-001 | Software Detailed Design | 1.90 | Released |
-| ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.4 | Released |
-| ETB-SWE4-001 | Software Unit Verification Specification | 1.92 | Released |
-| ETB-SWE4-002 | Software Unit Verification Report | 1.87 | Released |
-| ETB-SWE5-001 | Software Integration & Integration Test | 0.5 | Released |
-| ETB-SWE6-001 | Software Qualification Test | 0.7 | Released |
-| ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.4 | Released |
-| ETB-IF-002 | PicoScope 3000D Driver Interface and Dependencies | 0.1 | Released |
-| ETB-RTM-001 | Requirements Traceability Matrix | 1.83 | Released |
-| ETB-MAN3-001 | Project Management Plan | 0.5 | Released |
-| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.1 | Released |
-| ETB-MAN5-001 | Risk Management Plan | 0.7 | Released |
-| ETB-SUP1-001 | Quality Assurance Plan | 0.5 | Released |
-| ETB-SUP1-002 | Internal Audit Report — Release v0.03.0000 | 0.1 | Released |
-| ETB-SUP1-003 | Process Quality Assurance Record | 0.1 | Released |
-| ETB-SUP8-001 | Configuration Management Plan | 0.21 | Released |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.1 | Released |
-| ETB-SUP9-001 | Problem Resolution Management Plan | 0.5 | Released |
-| ETB-SUP10-001 | Change Request Management Plan | 0.5 | Released |
-| ETB-ACQ4-001 | Supplier Monitoring Plan | 0.11 | Released |
-| ETB-SVD-001 | Software Version Description *(this document)* | 0.10 | Released |
-| ETB-PA2-001 | Process Capability Records — Level 2 | 0.5 | Released |
-| ETB-STD-001 | Industry C Coding Standards — Applicability | 0.6 | Released |
-| ETB-STD-002 | Embedded C Coding Standard | 0.7 | Released |
-| ETB-STY-001 | Embedded C Style Guide | 0.7 | Released |
-| ETB-ANA-001 | Repository Analysis Report | 0.6 | Released |
-| ETB-DEV-001 | Deviation Record — AI Authorship of Work Products | 0.5 | Released |
-| ETB-DEV-002 | Deviation Record — Reviewer Independence | 0.5 | Released |
-| ETB-DEV-003 | Deviation Record — Independence of Quality Assurance | 0.1 | Released |
-| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.1 | Released |
-| ETB-DEV-005 | Deviation Record — Integration and Qualification Cases Realised in Part | 0.1 | Released |
-| ETB-DEV-006 | Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.1 | Released |
+| ETB-SYS2-001 | System Requirements Specification | 0.17 | Released |
+| ETB-SYS3-001 | System Architecture | 0.14 | Released |
+| ETB-SYS4-001 | System Integration & Integration Test | 0.16 | Released |
+| ETB-SYS5-001 | System Qualification Test | 0.13 | Released |
+| ETB-SYS5-002 | System Qualification Test Report | 1.10 | Released |
+| ETB-SWE1-001 | Software Requirements Specification | 1.85 | Released |
+| ETB-SWE2-001 | Software Architecture Description | 0.43 | Released |
+| ETB-SWE3-001 | Software Detailed Design | 1.105 | Released |
+| ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.6 | Released |
+| ETB-SWE4-001 | Software Unit Verification Specification | 1.120 | Released |
+| ETB-SWE4-002 | Software Unit Verification Report | 1.104 | Released |
+| ETB-SWE5-001 | Software Integration & Integration Test | 0.13 | Released |
+| ETB-SWE6-001 | Software Qualification Test | 0.13 | Released |
+| ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.6 | Released |
+| ETB-IF-002 | PicoScope 3000D Driver Interface and Dependencies | 0.4 | Released |
+| ETB-RTM-001 | Requirements Traceability Matrix | 1.104 | Released |
+| ETB-MAN3-001 | Project Management Plan | 0.14 | Released |
+| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.6 | Released |
+| ETB-MAN5-001 | Risk Management Plan | 0.17 | Released |
+| ETB-SUP1-001 | Quality Assurance Plan | 0.13 | Released |
+| ETB-SUP1-002 | Internal Audit Report — Release v0.03.0000 | 0.3 | Released |
+| ETB-SUP1-003 | Process Quality Assurance Record | 0.5 | Released |
+| ETB-SUP8-001 | Configuration Management Plan | 0.38 | Released |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.5 | Released |
+| ETB-SUP9-001 | Problem Resolution Management Plan | 0.16 | Released |
+| ETB-SUP10-001 | Change Request Management Plan | 0.9 | Released |
+| ETB-ACQ4-001 | Supplier Monitoring Plan | 0.22 | Released |
+| ETB-SVD-001 | Software Version Description *(this document)* | 0.12 | Released |
+| ETB-PA2-001 | Process Capability Records — Level 2 | 0.14 | Released |
+| ETB-STD-001 | Industry C Coding Standards — Applicability | 0.10 | Released |
+| ETB-STD-002 | Embedded C Coding Standard | 0.12 | Released |
+| ETB-STY-001 | Embedded C Style Guide | 0.9 | Released |
+| ETB-ANA-001 | Repository Analysis Report | 0.12 | Released |
+| ETB-DEV-001 | Deviation Record — AI Authorship of Work Products | 0.7 | Released |
+| ETB-DEV-002 | Deviation Record — Reviewer Independence | 0.7 | Released |
+| ETB-DEV-003 | Deviation Record — Independence of Quality Assurance | 0.3 | Released |
+| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.4 | Released |
+| ETB-DEV-005 | Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 | Released |
+| ETB-DEV-006 | Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 | Released |
 | ETB-DEV-007 | Deviation Record — Dependabot Still Ignores CStyleCheck | 0.1 | Released |
-| ETB-TMPL-001 | Work Product Review Record — Template | 0.6 | Released |
-| ETB-TMPL-002 | Test Case Specification — Template | 0.5 | Released |
-| ETB-DOCK-001 | Bench Tools in a Container: Investigation and Recommendation | 0.6 | Released |
-| ETB-PICO-002 | PICO2 Test Board User Manual | 0.2 | Released |
+| ETB-TMPL-001 | Work Product Review Record — Template | 0.9 | Released |
+| ETB-TMPL-002 | Test Case Specification — Template | 0.8 | Released |
+| ETB-DOCK-001 | Bench Tools in a Container: Investigation and Recommendation | 0.7 | Released |
+| ETB-PICO-002 | PICO2 Test Board User Manual | 0.5 | Released |
 
 The Version column is set by `python scripts/doc_versions.py number` on the
 release branch, from each document's revision history (ETB-SUP8-001 §6.2).
