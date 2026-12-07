@@ -55,7 +55,7 @@ Each instrument's notes list what is still unconfirmed on hardware.
 ### Getting started
 
 The latest release is on the [releases page](https://github.com/dermot-murphy/EmbeddedTestBench/releases/latest).
-Install it with pip, putting its tag, such as `v0.03.0000`, in place of `<tag>`:
+Install it with pip, putting its tag, such as `v0.04.0000`, in place of `<tag>`:
 
 ```bash
 pip install "benchtools[spec] @ git+https://github.com/dermot-murphy/EmbeddedTestBench@<tag>"
