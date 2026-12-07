@@ -25,8 +25,8 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-11-17 | Claude | #373: initial. QA is performed by a session separate from the authoring session, not by a party organisationally independent of the work; escalation ends at the project lead. Accepted with justification on the owner's decision of 2026-11-17. |
-| next | 2026-11-17 | Claude | #373, review round 1 (PR #390): §4 states the four limits of the QA session's role. |
-| next | 2026-12-02 | Claude | #380: §3 - the owner's decision of 2026-12-02 that the gaps this deviation covers, SUP.1.BP1 and BP7, are rated F in the re-audit, with this deviation as the evidence. |
+| 0.2 | 2026-11-17 | Claude | #373, review round 1 (PR #390): §4 states the four limits of the QA session's role. |
+| 0.3 | 2026-12-02 | Claude | #380: §3 - the owner's decision of 2026-12-02 that the gaps this deviation covers, SUP.1.BP1 and BP7, are rated F in the re-audit, with this deviation as the evidence. |
 
 ---
 
@@ -152,7 +152,7 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.5 |
-| ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.5 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
+| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
+| ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |

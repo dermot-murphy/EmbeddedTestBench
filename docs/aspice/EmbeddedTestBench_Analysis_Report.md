@@ -30,12 +30,12 @@
 | 0.4 | 2026-10-05 | Claude | #203: §6.1 - the 3.9 and 3.12 legs, and every other job, now pin `ubuntu-24.04` instead of `ubuntu-latest`, which moves to Ubuntu 26 from 2026-10-19. The 3.8 leg stays on `ubuntu-22.04`. |
 | 0.5 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.6 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §6.5 updated: review is by merge since #204, with a QA review on each pull request since #371; it no longer says no review exists. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #379: §6.3, §6.4 and §6.12 resolved: a Cppcheck MISRA C:2012 check runs in `style.yml`, the dongle Makefile states `-std=gnu11` and enables `-Wextra` on the project's sources (it was C99 through Nordic's `Makefile.common`), and the CStyleCheck baseline is fixed and deleted. §6.11 - the MISRA check's deviations are in ETB-STD-002 §72.5. §5 and §8 updated to match. |
-| next | 2026-11-17 | Claude | #379: §6.13 resolved - the 416 pylint findings left in the baseline fixed, or disabled inline with their reason where the shape is required, and `.pylint-baseline.json` deleted; `scripts/lint.py` fails on any finding. Scorecard: 7 warnings (1 resolved). |
-| next | 2026-11-17 | Claude | #373: §3.1 says this report is a dated snapshot, and that the QA summary per release is ETB-SUP1-003. §6.3 and §6.4 actions point to #379. |
-| next | 2026-12-04 | Claude | #445: §6.10 - revisited at each release review, the term ETB-MAN3-001 §10 uses. |
+| 0.7 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §6.5 updated: review is by merge since #204, with a QA review on each pull request since #371; it no longer says no review exists. |
+| 0.8 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.9 | 2026-11-17 | Claude | #379: §6.3, §6.4 and §6.12 resolved: a Cppcheck MISRA C:2012 check runs in `style.yml`, the dongle Makefile states `-std=gnu11` and enables `-Wextra` on the project's sources (it was C99 through Nordic's `Makefile.common`), and the CStyleCheck baseline is fixed and deleted. §6.11 - the MISRA check's deviations are in ETB-STD-002 §72.5. §5 and §8 updated to match. |
+| 0.10 | 2026-11-17 | Claude | #379: §6.13 resolved - the 416 pylint findings left in the baseline fixed, or disabled inline with their reason where the shape is required, and `.pylint-baseline.json` deleted; `scripts/lint.py` fails on any finding. Scorecard: 7 warnings (1 resolved). |
+| 0.11 | 2026-11-17 | Claude | #373: §3.1 says this report is a dated snapshot, and that the QA summary per release is ETB-SUP1-003. §6.3 and §6.4 actions point to #379. |
+| 0.12 | 2026-12-04 | Claude | #445: §6.10 - revisited at each release review, the term ETB-MAN3-001 §10 uses. |
 
 ---
 
@@ -60,12 +60,12 @@ open are tracked on issues and noted where they stand.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.5 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.10 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.7 |
-| ETB-STD-001 | Industry C Coding Standards — Applicability | 0.6 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.7 |
+| ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.14 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
+| ETB-STD-001 | Industry C Coding Standards — Applicability | 0.10 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
 
 ### 3.3 Scope
 

@@ -29,14 +29,15 @@
 | 0.3 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 0.4 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.5 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. GP 2.2.1 cites the content requirements, ETB-SUP1-001 §6.6. GP 2.2.4 no longer says no review exists: it describes review by merge (#204), the QA review per pull request (#371) and the status rule. The ratings are not changed here; the re-audit sets them (#380). §8 lists the templates under GP 2.2.4. |
-| next | 2026-11-17 | Claude | #374: §8 work product index lists ETB-SUP8-002, the configuration audit and recovery check record. |
-| next | 2026-11-17 | Claude | #373: §8 lists ETB-SUP1-003 and ETB-DEV-003. |
-| next | 2026-11-17 | Claude | #372: §8 lists ETB-MAN3-002. |
-| next | 2026-11-17 | Claude | #362: GP 2.1.4 says the instruments have been available since 2026-10-04 and that the integration cases' bench time is deferred by ETB-DEV-004; §8 lists ETB-DEV-004. The rating is not changed here (#380). |
-| next | 2026-12-02 | Claude | #380: GP 2.1.2 - the schedule of ETB-MAN3-001 §7.1 exists. GP 2.1.3 - human resource is estimated in ETB-MAN3-001 §8.1, with no actuals yet. GP 2.1.5 - the release progress review of `v0.03.0000` was held and recorded in ETB-MAN3-002. Text only: no rating changed; the final ratings follow the re-audit (#380). |
-| next | 2026-12-04 | Claude | #445: §8 - the Deviations row lists ETB-DEV-005 and SWE.5, SWE.6. |
-| next | 2026-12-04 | Claude | #449: §8 - the Deviations row lists ETB-DEV-006 and SUP.9. |
+| 0.6 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. GP 2.2.1 cites the content requirements, ETB-SUP1-001 §6.6. GP 2.2.4 no longer says no review exists: it describes review by merge (#204), the QA review per pull request (#371) and the status rule. The ratings are not changed here; the re-audit sets them (#380). §8 lists the templates under GP 2.2.4. |
+| 0.7 | 2026-11-17 | Claude | #374: §8 work product index lists ETB-SUP8-002, the configuration audit and recovery check record. |
+| 0.8 | 2026-11-17 | Claude | #373: §8 lists ETB-SUP1-003 and ETB-DEV-003. |
+| 0.9 | 2026-11-17 | Claude | #372: §8 lists ETB-MAN3-002. |
+| 0.10 | 2026-11-17 | Claude | #362: GP 2.1.4 says the instruments have been available since 2026-10-04 and that the integration cases' bench time is deferred by ETB-DEV-004; §8 lists ETB-DEV-004. The rating is not changed here (#380). |
+| 0.11 | 2026-12-02 | Claude | #380: GP 2.1.2 - the schedule of ETB-MAN3-001 §7.1 exists. GP 2.1.3 - human resource is estimated in ETB-MAN3-001 §8.1, with no actuals yet. GP 2.1.5 - the release progress review of `v0.03.0000` was held and recorded in ETB-MAN3-002. Text only: no rating changed; the final ratings follow the re-audit (#380). |
+| 0.12 | 2026-12-04 | Claude | #445: §8 - the Deviations row lists ETB-DEV-005 and SWE.5, SWE.6. |
+| 0.13 | 2026-12-04 | Claude | #449: §8 - the Deviations row lists ETB-DEV-006 and SUP.9. |
+| 0.14 | 2026-12-07 | Claude | #410: §8 - the Deviations row lists ETB-DEV-007 and ACQ.4, SUP.10. |
 
 ---
 
@@ -282,7 +283,7 @@ Neither is a documentation exercise. That is the point of rating them P.
 | SUP.1 | Repository Analysis Report | ETB-ANA-001 |
 | GP 2.2.4 | Review and test case templates | ETB-TMPL-001, ETB-TMPL-002 |
 | SUP.1 | Process QA Record | ETB-SUP1-003 |
-| GP 2.1, GP 2.2, SUP.1, SUP.9, SYS.4, SYS.5, SWE.5, SWE.6 | Deviations | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005, ETB-DEV-006 |
+| GP 2.1, GP 2.2, SUP.1, SUP.9, SUP.10, SYS.4, SYS.5, SWE.5, SWE.6, ACQ.4 | Deviations | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005, ETB-DEV-006, ETB-DEV-007 |
 
 ---
 

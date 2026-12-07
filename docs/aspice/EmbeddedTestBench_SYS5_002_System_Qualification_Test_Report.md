@@ -30,11 +30,13 @@
 | 1.2 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 1.3 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 1.4 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #363: §12 added: status at `v0.03.0000` against the 68 requirements of today. It lists the four added since the campaign, the hardware runs since and the requirements they bear on, and the fixes not yet requalified, and summarises the release. Review & Approval is now §13. |
-| next | 2026-11-17 | Claude | #363, review round 1 (PR #399): §12.2 - the 2026-10-28 TTi run bears on -051 and -053, not -052; the 2026-11-16 row drops -073, which its README does not show. |
-| next | 2026-12-02 | Claude | #380: §7 - the ETB-SYS2-095 row notes that ETB-RTM-001 §20, §21 and §23 to §25 now trace every system requirement; the campaign result is unchanged. §12 - 73 requirements: the nine added since the campaign (-017, -018, -026, -037, -054, -055, -065, -085, -086) have never been qualified (ETB-DEV-004). §12.5 records the selection for `v0.03.0000`: no scenario on hardware, and in simulation the CI runs on the tag. §12.1 - ETB-SYS2-037 has no hardware evidence: #247 was not tried on hardware. |
+| 1.5 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 1.6 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 1.7 | 2026-11-17 | Claude | #363: §12 added: status at `v0.03.0000` against the 68 requirements of today. It lists the four added since the campaign, the hardware runs since and the requirements they bear on, and the fixes not yet requalified, and summarises the release. Review & Approval is now §13. |
+| 1.8 | 2026-11-17 | Claude | #363, review round 1 (PR #399): §12.2 - the 2026-10-28 TTi run bears on -051 and -053, not -052; the 2026-11-16 row drops -073, which its README does not show. |
+| 1.9 | 2026-12-02 | Claude | #380: §7 - the ETB-SYS2-095 row notes that ETB-RTM-001 §20, §21 and §23 to §25 now trace every system requirement; the campaign result is unchanged. §12 - 73 requirements: the nine added since the campaign (-017, -018, -026, -037, -054, -055, -065, -085, -086) have never been qualified (ETB-DEV-004). §12.5 records the selection for `v0.03.0000`: no scenario on hardware, and in simulation the CI runs on the tag. §12.1 - ETB-SYS2-037 has no hardware evidence: #247 was not tried on hardware. |
+| 1.10 | 2026-12-07 | Claude | #410: §13 adds the qualification summary for `v0.04.0000` (ETB-SYS5-001 §4.1): no scenario run on hardware (ETB-DEV-004), the simulated runs, the requirements and elements changed since `v0.03.0000`, and the 73 requirements: 43 qualified and 4 partly qualified by results carried from the 2026-10-04 campaign (ETB-SYS2-047 now partly, its text having changed), 17 not qualified, 9 never assessed; none with a hardware result for the release. Review & Approval is now §14. |
+| 1.11 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F4 - §13.3 says what each figure counts and makes them add up to 73: 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29; the 20 of §12.4 explained. F17 - §13.4 shows ETB-DEV-004 §6 items 4 and 5 met. §13.4 item 5 cites the TDS3014B to the README and §3.3 only, and ETB-SVD-001 §7.1 item 4 for the PPK2 and serial capture only. F19 - §13.2, the dongle row adds #368 (1c020d5) and #427 (6536a27). §3.2 adds the documents §13 cites. |
 
 ---
 
@@ -51,10 +53,15 @@ says how qualification is done; this report says what happened when it was.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.7 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.87 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
 | `specs/qualification/README.md` | Hardware qualification procedure | — |
 
 ### 3.3 Scope
@@ -620,7 +627,104 @@ release:
 
 ---
 
-## 13. Review & Approval
+## 13. Qualification Summary for `v0.04.0000` (#410)
+
+Added 2026-12-07. This is the per-release qualification summary that
+ETB-SYS5-001 §4.1 requires, for `v0.04.0000`. The release is made under
+ETB-DEV-004: no qualification scenario is run on hardware for it, by the owner's
+decision of 2026-11-17 for the audit closure, "documents and a deviation only;
+no hardware execution" (#380).
+
+### 13.1 Selection for `v0.04.0000`
+
+| Configuration | Scenarios run for `v0.04.0000` |
+|---|---|
+| Hardware | None. ETB-SYS5-001 §4.1: "Under ETB-DEV-004, `v0.04.0000` performs none in hardware". The one hardware run in the release interval is the #396 check of 2026-11-17 (`docs/aspice/qualification/2026-11-17/396_dongle_drop/`), made after the `v0.03.0000` tag to confirm a defect fix, on dongle firmware 1.9.0 from the fix branch; the release has 1.9.1. It is a check, not a scenario run. No other folder under `docs/aspice/qualification/` is dated after 2026-11-17 |
+| Simulated | The CI runs on the push of `develop` at 3116450, from which `release/v0.04.0000` was branched, 2026-12-04, all successful: `bench` (run 47395406922, job `Simulated bench`) ran `specs/sensor_bringup.yaml` and `specs/sensor_commands.yaml`, the specifications of QS-01 and QS-02, on `benches/simulated_bench.yaml`; `tests` (run 47395407280) ran the suite; `lint` (run 47395406774) and `style` (run 47395407307) passed. The release branch adds to 3116450 only the version number and documents. The specifications in `specs/qualification/` were not run |
+
+### 13.2 What Changed Since `v0.03.0000`
+
+The requirements, read from ETB-SYS2-001 at the tag and at the release branch
+head:
+
+| Change | Requirements | Effect on the carried result |
+|---|---|---|
+| Added | ETB-SYS2-017, -018, -054, -055, -085, -086 | Never qualified (§12.1) |
+| Text changed | ETB-SYS2-010: the bench now lists the PicoScope, PPK2, TTi 1604, PICO2 Test Board and a target's serial port; method I to T (#365) | None: it was not qualified (§7) |
+| Text changed | ETB-SYS2-047: the kit runs either ST's CLI firmware or this project's kit firmware (#84), and the bench identifies which (#365) | The campaign's result covers ST's CLI firmware only. -047 is counted as partly qualified from this release. The kit firmware has run on the bench (2026-11-14, #84, §12.2), but no scenario has |
+| Removed | None | — |
+
+The elements on which the carried results rest, from
+`git log v0.03.0000..HEAD` on each driver's and firmware's directory:
+
+| Element | Changes | Carried results that rest on it |
+|---|---|---|
+| J-Link driver | #379 (pylint findings), #396 (GDB register view after `monitor`), #427 (documentation), #428 (`halt()` reports a buffered breakpoint stop; `monitor("go")` refused) | QS-01, QS-01b, QS-06b: -002, -030, -032 to -036, -048 to -050 |
+| Dongle firmware 1.8.0 to 1.9.1, and its driver | #379 (lint and MISRA), #396 (`+drop` for lines the dongle could not send), #415 and #430 (advertised names holding a space), #425 (error codes renamed), #429 (simulator only), #368 (header trace lines of `cmd_args.c` and `script_run.py`, commit 1c020d5), #427 (trace lines of `cdc_acm.c` and `cdc_acm.h`, and the simulator's default build date, commit 6536a27) | QS-01, QS-01b, QS-02, QS-06b, QS-10: -003, -041 to -045, -073 to -083 |
+| GPD-3303D driver | #379 (pylint findings) | QS-03: -021, -025 |
+| S2-LP driver and kit firmware V1.00.0001 | #379 (pylint and MISRA findings), #368 (header lines) | QS-07: -047 |
+| Runner | #379 (pylint findings), #431 (the console summary line says a run was simulated) | Every scenario: -011, -012, -016, -070 to -084 |
+| TTi 1604 driver | None | — |
+
+By the commit and issue descriptions, none of these changes removes or alters a
+behaviour a carried result shows: #428, #415 and #430 correct cases the campaign
+did not exercise (a buffered breakpoint stop, an advertised name holding a
+space), #396 and #431 add output, and the others are lint, renames and header
+lines. None has been run on hardware as a scenario. Each carried result is
+therefore a result of the 2026-10-04 configuration (§4.3: `develop` at 8745599,
+dongle firmware 1.4.0), not of `v0.04.0000`.
+
+### 13.3 The 73 Requirements at `v0.04.0000`
+
+| Status | Count | Requirements | Evidence |
+|---|---|---|---|
+| Qualified on hardware, result carried from the 2026-10-04 campaign | 43 | ETB-SYS2-002, -003, -011 to -016, -021, -025, -030, -032 to -036, -041 to -045, -048 to -050, -070 to -084, -091 to -094 | The scenario named for each in §7: QS-01, QS-01b, QS-02, QS-03, QS-06, QS-08 and QS-10, and the inspections of -013, -014, -025 and -093 |
+| Partly qualified, result carried | 4 | ETB-SYS2-022, -024, -040 (§7); -047 (§13.2) | §7, QS-03, QS-01, QS-10 and QS-07 |
+| Not qualified: assessed in the campaign and failed or incomplete | 10 | ETB-SYS2-001, -004, -010, -020, -031, -046, -051, -053, -090, -095 | §7. The fixes for #178, #179 and #181 are merged but the scenarios have not been rerun (§12.3) |
+| Not qualified: in the campaign, not performed | 2 | ETB-SYS2-023, -052 | §7 |
+| Not qualified: in the campaign, out of scope | 5 | ETB-SYS2-060 to -064 | §3.3: the TDS3014B is not on the bench |
+| Never assessed: added since the campaign | 9 | ETB-SYS2-017, -018, -026, -037, -054, -055, -065, -085, -086 | §12.1 |
+| **Total** | **73** | | |
+
+**No hardware result for this release (ETB-DEV-004 §6 item 1): all 73.** No
+scenario was run on hardware for `v0.04.0000` (§13.1).
+
+**No hardware qualification result at all: 16.** The nine never assessed, the
+two not performed and the five out of scope. Of the nine, five have other
+hardware evidence that is not a qualification (-017, -018, -026, -055 and -065,
+§12.1); -037, -054, -085 and -086 have none.
+
+**Never qualified, even in part: 26 of 73.** The 17 that were in the campaign
+and not qualified (10 failed or incomplete, 2 not performed, 5 out of scope)
+and the 9 never assessed. With the 43 qualified and the 4 partly qualified
+they make the 73: 43 + 4 + 17 + 9. ETB-DEV-004 §4 and #380 count 9 of 73: those
+are only the requirements never assessed. §12.4 counted 20 not qualified at
+`v0.03.0000`: those were the 17 and the 3 requirements then partly qualified
+(-022, -024, -040), out of the 64 the campaign covered.
+
+### 13.4 Release Verdict
+
+`v0.04.0000` does **not** make the qualification claim. ETB-SYS5-001 §4.1 makes
+that claim from `v0.05.0000`. Under ETB-DEV-004 the release is accepted without
+a hardware qualification run, on these grounds:
+
+| Condition of ETB-DEV-004 | State at `v0.04.0000` |
+|---|---|
+| §6 item 1: the report states which requirements have no hardware result for the release | Met: §13.3 |
+| §6 item 2: a bench result used as evidence is cited with its date and run, not as a scenario performed | Met: §12.2, §13.1 |
+| §6 item 3: the simulated qualification and the unit verification run on every change | Met for the release branch point: the CI runs in §13.1 |
+| §6 item 4: ETB-RISK-001 stays open, and is reviewed at each release | Met. ETB-RISK-001 is Open in the register, ETB-MAN5-001 §6, and was reviewed at this release's risk review, ETB-MAN3-002 §6.7 (RR3), on 2026-12-07 |
+| §6 item 5: a driver whose instrument is not on the bench says so in its documents, and no bench result is claimed for it | Met. The instruments not on the bench as the cases need them are the TDS3014B, the PPK2 with a load and a USB serial adapter (ETB-DEV-004 §4). Their documents say so: the README's instrument table gives the TDS3014B and the serial capture instrument as "Simulated only" and the PPK2 as checked with nothing wired to it; §3.3 of this report gives the TDS3014B as not yet live on the bench; ETB-SVD-001 §7.1 item 4 gives the PPK2 and the serial capture instrument as the record shows them, and does not name the TDS3014B, so the TDS3014B rests on the README and §3.3 only. No result is claimed for them: ETB-SYS2-060 to -064, which need the TDS3014B, are not qualified (§13.3), and ETB-SIT-01, -02, -15, -20 and -23 are not performed, as none of the 24 cases is (ETB-SYS4-001 §8.2) |
+| Disposition: accepted, time-limited to `v0.05.0000`, planned for 2027-01-19 | In force. The hardware qualification of all 73 is #421 |
+
+Exit criteria of ETB-SYS5-001 §8 at `v0.04.0000`: X1, X2 and X3 not met; X4
+met. The only open problem on 2026-12-07 is #452 (severity S3, Dependabot still
+ignores CStyleCheck), which is against no system requirement
+(`gh issue list --state open --label bug`). #177 to #181 (§8) are closed.
+
+---
+
+## 14. Review & Approval
 
 Review and approval of this document are not entered in this table. They are
 given by the merge of the pull request that last changed the document, and that

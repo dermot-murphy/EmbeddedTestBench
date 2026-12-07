@@ -57,16 +57,16 @@
 | 0.31 | 2026-11-14 | Claude | #84 review round 1: AD-32 trace count 21. |
 | 0.32 | 2026-11-14 | Claude | #84 (driver): S2LP-ARC-001 names `kit_firmware`, `kit_driver`, `KitSession` and `SimulatedKitFirmware`; AD-32 - the host driver is `S2lpDevkit`, and its trace adds SWE4-UT-S2LPKITHOST (31) and the driver's bench run. |
 | 0.33 | 2026-11-14 | Claude | #84 review round 3: AD-32 trace: SWE4-UT-S2LPKITHOST 31 -> 35. |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #379: BLE-ARC-001 names the scanner's entry point `ble_scanner_on_ble_evt`, its name since the module prefix was adopted on the dongle firmware. |
-| next | 2026-11-17 | Claude | #367: §5 shows the s2lp, gpd3303d and tti1604 packages, the plugin registry and the plugin panels. §10 adds the GPD-3303D, TTi 1604, S2-LP kit and J-Link Commander links. §7.0 added: the evaluation criteria and, for each of AD-01 to AD-32, the alternatives and why they were not taken. §8 is now dynamic behaviour: §8.0 the runner invocation, §8.1 to §8.13 each element's states and timing, with the J-Link rule J1 on GDB's view after `monitor` commands. §9 adds the PSU, DMM, S2-LP, PICO, PicoScope, PPK2 and viewer resources, and corrects the dongle queue to 31 lines. |
-| next | 2026-11-17 | Claude | #364: §6 - each element traces to the system elements it realises, in ETB-RTM-001, checked by the suite. |
-| next | 2026-11-17 | Claude | #396: §8.9 rule J1 - `monitor()` flushes GDB's register cache after every command, and `_halted` follows `*running` and `*stopped` records; the two remaining exceptions (`close()`, a caller's `monitor go`) are documented in their methods. §8.10 and §9: the dongle reports dropped lines in `+drop`. |
-| next | 2026-12-02 | Claude | #380: §9 - resource rows for SER-ARC-001, the serial capture instrument: its link, the two threads that read the port and show lines during a capture, its timeouts, and its bounds on lines and memory. §6 - the pipe in PICO-ARC-001's `on\|off` is escaped, so the row no longer splits the table. |
-| next | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
-| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
-| next | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
+| 0.34 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 0.35 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.36 | 2026-11-17 | Claude | #379: BLE-ARC-001 names the scanner's entry point `ble_scanner_on_ble_evt`, its name since the module prefix was adopted on the dongle firmware. |
+| 0.37 | 2026-11-17 | Claude | #367: §5 shows the s2lp, gpd3303d and tti1604 packages, the plugin registry and the plugin panels. §10 adds the GPD-3303D, TTi 1604, S2-LP kit and J-Link Commander links. §7.0 added: the evaluation criteria and, for each of AD-01 to AD-32, the alternatives and why they were not taken. §8 is now dynamic behaviour: §8.0 the runner invocation, §8.1 to §8.13 each element's states and timing, with the J-Link rule J1 on GDB's view after `monitor` commands. §9 adds the PSU, DMM, S2-LP, PICO, PicoScope, PPK2 and viewer resources, and corrects the dongle queue to 31 lines. |
+| 0.38 | 2026-11-17 | Claude | #364: §6 - each element traces to the system elements it realises, in ETB-RTM-001, checked by the suite. |
+| 0.39 | 2026-11-17 | Claude | #396: §8.9 rule J1 - `monitor()` flushes GDB's register cache after every command, and `_halted` follows `*running` and `*stopped` records; the two remaining exceptions (`close()`, a caller's `monitor go`) are documented in their methods. §8.10 and §9: the dongle reports dropped lines in `+drop`. |
+| 0.40 | 2026-12-02 | Claude | #380: §9 - resource rows for SER-ARC-001, the serial capture instrument: its link, the two threads that read the port and show lines during a capture, its timeouts, and its bounds on lines and memory. §6 - the pipe in PICO-ARC-001's `on\|off` is escaped, so the row no longer splits the table. |
+| 0.41 | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
+| 0.42 | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
+| 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
 
 ---
 
@@ -82,11 +82,11 @@ This document satisfies **Automotive SPICE® PAM v4.0, SWE.2 — Software Archit
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.70 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.33 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.90 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.83 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
 
 ---
 

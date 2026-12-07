@@ -45,23 +45,24 @@
 | 0.19 | 2026-10-27 | Claude | #305: §6.2 - the conflict style is read from the clone being merged. |
 | 0.20 | 2026-11-14 | Claude | #70: §4 - the prototype bench image (`docker/bench/`) added as a configuration item. |
 | 0.21 | 2026-11-14 | Claude | #195: §5.8 - `Home` and the home page both carry the README's "At a glance" section. |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §6 document versions: the rule that a version moves to 1.0 on leaving Draft is removed, since status no longer moves out of Draft; §6.2 drops the same example. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). §6.2: the rule for the versions a Referenced Documents table cites (the last numbered version, with its two exceptions), set by `number` and checked by `check`. |
-| next | 2026-11-17 | Claude | #374: §4 - Document ID column reads `ETB-…`, documents versioned by their last history row, firmware source lists all three trees. §6.2 - ETB-SVD-001 has taken the links, `HELD_BACK` is empty. §7.1 added: configuration audit CA1 to CA7 per release baseline, recorded in ETB-SUP8-002. §9 - current document version is the last history row. §10 - the recovery check, recorded in ETB-SUP8-002. |
-| next | 2026-11-17 | Claude | #379: §4 - the C rule configuration is `.cstylecheck.yml` with its per-step files and `.cppcheck-misra-suppressions.txt`; `.cstylecheck-baseline.json` is deleted. |
-| next | 2026-11-17 | Claude | #379: §4 - the Python rule configuration is `[tool.pylint]` alone; `.pylint-baseline.json` deleted, and any pylint finding fails the check. |
-| next | 2026-11-18 | Claude | #385: §5.5 - `pytest (3.14, Windows)` is a required status check; the reason it is required, and the owner's decision. Changed together with CLAUDE.md. |
-| next | 2026-11-18 | Claude | #387: §10 - the GitHub-only records (issues, pull requests, reviews, review threads, check results) are exported at each release by `scripts/export_github_records.py`, kept outside the repository with the recovery check, and recorded in ETB-SUP8-002. |
-| next | 2026-11-18 | Claude | #387, review round 1 (PR #408): §10 - the export also holds the issue events, the GitHub releases and the milestones; what it leaves out, and the `gh` it needs. |
-| next | 2026-11-18 | Claude | #387: §10 - the export is kept in `U:\GitHub\EmbeddedTestBench_Export`, one directory per release, on the owner's decision. |
-| next | 2026-11-20 | Claude | #413: §5.9 added - the rules for working a ticket (ownership check, opening the pull request without asking, the review loop with the *PR Review* session, closing after the merge, new findings), the owner's instructions of 2026-10-25 first recorded in the closed work plan #300. Changed together with CLAUDE.md. |
-| next | 2026-12-03 | Claude | #423: §5.6 - the release records RR1 to RR10 that each release makes, before and after the tag. §5.9 - labels on the issue and on the pull request, and the QA review posted on the pull request, its presence on the current head checked before the owner is told the pull request is ready (#419's corrective action). Review round 1 (PR #424): §5.6 - RR7 checks CA2 to CA7 on the branch, CA1 needs the tag (RR9). §5.9 - the label rule and the review check in full, as in `CLAUDE.md`. §7.1 - which checks run on the branch and which on the tag. §10 - the export is made once the tag exists. |
-| next | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
-| next | 2026-12-03 | Claude | #433: §5.5 - the `Release records` check runs on every pull request into `main`; not yet required. §5.6 - what the check looks for, by heading, and that a release is not merged while it fails. Review round 1 (PR #434): §5.5 - making it required needs a ruleset on `main` alone. §5.6 - a hotfix is not checked for the previous release's RR9 and RR10; the headings are those ETB-MAN3-002 and ETB-SUP8-002 §3.1 define, matched from the start of the title; a malformed release or hotfix branch fails. |
-| next | 2026-12-03 | Claude | #433: §5.5 - `Release records` is a required check on `main`, through the ruleset "Release records on main" (28658633), created on the owner's instruction of 2026-12-03 and read back; probe pull requests #435 and #436, opened after it, showed it failing on a release branch without its records and passing on any other branch. |
-| next | 2026-12-04 | Claude | #427: §3.2 - ETB-SUP9-001 added. §5.5 - `pytest (3.14, Windows)` is required because of four Windows-only problems, not five: #384 came after the tag and its cause was the test's load timing (PR #409); the Windows leg matches the bench PC in OS family and minor version only; the owner's decision of 2026-11-17 is recorded only by #385's closing comment; the ruleset read back on 2026-12-04 (#406 review F1, F3 to F5). |
-| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
-| next | 2026-12-04 | Claude | #445: §5.5 - every parameter of the ruleset's pull request rule, read 2026-12-04, including `require_extra_approval_for_unattributed_changes`. |
+| 0.22 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §6 document versions: the rule that a version moves to 1.0 on leaving Draft is removed, since status no longer moves out of Draft; §6.2 drops the same example. |
+| 0.23 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). §6.2: the rule for the versions a Referenced Documents table cites (the last numbered version, with its two exceptions), set by `number` and checked by `check`. |
+| 0.24 | 2026-11-17 | Claude | #374: §4 - Document ID column reads `ETB-…`, documents versioned by their last history row, firmware source lists all three trees. §6.2 - ETB-SVD-001 has taken the links, `HELD_BACK` is empty. §7.1 added: configuration audit CA1 to CA7 per release baseline, recorded in ETB-SUP8-002. §9 - current document version is the last history row. §10 - the recovery check, recorded in ETB-SUP8-002. |
+| 0.25 | 2026-11-17 | Claude | #379: §4 - the C rule configuration is `.cstylecheck.yml` with its per-step files and `.cppcheck-misra-suppressions.txt`; `.cstylecheck-baseline.json` is deleted. |
+| 0.26 | 2026-11-17 | Claude | #379: §4 - the Python rule configuration is `[tool.pylint]` alone; `.pylint-baseline.json` deleted, and any pylint finding fails the check. |
+| 0.27 | 2026-11-18 | Claude | #385: §5.5 - `pytest (3.14, Windows)` is a required status check; the reason it is required, and the owner's decision. Changed together with CLAUDE.md. |
+| 0.28 | 2026-11-18 | Claude | #387: §10 - the GitHub-only records (issues, pull requests, reviews, review threads, check results) are exported at each release by `scripts/export_github_records.py`, kept outside the repository with the recovery check, and recorded in ETB-SUP8-002. |
+| 0.29 | 2026-11-18 | Claude | #387, review round 1 (PR #408): §10 - the export also holds the issue events, the GitHub releases and the milestones; what it leaves out, and the `gh` it needs. |
+| 0.30 | 2026-11-18 | Claude | #387: §10 - the export is kept in `U:\GitHub\EmbeddedTestBench_Export`, one directory per release, on the owner's decision. |
+| 0.31 | 2026-11-20 | Claude | #413: §5.9 added - the rules for working a ticket (ownership check, opening the pull request without asking, the review loop with the *PR Review* session, closing after the merge, new findings), the owner's instructions of 2026-10-25 first recorded in the closed work plan #300. Changed together with CLAUDE.md. |
+| 0.32 | 2026-12-03 | Claude | #423: §5.6 - the release records RR1 to RR10 that each release makes, before and after the tag. §5.9 - labels on the issue and on the pull request, and the QA review posted on the pull request, its presence on the current head checked before the owner is told the pull request is ready (#419's corrective action). Review round 1 (PR #424): §5.6 - RR7 checks CA2 to CA7 on the branch, CA1 needs the tag (RR9). §5.9 - the label rule and the review check in full, as in `CLAUDE.md`. §7.1 - which checks run on the branch and which on the tag. §10 - the export is made once the tag exists. |
+| 0.33 | 2026-12-03 | Claude | #420: §4 - the CStyleCheck pin is v2.0.0. |
+| 0.34 | 2026-12-03 | Claude | #433: §5.5 - the `Release records` check runs on every pull request into `main`; not yet required. §5.6 - what the check looks for, by heading, and that a release is not merged while it fails. Review round 1 (PR #434): §5.5 - making it required needs a ruleset on `main` alone. §5.6 - a hotfix is not checked for the previous release's RR9 and RR10; the headings are those ETB-MAN3-002 and ETB-SUP8-002 §3.1 define, matched from the start of the title; a malformed release or hotfix branch fails. |
+| 0.35 | 2026-12-03 | Claude | #433: §5.5 - `Release records` is a required check on `main`, through the ruleset "Release records on main" (28658633), created on the owner's instruction of 2026-12-03 and read back; probe pull requests #435 and #436, opened after it, showed it failing on a release branch without its records and passing on any other branch. |
+| 0.36 | 2026-12-04 | Claude | #427: §3.2 - ETB-SUP9-001 added. §5.5 - `pytest (3.14, Windows)` is required because of four Windows-only problems, not five: #384 came after the tag and its cause was the test's load timing (PR #409); the Windows leg matches the bench PC in OS family and minor version only; the owner's decision of 2026-11-17 is recorded only by #385's closing comment; the ruleset read back on 2026-12-04 (#406 review F1, F3 to F5). |
+| 0.37 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
+| 0.38 | 2026-12-04 | Claude | #445: §5.5 - every parameter of the ruleset's pull request rule, read 2026-12-04, including `require_extra_approval_for_unattributed_changes`. |
+| 0.39 | 2026-12-07 | Claude | #410: §5.5 - both required-status-check rules record `do_not_enforce_on_create: true`, found by the configuration audit of `v0.04.0000` (ETB-SUP8-002 §5.1); its effect is not verified. |
 
 ---
 
@@ -81,12 +82,12 @@ input to the run is an identified configuration item.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.5 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.10 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
 
 ### 3.3 Scope
 
@@ -220,9 +221,9 @@ against the API rather than assumed (ETB-RISK-004).
 | Ruleset | Target branches | `refs/heads/main`, `refs/heads/develop` (two patterns) |
 | Ruleset | Deletion, force push | Both blocked |
 | Ruleset | Pull request | Required; 0 approvals, because review and approval are given by the merge itself (§5.7) and the single maintainer cannot approve their own pull request; merge method **merge** only. The rule's other parameters, read 2026-12-04: `dismiss_stale_reviews_on_push`, `require_code_owner_review`, `require_last_push_approval` and `required_review_thread_resolution` false, no `required_reviewers`, and `require_extra_approval_for_unattributed_changes` true. What that last parameter does when 0 approvals are required has not been verified |
-| Ruleset | Required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`; branch need not be up to date |
+| Ruleset | Required status checks | `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`; branch need not be up to date; `do_not_enforce_on_create: true` (read 2026-12-07; its effect is not verified) |
 | Ruleset | Linear history | Not required: it would block the merge commits §5.2 requires |
-| Ruleset | "Release records on main" | Active, no bypass actors, on `refs/heads/main` only: required status check `Release records`; branch need not be up to date (#433, created and read back 2026-12-03) |
+| Ruleset | "Release records on main" | Active, no bypass actors, on `refs/heads/main` only: required status check `Release records`; branch need not be up to date; `do_not_enforce_on_create: true` (read 2026-12-07; its effect is not verified) (#433, created and read back 2026-12-03) |
 | Tag ruleset | "Protect release tags" | Active, no bypass actors, on `refs/tags/v*`: deletion and update blocked, so a published release tag cannot be moved (#188) |
 | Merge | Merge commits / squash / rebase | On / off / off |
 | Merge | Automatically delete head branches | On (see below) |

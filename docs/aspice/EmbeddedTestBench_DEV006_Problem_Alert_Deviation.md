@@ -25,8 +25,9 @@
 | Version | Date | Author | Description of Change |
 |---|---|---|---|
 | 0.1 | 2026-12-04 | Claude | #449: initial. The ETB-SUP9-001 §5.2 alert not raised for the S2 problems #419, #427 and #432 is accepted, on the owner's instruction of 2026-12-04. |
-| next | 2026-12-04 | Claude | #449, review round 1 (PR #450): §5 does not rely on GitHub's new-issue notification, which no record shows reached the owner; §4 says that a severity label added to an already-closed issue, as under #403, raises no alert. |
-| next | 2026-12-04 | Claude | #449: §5 - the new-issue notification is unverified rather than stated as not sent; ETB-SUP9-001 §5.2 no longer names it. |
+| 0.2 | 2026-12-04 | Claude | #449, review round 1 (PR #450): §5 does not rely on GitHub's new-issue notification, which no record shows reached the owner; §4 says that a severity label added to an already-closed issue, as under #403, raises no alert. |
+| 0.3 | 2026-12-04 | Claude | #449: §5 - the new-issue notification is unverified rather than stated as not sent; ETB-SUP9-001 §5.2 no longer names it. |
+| 0.4 | 2026-12-07 | Claude | #410: closed at the release review of `v0.04.0000` (ETB-MAN3-002 §6.8, RR4), after RR5 recorded the three misses in ETB-SUP9-001 §9.1, ``Release `v0.04.0000` ``. §3 Disposition and §7 say so, with the references. |
 
 ---
 
@@ -38,7 +39,7 @@
 | **Severity** | SEV-3 Minor, because the owner knew of each problem when it was raised, each was fixed within a day, and none affected a measurement |
 | **Standard Clause** | ASPICE PAM v4.0: SUP.9.BP4 (raise alert notifications), as ETB-SUP9-001 §5.2 defines it for `severity: S2`: "The issue is pinned, and a comment states the severity and what is affected" |
 | **Affected Work Products** | The problem records #419, #427 and #432 |
-| **Disposition** | **Accepted** for #419, #427 and #432 only. A later S1 or S2 problem is not covered: the rule applies in full from 2026-12-04 (#446) |
+| **Disposition** | **Closed** on 2026-12-07 at the release review of `v0.04.0000` (ETB-MAN3-002 §6.8, RR4 of ETB-SUP8-001 §5.6), as §7 provides. It was accepted for #419, #427 and #432 only, from 2026-12-04. A later S1 or S2 problem is not covered: the rule applies in full from 2026-12-04 (#446) |
 | **Decided by** | The owner, 2026-12-04, recorded on #449: "Record a deviation for sup.9 bp4" |
 | **Rating in the re-audit** | F. By the owner's decision of 2026-12-02 (#380), a gap covered by an accepted deviation is rated F in the re-audit of #380, with the deviation, not a performance record, as the evidence |
 
@@ -122,6 +123,20 @@ applies from 2026-12-04. This deviation is closed at the release review of
 misses. It is not extended to any later problem. A later miss is a new
 non-conformance, raised under SUP.9.
 
+**Closed on 2026-12-07.** Both conditions were met on that date, on the branch
+`release/v0.04.0000`:
+
+- the trend analysis of the release, RR5, records the three misses: ETB-SUP9-001
+  §9.1, ``Release `v0.04.0000` ``, "The S2 alerts of §5.2". It also records that
+  no S1 or S2 problem has been raised, and no `severity: S1` or `severity: S2`
+  label added to any issue, since 2026-12-04 (issue events read 2026-12-07), so
+  no later miss exists;
+- the release review of `v0.04.0000`, RR4, closed this deviation and did not
+  extend it: ETB-MAN3-002 §6.8, Deviation Review.
+
+The closure takes effect with the merge of the release pull request that
+carries those records (ETB-SUP8-001 §5.7).
+
 ---
 
 ## 8. Approval
@@ -145,10 +160,10 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.1 |
-| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.5 |
-| ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.5 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
+| ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
+| ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.14 |

@@ -117,27 +117,27 @@
 | 1.81 | 2026-11-15 | Claude | #352: JLINK-FR-041 row cites `TestAVariableAtAddressZero` and the bench check. |
 | 1.82 | 2026-11-15 | Claude | #352 review round 1: JLINK-FR-041 row: `TestAVariableAtAddressZero` (9). |
 | 1.83 | 2026-11-15 | Claude | #352 review round 2: JLINK-FR-041 row: `TestAVariableAtAddressZero` (11). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #374: PICO-NFR-006 names the style.yml step by its new name, "Run CStyleCheck (PICO2 Test Board)". |
-| next | 2026-11-17 | Claude | #379: BLE-FR-004, -012, -013, -021, -022, -024, -030, -044 and -047 name the dongle firmware's functions by their module-prefixed names. |
-| next | 2026-11-17 | Claude | #368: §18 - the design-unit answers say how they are checked, and that until #368 the check missed units with no code, `Traces to` lines with no unit, and the S2-LP kit firmware. |
-| next | 2026-11-17 | Claude | #367: §17 adds the DMM-ARC-001 and SER-ARC-001 rows, and the S2-LP kit firmware units. |
-| next | 2026-11-17 | Claude | #362: §20 traces each system requirement to the integration cases of ETB-SYS4-001 §5. Review & Approval is now §21. |
-| next | 2026-11-17 | Claude | #363: §21 traces each system requirement to the qualification scenarios that name it. Review & Approval is now §22. |
-| next | 2026-11-17 | Claude | #370: §22 traces the integration and qualification cases to their tests, checked by a test, and each qualification case to the requirements it qualifies. Review & Approval is now §23. |
-| next | 2026-11-17 | Claude | #364: §23 to §26 added: stakeholder needs to system requirements; each system requirement to its stakeholder parents, elements and software requirements; each software requirement to its system requirements, with the source of each non-functional one; each software architecture element to its system elements. All checked by `tests/test_traceability.py`. §18 counts 536 functional requirements in force (537 declared), not 532 (533). Review & Approval is now §27. §20 and §21 gain rows for ETB-SYS2-018, -054, -055, -085 and -086. |
-| next | 2026-11-17 | Claude | #364, review round 1 (PR #401): BLE-FR-003 (lines queued, unsent ones counted) refines ETB-SYS2-044, not -043. |
-| next | 2026-11-17 | Claude | #396: BLE-FR-003 row gains the `+drop` tests, host and firmware. |
-| next | 2026-11-23 | Claude | #415: BLE-FR-001 row gains BLE-DD-DONGLE, `dongle.py` and the spaced-name tests; `SWE4-UT-BLEPROTO` counts 46, not 34. |
-| next | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-FR-001 row counts 52 protocol tests and 3 spaced-name driver tests. |
-| next | 2026-12-02 | Claude | #380: §18 - the dongle firmware has run on the bench dongle since 2026-10-04, and STK-18 has run against the physical meter (CON-07, CON-10); §19 - OPEN-05 and OPEN-06 narrowed to what is still open, since the probe and the dongle firmware have been used on the bench (CON-04, CON-07). §24 - ETB-SYS2-002 is also allocated to SE-TARGET, so that §24 and ETB-SYS3-001 §7 give the same elements for every system requirement, which a test now checks. §22 - each integration case traces to its stage in ETB-SWE5-001 §4 and to the architecture elements it joins, in a table, with ETB-IT-16 (stage I8, the dongle's host driver and firmware protocol) added. §13 - a duplicate SER-ARC-001 row removed from the PICO table; §25 - the VIEW-FR-035 note about a split cell removed, since ETB-SWE1-001 no longer splits it. |
-| next | 2026-12-03 | Claude | #430: BLE-FR-001 row gains BLE-DD-SESSION, `session.py` and `SWE4-UT-BLESESSION` (2); `SWE4-UT-BLEPROTO` counts 67, not 52; `SWE4-UT-BLE` counts 5, not 3. |
-| next | 2026-12-04 | Claude | #427: BLE-NFR-006 - `SWE4-UT-FWUNIT` 192 → 195 cases (#405 review F2). BLE-FR-005, the `+drop` clause moved out of BLE-FR-003, in §9, §24 and §25. §18 - AD-33 and AD-34 traced to their tests. |
-| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): BLE-FR-005 cites only tests in groups that trace it; `test_a_dropping_dongle_says_so` and `test_drop_notices_are_counted` removed from it. |
-| next | 2026-12-04 | Claude | #429: BLE-FR-003 and BLE-FR-005 gain the firmware send-fail tests (a refused write, a report that loses its slot) and the host test of a `+drop` counting a run (#405 review F5, F7). BLE-FR-080 - `SWE4-UT-BLESIM` 27 → 37 cases, the number collected. BLE-NFR-006 - `SWE4-UT-FWUNIT` 195 → 197 cases. |
-| next | 2026-12-04 | Claude | #428: JLINK-FR-031 gains `test_monitor_go_is_refused`; JLINK-FR-032 gains the buffered-stop tests of `halt()` (#405 review F3, F4). |
-| next | 2026-12-04 | Claude | #445: §18 - 537 functional requirements in force, 538 declared, since BLE-FR-005 (#427); CORE-NFR-007 coverage is the `v0.03.0000` figure. §19 - the OPEN-12 row is back inside its table. ETB-SWE4-002 is cited by its ID and current section numbers (§4.0, §4.1, §6, §7.5, §7.6, §12.1), not BENCHTOOLS-SWE4-002 and the old ones. |
+| 1.84 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. Blank lines that split this table removed. |
+| 1.85 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 1.86 | 2026-11-17 | Claude | #374: PICO-NFR-006 names the style.yml step by its new name, "Run CStyleCheck (PICO2 Test Board)". |
+| 1.87 | 2026-11-17 | Claude | #379: BLE-FR-004, -012, -013, -021, -022, -024, -030, -044 and -047 name the dongle firmware's functions by their module-prefixed names. |
+| 1.88 | 2026-11-17 | Claude | #368: §18 - the design-unit answers say how they are checked, and that until #368 the check missed units with no code, `Traces to` lines with no unit, and the S2-LP kit firmware. |
+| 1.89 | 2026-11-17 | Claude | #367: §17 adds the DMM-ARC-001 and SER-ARC-001 rows, and the S2-LP kit firmware units. |
+| 1.90 | 2026-11-17 | Claude | #362: §20 traces each system requirement to the integration cases of ETB-SYS4-001 §5. Review & Approval is now §21. |
+| 1.91 | 2026-11-17 | Claude | #363: §21 traces each system requirement to the qualification scenarios that name it. Review & Approval is now §22. |
+| 1.92 | 2026-11-17 | Claude | #370: §22 traces the integration and qualification cases to their tests, checked by a test, and each qualification case to the requirements it qualifies. Review & Approval is now §23. |
+| 1.93 | 2026-11-17 | Claude | #364: §23 to §26 added: stakeholder needs to system requirements; each system requirement to its stakeholder parents, elements and software requirements; each software requirement to its system requirements, with the source of each non-functional one; each software architecture element to its system elements. All checked by `tests/test_traceability.py`. §18 counts 536 functional requirements in force (537 declared), not 532 (533). Review & Approval is now §27. §20 and §21 gain rows for ETB-SYS2-018, -054, -055, -085 and -086. |
+| 1.94 | 2026-11-17 | Claude | #364, review round 1 (PR #401): BLE-FR-003 (lines queued, unsent ones counted) refines ETB-SYS2-044, not -043. |
+| 1.95 | 2026-11-17 | Claude | #396: BLE-FR-003 row gains the `+drop` tests, host and firmware. |
+| 1.96 | 2026-11-23 | Claude | #415: BLE-FR-001 row gains BLE-DD-DONGLE, `dongle.py` and the spaced-name tests; `SWE4-UT-BLEPROTO` counts 46, not 34. |
+| 1.97 | 2026-11-23 | Claude | #415, review round 1 (PR #416): BLE-FR-001 row counts 52 protocol tests and 3 spaced-name driver tests. |
+| 1.98 | 2026-12-02 | Claude | #380: §18 - the dongle firmware has run on the bench dongle since 2026-10-04, and STK-18 has run against the physical meter (CON-07, CON-10); §19 - OPEN-05 and OPEN-06 narrowed to what is still open, since the probe and the dongle firmware have been used on the bench (CON-04, CON-07). §24 - ETB-SYS2-002 is also allocated to SE-TARGET, so that §24 and ETB-SYS3-001 §7 give the same elements for every system requirement, which a test now checks. §22 - each integration case traces to its stage in ETB-SWE5-001 §4 and to the architecture elements it joins, in a table, with ETB-IT-16 (stage I8, the dongle's host driver and firmware protocol) added. §13 - a duplicate SER-ARC-001 row removed from the PICO table; §25 - the VIEW-FR-035 note about a split cell removed, since ETB-SWE1-001 no longer splits it. |
+| 1.99 | 2026-12-03 | Claude | #430: BLE-FR-001 row gains BLE-DD-SESSION, `session.py` and `SWE4-UT-BLESESSION` (2); `SWE4-UT-BLEPROTO` counts 67, not 52; `SWE4-UT-BLE` counts 5, not 3. |
+| 1.100 | 2026-12-04 | Claude | #427: BLE-NFR-006 - `SWE4-UT-FWUNIT` 192 → 195 cases (#405 review F2). BLE-FR-005, the `+drop` clause moved out of BLE-FR-003, in §9, §24 and §25. §18 - AD-33 and AD-34 traced to their tests. |
+| 1.101 | 2026-12-04 | Claude | #427, review round 1 (PR #440): BLE-FR-005 cites only tests in groups that trace it; `test_a_dropping_dongle_says_so` and `test_drop_notices_are_counted` removed from it. |
+| 1.102 | 2026-12-04 | Claude | #429: BLE-FR-003 and BLE-FR-005 gain the firmware send-fail tests (a refused write, a report that loses its slot) and the host test of a `+drop` counting a run (#405 review F5, F7). BLE-FR-080 - `SWE4-UT-BLESIM` 27 → 37 cases, the number collected. BLE-NFR-006 - `SWE4-UT-FWUNIT` 195 → 197 cases. |
+| 1.103 | 2026-12-04 | Claude | #428: JLINK-FR-031 gains `test_monitor_go_is_refused`; JLINK-FR-032 gains the buffered-stop tests of `halt()` (#405 review F3, F4). |
+| 1.104 | 2026-12-04 | Claude | #445: §18 - 537 functional requirements in force, 538 declared, since BLE-FR-005 (#427); CORE-NFR-007 coverage is the `v0.03.0000` figure. §19 - the OPEN-12 row is back inside its table. ETB-SWE4-002 is cited by its ID and current section numbers (§4.0, §4.1, §6, §7.5, §7.6, §12.1), not BENCHTOOLS-SWE4-002 and the old ones. |
 
 ---
 
@@ -153,13 +153,13 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.70 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.33 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.90 |
-| ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.4 |
-| ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.4 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.83 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.6 |
+| ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.6 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
 
 ---
 

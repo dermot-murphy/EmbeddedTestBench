@@ -31,15 +31,17 @@
 | 0.5 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.6 | 2026-10-06 | Claude | #229: ETB-RISK-011 - CStyleCheck pin moved to v1.6.1, which fixes the v1.6.0 action defect (CStyleCheck#439). |
 | 0.7 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #372: §6 - ETB-RISK-001's status gives its treatment so far. ETB-RISK-014 (product coupling and the paused Kepler move), -015 (AI supplier change), -016 (records held only by GitHub) and -017 (Windows-only defects, trigger fired) added. §7 - risks are reviewed at each release in the release progress review, recorded in ETB-MAN3-002, with corrective actions on issues. The first review was held 2026-11-17. |
-| next | 2026-11-18 | Claude | #387: §6 - ETB-RISK-016's treatment names the export script and ETB-SUP8-001 §10. |
-| next | 2026-11-18 | Claude | #387: §6 - ETB-RISK-016's first export is scheduled for `v0.04.0000` (#410), not `v0.05.0000`. |
-| next | 2026-12-02 | Claude | #380: §4 - triggers are checked at each release review, as §7 and ETB-MAN3-001 §10 say, not at each milestone review. §6 - ETB-RISK-017's treatment is in place: the Windows leg has been a required check since PR #406 (#385), 2026-11-18. |
-| next | 2026-12-03 | Claude | #420: ETB-RISK-011 - the pin is v2.0.0. |
-| next | 2026-12-04 | Claude | #427, review round 1 (PR #440): §6 - ETB-RISK-017 fired on four Windows-only problems (#79, #81, #214, #305); #384 came after the tag and was not Windows-only (PR #409). |
-| next | 2026-12-04 | Claude | #445: §6 - ETB-RISK-011's status records the move to CStyleCheck v2.0.0 (#420). |
+| 0.8 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.9 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.10 | 2026-11-17 | Claude | #372: §6 - ETB-RISK-001's status gives its treatment so far. ETB-RISK-014 (product coupling and the paused Kepler move), -015 (AI supplier change), -016 (records held only by GitHub) and -017 (Windows-only defects, trigger fired) added. §7 - risks are reviewed at each release in the release progress review, recorded in ETB-MAN3-002, with corrective actions on issues. The first review was held 2026-11-17. |
+| 0.11 | 2026-11-18 | Claude | #387: §6 - ETB-RISK-016's treatment names the export script and ETB-SUP8-001 §10. |
+| 0.12 | 2026-11-18 | Claude | #387: §6 - ETB-RISK-016's first export is scheduled for `v0.04.0000` (#410), not `v0.05.0000`. |
+| 0.13 | 2026-12-02 | Claude | #380: §4 - triggers are checked at each release review, as §7 and ETB-MAN3-001 §10 say, not at each milestone review. §6 - ETB-RISK-017's treatment is in place: the Windows leg has been a required check since PR #406 (#385), 2026-11-18. |
+| 0.14 | 2026-12-03 | Claude | #420: ETB-RISK-011 - the pin is v2.0.0. |
+| 0.15 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §6 - ETB-RISK-017 fired on four Windows-only problems (#79, #81, #214, #305); #384 came after the tag and was not Windows-only (PR #409). |
+| 0.16 | 2026-12-04 | Claude | #445: §6 - ETB-RISK-011's status records the move to CStyleCheck v2.0.0 (#420). |
+| 0.17 | 2026-12-07 | Claude | #410: §6 - the `v0.04.0000` risk review (ETB-MAN3-002 §6.7): ETB-RISK-010's trigger fired (the TDS3014B, a PPK2 load and a USB serial adapter not on the bench for milestone 1), P2 to P3, exposure 6; ETB-RISK-001's status names #421, since #363 closed with ETB-DEV-004. |
+| 0.18 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F6 - §6, ETB-RISK-010: at exposure 6 the treatment is Mitigate, not Accept and monitor (§5). No bench result is claimed for a capability whose instrument is not on the bench and checked (ETB-DEV-004 §6), and the three instruments are a precondition of the #421 bench days that use them. §3.2 adds ETB-DEV-004 and ETB-MAN3-002, which §6 cites. |
 
 ---
 
@@ -58,12 +60,14 @@ challenge and nobody should believe. Most of the register below is about that.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.5 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.11 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.5 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
 
 ### 3.3 Scope
 
@@ -120,7 +124,7 @@ tracked there; the risk entry records which problem it became.
 
 | ID | Risk | P | I | Exp | Treatment | Trigger | Status |
 |---|---|---|---|---|---|---|---|
-| ETB-RISK-001 | A driver is confirmed only against its simulator, so both share a misunderstanding of the instrument and a wrong measurement looks right | P3 | I3 | 9 | **Mitigate.** Every element carries explicit bench-confirmation items; a simulated run is labelled as simulated in every report format; simulators model instrument behaviour (state machines, refusals, silent discard) rather than echoing expected replies | A bench-confirmation item is closed without a recorded hardware run | Open. Treatment under way: hardware runs from 2026-10-04 to 2026-11-16 (ETB-SYS5-002, `docs/aspice/qualification/`); system requalification on hardware is #363. Reviewed 2026-11-17 (ETB-MAN3-002 §4.7) |
+| ETB-RISK-001 | A driver is confirmed only against its simulator, so both share a misunderstanding of the instrument and a wrong measurement looks right | P3 | I3 | 9 | **Mitigate.** Every element carries explicit bench-confirmation items; a simulated run is labelled as simulated in every report format; simulators model instrument behaviour (state machines, refusals, silent discard) rather than echoing expected replies | A bench-confirmation item is closed without a recorded hardware run | Open. Treatment under way: hardware runs from 2026-10-04 to 2026-11-16 (ETB-SYS5-002, `docs/aspice/qualification/`); system requalification on hardware is #363. Reviewed 2026-11-17 (ETB-MAN3-002 §4.7). #363 closed with ETB-DEV-004; the hardware execution is #421, for `v0.05.0000`. Reviewed 2026-12-07 (ETB-MAN3-002 §6.7) |
 | ETB-RISK-002 | A vendor changes an instrument's command set or response format in a firmware revision, and the driver silently misparses | P2 | I3 | 6 | **Mitigate.** Instrument identity is queried and recorded in every report; ETB-ACQ4-001 §5 requires the tested firmware revision to be recorded per instrument | A report shows an instrument revision not previously recorded | Open |
 | ETB-RISK-003 | Documents and code drift apart, so the documents describe a system that no longer exists | P3 | I2 | 6 | **Mitigate.** `tests/test_traceability.py` fails the build if code cites an undeclared requirement or a declared requirement is untested or absent from ETB-RTM-001 | The traceability check is skipped, marked xfail, or weakened | Open |
 | ETB-RISK-004 | The author is a model with no memory between sessions; knowledge not written down is lost | P3 | I2 | 6 | **Mitigate.** ETB-DEV-001 §5; every decision that matters is written into a document in the change that acts on it | A change is made whose reason exists only in conversation | Open |
@@ -129,7 +133,7 @@ tracked there; the risk entry records which problem it became.
 | ETB-RISK-007 | A test asserts the simulator's behaviour rather than the driver's, so it passes whatever the driver does | P2 | I3 | 6 | **Mitigate.** ETB-TMPL-001 §6.4 check T5; simulators are written from instrument documentation, tests from the requirements | A test fails when the simulator changes but the driver does not | Open |
 | ETB-RISK-008 | A power supply setpoint is accepted by the driver but silently discarded by the instrument (tracking modes on the GPD-3303D) and the operator believes the rail is set | P3 | I3 | 9 | **Mitigate.** Per-channel writes are refused while tracking is active; `read` reports tracking state and a warning | A report shows a channel setpoint with tracking active | Mitigated |
 | ETB-RISK-009 | Firmware flashed to a target differs from the firmware the report names | P2 | I3 | 6 | **Mitigate.** A firmware manifest beside the image records version and build date; the runner compares the version the device reports against the manifest | A run reports a version mismatch, or a manifest is missing | Mitigated |
-| ETB-RISK-010 | The single J-Link, dongle or supply is unavailable, blocking all hardware confirmation | P2 | I2 | 4 | **Accept and monitor.** Every capability can be exercised against the simulated bench, so work continues; only confirmation is blocked | An instrument is unavailable for longer than a milestone | Open |
+| ETB-RISK-010 | The single J-Link, dongle or supply is unavailable, blocking all hardware confirmation | P3 | I2 | 6 | **Mitigate.** Every capability can be exercised against the simulated bench, so work continues; only confirmation is blocked. No bench result is claimed for a capability whose instrument is not on the bench and checked: its documents say so, and the cases and requirements that need it are recorded as not performed or not qualified (ETB-DEV-004 §6 items 1 and 5). An instrument is on the bench and checked before a bench day that needs it; for `v0.05.0000`, the TDS3014B, a load in the PPK2's supply line and a USB serial adapter are a precondition of the #421 bench days that use them (ETB-MAN3-001 §8.1, ETB-DEV-004 §7 item 4) | An instrument is unavailable for longer than a milestone | **Trigger fired** at the `v0.04.0000` review (2026-12-07, ETB-MAN3-002 §6.7): the TDS3014B was not live on the bench for the whole of milestone 1, nor were a load for the PPK2 or a USB serial adapter (ETB-DEV-004 §4). No `v0.04.0000` work was blocked; five integration cases and five requirements of `v0.05.0000` wait on them. P raised from P2 to P3. The treatment changed at the same review from "Accept and monitor" to "Mitigate", as §5 requires at exposure 6. Action: #421 |
 | ETB-RISK-011 | The coding-standard checker is an external repository that may change or become unavailable | P2 | I1 | 2 | **Accept and monitor.** The workflow pins `dermot-murphy/CStyleCheck@v2.0.0` (#420); a failure blocks the style job only, not the build | The style workflow fails for a reason unrelated to the firmware source | **Trigger fired** — v1.6.0's action could not parse its own output; held at v1.5.1 until v1.6.1 fixed it, then moved to v1.6.1 on 2026-10-06 (#229, ETB-ACQ4-001 §7); moved to v2.0.0 on 2026-12-03 (#420, PR #426) |
 | ETB-RISK-012 | One person holds all project knowledge and all roles | P2 | I2 | 4 | **Mitigate.** Everything of record is in the repository (ETB-MAN3-001 §11); reviewer independence is recorded as a deviation rather than assumed away (ETB-DEV-002) | A question about the project cannot be answered from the repository | Open |
 | ETB-RISK-014 | A product the bench tests is coupled into the bench (the Kepler plugin, the simulated Kepler sensor, Kepler specifications), so a change in that product breaks the bench, or the paused move out (#240) leaves both repositories inconsistent | P2 | I2 | 4 | **Mitigate.** Device-specific decoding loads through the plugin interface (#238); product tests live in the product's repository; the product uses the bench only from a release (ETB-MAN3-001 §9.1) | A bench test fails after a change in the product's repository, with no change here | Open. Raised 2026-11-17 (#372) |

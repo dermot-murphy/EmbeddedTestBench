@@ -29,13 +29,14 @@
 | 0.3 | 2026-10-05 | Claude | #204: §6.5 added - a pull request merge is an accepted form of review record, and the Reviewer applies ETB-TMPL-001 checks C1 to C6 before merging. §5, §6.3, §7 and §9 updated to match; §10 points to the merge (ETB-SUP8-001 §5.7). |
 | 0.4 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.5 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §6.5 adds the QA review that the PR Review session posts on every pull request, with checks C1 to C6 per work product, as the per-pull-request QA record; the merge remains the approval. §6.6 added: content requirements per work product type (GP 2.2.1), for content added or changed from #371 on. §5, §7 and §9 updated to match. Review round 1 (PR #381): §6.3 statuses are exclusive, in order Released, Agreed, In review, In work; §6.5 says what the QA reviewer is given. Review round 2: the status is found from the commit that last changed the file. Round 3: status follows the text; the steps that find it are numbered, and test `develop` with `merge-base --is-ancestor`. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #375: §9 - problems are issues labelled `bug`; `docs/aspice/problems/` is not used (ETB-SUP9-001 §6). Review round 1 (PR #389): the two rows the merge with `develop` left behind are removed. |
-| next | 2026-11-17 | Claude | #373: §6.7 added: process QA, with criteria PQ1 to PQ8 checked on each merged pull request before each release, and the QA summary per release, recorded in ETB-SUP1-003. §8 - escalation ends at the lead, recorded as ETB-DEV-003. §9 and §3.2 list ETB-SUP1-003 and ETB-DEV-003. Review round 1 (PR #390): §6.7 says who starts the release audit and when. Round 2: who records the audit (the QA reviewer posts, the release session enters, the QA review checks), and PQ9 for it. |
-| next | 2026-12-02 | Claude | #380: §4 - ETB-QA-002's figure is 95.3 % at `v0.03.0000` (ETB-SUP1-003 §4.3), not 94 %. §6.4 and §6.7 - the activities are held at each release review, as ETB-MAN3-001 §10 says, not at each milestone review. §6.6 - ETB-MAN3-002, ETB-SUP1-003 and ETB-SUP8-002 listed as records, ETB-DEV-003 and ETB-DEV-004 as deviations. |
-| next | 2026-12-03 | Claude | #423: §6.4 - the release activities are release records of ETB-SUP8-001 §5.6. §6.5 - the review must be on the pull request, checked through the API before the owner is told the pull request is ready (#419's corrective action). §6.6 - ETB-DEV-005. §6.7 - PQ10, the pull request carries its issue's labels. Review round 1 (PR #424): §6.4 maps the activities to RR1 to RR3, and a hotfix does not make them. §6.5 names how the QA review is told apart: its `commit_id` and its marker. §6.7 - PQ1 to PQ10 throughout; PQ7 checks the `bug` label and the impact analysis; PQ10 checks the same labels as the issue. Round 2: the review listing asks for 100 to a page. |
-| next | 2026-12-04 | Claude | #449: §6.6 - the Deviation row lists ETB-DEV-006. |
+| 0.6 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. §6.5 adds the QA review that the PR Review session posts on every pull request, with checks C1 to C6 per work product, as the per-pull-request QA record; the merge remains the approval. §6.6 added: content requirements per work product type (GP 2.2.1), for content added or changed from #371 on. §5, §7 and §9 updated to match. Review round 1 (PR #381): §6.3 statuses are exclusive, in order Released, Agreed, In review, In work; §6.5 says what the QA reviewer is given. Review round 2: the status is found from the commit that last changed the file. Round 3: status follows the text; the steps that find it are numbered, and test `develop` with `merge-base --is-ancestor`. |
+| 0.7 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.8 | 2026-11-17 | Claude | #375: §9 - problems are issues labelled `bug`; `docs/aspice/problems/` is not used (ETB-SUP9-001 §6). Review round 1 (PR #389): the two rows the merge with `develop` left behind are removed. |
+| 0.9 | 2026-11-17 | Claude | #373: §6.7 added: process QA, with criteria PQ1 to PQ8 checked on each merged pull request before each release, and the QA summary per release, recorded in ETB-SUP1-003. §8 - escalation ends at the lead, recorded as ETB-DEV-003. §9 and §3.2 list ETB-SUP1-003 and ETB-DEV-003. Review round 1 (PR #390): §6.7 says who starts the release audit and when. Round 2: who records the audit (the QA reviewer posts, the release session enters, the QA review checks), and PQ9 for it. |
+| 0.10 | 2026-12-02 | Claude | #380: §4 - ETB-QA-002's figure is 95.3 % at `v0.03.0000` (ETB-SUP1-003 §4.3), not 94 %. §6.4 and §6.7 - the activities are held at each release review, as ETB-MAN3-001 §10 says, not at each milestone review. §6.6 - ETB-MAN3-002, ETB-SUP1-003 and ETB-SUP8-002 listed as records, ETB-DEV-003 and ETB-DEV-004 as deviations. |
+| 0.11 | 2026-12-03 | Claude | #423: §6.4 - the release activities are release records of ETB-SUP8-001 §5.6. §6.5 - the review must be on the pull request, checked through the API before the owner is told the pull request is ready (#419's corrective action). §6.6 - ETB-DEV-005. §6.7 - PQ10, the pull request carries its issue's labels. Review round 1 (PR #424): §6.4 maps the activities to RR1 to RR3, and a hotfix does not make them. §6.5 names how the QA review is told apart: its `commit_id` and its marker. §6.7 - PQ1 to PQ10 throughout; PQ7 checks the `bug` label and the impact analysis; PQ10 checks the same labels as the issue. Round 2: the review listing asks for 100 to a page. |
+| 0.12 | 2026-12-04 | Claude | #449: §6.6 - the Deviation row lists ETB-DEV-006. |
+| 0.13 | 2026-12-07 | Claude | #410: §6.6 - the Deviation row lists ETB-DEV-007. |
 
 ---
 
@@ -55,16 +56,16 @@ that nobody can reconstruct.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.5 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.21 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
-| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.5 |
-| ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.6 |
-| ETB-STD-002 | Embedded Test Bench Embedded C Coding Standard | 0.7 |
-| ETB-STY-001 | Embedded Test Bench Embedded C Style Guide | 0.7 |
-| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.5 |
-| ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.5 |
-| ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.1 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
+| ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.9 |
+| ETB-STD-002 | Embedded Test Bench Embedded C Coding Standard | 0.12 |
+| ETB-STY-001 | Embedded Test Bench Embedded C Style Guide | 0.9 |
+| ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
+| ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
+| ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.3 |
 
 ### 3.3 Scope
 
@@ -239,7 +240,7 @@ the table.
 | Traceability matrix | ETB-RTM-001 | Trace in both directions for each level, and the mechanical check that keeps it current |
 | Plan | ETB-MAN3-001, ETB-MAN5-001, ETB-SUP1-001, ETB-SUP8-001, ETB-SUP9-001, ETB-SUP10-001, ETB-ACQ4-001 | Objectives and strategy of the process; activities, responsibilities, resources and schedule; the records kept and where |
 | Report or record | ETB-ANA-001, ETB-MAN3-002, ETB-PA2-001, ETB-SUP1-002, ETB-SUP1-003, ETB-SUP8-002, ETB-SVD-001 | The baseline or date it describes; each statement with the evidence it rests on |
-| Deviation | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005, ETB-DEV-006 | The clause not met, why, the compensating measures, and what would close it |
+| Deviation | ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-004, ETB-DEV-005, ETB-DEV-006, ETB-DEV-007 | The clause not met, why, the compensating measures, and what would close it |
 | Standard, guide or template | ETB-STD-001, ETB-STD-002, ETB-STY-001, ETB-TMPL-001, ETB-TMPL-002 | The rules or fields, each with its rationale where it is not obvious |
 
 ### 6.7 Process Quality Assurance

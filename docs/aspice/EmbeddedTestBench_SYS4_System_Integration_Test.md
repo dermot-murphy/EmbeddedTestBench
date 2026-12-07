@@ -30,15 +30,17 @@
 | 0.4 | 2026-10-05 | Claude | #204: Review & Approval table points to the merge of the pull request that last changed the document, which is the review and approval (ETB-SUP8-001 §5.7); no per-change signatures or dates. |
 | 0.5 | 2026-10-05 | Claude | #194: the compact brand logo added above the title, the same line in every controlled document (ETB-SUP8-001 §6.3). |
 | 0.6 | 2026-10-25 | Claude | #210: Version and Date in the identification table are links to the last revision history row, which holds them (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
-| next | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
-| next | 2026-11-17 | Claude | #362: §3.3 covers ETB-SIF-01 to -19. §5 - each case traces to its system elements and requirements, states its resources and its status at `v0.03.0000`, and the evidence other bench runs give; ETB-SIT-17 to -24 added for the PicoScope, PPK2, TTi 1604, PICO2 Test Board, serial capture and the S2-LP kit firmware. §5.1 restated: the bench has been assembled; performing the cases is deferred by ETB-DEV-004. §5.2 adds the selection and regression rule. §6 E3 and E4 are met. §8 adds the integration report for `v0.03.0000`; Review & Approval is now §9. |
-| next | 2026-11-17 | Claude | #362, review round 1 (PR #398): ETB-SIT-05 has no hardware evidence; ETB-SIT-07, -14 and -21 give the verdict of the run they cite; §8.1 counts 18 of 24 with evidence and 6 without; §5.2 cites §8. |
-| next | 2026-11-17 | Claude | #362, review round 2 (PR #398): ETB-SIT-21 lists every QS-09 failure. |
-| next | 2026-11-17 | Claude | #364: ETB-SIT-10 and -12 also support ETB-SYS2-054 and -055, the requirements #364 adds for the advertising profile and firmware update over BLE. |
-| next | 2026-12-02 | Claude | #380: §1 and §2 - the delimiter rows of the identification table and the revision history have four cells, matching their headers; #362 had given them eight. §5 - ETB-SIT-23 no longer cites a #247 bench run, which never took place. |
-| next | 2026-12-04 | Claude | #445: §8.1 - 17 of 24 cases have evidence from other bench runs and 7 have none: ETB-SIT-23 added, after #380 found that its #247 run never took place. §6 E3 - not met for the three instruments of ETB-DEV-004 §4. |
-| next | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
+| 0.7 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| 0.8 | 2026-11-17 | Claude | #377: Referenced Documents cite each controlled document at the version of its last numbered revision row, kept by `scripts/doc_versions.py` (ETB-SUP8-001 §6.2). |
+| 0.9 | 2026-11-17 | Claude | #362: §3.3 covers ETB-SIF-01 to -19. §5 - each case traces to its system elements and requirements, states its resources and its status at `v0.03.0000`, and the evidence other bench runs give; ETB-SIT-17 to -24 added for the PicoScope, PPK2, TTi 1604, PICO2 Test Board, serial capture and the S2-LP kit firmware. §5.1 restated: the bench has been assembled; performing the cases is deferred by ETB-DEV-004. §5.2 adds the selection and regression rule. §6 E3 and E4 are met. §8 adds the integration report for `v0.03.0000`; Review & Approval is now §9. |
+| 0.10 | 2026-11-17 | Claude | #362, review round 1 (PR #398): ETB-SIT-05 has no hardware evidence; ETB-SIT-07, -14 and -21 give the verdict of the run they cite; §8.1 counts 18 of 24 with evidence and 6 without; §5.2 cites §8. |
+| 0.11 | 2026-11-17 | Claude | #362, review round 2 (PR #398): ETB-SIT-21 lists every QS-09 failure. |
+| 0.12 | 2026-11-17 | Claude | #364: ETB-SIT-10 and -12 also support ETB-SYS2-054 and -055, the requirements #364 adds for the advertising profile and firmware update over BLE. |
+| 0.13 | 2026-12-02 | Claude | #380: §1 and §2 - the delimiter rows of the identification table and the revision history have four cells, matching their headers; #362 had given them eight. §5 - ETB-SIT-23 no longer cites a #247 bench run, which never took place. |
+| 0.14 | 2026-12-04 | Claude | #445: §8.1 - 17 of 24 cases have evidence from other bench runs and 7 have none: ETB-SIT-23 added, after #380 found that its #247 run never took place. §6 E3 - not met for the three instruments of ETB-DEV-004 §4. |
+| 0.15 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
+| 0.16 | 2026-12-07 | Claude | #410: §8.2 adds the integration report for `v0.04.0000`: all 24 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004), 17 with evidence from other bench runs and 7 with none, and the elements changed in the release diff. §5 - ETB-SIT-10 cites the #396 check of 2026-11-17. |
+| 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F19, the §8.2 table of what changed by element, read from `git log v0.03.0000..HEAD`, left two issues out of the dongle row. Read again: #368 changed the header lines of `firmware/nordic_dongle/src/cmd_args.c` and `benchtools/instruments/nordic_dongle/script_run.py` (1c020d5), and #427 changed the trace lines of `cdc_acm` and the simulator's default build date (6536a27). Both are added. The other rows agree with the log. No case or conclusion changes. |
 
 ---
 
@@ -57,12 +59,12 @@ that fits the **instrument**. Everything below is about the second.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.10 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.8 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.7 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.5 |
-| ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.5 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.5 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
+| ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
 
 ### 3.3 Scope
 
@@ -114,7 +116,7 @@ planned in ETB-MAN3-001 §8.1.
 | ETB-SIT-07 | ETB-SIF-03, ETB-SIF-08 | An image is programmed and verifies; run, halt, breakpoint and step behave as specified | SE-PROBE, SE-TARGET | ETB-SYS2-030, -031, -036 | J-Link and target; 30 min | Not performed as an integration case (ETB-DEV-004) | QS-01, PASS (flash and verify). QS-01b, FAIL 4 of 5: run, halt, breakpoint and step passed; the PC read after a reset was stale (#178, since fixed) |
 | ETB-SIT-08 | ETB-SIF-08 | UICR 0x10001080 reads back the validity byte and three identifier bytes in address order on a real part | SE-PROBE, SE-TARGET | ETB-SYS2-048 to -050 | J-Link and target; 10 min | Not performed as an integration case (ETB-DEV-004) | QS-01: UICR identifier 5C1712 read, erased and restored |
 | ETB-SIT-09 | ETB-SIF-04 | RTT output is read from a running target and logged for the duration of a run | SE-PROBE, SE-TARGET | ETB-SYS2-034 | J-Link and target; 10 min | Not performed as an integration case (ETB-DEV-004) | QS-01: RTT lines within 20 s of reset |
-| ETB-SIT-10 | ETB-SIF-05 | The dongle enumerates, runs this project's firmware, and answers the host protocol; flash and RAM figures match the CI build | SE-HOST, SE-DONGLE | ETB-SYS2-040, -041, -091, -054, -055 | nRF52840 dongle; 10 min | Not performed as an integration case (ETB-DEV-004) | QS-01, QS-02 and the runs in ETB-SWE4-002 §10.5 to §10.8 |
+| ETB-SIT-10 | ETB-SIF-05 | The dongle enumerates, runs this project's firmware, and answers the host protocol; flash and RAM figures match the CI build | SE-HOST, SE-DONGLE | ETB-SYS2-040, -041, -091, -054, -055 | nRF52840 dongle; 10 min | Not performed as an integration case (ETB-DEV-004) | QS-01, QS-02 and the runs in ETB-SWE4-002 §10.5 to §10.8; the #396 check of 2026-11-17, PASS: `+drop` reports the lines the dongle could not send (`docs/aspice/qualification/2026-11-17/396_dongle_drop/`) |
 | ETB-SIT-11 | ETB-SIF-05 | Dongle-side timestamps and host timestamps are both present, and their difference is what the transport plausibly explains | SE-HOST, SE-DONGLE | ETB-SYS2-042, -043 | Dongle and a sensor; 20 min | Not performed as an integration case (ETB-DEV-004) | QS-02 recorded both timestamps; their difference was not analysed against the transport |
 | ETB-SIT-12 | ETB-SIF-07 | A real target's advertising name carries the identifier read at ETB-SIT-08, and the dongle connects to it | SE-DONGLE, SE-TARGET | ETB-SYS2-045, -048 to -050, -054 | Dongle, J-Link and target; 15 min | Not performed as an integration case (ETB-DEV-004) | QS-01: the board advertising `KAPPA_5C1712_...` was found by the UICR identifier |
 | ETB-SIT-13 | ETB-SIF-07 | `rd version` over BLE returns the version in the manifest of the image programmed at ETB-SIT-07 | SE-DONGLE, SE-TARGET | ETB-SYS2-036, -041 | Dongle and target; 10 min | Not performed as an integration case (ETB-DEV-004) | QS-01: `RD VERSION` over BLE equalled the manifest |
@@ -193,6 +195,37 @@ suite asserting a behaviour the instrument does not have, which is ETB-RISK-007.
 | Cases with no hardware evidence at all | 7: ETB-SIT-01, -02, -15 (TDS3014B not on the bench); ETB-SIT-05 (supply tracking refusals); ETB-SIT-16 (CI consuming hardware results); ETB-SIT-20 (PPK2 against a known load, #344); ETB-SIT-23 (serial capture through a USB serial adapter, #247) |
 | Problems raised by integration | None, since no case was performed. The problems found by the other bench runs are in ETB-SUP9-001 §9.1 |
 | Exit criteria (§6) | Not met |
+
+### 8.2 Release `v0.04.0000` (#410, 2026-12-07)
+
+The release diff is `v0.03.0000` to the head of `release/v0.04.0000`, which was
+branched from `develop` at 3116450.
+
+| Item | Result |
+|---|---|
+| Cases selected | All 24, ETB-SIT-01 to -24, by the second rule of §5.2: none has been performed. The table below gives, for each case, whether its interface, driver or instrument also changed in the release diff |
+| Cases performed as integration cases | 0. Deferred to `v0.05.0000` by ETB-DEV-004 (§4, first item), on the owner's decision of 2026-11-17 for the audit closure: "documents and a deviation only; no hardware execution" (#380) |
+| Bench runs made for this release | None as an integration case or a qualification scenario. The one hardware run in the release interval is the #396 check of 2026-11-17 (`docs/aspice/qualification/2026-11-17/396_dongle_drop/`), made after the `v0.03.0000` tag to confirm a defect fix, on dongle firmware 1.9.0 from the fix branch; the release has 1.9.1. It is cited under ETB-SIT-10 in §5 as evidence, not as the case performed (ETB-DEV-004 §6 item 2). No other folder under `docs/aspice/qualification/` is dated after 2026-11-17 |
+| Cases with a bench result for this release | None |
+| Cases with evidence from other bench runs only | 17 of 24: ETB-SIT-03, -04, -06 to -14, -17 to -19, -21, -22 and -24 (the last column of §5). In ETB-SIT-11 and -18 it covers only part of the case. Where a run did not pass, its verdict is given in §5. Unchanged from §8.1: the #396 check adds to ETB-SIT-10, which already had evidence |
+| Cases with no hardware evidence at all | 7: ETB-SIT-01, -02 and -15 (TDS3014B not on the bench); ETB-SIT-05 (supply tracking refusals); ETB-SIT-16 (CI consuming hardware results); ETB-SIT-20 (PPK2 against a known load, #344); ETB-SIT-23 (serial capture through a USB serial adapter, #247). Five of them wait on the three instruments ETB-DEV-004 §4 lists as not available |
+| Cases with no hardware result for this release (ETB-DEV-004 §6 item 1) | All 24 |
+| Problems raised by integration | None, since no case was performed |
+| Exit criteria (§6) | Not met. E3 is still not met for the three instruments of ETB-DEV-004 §4 |
+
+What changed in the release diff, by element, read from
+`git log v0.03.0000..HEAD` on each driver's and firmware's directory:
+
+| Element changed | Changes in the release diff | Cases on it |
+|---|---|---|
+| J-Link driver (`benchtools/instruments/jlink`) | #379 (pylint findings), #396 (GDB register view after `monitor`), #427 (documentation), #428 (`halt()` reports a buffered breakpoint stop; `monitor("go")` refused) | ETB-SIT-06 to -09, -12, -15 |
+| Dongle firmware and driver (`firmware/nordic_dongle`, `benchtools/instruments/nordic_dongle`) | Firmware 1.8.0 to 1.9.1. #368 (header lines of `cmd_args.c` and `script_run.py`), #379 (lint, MISRA, `-std=gnu11`, `-Wextra`), #396 (`+drop`), #415 and #430 (advertised names holding spaces), #425 (protocol error codes renamed), #427 (trace lines of `cdc_acm`; the simulator's default build date), #429 (`+drop` in the simulator) | ETB-SIT-10 to -13 |
+| GPD-3303D driver | #379 (pylint findings) | ETB-SIT-03 to -05 |
+| S2-LP driver and kit firmware (`benchtools/instruments/s2lp`, `firmware/s2lp_kit`) | Kit firmware V1.00.0000 to V1.00.0001. #379 (pylint and MISRA findings), #368 (header lines) | ETB-SIT-14, -24 |
+| TDS3014B driver and the VXI-11 transport | #379 (pylint findings), #368 (header lines) | ETB-SIT-01, -02, -15 |
+| PICO2 Test Board driver and firmware | Firmware V1.00.0000 to V1.00.0002. #379 (MISRA findings), #425 (protocol error codes renamed) | ETB-SIT-18, -22 |
+| Runner (`benchtools/runner`) | #379 (pylint findings), #431 (the console summary line says a run was simulated) | ETB-SIT-16 |
+| PicoScope, PPK2, TTi 1604 and serial capture drivers | None. The shared `benchtools/core` changed only for #379 (pylint findings) and #368 (header lines) | ETB-SIT-17 to -21, -23: selected because never performed |
 
 ---
 
