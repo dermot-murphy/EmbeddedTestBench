@@ -45,6 +45,7 @@
 | next | 2026-12-03 | Claude | #420: §4.3 and §7 - CStyleCheck pinned at v2.0.0, the `hal_pico.c` exclusion lifted, and the dongle's X-macro exclusion added, with what v2.0.0 found. §6 - the Dependabot ignore asked to be removed on #222. |
 | next | 2026-12-04 | Claude | #427: §4.4 - the bench-PC installation is dated 2026-11-17, apart from the reading of the terms on 2026-11-18; the copyright row says what `ps3000apg.en-15` §1.2 says; the 6000A and 4000A sources are recorded as not identified, and the outcome rests on the first two sources only (#407 review F1 to F3). |
 | next | 2026-12-04 | Claude | #425: §7 item 6 - the dongle's X-macro exclusion is lifted: its error type is `protocol_error_t`, with members `PROTOCOL_ERROR_*` and the table `PROTOCOL_ERROR_TABLE`, so `.cstylecheck-dongle-exclusions.yml` is removed. |
+| next | 2026-12-07 | Claude | #410: §6 - the Dependabot run of 2026-12-07 still logged the CStyleCheck ignore; ETB-DEV-007 accepts it for `v0.04.0000`, and #452 investigates. |
 
 ---
 
@@ -276,9 +277,12 @@ CStyleCheck were ignored. The pin reached v1.6.1 by hand (#229), so the ignore
 did not hide that release. It does hide v2.0.0, released on 2026-11-20, which
 Dependabot has never proposed, and any later release. On 2026-12-03 the pin
 was moved to v2.0.0 by hand (#420), and `@dependabot unignore
-dermot-murphy/CStyleCheck` was commented on #222 to remove the ignore. Whether
-Dependabot dropped it is checked in the log of its next run, and recorded on
-#420.
+dermot-murphy/CStyleCheck` was commented on #222 to remove the ignore.
+Dependabot did not reply. The next run, on 2026-12-07 (run 47896138357), still
+logged the ignore `> 1.5.1 - from @dependabot ignore command` for CStyleCheck
+2.0.0, so the unignore had no effect (recorded on #420). No release is missed
+yet, because v2.0.0 is the latest. The gap is accepted for `v0.04.0000` by
+ETB-DEV-007, and #452 investigates and lifts the ignore.
 
 ---
 
