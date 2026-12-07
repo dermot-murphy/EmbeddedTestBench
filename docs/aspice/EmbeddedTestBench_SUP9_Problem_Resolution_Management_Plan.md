@@ -41,6 +41,7 @@
 | 0.15 | 2026-12-07 | Claude | #410: §9.1 - the trend analysis of the release `v0.04.0000` (RR5): 14 problems, no S1, the S2 alerts not performed for #419, #427 and #432 (ETB-DEV-006, #446), and the open #452 (ETB-DEV-007). |
 | 0.16 | 2026-12-07 | Claude | #410: §9.1 `v0.04.0000` - #403 is counted (15 problems, S4 3), after the `bug` label was added on the owner's instruction of 2026-12-07 (ETB-SUP1-003 §5.2, F3). |
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F13, §9.1 `v0.04.0000` gave the end of the period as 2026-12-07 19:28 UTC, when the record was read, but counts #403, labelled `bug` at 19:43:24 UTC. The `bug` issues were read again from GitHub at 2026-12-07 20:23 UTC, with the same result (15 raised, 14 closed, #452 open, 54 in all), and that is now the time given. F14, #403 is added to the problems that give no cause as such, as its row says. F15, §3.2 adds the documents §9.1 cites: ETB-SUP1-003, ETB-MAN3-001, ETB-SVD-001, ETB-DEV-005, ETB-DEV-006, ETB-DEV-007, ETB-SWE3-001 and ETB-DOCK-001. |
+| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-13 - §9.1 `v0.04.0000`, a dated addition to the release record, not a rewrite of it: the causes of #396, #403, #445 and #446 were recorded on the issues after closure on 2026-12-07, on the owner's instruction, after the re-audit found them missing; "Causes recorded late" says so, and each of the four rows gives its cause, marked as recorded after closure. |
 
 ---
 
@@ -379,7 +380,16 @@ owner's instruction of 2026-12-07, and closes with #452.
 **Causes recorded late.** #427, #428, #429, #430 and #432 had no cause on the
 issue when they were closed. The causes were added on 2026-12-04 under #446,
 each marked as retrospective. #396, #403, #445 and #446 state what is wrong but
-give no cause as such; the table gives what the record shows.
+gave no cause as such when this record was made; the table gave what the record
+showed.
+
+*Added 2026-12-07, after the release (#380).* The re-audit of `v0.04.0000`
+found those four causes missing (SUP.9.BP2). On the owner's
+instruction of 2026-12-07 the causes were recorded on the four issues, after
+closure, each in a comment of 2026-12-07 marked as recorded after closure. The
+table's cause cells for them now give those causes, each marked so; the rest of
+this entry is as it was at the release. RR1's PQ7 checks the `severity:` label,
+not the cause, so the release records did not find the gap.
 
 **Patterns.**
 
@@ -417,8 +427,8 @@ give no cause as such; the table gives what the record shows.
 | Problem | Severity | Kind | Element | Raised | Closed | Cause | Fixed by |
 |---|---|---|---|---|---|---|---|
 | #384 | S3 | Test | tests/instruments/serial_capture/test_cli.py | 2026-11-17 | 2026-11-18 | The test assumed the capture outlived the commands; the pattern ends it at about 200 ms, and under load the CLI's `running` check came at 0.2 to 0.5 s. Reproduced: 198 failures in 200 under load. | #409 |
-| #396 | S3 | Document | Dongle firmware, simulator and notes (`+drop`); J-Link `timing.py` docstring; J-Link probe (GDB view after `monitor`) | 2026-11-17 | 2026-11-18 | Not stated as such: code, docstrings and notes disagreed, found while writing the dynamic views for #367. | #405 |
-| #403 | S4 | Document | ETB-SUP9-001 §9.1, the `v0.03.0000` trend analysis | 2026-11-17 | 2026-11-17 | Not stated as such: the sentence that the `severity:` labels were not applied was left unchanged when the labels were applied the same day. | #404 |
+| #396 | S3 | Document | Dongle firmware, simulator and notes (`+drop`); J-Link `timing.py` docstring; J-Link probe (GDB view after `monitor`) | 2026-11-17 | 2026-11-18 | Not stated as such: code, docstrings and notes disagreed, found while writing the dynamic views for #367. Cause recorded on the issue after closure, 2026-12-07: statements about behaviour (the `+drop` event, the TARGET_TIMER docstring, GDB re-synchronisation on only some paths) were written without checking them against the code, and no check compared notes, docstrings or simulator with it (ETB-RISK-004). | #405 |
+| #403 | S4 | Document | ETB-SUP9-001 §9.1, the `v0.03.0000` trend analysis | 2026-11-17 | 2026-11-17 | Not stated as such: the sentence that the `severity:` labels were not applied was left unchanged when the labels were applied the same day. Cause recorded on the issue after closure, 2026-12-07: the labels were applied and the record edited as separate actions, with nothing tying the record to the change. | #404 |
 | #411 | S3 | Test | tests/instruments/jlink/test_timing.py | 2026-11-18 | 2026-11-19 | The host-clock case measured a real interval; a stall over 10 ms under load made it read as trustworthy. Reproduced 1 in 300 under load. | #412 |
 | #415 | S3 | Functional | benchtools/instruments/nordic_dongle/protocol.py (`parse_fields`) | 2026-11-23 | 2026-11-24 | The parser split the whole line on spaces, while the firmware puts `name=` before other fields in `+adv`, `select` and `connect`. | #416 |
 | #419 | S2 | Process | QA review loop | 2026-12-02 | 2026-12-03 | Nothing checked that the review was on the pull request: #416's reviews went to the authoring session by message; for #405, #406 and #407 none was asked for. | #424 |
@@ -428,8 +438,8 @@ give no cause as such; the table gives what the record shows.
 | #429 | S3 | Test | Dongle simulator; firmware `cdc_acm` unit tests | 2026-12-03 | 2026-12-04 | #396 (PR #405) changed the simulator to a delta but not to the firmware's aggregation, and no test drove a refused write; each side verified against itself (retrospective, 2026-12-04). | #441 |
 | #430 | S3 | Functional | Dongle host parser (spaced names) | 2026-12-03 | 2026-12-03 | #415 (PRs #416, #418) joined tokens after `name=` without handling `=` in a name part, stripped both ends of the line, and tested only host-built lines (retrospective, 2026-12-04). | #438 |
 | #432 | S2 | Document | ETB-DEV-005 §5; ETB-SUP1-001 §6.7 | 2026-12-03 | 2026-12-03 | F1 generalised from two cases to twelve without checking ten; F2: no check ties a criteria list to the places that cite it (retrospective, 2026-12-04). | #424 |
-| #445 | S4 | Document | 18 documentation items across SWE, SYS, MAN and SUP documents | 2026-12-04 | 2026-12-04 | Not stated as such: the items show figures and references left stale by later changes, a blank line in a table since #342, and a review finding not carried into a ticket. | #448 |
-| #446 | S3 | Process | SUP.9 and SUP.10 records | 2026-12-04 | 2026-12-04 | Not stated as such: S2 alerts not performed, causes not recorded, and labels and change request fields missing. Worked on GitHub only. | none (GitHub records) |
+| #445 | S4 | Document | 18 documentation items across SWE, SYS, MAN and SUP documents | 2026-12-04 | 2026-12-04 | Not stated as such: the items show figures and references left stale by later changes, a blank line in a table since #342, and a review finding not carried into a ticket. Cause recorded on the issue after closure, 2026-12-07: no mechanical check tied a figure, reference or table to its source; #447 added those checks. | #448 |
+| #446 | S3 | Process | SUP.9 and SUP.10 records | 2026-12-04 | 2026-12-04 | Not stated as such: S2 alerts not performed, causes not recorded, and labels and change request fields missing. Worked on GitHub only. Cause recorded on the issue after closure, 2026-12-07: the rules in force from the 2026-12-03 cut-off were in the plans but not in the steps the sessions followed, and no check or QA criterion looked for them (RR1's PQ7 checks the label, not the cause or the alert). | none (GitHub records) |
 | #452 | S3 | Process | Dependabot ignore for `dermot-murphy/CStyleCheck` | 2026-12-07 | open | Not yet known; under investigation (ETB-DEV-007). | open |
 
 ---
