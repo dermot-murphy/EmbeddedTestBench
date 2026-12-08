@@ -220,6 +220,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The manifest's build date is the commit's, as in the dongle job (#454).
+      - name: Pin the build date to the commit
+        run: |
+          set -euo pipefail
+          echo "SOURCE_DATE_EPOCH=$(git -C "$GITHUB_WORKSPACE" show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+
       - name: Install the Arm toolchain
         uses: carlosperate/arm-none-eabi-gcc-action@v1
         with:
@@ -246,6 +252,7 @@ jobs:
           set -euo pipefail
           cmake -S firmware/pico2_test_board -B build/pico2_test_board -DPICO_SDK_PATH="$GITHUB_WORKSPACE/pico-sdk"
           cmake --build build/pico2_test_board --parallel
+          cat build/pico2_test_board/firmware_manifest.json
 
       - name: Report the size
         run: arm-none-eabi-size build/pico2_test_board/pico2_test_board.elf
@@ -258,6 +265,7 @@ jobs:
             build/pico2_test_board/pico2_test_board.uf2
             build/pico2_test_board/pico2_test_board.elf
             build/pico2_test_board/pico2_test_board.elf.map
+            build/pico2_test_board/firmware_manifest.json
           if-no-files-found: error
           retention-days: 90
 
@@ -297,13 +305,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The manifest's build date is the commit's, as in the dongle job (#454).
+      - name: Pin the build date to the commit
+        run: |
+          set -euo pipefail
+          echo "SOURCE_DATE_EPOCH=$(git -C "$GITHUB_WORKSPACE" show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+
       - name: Install the Arm toolchain
         uses: carlosperate/arm-none-eabi-gcc-action@v1
         with:
           release: '14.2.Rel1'
 
+      # One invocation builds the images and writes the manifest beside them.
       - name: Build
-        run: make -C firmware/s2lp_kit
+        run: |
+          set -euo pipefail
+          make -C firmware/s2lp_kit manifest
+          cat firmware/s2lp_kit/build/firmware_manifest.json
 
       - name: Upload the firmware
         uses: actions/upload-artifact@v7
@@ -314,5 +332,6 @@ jobs:
             firmware/s2lp_kit/build/s2lp_kit.hex
             firmware/s2lp_kit/build/s2lp_kit.elf
             firmware/s2lp_kit/build/s2lp_kit.map
+            firmware/s2lp_kit/build/firmware_manifest.json
           if-no-files-found: error
           retention-days: 90
