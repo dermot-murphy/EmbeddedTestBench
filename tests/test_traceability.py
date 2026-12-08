@@ -101,19 +101,53 @@ _BUILD_NAMES = {"Makefile", "CMakeLists.txt", "pico_sdk_import.cmake"}
 _BUILD_SUFFIXES = {".cmake", ".bat", ".sh", ".emProject", ".xml", ".ld", ".js"}
 
 
-def _tracked_files():
-    """The files git tracks under ``_TRACED_TREES``. Build output and
-    anything else untracked is left out, and the walk stays fast."""
+#: Directories the walk of ``_walked_files`` skips: build output and caches
+#: that ``.gitignore`` keeps out of a clone's tracked files (#458).
+_UNTRACKED_PARTS = _VENDOR_PARTS | {"Output", ".pytest_cache", "dist", "results"}
+
+
+def _walked_files():
+    """Every file under ``_TRACED_TREES``, less build output and caches.
+
+    The tree of a ``git archive`` or a source download has no git history, so
+    ``git ls-files`` cannot list it (#458). This walk stands in for it there.
+    ``test_the_walk_finds_what_git_tracks`` keeps the two in step."""
+    for tree in _TRACED_TREES:
+        for path in sorted(tree.rglob("*")):
+            relative = path.relative_to(ROOT).parts
+            if (_UNTRACKED_PARTS & set(relative)
+                    or any(part.endswith(".egg-info") for part in relative)):
+                continue
+            if path.is_file():
+                yield path
+
+
+def _git_files():
+    """The files git tracks under ``_TRACED_TREES``, or None without git."""
+    if not (ROOT / ".git").exists():
+        return None
     trees = [str(tree.relative_to(ROOT)) for tree in _TRACED_TREES]
-    listed = subprocess.run(["git", "ls-files", "-z", "--"] + trees, cwd=ROOT,
-                            capture_output=True, check=True).stdout.decode("utf-8")
+    try:
+        listed = subprocess.run(["git", "ls-files", "-z", "--"] + trees, cwd=ROOT,
+                                capture_output=True, check=True).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError):
+        return None
     return [ROOT / name for name in listed.split("\0") if name]
 
 
-def _traced_files(build_files: bool = False):
+def _tracked_files():
+    """The files git tracks under ``_TRACED_TREES``. Build output and
+    anything else untracked is left out, and the walk stays fast. Where
+    there is no git history, the walk of ``_walked_files`` is used (#458)."""
+    listed = _git_files()
+    return listed if listed is not None else list(_walked_files())
+
+
+def _traced_files(build_files: bool = False, files=None):
     """Project-owned source under ``_TRACED_TREES``; with ``build_files``,
-    their build scripts, configuration and page scripts too."""
-    for path in _tracked_files():
+    their build scripts, configuration and page scripts too. ``files`` is
+    the list to filter, by default ``_tracked_files()``."""
+    for path in (_tracked_files() if files is None else files):
         if _VENDOR_PARTS & set(path.parts) or not path.is_file():
             continue
         if path.suffix in _TRACED_SUFFIXES:
@@ -247,6 +281,27 @@ class TestDesignTraceability:
             for cited in set(re.findall(r"\bSWE\d-(?:FR|NFR|ARC|DD)-[A-Z0-9]+", _read(path)))
         )
         assert not offenders, "retired ID(s):\n  " + "\n  ".join(offenders)
+
+    @pytest.mark.skipif(_git_files() is None, reason="needs a git clone to compare with")
+    def test_the_walk_finds_what_git_tracks(self):
+        """Without git the walk stands in for ``git ls-files`` (#458). In a
+        clone, the walk must find every traced file git tracks, build files
+        included, and nothing that ``.gitignore`` excludes. A new file not
+        yet added to git is allowed: an export would not hold it anyway."""
+        tracked = {path.relative_to(ROOT) for path in
+                   _traced_files(build_files=True, files=_git_files())}
+        walked = {path.relative_to(ROOT) for path in
+                  _traced_files(build_files=True, files=list(_walked_files()))}
+        trees = [str(tree.relative_to(ROOT)) for tree in _TRACED_TREES]
+        ignored = subprocess.run(
+            ["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--"]
+            + trees, cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8")
+        ignored = {pathlib.Path(name) for name in ignored.split("\0") if name}
+        assert tracked <= walked, "git only: %s" % sorted(map(str, tracked - walked))
+        assert not (walked - tracked) & ignored, (
+            "walked although .gitignore excludes it: %s"
+            % sorted(map(str, (walked - tracked) & ignored))
+        )
 
     def test_the_element_prefixes_are_read_from_the_requirements(self):
         prefixes = _element_prefixes()
