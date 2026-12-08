@@ -140,3 +140,16 @@ pico_set_program_name(pico2_test_board "PICO2 Test Board")
 pico_set_program_description(pico2_test_board "SHT30-D temperature over USB CDC")
 
 pico_add_extra_outputs(pico2_test_board)
+
+# firmware_manifest.json beside the UF2 (#454, ETB-SUP8-001 §6.1). Added after
+# pico_add_extra_outputs, so it runs after the UF2 is written: post-build
+# commands run in the order they are added.
+add_custom_command(TARGET pico2_test_board POST_BUILD
+	COMMAND ${CMAKE_COMMAND}
+		-DSOURCE_DIR=${CMAKE_CURRENT_LIST_DIR}
+		-DIMAGE=$<TARGET_FILE_DIR:pico2_test_board>/pico2_test_board.uf2
+		-DMANIFEST=$<TARGET_FILE_DIR:pico2_test_board>/firmware_manifest.json
+		-DGIT_SHA=${FIRMWARE_GIT_SHA}
+		-P ${CMAKE_CURRENT_LIST_DIR}/cmake/write_manifest.cmake
+	VERBATIM
+)

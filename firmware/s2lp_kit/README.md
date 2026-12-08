@@ -115,6 +115,12 @@ This needs `arm-none-eabi-gcc` on `PATH`, or `ARM_PREFIX=<dir>/arm-none-eabi-`.
 STM32CubeIDE's copy works on Windows, with `mingw32-make`. The build writes
 `build/s2lp_kit.elf`, `.hex`, `.bin` and `.map`.
 
+`make -C firmware/s2lp_kit manifest` also writes `build/firmware_manifest.json`
+beside them: the version, the line protocol, the build date and the SHA-256 of
+`.hex` and `.bin` (ETB-SUP8-001 §6.1, #454). The date honours
+`SOURCE_DATE_EPOCH`, which CI sets to the commit's time. The manifest rule needs
+`sed`, `date` and `sha256sum`, which a POSIX shell (Git Bash on Windows) provides.
+
 ## Unit tests
 
 ```bash

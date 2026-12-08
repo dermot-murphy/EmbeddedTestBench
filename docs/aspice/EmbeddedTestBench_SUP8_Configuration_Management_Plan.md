@@ -63,6 +63,7 @@
 | 0.37 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
 | 0.38 | 2026-12-04 | Claude | #445: §5.5 - every parameter of the ruleset's pull request rule, read 2026-12-04, including `require_extra_approval_for_unattributed_changes`. |
 | 0.39 | 2026-12-07 | Claude | #410: §5.5 - both required-status-check rules record `do_not_enforce_on_create: true`, found by the configuration audit of `v0.04.0000` (ETB-SUP8-002 §5.1); its effect is not verified. |
+| next | 2026-12-08 | Claude | #454: §6.1 - each firmware's build writes its manifest beside the image, in the same invocation (the PICO2 Test Board and S2-LP kit builds now do too), with the build date from `SOURCE_DATE_EPOCH`. A release keeps the images it names, with their manifests, in `docs/aspice/firmware_images/v<version>/<firmware>/`. §7.1 CA5 checks for the image as well as the manifest, and checks the image's hash. §6.1 names, for each firmware, the file its manifest's `sha256` covers (#462 review F2). |
 
 ---
 
@@ -504,6 +505,31 @@ version and build date. The runner compares the version a device reports with
 the manifest for the image that was flashed, so an image that is not what the
 report says it is fails the run rather than passing quietly (ETB-RISK-009).
 
+Each firmware's build writes the manifest itself, in the same invocation as the
+image, from the image it has just built (#454):
+
+| Firmware | Build | Manifest written by | `sha256` is of |
+|---|---|---|---|
+| BLE dongle | `make manifest` in `firmware/nordic_dongle` | the `manifest` rule of its Makefile | the file named by `hex` |
+| PICO2 Test Board | CMake in `firmware/pico2_test_board` | a post-build step after the UF2 (`cmake/write_manifest.cmake`) | the file named by `image` (the UF2) |
+| S2-LP kit | `make manifest` in `firmware/s2lp_kit` | the `manifest` rule of its Makefile | the file named by `hex`; `bin_sha256` is of the file named by `bin` |
+
+Each manifest reads the version and protocol from the firmware's own headers
+and holds the image's SHA-256, under the key `sha256`, of the file the table
+names. That is the file a release keeps and CA5 checks. Its build date is UTC and comes from
+`SOURCE_DATE_EPOCH`, which the `firmware` workflow sets to the commit's time,
+so a rebuild of the same commit gives the same manifest. The dongle compiles
+that same date into its image. The PICO2 Test Board and S2-LP kit images carry
+no build date of their own, so for them the manifest's date is the commit's.
+
+CI keeps the images and manifests only as workflow artifacts, which expire. So
+a release keeps the images it names in ETB-SVD-001, with their manifests beside
+them, in `docs/aspice/firmware_images/v<version>/<firmware>/`. They are taken
+from the `firmware` run on the release branch's head, and that run is named in
+the release's ETB-SVD-001. `v0.04.0000` kept the manifests only: they were
+written from that run's artifacts after the build (#410), and it kept no
+images.
+
 ---
 
 ### 6.2 Revision History and Document Version
@@ -669,7 +695,7 @@ new entry in ETB-SUP8-002, one per baseline.
 | CA2 | The version in `pyproject.toml` and `benchtools/__init__.py` is the tag's | `grep` at the tag |
 | CA3 | Every controlled document is in ETB-SVD-001 §5.3 at its version at the tag, and no other | `scripts/doc_versions.py` at the tag, compared with §5.3 |
 | CA4 | Every document passes `scripts/doc_versions.py check` at the tag | `check` at the tag |
-| CA5 | Every firmware image named in the SVD has its `firmware_manifest.json` | `find` at the tag |
+| CA5 | Every firmware image named in the SVD is in `docs/aspice/firmware_images/v<version>/` with its `firmware_manifest.json` beside it (§6.1), and the SHA-256 of the file §6.1 names for that firmware is the manifest's `sha256` | `find` and `sha256sum` at the tag |
 | CA6 | Every required check passed on the release pull request | `gh pr view <n> --json statusCheckRollup` |
 | CA7 | The repository settings are those of §5.5 | `gh api` for the rulesets and merge settings |
 
