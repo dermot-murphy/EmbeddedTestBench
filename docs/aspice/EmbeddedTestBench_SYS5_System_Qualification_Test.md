@@ -37,6 +37,8 @@
 | 0.11 | 2026-11-17 | Claude | #364: QS-16 (advertising profile and firmware update over BLE: -054, -055), QS-17 (watch, control and warn: -085, -086) and QS-18 (a device plugin: -018) added for the system requirements #364 adds. |
 | 0.12 | 2026-12-02 | Claude | #380: §5.1 names the scenarios whose hardware configuration is in `specs/qualification/`, and says where the others are or that they are not written yet. §6 lists QS-11 to QS-18, which have no recorded result in either configuration. §8 X2 counts against the 73 requirements: nine added since the campaign, never qualified. |
 | 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §7 BLE dongle row cites ETB-SWE4-002 §7.6, not §4.6. |
+| next | 2026-12-08 | Claude | #457: QS-07 runs once on each firmware ETB-SYS2-047 allows on the S2-LP kit, and each run first checks which firmware the kit reports. On the project's kit firmware, the transmit must be refused by name. §5.1 names `qs07b_kit_firmware.yaml`; §6 records that the kit firmware run has no result. Found by the re-audit of `v0.04.0000` (#380, AUD-v0.04-06). |
+| next | 2026-12-08 | Claude | #457, review round 1 (PR #461): F1 - QS-07: the kit firmware's transmit test cannot pass. It is met by an ERROR naming the firmware, and ends in FAIL if the transmit is reported as sent. |
 
 ---
 
@@ -167,6 +169,18 @@ error naming what was asked and why it failed, and none must produce a value.
 Programme and read back every S2-LP register, transmit and receive over the
 link, and confirm that all data exchanged is logged.
 
+Run it once for each firmware ETB-SYS2-047 allows on the kit, each run first
+checking that the kit reports the firmware it was flashed with (#457):
+- on ST's CLI firmware, the bench reports that the kit does not run the
+  project's firmware, and every step above runs;
+- on the project's kit firmware (`firmware/s2lp_kit`, at the version
+  ETB-SVD-001 names), the bench reports that firmware by name and version.
+  The registers and the receive run as above. That firmware has no transmit,
+  so the transmit must be refused with a message naming the firmware, rather
+  than reported as sent. The runner cannot expect an error, so that test is
+  met when it ends in ERROR with such a message, and it ends in FAIL if the
+  transmit is reported as sent. It cannot pass.
+
 *Qualifies:* ETB-SYS2-046, -047.
 
 ### QS-08 — Build and standards
@@ -289,7 +303,8 @@ The hardware configurations written so far are in `specs/qualification/`, run
 against `benches/bench_pc.yaml`: QS-01 (`qs01_bringup.yaml`), QS-01b
 (`qs01b_debug.yaml`), QS-02 (`qs02_kepler_commands.yaml` and `.md`), QS-03
 (`qs03_supply.yaml`), QS-06 (`qs06a_missing_instrument.yaml`,
-`qs06b_refusals.yaml`), QS-07 (`qs07_subghz_link.yaml`) and QS-10
+`qs06b_refusals.yaml`), QS-07 (`qs07_subghz_link.yaml` on ST's firmware,
+`qs07b_kit_firmware.yaml` on the project's kit firmware) and QS-10
 (`qs10_bench_identity.yaml`). `specs/qualification/README.md` is the procedure,
 including the owner's limits on the supply while a sensor is wired to it.
 
@@ -325,7 +340,7 @@ test; that run is not recorded as a scenario result.
 | QS-04 Scope measurement | **Pass** | Out of scope: the scope is not yet live |
 | QS-05 Evidence sufficiency | Not applicable | Not performed: needs an engineer who was not present |
 | QS-06 Refuse rather than invent | **Pass** | **Pass** |
-| QS-07 Sub-GHz link | **Pass** | **Error**: receive after transmit (#179) |
+| QS-07 Sub-GHz link | **Pass** on ST's firmware. The run on the project's kit firmware (`qs07b_kit_firmware.yaml`, #457) has no recorded result | **Error** on ST's firmware: receive after transmit (#179). The kit firmware run was added after the campaign and has no result (ETB-DEV-004) |
 | QS-08 Build and standards | **Pass** | **Pass** |
 | QS-09 Multimeter | Dry run only | **Fail** (#181) |
 | QS-10 Bench identity | **Pass** | **Pass** |

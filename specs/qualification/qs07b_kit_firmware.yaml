@@ -1,0 +1,135 @@
+# QS-07b - Sub-GHz link on the project's own kit firmware, on hardware
+# (ETB-SYS5-001 QS-07, #457).
+#
+# ETB-SYS2-047 lets the S2-LP kit run either ST's CLI firmware or this
+# project's kit firmware (firmware/s2lp_kit, #84), and requires the bench to
+# say which one runs. qs07_subghz_link.yaml is QS-07 on ST's firmware; this is
+# QS-07 on the project's. Flash the kit with the project's firmware first (its
+# image and manifest are named by ETB-SVD-001), then run:
+#
+#   python -m benchtools run specs/qualification/qs07b_kit_firmware.yaml --bench benches/bench_pc.yaml
+#
+# The bench leaves the driver's firmware choice at "auto": the driver asks the
+# board with `id` on connecting (S2LP-FR-098), so the firmware the report
+# names is the one the board reported, not the one the bench file assumed.
+#
+# The kit firmware provides registers, strobes, shutdown and receiving only:
+# it has no transmit command. The transmit is therefore expected to be
+# refused, with a message naming the firmware the kit runs (expected ERROR).
+# That test cannot PASS: it ends in FAIL if the transmit is reported as sent.
+# Every other test is expected to pass.
+#
+# As in QS-07, only the received frame's identity is asserted - its type and
+# the sensor that sent it (#176).
+
+name: QS-07b Sub-GHz link on the project's kit firmware (hardware)
+description: >
+  Identify the kit's firmware as the project's own, programme and read back the
+  S2-LP's registers, show that a transmit is refused by name, and receive a
+  VERSION frame from sensor 5C1712 after an MCU reset over BLE.
+requirements: [ETB-SYS2-046, ETB-SYS2-047, ETB-SYS2-084]
+
+parameters:
+  # The name and version the kit firmware gives to `id` (firmware/s2lp_kit,
+  # include/firmware_version.h). Change it with the firmware's version.
+  kit_firmware: etb-s2lp-kit V1.00.0001
+  receive_setup: plugin:kepler/s2lp_kepler_433_rx.regs
+  sensor_id: "5C1712"
+  sensor_address: "D1:8D:3B:4C:19:96"
+
+# The Kepler decoder and register file come from its plugin (#238).
+plugins:
+  - ../../plugins/kepler
+
+instruments:
+  s2lp: s2lp
+  dongle: ble-dongle
+
+teardown:
+  - do: dongle.close_link
+
+tests:
+  - name: The kit reports that it runs the project's kit firmware, and which version
+    requirement: ETB-SYS2-047
+    steps:
+      - do: s2lp.kit_firmware
+        expect:
+          - {name: runs_kit_firmware, equals: true}
+      - do: s2lp.identify
+        expect:
+          - {name: firmware_reported, measure: firmware, equals: {param: kit_firmware}}
+
+  - name: A register file is programmed and every register it names reads back
+    requirement: ETB-SYS2-046
+    steps:
+      - do: s2lp.apply_configuration
+        with: {source: {param: receive_setup}, reset: defaults, verify: true}
+        expect:
+          - {name: registers_checked, measure: checked, minimum: 20}
+          - {name: registers_mismatched, measure: mismatches.length, equals: 0}
+
+  - name: Every register can be read
+    requirement: ETB-SYS2-046
+    steps:
+      - do: s2lp.read_all_registers
+        expect:
+          - {name: registers_read, measure: length, minimum: 100}
+
+  - name: A register is written and reads back, then is restored
+    requirement: ETB-SYS2-046
+    steps:
+      - do: s2lp.read_register
+        with: {which: SYNC0}
+        save: sync0
+        expect:
+          - {name: sync0_before, format: "0x{:02X}", minimum: 0, maximum: 255}
+      - do: s2lp.write_register
+        with: {which: SYNC0, value: 0x5A}
+      - do: s2lp.read_register
+        with: {which: SYNC0}
+        expect:
+          - {name: sync0_written, format: "0x{:02X}", equals: 0x5A}
+      - do: s2lp.write_register
+        with: {which: SYNC0, value: {from: sync0}}
+      - do: s2lp.read_register
+        with: {which: SYNC0}
+        expect:
+          - {name: sync0_restored, format: "0x{:02X}", equals: {from: sync0}}
+
+  - name: A transmit is refused, naming the kit firmware (expected ERROR)
+    requirement: ETB-SYS2-047
+    steps:
+      # The kit firmware has no transmit (S2LP-FR-098): the driver must refuse
+      # it and name the firmware, not send nothing and report success.
+      #
+      # The runner has no way to expect an error, so this test is built so that
+      # it cannot PASS (#461, review F1). A refusal ends it in ERROR, which is
+      # the criterion met when the ERROR's message names the kit firmware;
+      # ETB-SYS5-002 reads the message from the report, as for QS-06b. A
+      # transmit reported as sent reaches the limit below, which no packet can
+      # meet, and ends in FAIL. So PASS never happens, and FAIL is the
+      # criterion not met.
+      - do: s2lp.transmit
+        with: {data: "ETB-SYS5-002 QS-07b", note: "qualification transmit, expected refused"}
+        expect:
+          - {name: transmit_reported_as_sent, measure: length, equals: -1}
+
+  - name: A frame from the sensor is received after a reset over BLE
+    requirement: ETB-SYS2-046
+    steps:
+      - do: s2lp.apply_configuration
+        with: {source: {param: receive_setup}, reset: defaults, verify: true}
+        expect:
+          - {name: registers_mismatched, measure: mismatches.length, equals: 0}
+      - do: dongle.scan
+        with: {duration: 30.0, name: {param: sensor_id}}
+      - do: dongle.select
+        with: {sensor: {param: sensor_address}}
+      - do: dongle.open_link
+      - do: dongle.command_expecting_disconnect
+        with: {request: ECURESET HARD, timeout: 15.0}
+      - do: s2lp.dut_frame
+        with: {decoder: kepler, frame_type: VERSION, source: {param: sensor_id}, timeout: 60.0}
+        expect:
+          - {name: frame_type, measure: type, equals: VERSION}
+          - {name: frame_sensor_id, measure: sensor_id, equals: {param: sensor_id}}

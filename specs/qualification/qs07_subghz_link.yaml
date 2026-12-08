@@ -13,6 +13,10 @@
 # receiver here: the transmission is shown to complete and to be logged, not
 # to arrive (ETB-SYS5-002 records this).
 #
+# This is QS-07 on ST's CLI firmware. ETB-SYS2-047 also allows the project's
+# own kit firmware, which qs07b_kit_firmware.yaml covers; each run first checks
+# which firmware the kit reports (#457).
+#
 #   python -m benchtools run specs/qualification/qs07_subghz_link.yaml --bench benches/bench_pc.yaml
 
 name: QS-07 Sub-GHz link (hardware)
@@ -39,6 +43,15 @@ teardown:
   - do: dongle.close_link
 
 tests:
+  - name: The kit reports that it runs ST's CLI firmware
+    requirement: ETB-SYS2-047
+    steps:
+      # The driver asks the board with `id` on connecting (S2LP-FR-098); ST's
+      # firmware does not answer it, so the driver speaks ST's protocol.
+      - do: s2lp.kit_firmware
+        expect:
+          - {name: runs_kit_firmware, equals: false}
+
   - name: A register file is programmed and every register it names reads back
     requirement: ETB-SYS2-046
     steps:
