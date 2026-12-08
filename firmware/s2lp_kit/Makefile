@@ -60,6 +60,9 @@ $(TARGET).bin: $(TARGET).elf
 
 # Written beside the images it describes, from the images just built.
 manifest: all
+	@test -n "$(FIRMWARE_VERSION)" || { echo "manifest: FIRMWARE_VERSION not found in include/firmware_version.h" >&2; exit 1; }
+	@test -n "$(PROTOCOL_VERSION)" || { echo "manifest: PROTO_VERSION not found in include/protocol.h" >&2; exit 1; }
+	@test -n "$(FIRMWARE_BUILD_DATE)" || { echo "manifest: the build date could not be formatted" >&2; exit 1; }
 	@printf '{\n' > $(MANIFEST)
 	@printf '  "version": "%s",\n'  "$(FIRMWARE_VERSION)"    >> $(MANIFEST)
 	@printf '  "built": "%s",\n'    "$(FIRMWARE_BUILD_DATE)" >> $(MANIFEST)
