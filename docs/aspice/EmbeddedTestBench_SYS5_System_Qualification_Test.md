@@ -38,6 +38,7 @@
 | 0.12 | 2026-12-02 | Claude | #380: §5.1 names the scenarios whose hardware configuration is in `specs/qualification/`, and says where the others are or that they are not written yet. §6 lists QS-11 to QS-18, which have no recorded result in either configuration. §8 X2 counts against the 73 requirements: nine added since the campaign, never qualified. |
 | 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §7 BLE dongle row cites ETB-SWE4-002 §7.6, not §4.6. |
 | next | 2026-12-08 | Claude | #457: QS-07 runs once on each firmware ETB-SYS2-047 allows on the S2-LP kit, and each run first checks which firmware the kit reports. On the project's kit firmware, the transmit must be refused by name. §5.1 names `qs07b_kit_firmware.yaml`; §6 records that the kit firmware run has no result. Found by the re-audit of `v0.04.0000` (#380, AUD-v0.04-06). |
+| next | 2026-12-08 | Claude | #457, review round 1 (PR #461): F1 - QS-07: the kit firmware's transmit test cannot pass. It is met by an ERROR naming the firmware, and ends in FAIL if the transmit is reported as sent. |
 
 ---
 
@@ -176,7 +177,9 @@ checking that the kit reports the firmware it was flashed with (#457):
   ETB-SVD-001 names), the bench reports that firmware by name and version.
   The registers and the receive run as above. That firmware has no transmit,
   so the transmit must be refused with a message naming the firmware, rather
-  than reported as sent.
+  than reported as sent. The runner cannot expect an error, so that test is
+  met when it ends in ERROR with such a message, and it ends in FAIL if the
+  transmit is reported as sent. It cannot pass.
 
 *Qualifies:* ETB-SYS2-046, -047.
 

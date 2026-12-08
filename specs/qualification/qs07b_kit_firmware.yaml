@@ -16,6 +16,7 @@
 # The kit firmware provides registers, strobes, shutdown and receiving only:
 # it has no transmit command. The transmit is therefore expected to be
 # refused, with a message naming the firmware the kit runs (expected ERROR).
+# That test cannot PASS: it ends in FAIL if the transmit is reported as sent.
 # Every other test is expected to pass.
 #
 # As in QS-07, only the received frame's identity is asserted - its type and
@@ -100,8 +101,18 @@ tests:
     steps:
       # The kit firmware has no transmit (S2LP-FR-098): the driver must refuse
       # it and name the firmware, not send nothing and report success.
+      #
+      # The runner has no way to expect an error, so this test is built so that
+      # it cannot PASS (#461, review F1). A refusal ends it in ERROR, which is
+      # the criterion met when the ERROR's message names the kit firmware;
+      # ETB-SYS5-002 reads the message from the report, as for QS-06b. A
+      # transmit reported as sent reaches the limit below, which no packet can
+      # meet, and ends in FAIL. So PASS never happens, and FAIL is the
+      # criterion not met.
       - do: s2lp.transmit
         with: {data: "ETB-SYS5-002 QS-07b", note: "qualification transmit, expected refused"}
+        expect:
+          - {name: transmit_reported_as_sent, measure: length, equals: -1}
 
   - name: A frame from the sensor is received after a reset over BLE
     requirement: ETB-SYS2-046
