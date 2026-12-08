@@ -46,6 +46,7 @@
 | 0.20 | 2026-12-04 | Claude | #427: §4.4 - the bench-PC installation is dated 2026-11-17, apart from the reading of the terms on 2026-11-18; the copyright row says what `ps3000apg.en-15` §1.2 says; the 6000A and 4000A sources are recorded as not identified, and the outcome rests on the first two sources only (#407 review F1 to F3). |
 | 0.21 | 2026-12-04 | Claude | #425: §7 item 6 - the dongle's X-macro exclusion is lifted: its error type is `protocol_error_t`, with members `PROTOCOL_ERROR_*` and the table `PROTOCOL_ERROR_TABLE`, so `.cstylecheck-dongle-exclusions.yml` is removed. |
 | 0.22 | 2026-12-07 | Claude | #410: §6 - the Dependabot run of 2026-12-07 still logged the CStyleCheck ignore; ETB-DEV-007 accepts it for `v0.04.0000`, and #452 investigates. |
+| next | 2026-12-08 | Claude | #452: §6 - the CStyleCheck ignore lifted on 2026-12-08 by re-opening #222, the remedy Dependabot named when it set the ignore; the Dependabot run of 2026-12-08 (run 48025272163) holds no ignore condition. ETB-DEV-007 is closed. |
 
 ---
 
@@ -283,6 +284,28 @@ logged the ignore `> 1.5.1 - from @dependabot ignore command` for CStyleCheck
 2.0.0, so the unignore had no effect (recorded on #420). No release is missed
 yet, because v2.0.0 is the latest. The gap is accepted for `v0.04.0000` by
 ETB-DEV-007, and #452 investigates and lifts the ignore.
+
+**The ignore is lifted (#452, 2026-12-08).** GitHub's page on Dependabot
+comment commands lists `@dependabot unignore` only for grouped updates, and
+describes it as acting on the current pull request, which it closes and
+replaces. #222 is not a grouped update and was closed, which is the likely
+reason the unignore had no effect; the page does not say whether commands work
+on closed pull requests. When it set the ignore, Dependabot had replied that it
+would not propose CStyleCheck again "unless you re-open this PR". So on
+2026-12-08 #222's deleted head branch was restored at its original commit and
+#222 re-opened. Dependabot then answered `@dependabot show
+dermot-murphy/CStyleCheck ignore conditions` with "No ignore conditions found".
+#222 was closed again by hand, without merging, and the restored branch
+deleted. Dependabot replied that it would not propose that release (v1.6.0)
+again, but would propose a new version. The Dependabot run of 2026-12-08
+(run 48025272163, started by hand) has `"ignore-conditions":[]` in its job
+definition, logs no ignored versions for CStyleCheck, and finds no update
+needed for v2.0.0, the latest release. The evidence is on #452. ETB-DEV-007 is
+closed.
+
+To skip one CStyleCheck release in future, close Dependabot's pull request for
+it without a command: that skips the release only. `@dependabot ignore this
+version` is not used, because of the range it stored here.
 
 ---
 
