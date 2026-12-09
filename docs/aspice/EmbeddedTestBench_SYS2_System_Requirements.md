@@ -45,6 +45,7 @@
 | next | 2026-12-08 | Claude | #457: §15.1, §9 group: QS-07 now covers the project's kit firmware and the firmware identification (ETB-SYS5-001 QS-07, `qs07b_kit_firmware.yaml`); neither run is recorded yet. |
 | next | 2026-12-09 | Claude | #463: ETB-SYS2-047 - the project's kit firmware also transmits single packets, from its line protocol 2. §15.1, the §9 group, re-analysed; §15.2 adds the impact row. |
 | next | 2026-12-09 | Claude | #463, review round 1 (pre-push): §15.1 - the kit transmit on hardware is partly verified: the radio reported each packet sent; reception of a kit packet is not shown. |
+| next | 2026-12-09 | Claude | #246: ETB-SYS2-066 added (§10), the shaker: a stated vibration, regulated to a velocity RMS on a reference accelerometer, within limits from the bench; §4 gains the exciter and the reference accelerometer; §14 STK-26; §15.1 §10 group and §15.2 impact rows. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SYS2-066 now sets the velocity open loop from a calibration made with the reference, stating its uncertainty. |
 
 ---
 
@@ -136,6 +137,8 @@ The impacts of the requirements added since `v0.01.0000` are recorded in §15.2.
 | BLE dongle | USB serial, running Embedded Test Bench's own firmware |
 | Sub-GHz kit | USB serial, running the vendor's firmware |
 | PICO2 Test Board | USB serial, running Embedded Test Bench's own firmware; a reference source of known quantities |
+| Exciter (shaker) | Driven from one of the PICO2 Test Board's generator channels; the bench has no other control of it |
+| Reference accelerometer | On the exciter; read through a device plugin (on the bench PC, a Kepler sensor over the BLE dongle) |
 | Target's serial port | USB serial adapter; the bench only listens (ETB-SYS2-037) |
 | Product repositories | Loading device-specific plugins (decoders, panels) through the plugin interface |
 | CI system | Running the suite and the firmware build on every push |
@@ -245,6 +248,7 @@ The impacts of the requirements added since `v0.01.0000` are recorded in §15.2.
 | ETB-SYS2-063 | Analysis of captured records shall be performed on the host from the captured data, so that the same record analysed twice yields the same result. | T | `v0.01.0000` |
 | ETB-SYS2-064 | Every measurement the system reports shall carry its units and, where the method bounds it, its resolution. | T | `v0.01.0000` |
 | ETB-SYS2-065 | The system shall capture analogue and digital (logic) signals of the target together, in one acquisition on one time base, with the analogue records in seconds and volts and each logic line as a record of 0 and 1, so that a test can relate a logic event to an analogue one; and it shall drive a stated stimulus waveform into the target from a signal generator, within that generator's stated limits (#200). | T | `v0.03.0000` |
+| ETB-SYS2-066 | The system shall shake the target at a stated frequency and a stated velocity RMS, by setting an exciter's drive open loop from a calibration made with a reference accelerometer in the target's place, refusing a frequency or velocity the calibration does not cover or a calibration that is not valid, and stating the calibration used and its uncertainty; shall measure and save that calibration with the reference mounted; shall keep the exciter within amplitude and frequency limits given by the bench, refusing anything outside them; and shall stop the exciter when it is closed, on an error, and within a bounded time if the host goes away (#246). | T | `v0.05.0000` |
 
 ---
 
@@ -332,6 +336,7 @@ and Software Requirements", and `tests/test_traceability.py` checks it (#364).
 | STK-23 | ETB-SYS2-085 |
 | STK-24 | ETB-SYS2-010, ETB-SYS2-037 |
 | STK-25 | ETB-SYS2-010, ETB-SYS2-026 |
+| STK-26 | ETB-SYS2-066 |
 
 ---
 
@@ -351,7 +356,7 @@ added (-018, -054, -055, -085, -086) were analysed on 2026-12-02 (#380).
 | §7 Power, -020 to -026 | Yes. -023 and -024 are safety rules from ETB-RISK-008 | Shown on hardware: the GPD-3303D (QS-03, within the owner's limits) and the PPK2 (#342, 2026-11-14) | By test, with numeric limits in the software requirements | -026's range (under 1 µA to about 1 A) is the kit's, not measured end to end on the bench. Recorded for SYS.5 (#363) |
 | §8 Target control, -030 to -037 | Yes | Shown on hardware: QS-01, J-Link runs (ETB-SYS5-002 §9) | By test | -035's resolution is reported per method; the criterion is that it is reported, not a value |
 | §9 Wireless and identity, -040 to -055 | Yes. -048 to -050 fix the identifier format to the Kepler reference device; ETB-SYS2-102 and #197 record that it is the reference device. -054 asks that a missed event be reported as missed, so a gap is not read as a slower interval | Shown on hardware: BLE (QS-01, QS-02), S2-LP (QS-07), TTi 1604 (QS-09). -055: firmware updated over BLE on the bench, 2026-10-23 and 2026-10-28 (#271, #275, #274). -054: implemented in the dongle firmware and its driver; no hardware run of the advertising profile is recorded | By test; -054 and -055 by QS-16 | -043 is a design constraint (measure in the dongle) stated as a requirement on purpose, because the timing is only meaningful so; kept. -054 and -055 added by #364 so that `BLE-FR-030` to `-035` and `BLE-FR-121` have a system parent. -055 asks for resending within a stated bound; `BLE-FR-121` requires the retries to be bounded but does not give the number. -047 was changed by #365: the kit may run ST's CLI firmware or this project's own (`firmware/s2lp_kit`, #84), and the bench identifies which, which the driver does when it connects (`S2LP-FR-098` to `-100`). It stays verifiable by inspection. QS-07 now runs once on each firmware and checks which one the kit reports (`qs07b_kit_firmware.yaml`, #457); neither run is recorded yet. Added to this row on 2026-12-07 by the re-audit of `v0.04.0000` (#380), which found the change unrecorded here. -047 changed again by #463: the project's firmware also transmits single packets, from line protocol 2 (`S2LP-FR-101`); still verifiable by inspection, and QS-07b's transmit test now expects a send. On the kit on 2026-12-09, partly verified: the radio reported each packet sent; reception of a kit packet not shown (`docs/aspice/qualification/2026-12-09/463_kit_tx/`); the QS-07b run is not recorded yet |
-| §10 Measurement, -060 to -065 | Yes | -060 to -064: the TDS3014B was out of scope in the campaign (ETB-SYS5-002 §3.3). -065: shown on the PicoScope (#200) | By test | The TDS3014B half of -060 to -062 has no hardware evidence; carried by ETB-DEV-004 (#363 closed on 2026-11-17 with that deviation; the bench work is #421) |
+| §10 Measurement, -060 to -065 | Yes | -060 to -064: the TDS3014B was out of scope in the campaign (ETB-SYS5-002 §3.3). -065: shown on the PicoScope (#200) | By test | The TDS3014B half of -060 to -062 has no hardware evidence; carried by ETB-DEV-004 (#363 closed on 2026-11-17 with that deviation; the bench work is #421). -066 added by #246 and analysed on 2026-12-09: correct (a stimulus with its own measurement, not a design); feasible, shown on the bench PC with a Kepler sensor as the reference (`docs/aspice/qualification/2026-12-09/246_shaker/`); verifiable by test (QS-19). The bench's reference is a device of the kind under test, not an independent accelerometer, which ETB-SWE1-001 CON-13 records |
 | §11 Test definition, -070 to -086 | Yes. -075 and -080 together define every result state, with no overlap. -085 limits control to the points between steps, so a request cannot cut a step in half | Shown: the runner and the command-document runner. -085 and -086: shown by the suite on simulated runs; no run of the viewer or of the warning against real instruments is recorded | By test, mostly in simulation, which is enough for host-only behaviour; -085 and -086 by QS-17 | -085 and -086 added by #364 so that the `VIEW-` requirements and `RUN-FR-054` to `-057` have a system parent |
 | §12 Non-functional, -090 to -095 | -090's container clause holds only where links are network links, as it says | -091, -092 shown in CI; -090 shown on Windows (bench PC) and Linux (CI) | -090 by analysis; -093 by inspection; the rest by test | -095 is a rule about this document. It is verified by the trace check in ETB-RTM-001 (#364) |
 
@@ -373,6 +378,7 @@ The impact of each requirement added or changed since `v0.01.0000`.
 | ETB-SYS2-055 | Added, #364 | None new: the target's bootloader receives a firmware update through the BLE dongle | ETB-SIF-05, -07 |
 | ETB-SYS2-085 | Added, #364 | Changed actor: the test engineer also watches and controls a run, from the host or, when granted a token, from another computer | None in §6: the viewer runs on the host (SE-VIEWER) |
 | ETB-SYS2-086 | Added, #364 | Changed actor: the test engineer acknowledges a specification's safety warning before a run on real instruments | None |
+| ETB-SYS2-066 | Added, #246 | New external entities: the exciter, driven from a PICO2 Test Board generator channel, and the reference accelerometer on it | ETB-SIF-20 (generator channel to exciter); the reference is read over an existing interface (ETB-SIF-05, -07 for the Kepler reference) |
 | ETB-SYS2-047 | Changed, #365: the S2-LP kit runs ST's CLI firmware or this project's own kit firmware (#84), and the bench identifies which | None new: the S2-LP kit is already in the context; the bench may also load the project's firmware onto it, and reads which firmware runs over the same USB serial link | ETB-SIF-06, and ETB-SIF-19 added for the project's firmware |
 | ETB-SYS2-047 | Changed, #463: the project's kit firmware also transmits single packets, from line protocol 2 (firmware V1.01.0000) | None new: the kit already transmits on ST's firmware, on the band and at the power the host's register setup gives; on the project's firmware it now does so too. A kit on firmware V1.00 (protocol 1) still cannot transmit, and the bench says so by name | ETB-SIF-19, line protocol 2 |
 

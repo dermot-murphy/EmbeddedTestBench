@@ -147,6 +147,7 @@
 | next | 2026-12-09 | Claude | #239, review round 2 (pre-push): JLINK-DD-PROBE - any exception while erasing or programming is reported by `_restore_failed`, chained, and the message says the core is left halted and to reset it once the part is recovered. |
 | next | 2026-12-09 | Claude | #463: S2LP-DD-KITFW - `src/tx.c` (`tx_send`, polled from IRQ_STATUS, 3 s limit, the TX FIFO flushed after) and `tx` in `src/cmd.c`, why the send is polled, and the fake board's TX FIFO. S2LP-DD-KITHOST - line protocols 1 and 2, `KitSession.transmit`, `can_transmit` and `_transmit_kit`; `SimulatedKitFirmware` answers `tx`; only `transmit_batch`, `receive` and `capture` stay refused. |
 | next | 2026-12-09 | Claude | #463, review round 1 (pre-push): S2LP-DD-KITFW - `tx_send` sends only from READY and restores PCKTLEN1/0 on every path, `tx` answers `err shutdown` at once (`hal_radio_in_shutdown`) and `cmd_tx_answer` switches over the result. S2LP-DD-KITHOST - the 4 s floor, the resynchronisation on `id`, `KitRefusal` and `TX_REFUSALS`, the configured length left as it was, and the simulator's `late`, shutdown and not-ready answers. |
+| next | 2026-12-09 | Claude | #246: §5.11A, SHAKER - SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI and -KEPLERREF, the shaker regulated on a reference accelerometer; `Registry.hook_of` in CORE-DD-PLUGINS; §4 catalogue (158 units) and §4.1 package structure. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5.11A restated: the two modes, the calibration's fit, uncertainty and validity (SHAKER-DD-CALIBRATION), `set_velocity` and `calibration_status` (SHAKER-DD-DRIVER), the CLI's `status` and `set`. Review round 1 (pre-push): SHAKER-DD-CONST - Student's t table, `max_uncertainty_pct`, mains, the interface version; SHAKER-DD-REFERENCE - the `ReferenceAccelerometer` protocol and `check_reference`; SHAKER-DD-CALIBRATION - the uncertainty by Welch-Satterthwaite and Student's t, the largest interpolation error, `unusable`, mains, traceability, notes, the exciter and a future date refused, `warnings`; SHAKER-DD-DRIVER - `closed_loop.py` (the closed loop as a mixin), the reference checked on opening, the channel stopped on opening without `initialise`, mains, `verify` refused before sending, `hold` refused in use; SHAKER-DD-CLI - `--max-uncertainty`, `--mains`. Owner's approval with changes (2026-12-09): SHAKER-DD-CALIBRATION covers `expectation.py` (every frequency, log-log interpolation, the across-frequency and velocity-extrapolation terms - conservative Type B terms at infinite dof beside Welch-Satterthwaite - and the tone frequency deviation), `mounting` and `tone_frequency_hz`; SHAKER-DD-DRIVER covers `open_loop.py`, warnings in place of refusals, `expect`; SHAKER-DD-CLI `expect` and `--mounting`; `setting_for` and `unusable` removed. Review round 3 (pre-push): `expectation.py` - `predictors` passes over a fit whose U is above `max_uncertainty_pct`; `_table` and `forward_term` give each row beyond the measured settings its extrapolation term; `REPRODUCIBILITY_NOTE`; the over-ceiling warning gives the scatter. Review round 4 (pre-push): `brackets` - a fit whose U is above `max_uncertainty_pct` is not a bracket more than 2 Hz (`MAINS_BAND_HZ`) from the frequency asked. |
 
 ---
 
@@ -203,9 +204,10 @@ declared once.
 | 5.9 | SER | `benchtools.instruments.serial_capture` | 5 | SER-DD-CONST, -DRIVER, -CONSOLE, -SIM, -CLI |
 | 5.10 | PSCOPE | `benchtools.instruments.picoscope3000` | 5 | PSCOPE-DD-CONST, -SDK, -SIM, -SCOPE, -CLI |
 | 5.11 | PPK | `benchtools.instruments.ppk2` | 6 | PPK-DD-CONST, -PROTOCOL, -MEASUREMENT, -DRIVER, -SIM, -CLI |
+| 5.11A | SHAKER | `benchtools.instruments.shaker`, `plugins/kepler` (`reference.py`) | 8 | SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI, -KEPLERREF |
 | 5.12 | RUN | `benchtools.runner`, `benchtools/cli.py` | 9 | RUN-DD-SPEC, -LIMITS, -RESOLVE, -BENCH, -RESULTS, -RUNNER, -CONTROL, -REPORT, -CLI |
 | 5.13 | VIEW | `benchtools.viewer`, `plugins/kepler` (panels, series, TWF, diagnostics), `benchtools/analysis/spectrum.py` | 15 | VIEW-DD-STATE, -SERVER, -TRAFFIC, -RADIO, -GRAPHS, -TAGS, -STEPEVENTS, -STATUS, -KEPLER, -SENSOR, -TWF, -DIAG, -REPORT, -STGUI, -PAGE |
-| | **Total** | | **150** | |
+| | **Total** | | **158** | |
 
 Two sections hold two elements each:
 
@@ -243,6 +245,9 @@ benchtools/
 │   │                        cli, constants, scope, sdk, simulator
 │   ├── ppk2/                Nordic Power Profiler Kit II:
 │   │                        cli, constants, measurement, ppk2, protocol, simulator
+│   ├── shaker/              the shaker on a PICO2 Test Board generator channel:
+│   │                        calibration, cli, constants, reference, shaker,
+│   │                        simulator, vibration
 │   ├── jlink/               SEGGER J-Link debug probe: cli, commander, constants,
 │   │                        gdbmi, image, probe, rtt, segger, server, session,
 │   │                        simcommander, simfirmware, simulator, swo, timing
@@ -291,6 +296,7 @@ firmware/
     └── test/            host unit tests
 
 plugins/kepler/          the Kepler device plugin (#238): decoder, tables (S2LP);
+                         reference (SHAKER);
                          panel, view, series, twf, diagnostics, static/ (VIEW);
                          configs/ (an S2-LP register file)
 ```
@@ -486,9 +492,12 @@ TTi 1604, the TDS3014B and the Pico SHT30 read no input file.
 #### CORE-DD-PLUGINS — `plugins.py`
 
 `Plugin`, `Panel`, `Registry`, `REGISTRY`, `load_plugin`, `loaded_plugins`,
-`decoder`, `decode`, `hook`, `resolve_plugin_path`, `plugin_folders`. Device
-code loaded at run time from a folder outside the package (CORE-FR-066 ..
-CORE-FR-070, AD-29, #238).
+`decoder`, `decode`, `hook`, `Registry.hook_of`, `resolve_plugin_path`,
+`plugin_folders`. Device code loaded at run time from a folder outside the
+package (CORE-FR-066 .. CORE-FR-070, AD-29, #238). `hook_of(plugin, name)`
+returns one named plugin's hook, refusing a plugin not loaded or without the
+hook and naming what is there; the shaker finds its reference with it
+(SHAKER-FR-012, AD-35).
 
 Design points:
 
@@ -4409,6 +4418,281 @@ pulse listed; otherwise only the figures) and `--csv` (`time_s`, `current_a`,
 the command line reads no bench file. The result is printed as JSON and also
 written to `--json`. Exit status 0; 1 when the connection fails or the driver
 raises `BenchToolsError` or `ValueError`; 2 for a missing voltage limit.
+
+### 5.11A SHAKER — `benchtools.instruments.shaker`
+
+The shaker (#246): an exciter driven by one channel of the PICO2 Test Board's
+frequency generator, holding one sensor, in two modes (AD-36): calibrated with a
+reference accelerometer that a device plugin provides (AD-35), then used with
+the device under test in its place, the drive set open loop from the
+calibration, at any frequency within the bench's limits, with its expected
+deviation. The driver (SHAKER-DD-DRIVER, `shaker.py` and its mixins
+`closed_loop.py` and `open_loop.py`) owns the board's driver, the modes, the limits, the safety,
+the open-loop setting and the closed loop that aids calibrating; SHAKER-DD-VIBRATION turns a capture into the figures measured;
+SHAKER-DD-CALIBRATION is the calibration, its fit, uncertainty and validity, and
+(`expectation.py`) the setting and expected deviation at any frequency. The interface note is
+`docs/shaker/Shaker_Notes.md`.
+
+#### SHAKER-DD-CONST — `benchtools/instruments/shaker/constants.py`
+
+`STANDARD_GRAVITY` (9.80665 m/s² per g); the identity (`MANUFACTURER`,
+`MODEL`); the default channel (2) and waveform (`sine`); the defaults and
+ranges of the bench options: `DEFAULT_AMP_MAX_PCT` 50, `DEFAULT_FREQ_RANGE_HZ`
+10 Hz to 200 Hz within `GENERATOR_FREQ_RANGE_HZ` 10 Hz to 12 kHz,
+`DEFAULT_ON_LIMIT_S` 600 within `ON_LIMIT_RANGE_S` 1 s to 3600 s,
+`DEFAULT_SETTLE_S` 2, `DEFAULT_TOLERANCE_PCT` 5, `DEFAULT_MAX_ITERATIONS` 8
+within `MAX_ITERATIONS_LIMIT` 20; the loop's own constants
+(`DEFAULT_START_PCT` 25 % of the limit, `MAX_STEP_RATIO` 2, `MIN_AMPLITUDE_PCT`
+0.5, `NOISE_FLOOR_MM_S` 0.05); the analysis's (`DEFAULT_BAND_LOW_HZ` 2,
+`TONE_SEARCH` ±0.5 %, `TONE_STEPS` 21); the capture settings
+(`CAPTURE_RATES_HZ` 50 to 3200, `MIN_CAPTURE_S` 5, `SAMPLES_RANGE` 1024 to
+16384); the calibration file's `CALIBRATION_FORMAT`, `CALIBRATION_VERSION`
+(2) and `MEASURES` (`tone`, `band`); `MODES` (`calibration`, `use`);
+`DEFAULT_REPEATS` 2 within `MAX_REPEATS` 10; `COVERAGE_PROBABILITY` 0.95,
+`T95_TABLE` (Student's t at 95 %, two-sided, for 1 to 30, 40, 60 and 120
+degrees of freedom) and `T95_INFINITE` 1.960;
+`DEFAULT_CALIBRATION_MAX_AGE_DAYS` 90; `DEFAULT_MASS_TOLERANCE_PCT` 20;
+`DEFAULT_MAX_UNCERTAINTY_PCT` 10; `DEFAULT_MAINS_HZ` 50 and `MAINS_BAND_HZ` 2;
+`REFERENCE_INTERFACE_VERSION` `"1"`.
+
+#### SHAKER-DD-REFERENCE — `benchtools/instruments/shaker/reference.py`
+
+The reference interface, version 1, as the runtime-checkable
+`typing.Protocol` `ReferenceAccelerometer`: `interface_version`, `axis`,
+`capture(frequency_hz) -> AccelerationCapture`, `describe() -> dict` and
+`close()`; `restore_settings()` optional. `check_reference(reference, where)`
+returns the reference, or raises a `ConfigurationError` naming each member
+missing or not callable (and `restore_settings` when present but not
+callable) or another `interface_version`. `REFERENCE_HOOK` is the plugin
+hook's name (`reference_accelerometer`). `AccelerationCapture` is frozen: the samples in g,
+the rate, the axis, the range and what else the reference reported, with
+`duration_s`. `capture_settings(frequency_hz, rates, min_seconds,
+samples_range)` picks the lowest rate at or above ten samples a cycle and
+200 Hz, and the smallest power-of-two count that holds `min_seconds`, capped
+at the largest; no rate is a `ConfigurationError`. `rms(values)`.
+
+#### SHAKER-DD-VIBRATION — `benchtools/instruments/shaker/vibration.py`
+
+`fit_tone(samples, rate, frequency)` removes the mean and fits `a·sin + b·cos`
+by least squares (a 2×2 normal matrix, `_fit`) at `TONE_STEPS` frequencies
+across ±`TONE_SEARCH` of the frequency given, refines the best by a parabola
+through it and its neighbours, and returns the frequency and the peak
+amplitude; a frequency at or above half the rate, or a capture of under two
+cycles, is a `MeasurementError`. `velocity_rms_of_tone(peak_g, f)` is
+`peak × 9.80665 × 1000 / (2π f) / √2` in mm/s. `band_velocity_rms(samples,
+rate, low, high)` takes the Hann-windowed spectrum of
+`benchtools.analysis.spectrum`, divides each bin by `2π f`, and sums the
+energy with the window's Parseval scale `N / (2 Σw²)`. `analyse(capture,
+frequency, amplitude_pct, band_low_hz)` returns a frozen `Vibration`: the
+frequency, tone frequency, peak and RMS acceleration, tone and band velocity,
+band, axis, rate, count, setting and details, with `value(measure)` and
+`as_dict()`.
+
+#### SHAKER-DD-CALIBRATION — `benchtools/instruments/shaker/calibration.py`
+
+`CalibrationPoint` (frequency, setting, velocity, peak acceleration, band
+velocity, pass, and the tone's fitted frequency `tone_frequency_hz` when
+measured) and `Calibration` (points, measure, when, generator, exciter,
+reference, mounted mass, `mounting`, reference uncertainty, passes, notes, source,
+`sha256`; `traceable`, true only when the reference says so, and `against`,
+the reference's name from `reference_name`).
+`fit(f)`, at a calibrated frequency only (`calibrated`, within 0.1 %), returns
+a `Fit`: the settings, the mean velocity at each made non-decreasing (a note
+when a point was lifted), the repeatability (`_repeatability`: the relative
+sample standard deviation pooled over the settings, with `sum(n - 1)` degrees
+of freedom), the interpolation error (`_interpolation`: each inner setting
+predicted linearly from the settings either side, the largest relative error,
+settings below `INTERPOLATION_FLOOR_MM_S` 0.2 mm/s left out), the reference's
+uncertainty; `_uncertainty` combines `s × √(1 + 1/n)`, the interpolation and
+the reference's in quadrature (`combined_pct`), takes the Welch-Satterthwaite
+`degrees_of_freedom` (`None` for infinite) and `coverage_factor(dof)` (Student's
+t from `T95_TABLE`, linear in 1/dof between entries), and gives
+`uncertainty_pct`; notes for one pass, one setting, points left out, an
+unknown reference uncertainty, and a reference that is not traceable.
+`mains_harmonic(f, mains, band)` gives the multiple of mains within the band, or
+`None`. `Fit.amplitude_for(v)` inverts the mean polyline within
+`velocity_range_mm_s` only, else `None`. The use mode's reading at any
+frequency is `expectation.py`'s `expectation_for` (below). `amplitude_for(f, v)` is the loop's start: piecewise linear from (0, 0),
+in proportion beyond the last point, on `log f` between two calibrated
+frequencies, `None` outside them. `velocity_for` is the forward reading.
+`problems(channel, measure, max_age_days, board_serial, shaker_id, now)` lists
+why the calibration is not valid: no points, a frequency of fewer than two
+settings, another channel, board or exciter, no exciter named, another
+measure, an unreadable date, a date more than 5 minutes ahead of `now`, or
+older than `max_age_days` (`age_days`; 0 for no limit). `warnings(board_serial)`
+says when the board's serial is missing on either side. `save(path)` writes the JSON (`format`, `version`, `created`, `measure`,
+`repeats`, `generator`, `shaker`, `reference`, `mounted_mass_g`,
+`reference_uncertainty_pct`, `mounting` (`null` when not given), `notes`, `frequencies_hz`, `points` (each with `tone_frequency_hz` when measured), `fits`) with LF line
+ends, making the folder, and keeps its SHA-256; `load` reads the bytes and
+keeps their SHA-256; `load` and `from_dict` refuse another format or version
+(asking for a new calibration), an unknown measure, a point that is not
+numbers, or a mass or uncertainty that is not a number, as a
+`ConfigurationError`; a file without `mounting` or `tone_frequency_hz` loads.
+`utc_now()` dates a calibration.
+
+`expectation.py` (SHAKER-FR-007, SHAKER-FR-013) holds `ShakerLimitError` (a
+`ConfigurationError`) and `expectation_for(calibration, f, v=None, amp_max_pct,
+max_uncertainty_pct, mains_hz)`, which returns an `Expectation`. With one
+calibrated frequency only that frequency is answered (`CalibrationRangeError`
+otherwise). `_response(f)` gives the curve of (setting, velocity) at `f`: a
+calibrated frequency's mean polyline (`calibrated`, across term 0); between
+two calibrated frequencies `brackets` finds them - the nearest either side,
+passing over one whose own `uncertainty_pct` is above `max_uncertainty_pct`
+unless the frequency asked is within `MAINS_BAND_HZ` (2 Hz) of it, its own
+band; the first and last are always eligible - and `_interpolated` (naming any
+frequency interpolated across) takes
+each setting of either, the velocity log-log in frequency (`v1^(1-t) v2^t`,
+`t = ln(f/f1)/ln(f2/f1)`, each fit read by `forward`, in proportion beyond its
+ends), and the across term is the larger of `left_out_error` at `f1` and at
+`f2` (the inner frequency predicted from its two neighbours, the largest
+relative error over the settings, velocities below `INTERPOLATION_FLOOR_MM_S`
+left out; `predictors` takes the nearest fit either side whose own
+`uncertainty_pct` is at most `max_uncertainty_pct`, passing over the others,
+and the note names those passed over), or, with no inner frequency, `difference(f1, f2)` (the largest
+relative difference between the two fits); beyond the span
+(`extrapolated`, with a warning) the nearest fit, the across term the
+difference to the next fit times `max(1, distance in log f / span of the two
+in log f)`. The source fit's `combined_pct` is the larger of the two.
+`inverse(curve, v)` reads the setting; beyond the measured velocities
+`_extrapolate` takes it in proportion from the end point and gives the
+velocity-extrapolation term, the difference from continuing the end
+segment's slope, relative to the setting (none with no positive slope), with
+a warning. The three terms (calibration, across-frequency, velocity
+extrapolation) combine in quadrature; the dof is the source fit's scaled by
+Welch-Satterthwaite with the two added terms as Type B at infinite dof
+(`dof × (u_c / u_fit)⁴`), and k is `coverage_factor`. A setting above
+`amp_max_pct` or below `MIN_AMPLITUDE_PCT` is a `ShakerLimitError`; nothing
+else is refused. Warnings: an extrapolation, `U` above `max_uncertainty_pct`,
+and mains (`mains_warning`, 2 Hz of a multiple of `mains_hz`). Without a
+velocity it gives `table` (`_table`), the velocity at each setting of the
+curve and `amp_max_pct`, each marked within the measured range or not, with
+its own velocity-extrapolation term (`forward_term`, the proportional reading
+against the end segment's slope continued) and deviation (`_expanded`), and
+`max_velocity_mm_s`. The over-ceiling warning gives each source fit's
+`repeatability_pct` (pass-to-pass scatter), as does `_fit_warning`. Every
+`Expectation`'s notes carry `REPRODUCIBILITY_NOTE`: U is within one mounting
+and excludes reproducibility between calibrations (SHAKER-OPEN-06). `tone_deviation` gives the mean, standard deviation and
+largest relative deviation of the points' `tone_frequency_hz` from the
+frequency set at the source frequencies, or `measured: false`. The
+`Expectation` carries what was calibrated against (`reference_name`) and
+`traceable`, and `as_dict()`.
+
+#### SHAKER-DD-SIMULATOR — `benchtools/instruments/shaker/simulator.py`
+
+`ExciterModel`: `output(amp)` follows the board's measured `amp` bend
+(`_DAC_BEND`, from the PICO2 Test Board manual); `acceleration_g(f, amp)` is
+`gain × drive × r² / hypot(1 − r², r / Q)` with `r = f / f0` and a resonance
+`f0 = 20 Hz × (1 − 0.08 × drive)`, so the gain at one frequency depends on the
+drive. `SimulatedReference(generator, channel, model, seed)` reads, from the
+simulated board, whether the channel runs a sine and its frequency and `amp`,
+and returns a capture at `capture_settings`' rate and count: the tone (with
+the model's clock error), a second harmonic, Gaussian noise and the
+quantisation of a ±16 g 16-bit sensor; only noise when the channel is not
+running.
+
+#### SHAKER-DD-DRIVER — `benchtools/instruments/shaker/shaker.py`
+
+`Shaker(generator, reference, mode, check, ...)` takes the mode (`_mode`:
+`calibration` with a reference, `use` with none, a reference in the use mode or
+a check in the calibration mode refused), validates every option (limits,
+on-limit, settle, tolerance, iterations, measure, age limit, passes, exciter,
+masses, reference uncertainty; a `ConfigurationError` naming it) and adopts the
+board driver's transport. `connect` (`@input_paths("calibration")`) refuses an
+option not in `_OPTIONS`, loads the calibration file if it exists, chooses the
+mode (`calibration` with a reference or on `sim://`, else `use`), refuses the
+calibration mode on hardware without a reference and the use mode with one,
+opens `Pico2TestBoard.connect`, and takes `SimulatedReference` on `sim://` (the
+reference in the calibration mode, the check in the use mode) or
+`_open_reference(options)` for the `reference` or the `check`, which
+calls `REGISTRY.hook_of(plugin, REFERENCE_HOOK)(**options)` and
+`check_reference`s what it returns, closing it when refused; options the hook
+does not take are a `ConfigurationError`, its other failures an
+`InstrumentError`; on any failure what was opened is closed. The use mode
+without `shaker_id`, or a negative `mains_hz`, is refused. The channel is
+stopped on opening whether or not `initialise` is asked. `check_frequency` and `check_amplitude` raise
+`ShakerLimitError` before anything is sent. `on` stops a running channel, then
+writes `wave sine`, `freq`, `amp` and `cycles = ceil(f × on_limit_s)` and runs
+`routine freq start`. `off` aborts the channel. `_safely(action)` aborts the
+channel on any exception and raises it. `measure` captures from the reference
+or, in the use mode, the check (`_sensor`), and analyses; with neither it is
+refused. `calibration_status()` gives `valid`, the problems, the warnings,
+the file, SHA-256, date, age, `calibrated_against`, `traceable`, `mounting`,
+frequencies and each fit's range, velocity at `amp_max_pct`, uncertainty,
+coverage factor, `within_max_uncertainty` and `warning` (`_fit_warning`: `U`
+above `max_uncertainty_pct`, or mains). `open_loop.py` holds `Setting` and
+`OpenLoopMixin`, which `Shaker` inherits with `calibration_status`,
+`_mains_notes`, `_mass_warnings`, `_valid_calibration`, `load_calibration`,
+`expect` and `set_velocity`. `_expectation(f, v)` checks the frequency
+against the bench's limits, refuses with no valid calibration (an explicit
+`ConfigurationError`), takes `expectation_for` with `amp_max_pct`,
+`max_uncertainty_pct` and `mains_hz`, adds the calibration record (file,
+SHA-256, date, age, reference, exciter, mass, mounting), the mass warnings
+(`_mass_warnings`: a mass not known, or differing by more than
+`mass_tolerance_pct`) and the calibration's `warnings`, and logs each warning
+at WARNING. `expect(f, v=None)` returns it and logs `shaker_expectation`;
+nothing is sent. `set_velocity(f, v, verify)` refuses `verify` with no
+reference or check, takes `_expectation`, `check_amplitude` before anything
+is sent, switches on, and returns a `Setting`: the setting, mode, expected
+deviation, coverage factor, basis and source frequencies, tone frequency
+deviation, notes, `calibrated_against` and `traceable`, the calibration and
+the warnings; with `verify` it waits `settle_s`, reads the
+reference or check, and gives the velocity, its error and `within_uncertainty`.
+`closed_loop.py` holds `checked_number`, `Regulation`, `Hold` and
+`ClosedLoopMixin`, which `Shaker` inherits. `regulate` (the calibration mode
+only, `_need_reference`) starts (`_start_amplitude`) from `calibration.amplitude_for` (same
+measure) or `DEFAULT_START_PCT` of the limit; it measures, stops within the
+tolerance, at the limit, or after `max_iterations`; otherwise the next setting
+is the secant through the last two points (if their slope is positive and the
+velocities above `NOISE_FLOOR_MM_S`) or in proportion, limited to ×2 and ÷2 and
+to [`MIN_AMPLITUDE_PCT`, limit] (`_step`, `_next_amplitude`). Not reached, it
+stops the channel. `hold` (the calibration mode only) measures at least twice
+for the duration. `calibrate` (the calibration mode only) needs `shaker_id`,
+checks every setting, notes and warns of each frequency near mains
+(`_mains_notes`),
+measures each frequency and setting `repeats` times over the whole grid, stops
+after each frequency and in a `finally`, records the date, board, channel,
+exciter, reference (its `traceable` made a bool), mass (`mounted_mass_g` or the reference's `mass_g`) and
+reference uncertainty (`reference_uncertainty_pct` or the reference's
+`uncertainty_pct`), and saves. Each logs its record (`shaker_on`, `shaker_off`,
+`shaker_measurement` with a `reading`, `shaker_setting`, `shaker_regulation`,
+`shaker_hold`, `shaker_calibration`). `_close` stops the channel (an error
+ignored), closes the reference or check, then the board; `detach` closes without stopping.
+
+#### SHAKER-DD-CLI — `benchtools/instruments/shaker/cli.py`
+
+`benchtools shaker [-r RESOURCE] [--channel N] [--amp-max PCT] [--freq-range
+LOW HIGH] [--on-limit S] [--mode calibration|use] [--calibration PATH]
+[--max-age DAYS] [--shaker-id ID] [--mass GRAMS] [--mounting TEXT]
+[--max-uncertainty PCT] [--mains HZ] [--measure tone|band]
+[--plugin PATH] [--reference KEY=VALUE ...] [--check KEY=VALUE ...] [--json
+PATH] [-v] {info,on,off,measure,status,set,expect,regulate,calibrate}`, `sim://` by
+default; `set` takes `--verify` and `--hold`, `calibrate` `--repeats`;
+`expect FREQUENCY [VELOCITY]` returns the `Expectation` and sends nothing but
+the stop on opening. `--max-uncertainty` and `--mains` are warning thresholds.
+Reference and check options are typed (`int`, `float`, `true`/`false`, text); a malformed one exits
+2. Every command but `on` stops the shaker in a `finally`; `on` detaches. The
+result is printed as JSON and written to `--json`. Exit status 0; 1 when the
+shaker cannot be opened or the driver raises `BenchToolsError` or
+`ValueError`.
+
+#### SHAKER-DD-KEPLERREF — `plugins/kepler/reference.py`
+
+The Kepler plugin's reference, provided as the hook `reference_accelerometer`
+(`open_reference`). `KeplerScreenReference(dongle, axis, min_seconds,
+reply_timeout, owns_dongle)` sends only requests starting `RD ` or
+`ROUTINE SCREEN ` (`ask` refuses others). `read_identity` reads `RD ID`,
+`VERSION`, `SHA`, `MODE` and `SCREEN-SETTINGS`, and keeps the settings found.
+`capture(f)` records with `ROUTINE SCREEN START <rate> <count>`, the rate and
+count from `capture_settings` over the routine's own rates (50 Hz to 3200 Hz)
+and counts (1024 to 16384), refusing a recording outside 2 s to 60 s, waits with
+`ROUTINE SCREEN RESULTS`, reads `RD LIVEDATA-SAMP-SCALE` (range `8 << index`
+g) and `RD LIVEDATA-<axis>` (244-byte frames of big-endian int16 counts,
+`counts_to_g`), asking once more with a doubled window if short, and adds the
+sensor's own `RD SCREEN-VEL-RMS` to the details. `restore_settings` records
+once with the settings found, so the sensor is left as it was. `close` closes
+the link and the dongle only if it opened them. `open_reference(resource,
+address, axis, dongle, ...)` opens a `NordicDongle` unless given one, and scans,
+selects and links when it owns the dongle or the dongle is not linked.
 
 ### 5.12 RUN — `benchtools.runner`
 

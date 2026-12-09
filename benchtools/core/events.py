@@ -73,6 +73,7 @@ _SOURCE_PREFIXES = (
     ("benchtools.instruments.tek3014b", "SCOPE"),
     ("benchtools.instruments.picoscope3000", "PSCOPE"),
     ("benchtools.instruments.ppk2", "PPK"),
+    ("benchtools.instruments.shaker", "SHAKER"),
     ("benchtools.instruments.tti1604", "DMM"),
     ("benchtools.instruments.pico2_test_board", "TEMP"),
     ("benchtools.instruments.serial_capture", "SERIAL"),

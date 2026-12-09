@@ -143,6 +143,7 @@
 | next | 2026-12-09 | Claude | #239: §5 row for SWE4-UT-JLINKBACKUP (52, pass); SWE4-UT-JLINKCLI 30 → 35 and SWE4-UT-KEPLERSIM 132 → 136, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). The rest of §5 is not regenerated. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5 - SWE4-UT-JLINKBACKUP 52 → 68, SWE4-UT-JLINKCLI 35 → 37, SWE4-UT-JLINKSIM 32 → 33, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
 | next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5 - SWE4-UT-JLINKBACKUP 68 → 70, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
+| next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. Review round 1 (pre-push): §5 and §13E.1 counts (SHAKER 110, SHAKERCAL 69, SHAKERCLI 17; 228 passed); §13E.2 - the uncertainty recomputed (Student's t), the calibration's new SHA-256, against 5C314E, the 48/50/52 Hz mains check; §13E.4 - OPEN-01 and -04. Owner's approval with changes (2026-12-09), with review round 2: §5 SWE4-UT-SHAKER 117, -SHAKERCAL 81, -SHAKERCLI 18 (248 shaker cases); §13E.2A, the calibration sweep of 15 frequencies, now the bench calibration, with the expected deviation between frequencies. Review round 3 (pre-push): §5 SWE4-UT-SHAKERCAL 85 (252 shaker cases); §13E.2A the 159.2 Hz shift between calibrations and the deviations with unrepeatable frequencies passed over; §13E.4 SHAKER-OPEN-06 and -07. Review round 4 (pre-push): §5 SWE4-UT-SHAKERCAL 89 (256 shaker cases); §13E.2A the deviations with an unrepeatable frequency not a bracket outside its own band. |
 
 ---
 
@@ -566,6 +567,11 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-PPKPROTO | `instruments/ppk2/test_protocol.py` | 23 | Pass |
 | SWE4-UT-PPKMEAS | `instruments/ppk2/test_measurement.py` | 15 | Pass |
 | SWE4-UT-PPKCLI | `instruments/ppk2/test_cli.py` | 13 | Pass |
+| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 117 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 89 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 18 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 4 | Pass (4 of 4 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 2 | Pass (2 of 2 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass |
@@ -1842,6 +1848,124 @@ The script and its record are in `docs/ppk2/2026-11-14_bench_check/`.
 | PPK-OPEN-03 | The logic inputs driven by a signal: which bit is which input, and their threshold. The DUT power state cannot be read back, so whether it is on is shown only by a current through a load. |
 
 ---
+
+## 13E. Shaker verification results (#246)
+
+### 13E.1 Unit tests
+
+`tests/instruments/shaker` was run on the `feature/246-shaker-driver` branch on
+2026-12-09 (Windows, Python 3.14), after the owner's approval with changes
+and the fourth review (pre-push): 256 passed, none failed or skipped -
+SWE4-UT-SHAKER 117, SWE4-UT-SHAKERVIB 17, SWE4-UT-SHAKERCAL 89,
+SWE4-UT-SHAKERKEP 15 and SWE4-UT-SHAKERCLI 18. They run against the simulated
+board, exciter and reference, and a scripted dongle; none needs hardware. The
+section 5 total is still the `v0.04.0000` run's.
+
+### 13E.2 On the bench PC, 2026-12-09: the two modes
+
+The owner's design of 2026-12-09: the shaker holds one sensor, calibrated with
+the reference and used open loop with the device under test. The PICO2 Test
+Board on COM14, generator channel 2; Kepler sensor 5C314E on the exciter, Z
+axis, through the dongle on COM10, first as the reference (calibration mode),
+then as a check only (use mode). Run through the driver's API by
+`docs/aspice/qualification/2026-12-09/246_shaker_modes/bench_check.py`, with
+`amp_max_pct` 80; the record is beside it.
+
+| What | Observed | Requirement |
+|---|---|---|
+| Calibration | 32 measurements: 10 Hz at 20 % to 70 %, 50 Hz at 10 % to 50 %, 159.2 Hz at 40 % to 80 %, two passes; saved to `benches/calibration/bench_pc_shaker.json` with the date, board, channel, exciter and reference; mass and reference uncertainty not known, and said so. Against 5C314E, not traceable. First saved with SHA-256 `af6b59b4…`; after the first review recomputed from the stored points, `reference.traceable` false and the mains note added: SHA-256 `27cfd539…`, the evidence copy identical | SHAKER-FR-009 |
+| Uncertainty (95 %, Student's t) | 10 Hz 8.7 % (repeatability 2.3 % with 6 dof, largest interpolation 3.3 %, k = 2.03); 159.2 Hz 3.5 % (k = 2.02); 50 Hz 97 % (k = 2.14; the passes disagreed by up to 2.3 times), then not calibrated for use (since the owner's approval, set with warnings). First stated with k = 2 and an RMS interpolation term: 6.1 %, 3.0 %, 67.7 % | SHAKER-FR-009 |
+| Use mode, valid | `calibration_status`: valid, age 0.01 days | SHAKER-FR-007 |
+| 10 Hz, 5 mm/s, open loop | amp 61.46 %, ±6.1 % then (±8.7 % recomputed); the check read 5.067 mm/s (+1.3 %), and 4.90 to 5.10 mm/s over 64.8 s (worst -2.0 %) | SHAKER-FR-007 |
+| 159.2 Hz, 1 mm/s, open loop | amp 69.02 %, ±3.0 % then (±3.5 % recomputed); the check read 0.995 mm/s (-0.6 %), and within 1.3 % over 78.6 s | SHAKER-FR-007 |
+| Refused | 5 mm/s at 159.2 Hz (outside 0.58 to 1.16 mm/s) and 20 Hz (not calibrated), nothing sent | SHAKER-FR-007 |
+| Mass warning | Every setting warned that neither mass is known | SHAKER-FR-007 |
+| Requests to the sensor | Only `RD` and `ROUTINE SCREEN START` / `RESULTS`, counted from the BLE logs | SHAKER-FR-012 |
+| 48, 50 and 52 Hz (after the first review) | Calibration mode, 10 % to 50 %, two passes: repeatability 1.1 % at 48 Hz and 1.3 % at 52 Hz, 38 % at 50 Hz; the scatter is at mains alone. Each frequency noted as within 2 Hz of mains | SHAKER-FR-009 |
+| Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found | - |
+
+The refusals above (20 Hz; 50 Hz) were the use mode's first form. Since the
+owner's approval with changes (2026-12-09) every frequency within the bench's
+limits is set, with warnings; 5 mm/s at 159.2 Hz is still refused, as beyond
+`amp_max_pct`. This check's calibration was the bench calibration until the
+sweep (§13E.2A) replaced it.
+
+### 13E.2A On the bench PC, 2026-12-09: the calibration sweep
+
+After the owner's approval with changes. The same bench, 5C314E held on the
+exciter by a strong industrial magnet (recorded as `mounting`), the
+calibration mode at 10, 15, 20, 25, 30, 40, 48, 50, 52, 60, 80, 100, 120,
+159.2 and 200 Hz, `amp` 20 % to 80 % in six steps, two passes, 180
+measurements, 15:55 to 16:45 UTC, by
+`docs/aspice/qualification/2026-12-09/246_shaker_sweep/bench_check.py`; the
+record is beside it. Saved as the bench calibration
+`benches/calibration/bench_pc_shaker.json`, SHA-256 `a12d29563ef55c0ee74ae4b58f50930bce98888f079e4a192b6af5b65e082808`,
+byte-identical to the copy in the record.
+
+| Frequency | Repeatability between passes | U (95 %) | k | Velocity at 80 % (mm/s) | Leave-one-out error | Tone frequency, largest deviation |
+|---|---|---|---|---|---|---|
+| 10 Hz | 1.9 % | 7.0 % | 2.05 | 6.59 | (end) | 0.035 % |
+| 15 Hz | 1.0 % | 3.7 % | 2.04 | 17.55 | 16.3 % | 0.013 % |
+| 20 Hz | 0.9 % | 4.1 % | 2.00 | 25.96 | 45.2 % | 0.009 % |
+| 25 Hz | **46.6 %** | **181 %** | 2.03 | 19.35 | 26.9 % | 0.086 % |
+| 30 Hz | 0.9 % | 3.1 % | 2.06 | 10.69 | 25.9 % | 0.007 % |
+| 40 Hz | 0.9 % | 2.8 % | 2.21 | 6.33 | 5.8 % | 0.004 % |
+| 48 Hz | 0.9 % | 5.3 % | 1.97 | 4.91 | 13.7 % | 0.004 % |
+| 50 Hz | **27.0 %** | **82 %** | 2.29 | 4.88 | 14.7 % | 0.068 % |
+| 52 Hz | 1.3 % | 5.2 % | 2.02 | 4.36 | 13.8 % | 0.004 % |
+| 60 Hz | 1.2 % | 3.9 % | 2.22 | 3.59 | 3.6 % | 0.002 % |
+| 80 Hz | 1.1 % | 3.2 % | 2.24 | 2.49 | 11.2 % | 0.002 % |
+| 100 Hz | 4.2 % | **21 %** | 1.98 | 1.97 | 16.8 % | 0.032 % |
+| 120 Hz | 0.8 % | 2.7 % | 2.06 | 1.63 | 14.7 % | 0.001 % |
+| 159.2 Hz | 1.2 % | 4.1 % | 2.09 | 1.22 | 1.2 % | 0.001 % |
+| 200 Hz | 2.0 % | 6.4 % | 2.13 | 0.94 | (end) | 0.008 % |
+
+| What | Observed | Requirement |
+|---|---|---|
+| Between calibrated frequencies | The expected deviation, from the file: 12 Hz 34.5 %, 35 Hz 52.0 %, 45 Hz 28.0 %, 49 Hz 85.5 %, 70 Hz 22.2 %, 90 Hz 39.1 %, 140 Hz 29.0 %, 180 Hz 6.8 % (each at 1 mm/s) | SHAKER-FR-013 |
+| 50 Hz, 2 mm/s | Set at 39.1 %, U 82 %, with the warnings that U is above `max_uncertainty_pct` and that 50 Hz is mains | SHAKER-FR-007 |
+| Against the earlier calibration | 5 mm/s at 10 Hz: 61.38 % (61.46 % then); 1 mm/s at 159.2 Hz: 65.9 % (69.0 % then). The 159.2 Hz curve is +4.3 % to +6.9 % higher at the common settings, beyond either U; 10 Hz within 1 %. U is within one mounting and every result says so (SHAKER-OPEN-06) | SHAKER-FR-009 |
+| Review round 3 | With 25, 50 and 100 Hz passed over as predictors: 35 Hz 23.2 % (52.0 % before), 70 Hz 10.5 % (22.2 %), 95 and 105 Hz 39.1 %, 140 Hz 8.5 % (29.0 %), each at 1 mm/s | SHAKER-FR-013 |
+| Review round 4 | Nor as brackets more than 2 Hz away: 22 Hz 155 % (from 20 and 30 Hz; 220 % before), 24 Hz 263 % and 26 Hz 227 % (within 2 Hz of 25 Hz), 49 Hz 85.5 % and 51 Hz 85.3 % (within 2 Hz of 50 Hz), 90, 95 and 105 Hz 10.3 % (from 80 and 120 Hz; 39.1 % before), each at 1 mm/s; at 22 to 26 Hz 1 mm/s is below the velocities measured | SHAKER-FR-013 |
+| Requests to the sensor | Only `RD` (ID, VERSION, SHA, MODE, SCREEN-SETTINGS, LIVEDATA-SAMP-SCALE, LIVEDATA-Z, SCREEN-VEL-RMS) and `ROUTINE SCREEN START` / `RESULTS` (180 each), counted from the BLE logs | SHAKER-FR-012 |
+| Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found; the generator stopped | - |
+
+### 13E.3 On the bench PC, 2026-12-09: the closed loop (first design)
+
+Earlier the same day, before the two-mode decision, the closed loop was run
+with the reference in use.
+
+The PICO2 Test Board on COM14 (firmware V1.00.0000), generator channel 2,
+driving the exciter; Kepler sensor 5C314E (`V11.05.0000-95-G2F34CCD99`) on the
+exciter as the reference, Z axis, through the dongle on COM10. Run through the
+driver's API by `docs/aspice/qualification/2026-12-09/246_shaker/bench_check.py`,
+with `amp_max_pct` 80 and a tolerance of 5 %; the record and the calibration
+are beside it.
+
+| What | Observed | Requirement |
+|---|---|---|
+| Opened and identified | `Shaker on Pico 2/SHT30 V1.00.0000 (9955ed5) channel 2`, with the sensor's identity as the reference | SHAKER-FR-001, -012 |
+| Requests to the sensor | Only `RD` (ID, VERSION, SHA, MODE, SCREEN-SETTINGS, LIVEDATA-SAMP-SCALE, LIVEDATA-Z, SCREEN-VEL-RMS) and `ROUTINE SCREEN START` / `RESULTS`, counted from the BLE logs | SHAKER-FR-012 |
+| Calibration | 20 points, 10 % to 50 % at 10 Hz, 50 Hz and 159.2 Hz, extended to 70 % at 10 Hz and 80 % at 159.2 Hz where the targets needed it; saved | SHAKER-FR-009 |
+| 10 Hz, 5 mm/s | From no calibration: reached in 3 measurements, 5.062 mm/s at 61.4 %. From the calibration: reached in 1, 4.931 mm/s at 60.1 %, and held for 64.5 s, 7 measurements, 4.819 to 4.972 mm/s, worst -3.6 % | SHAKER-FR-007, -008 |
+| 159.2 Hz, 1 mm/s | From the calibration: reached in 1, 1.019 mm/s at 69.2 %; held for 78.5 s within 0.7 % | SHAKER-FR-007, -008 |
+| 159.2 Hz, 5 and 10 mm/s | Stopped at the 80 % limit, 1.16 mm/s, not reached; the shaker switched off | SHAKER-FR-002, -004, -007 |
+| 50 Hz, 2 mm/s | Not reached after 8 measurements: the exciter's response did not repeat (2.743 mm/s at 37.9 %, 1.860 mm/s at 38.0 %); the shaker switched off | SHAKER-FR-007 |
+| Stopped | The channel stopped after each frequency, loop and hold and on closing | SHAKER-FR-004 |
+| The band against the sensor | The driver's band velocity agreed with the sensor's own `RD SCREEN-VEL-RMS`, for example 5.122 and 5.11 mm/s at 10 Hz and 50 % | SHAKER-FR-006 |
+| Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found | - |
+
+### 13E.4 Not yet confirmed on hardware
+
+| ID | Item |
+|---|---|
+| SHAKER-OPEN-01 | Closed, not planned (the owner, 2026-12-09: too expensive). Calibrations stay against 5C314E, not traceable. |
+| SHAKER-OPEN-02 | V10-D's 5 and 10 mm/s at 159.2 Hz and 10 mm/s at 10 Hz: beyond this exciter within 80 % of the generator. |
+| SHAKER-OPEN-03 | `specs/shaker.yaml` run on real instruments, with the engineer's acknowledgement (QS-19). |
+| SHAKER-OPEN-04 | The exciter's unrepeatable response at 25, 50 and 100 Hz, likely mains beating (48 and 52 Hz repeat); the path of the pick-up; whether the magnet mount adds to it (a hypothesis, untested). |
+| SHAKER-OPEN-05 | The calibration's hold on a device of another mass or mounting. |
+| SHAKER-OPEN-06 | The reproducibility between calibrations (remount, magnet, day to day): N calibrations with a remount between each, then a reproducibility term. |
+| SHAKER-OPEN-07 | A 24/26 Hz repeat, before any half-mains rule. |
 
 ## 14. Runner verification results
 

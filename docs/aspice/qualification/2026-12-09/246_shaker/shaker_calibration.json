@@ -1,0 +1,159 @@
+{
+  "format": "etb-shaker-calibration",
+  "version": 1,
+  "created": "2026-12-09T13:56:33Z",
+  "measure": "tone",
+  "generator": {
+    "model": "Pico 2/SHT30",
+    "firmware": "V1.00.0000 (9955ed5)",
+    "channel": 2
+  },
+  "reference": {
+    "kind": "kepler-screen",
+    "axis": "z",
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99"
+  },
+  "points": [
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 10.0,
+      "velocity_rms_mm_s": 0.74228,
+      "acceleration_peak_g": 0.006731,
+      "band_velocity_rms_mm_s": 1.30249
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.42781,
+      "acceleration_peak_g": 0.012931,
+      "band_velocity_rms_mm_s": 2.16778
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 30.0,
+      "velocity_rms_mm_s": 2.25648,
+      "acceleration_peak_g": 0.020451,
+      "band_velocity_rms_mm_s": 3.03573
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 40.0,
+      "velocity_rms_mm_s": 2.95211,
+      "acceleration_peak_g": 0.026745,
+      "band_velocity_rms_mm_s": 4.037
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 50.0,
+      "velocity_rms_mm_s": 3.99343,
+      "acceleration_peak_g": 0.036181,
+      "band_velocity_rms_mm_s": 5.12181
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 60.0,
+      "velocity_rms_mm_s": 4.99351,
+      "acceleration_peak_g": 0.045244,
+      "band_velocity_rms_mm_s": 6.13027
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 70.0,
+      "velocity_rms_mm_s": 5.72419,
+      "acceleration_peak_g": 0.05186,
+      "band_velocity_rms_mm_s": 7.20564
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 10.0,
+      "velocity_rms_mm_s": 0.44044,
+      "acceleration_peak_g": 0.019959,
+      "band_velocity_rms_mm_s": 0.9265
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.34599,
+      "acceleration_peak_g": 0.060969,
+      "band_velocity_rms_mm_s": 1.69972
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 30.0,
+      "velocity_rms_mm_s": 2.60878,
+      "acceleration_peak_g": 0.118133,
+      "band_velocity_rms_mm_s": 3.10986
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 40.0,
+      "velocity_rms_mm_s": 2.66607,
+      "acceleration_peak_g": 0.12074,
+      "band_velocity_rms_mm_s": 3.30248
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 50.0,
+      "velocity_rms_mm_s": 2.64198,
+      "acceleration_peak_g": 0.119694,
+      "band_velocity_rms_mm_s": 3.15415
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 10.0,
+      "velocity_rms_mm_s": 0.13985,
+      "acceleration_peak_g": 0.020174,
+      "band_velocity_rms_mm_s": 0.97346
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.29956,
+      "acceleration_peak_g": 0.043211,
+      "band_velocity_rms_mm_s": 1.3123
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 30.0,
+      "velocity_rms_mm_s": 0.43426,
+      "acceleration_peak_g": 0.062642,
+      "band_velocity_rms_mm_s": 1.62563
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 40.0,
+      "velocity_rms_mm_s": 0.57802,
+      "acceleration_peak_g": 0.08338,
+      "band_velocity_rms_mm_s": 1.99282
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 50.0,
+      "velocity_rms_mm_s": 0.71542,
+      "acceleration_peak_g": 0.1032,
+      "band_velocity_rms_mm_s": 2.45535
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 60.0,
+      "velocity_rms_mm_s": 0.88165,
+      "acceleration_peak_g": 0.127179,
+      "band_velocity_rms_mm_s": 2.80353
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 70.0,
+      "velocity_rms_mm_s": 1.01009,
+      "acceleration_peak_g": 0.145706,
+      "band_velocity_rms_mm_s": 3.59403
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 1.1572,
+      "acceleration_peak_g": 0.166926,
+      "band_velocity_rms_mm_s": 3.90041
+    }
+  ]
+}

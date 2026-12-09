@@ -41,6 +41,7 @@
 | next | 2026-12-08 | Claude | #457, review round 1 (PR #461): F1 - QS-07: the kit firmware's transmit test cannot pass. It is met by an ERROR naming the firmware, and ends in FAIL if the transmit is reported as sent. |
 | next | 2026-12-09 | Claude | #463: QS-07 - on the project's kit firmware the transmit must now be sent, as on ST's firmware: from V1.01.0000 (line protocol 2) the firmware transmits. The receive after it shows a receive after a transmit works (#179). |
 | next | 2026-12-09 | Claude | #463, review round 1 (pre-push): QS-07 - the transmit test passes on the radio reporting the packet sent, not on its reception; the verdict row notes the kit tests passed on V1.01.0000 outside the campaign, partly verified (reception not shown). |
+| next | 2026-12-09 | Claude | #246: QS-19 (the shaker: -066) added; §5.1 and §6 list it. Revised the same day for the owner's two-mode design (the shaker holds one sensor): QS-19 calibrates, then sets open loop and reads the reference against the stated uncertainty. |
 
 ---
 
@@ -301,6 +302,20 @@ plugin and its version.
 
 *Qualifies:* ETB-SYS2-018.
 
+### QS-19 — The shaker
+
+Run `specs/shaker.yaml` with the shaker's exciter on the PICO2 Test Board's
+generator and a reference accelerometer on it (`benches/bench_pc_shaker_calibrate.yaml`):
+a calibration measured, valid and saved, then a stated velocity RMS at a
+frequency set from it open loop and read by the reference within the
+calibration's uncertainty; a setting beyond the bench's limits or the
+calibration refused; the exciter stopped at the end. The warning needs the
+engineer's acknowledgement. The use mode itself, with a device under test and
+no reference (`benches/bench_pc_shaker.yaml`), has no independent measurement
+to qualify against; the check is the calibration's uncertainty.
+
+*Qualifies:* ETB-SYS2-066.
+
 ### 5.1 Hardware specifications
 
 The hardware configurations written so far are in `specs/qualification/`, run
@@ -316,7 +331,7 @@ The other scenarios have no file there:
 - QS-08 is the CI workflows in `.github/workflows/`, and QS-09 is the opt-in
   bench test `tests/bench/tti1604`;
 - QS-11 is an inspection and has no specification;
-- QS-12, QS-13, QS-15, QS-16, QS-17 and QS-18 name the specification in
+- QS-12, QS-13, QS-15, QS-16, QS-17, QS-18 and QS-19 name the specification in
   `specs/` they run, in their sections above;
 - QS-04, QS-05 and QS-14 have no specification yet. QS-04's instrument was
   out of scope in the 2026-10-04 campaign, QS-05 is a reproduction by another
@@ -356,6 +371,7 @@ test; that run is not recorded as a scenario result.
 | QS-16 Advertising and update over BLE | No scenario result recorded. The suite does not run `specs/sensor_ble.yaml` | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-17 Watch, control and warn | No scenario result recorded. The suite runs `specs/bench_self_check.yaml` on the simulated bench (`tests/runner/test_bench_self_check.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-18 A device plugin | No scenario result recorded. The suite runs `specs/kepler_version.yaml` with the Kepler plugin on the simulated bench (`tests/runner/test_kepler_simulated.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-19 The shaker | No scenario result recorded. The suite runs `specs/shaker.yaml` on the simulated bench (`tests/instruments/shaker/test_cli.py`) | Not performed: added after the campaign (#246). The driver's bench check of 2026-12-09 (`docs/aspice/qualification/2026-12-09/246_shaker/`) is evidence from another run, with a Kepler sensor as the reference |
 
 **44 of the 64 system requirements are qualified** (ETB-SYS5-002 §7). Before
 this campaign, only ETB-SYS2-091 and -092 were.

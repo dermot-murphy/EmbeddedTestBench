@@ -1,0 +1,577 @@
+{
+  "phase": "sweep",
+  "started": "2026-12-09T15:55:51",
+  "sensor": {
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "sha": "ACK rd sha = 2F34CCD99",
+    "mode": "ACK rd mode = NORMAL",
+    "screen-settings": "ACK rd screen-settings = 400,16384"
+  },
+  "shaker": "Shaker on Pico 2/SHT30 V1.00.0000 (9955ed5) channel 2; calibration mode; reference axis=z, id=ACK rd id = 0x5C314E, kind=kepler-screen, traceable=False, version=ACK rd version = V11.05.0000-95-G2F34CCD99",
+  "failures": [],
+  "calibration": {
+    "file": "benches/calibration/bench_pc_shaker.json",
+    "sha256": "a12d29563ef55c0ee74ae4b58f50930bce98888f079e4a192b6af5b65e082808",
+    "created": "2026-12-09T15:56:13Z",
+    "fits": [
+      {
+        "frequency_hz": 10.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          1.50602,
+          2.4497,
+          3.51562,
+          4.5104,
+          5.6016,
+          6.58766
+        ],
+        "velocity_range_mm_s": [
+          1.50602,
+          6.58766
+        ],
+        "repeats": 2,
+        "repeatability_pct": 1.923,
+        "repeatability_dof": 6,
+        "interpolation_pct": 2.495,
+        "reference_pct": null,
+        "combined_pct": 3.431,
+        "degrees_of_freedom": 27.0,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.052,
+        "uncertainty_pct": 7.039,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 15.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          4.12482,
+          6.70264,
+          9.23247,
+          11.86522,
+          14.50894,
+          17.55217
+        ],
+        "velocity_range_mm_s": [
+          4.12482,
+          17.55217
+        ],
+        "repeats": 2,
+        "repeatability_pct": 0.987,
+        "repeatability_dof": 6,
+        "interpolation_pct": 1.377,
+        "reference_pct": null,
+        "combined_pct": 1.833,
+        "degrees_of_freedom": 31.6,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.038,
+        "uncertainty_pct": 3.734,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 20.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          7.13501,
+          10.83937,
+          14.89794,
+          18.4432,
+          22.56028,
+          25.95653
+        ],
+        "velocity_range_mm_s": [
+          7.13501,
+          25.95653
+        ],
+        "repeats": 2,
+        "repeatability_pct": 0.925,
+        "repeatability_dof": 6,
+        "interpolation_pct": 1.723,
+        "reference_pct": null,
+        "combined_pct": 2.062,
+        "degrees_of_freedom": 65.9,
+        "coverage_probability": 0.95,
+        "coverage_factor": 1.996,
+        "uncertainty_pct": 4.116,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 25.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          3.97593,
+          7.41058,
+          7.41058,
+          15.42135,
+          15.42135,
+          19.34856
+        ],
+        "velocity_range_mm_s": [
+          3.97593,
+          19.34856
+        ],
+        "repeats": 2,
+        "repeatability_pct": 46.609,
+        "repeatability_dof": 6,
+        "interpolation_pct": 68.769,
+        "reference_pct": null,
+        "combined_pct": 89.374,
+        "degrees_of_freedom": 36.1,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.028,
+        "uncertainty_pct": 181.242,
+        "notes": [
+          "the velocity fell as the setting rose; such points were lifted to their predecessor, and the response there is not to be trusted",
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 30.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          2.69836,
+          4.24626,
+          5.88469,
+          7.5433,
+          9.13415,
+          10.68878
+        ],
+        "velocity_range_mm_s": [
+          2.69836,
+          10.68878
+        ],
+        "repeats": 2,
+        "repeatability_pct": 0.848,
+        "repeatability_dof": 6,
+        "interpolation_pct": 1.066,
+        "reference_pct": null,
+        "combined_pct": 1.489,
+        "degrees_of_freedom": 25.3,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.059,
+        "uncertainty_pct": 3.065,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 40.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          1.60113,
+          2.50706,
+          3.44528,
+          4.41967,
+          5.35206,
+          6.32559
+        ],
+        "velocity_range_mm_s": [
+          1.60113,
+          6.32559
+        ],
+        "repeats": 2,
+        "repeatability_pct": 0.903,
+        "repeatability_dof": 6,
+        "interpolation_pct": 0.644,
+        "reference_pct": null,
+        "combined_pct": 1.28,
+        "degrees_of_freedom": 10.8,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.207,
+        "uncertainty_pct": 2.825,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 48.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          1.23967,
+          1.91836,
+          2.69086,
+          3.40251,
+          4.15226,
+          4.90921
+        ],
+        "velocity_range_mm_s": [
+          1.23967,
+          4.90921
+        ],
+        "repeats": 2,
+        "repeatability_pct": 0.889,
+        "repeatability_dof": 6,
+        "interpolation_pct": 2.445,
+        "reference_pct": null,
+        "combined_pct": 2.677,
+        "degrees_of_freedom": 218.9,
+        "coverage_probability": 0.95,
+        "coverage_factor": 1.971,
+        "uncertainty_pct": 5.276,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 50.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          1.1213,
+          1.60149,
+          2.27111,
+          3.58489,
+          4.5918,
+          4.88446
+        ],
+        "velocity_range_mm_s": [
+          1.1213,
+          4.88446
+        ],
+        "repeats": 2,
+        "repeatability_pct": 27.03,
+        "repeatability_dof": 6,
+        "interpolation_pct": 14.182,
+        "reference_pct": null,
+        "combined_pct": 36.015,
+        "degrees_of_freedom": 8.4,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.287,
+        "uncertainty_pct": 82.364,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 52.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          1.10671,
+          1.74948,
+          2.36162,
+          3.0683,
+          3.70112,
+          4.35668
+        ],
+        "velocity_range_mm_s": [
+          1.10671,
+          4.35668
+        ],
+        "repeats": 2,
+        "repeatability_pct": 1.313,
+        "repeatability_dof": 6,
+        "interpolation_pct": 2.002,
+        "reference_pct": null,
+        "combined_pct": 2.568,
+        "degrees_of_freedom": 39.0,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.023,
+        "uncertainty_pct": 5.194,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 60.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          0.88848,
+          1.42663,
+          1.97416,
+          2.50167,
+          3.07047,
+          3.58691
+        ],
+        "velocity_range_mm_s": [
+          0.88848,
+          3.58691
+        ],
+        "repeats": 2,
+        "repeatability_pct": 1.239,
+        "repeatability_dof": 6,
+        "interpolation_pct": 0.853,
+        "reference_pct": null,
+        "combined_pct": 1.741,
+        "degrees_of_freedom": 10.4,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.217,
+        "uncertainty_pct": 3.859,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 80.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          0.63469,
+          0.98654,
+          1.34674,
+          1.72483,
+          2.11913,
+          2.49396
+        ],
+        "velocity_range_mm_s": [
+          0.63469,
+          2.49396
+        ],
+        "repeats": 2,
+        "repeatability_pct": 1.047,
+        "repeatability_dof": 6,
+        "interpolation_pct": 0.664,
+        "reference_pct": null,
+        "combined_pct": 1.444,
+        "degrees_of_freedom": 9.7,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.239,
+        "uncertainty_pct": 3.233,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 100.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          0.59049,
+          0.75009,
+          1.05248,
+          1.346,
+          1.60892,
+          1.96674
+        ],
+        "velocity_range_mm_s": [
+          0.59049,
+          1.96674
+        ],
+        "repeats": 2,
+        "repeatability_pct": 4.189,
+        "repeatability_dof": 6,
+        "interpolation_pct": 9.519,
+        "reference_pct": null,
+        "combined_pct": 10.813,
+        "degrees_of_freedom": 118.4,
+        "coverage_probability": 0.95,
+        "coverage_factor": 1.98,
+        "uncertainty_pct": 21.413,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 120.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          0.3989,
+          0.63567,
+          0.88437,
+          1.13753,
+          1.37822,
+          1.63441
+        ],
+        "velocity_range_mm_s": [
+          0.3989,
+          1.63441
+        ],
+        "repeats": 2,
+        "repeatability_pct": 0.749,
+        "repeatability_dof": 6,
+        "interpolation_pct": 0.938,
+        "reference_pct": null,
+        "combined_pct": 1.312,
+        "degrees_of_freedom": 25.1,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.06,
+        "uncertainty_pct": 2.703,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 159.2,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          0.30785,
+          0.48179,
+          0.66842,
+          0.85336,
+          1.03154,
+          1.22002
+        ],
+        "velocity_range_mm_s": [
+          0.30785,
+          1.22002
+        ],
+        "repeats": 2,
+        "repeatability_pct": 1.186,
+        "repeatability_dof": 6,
+        "interpolation_pct": 1.317,
+        "reference_pct": null,
+        "combined_pct": 1.961,
+        "degrees_of_freedom": 19.9,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.086,
+        "uncertainty_pct": 4.091,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 200.0,
+        "amplitudes_pct": [
+          20.0,
+          32.0,
+          44.0,
+          56.0,
+          68.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          0.2505,
+          0.38653,
+          0.53655,
+          0.68631,
+          0.81855,
+          0.94208
+        ],
+        "velocity_range_mm_s": [
+          0.2505,
+          0.94208
+        ],
+        "repeats": 2,
+        "repeatability_pct": 1.949,
+        "repeatability_dof": 6,
+        "interpolation_pct": 1.81,
+        "reference_pct": null,
+        "combined_pct": 2.996,
+        "degrees_of_freedom": 14.9,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.133,
+        "uncertainty_pct": 6.389,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      }
+    ]
+  },
+  "finished": "2026-12-09T16:45:24"
+}

@@ -483,7 +483,7 @@ class TestSystemTraceability:
     def test_every_stakeholder_need_has_a_system_requirement(self):
         """Each STK-nn names at least one system requirement."""
         rows = self._section("Stakeholder Needs to System Requirements")
-        assert len(rows) == 25
+        assert len(rows) == 26
         empty = [row[0] for row in rows if not re.search(r"ETB-SYS2-\d{3}", row[1])]
         assert not empty, "stakeholder requirement(s) with no system requirement: %s" % empty
 
