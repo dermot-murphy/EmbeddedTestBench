@@ -236,28 +236,27 @@ A release is made only when the repository owner says so.
    - RR7: the configuration audit CA2 to CA7 on the branch head, with CA7 read
      back from the live rulesets (CA1 needs the tag);
    - RR8: the recovery check;
-   - RR11, from `v0.05.0000` once `specs/qualification/kepler_reference.yaml`
-     exists: the Kepler reference run (#239). That specification backs up
-     sensor 5C1712, flashes the Kepler firmware named for the release (a
-     parameter of the run, its SHA-256 checked against its manifest), runs
-     Kepler's automated set at a pinned innovateuk-sensor ref, and restores
-     the sensor. It needs the owner at the bench
-     (`docs/User_Manual.md` §8.2). Record it in ETB-SYS5-002, under the
-     release's ``Qualification Summary for `v<version>` ``, as a heading
-     starting `Kepler Reference Run`, and report it in the SVD's §6 as
+   - RR11, from `v0.05.0000`: the Kepler reference run (#239),
+     `python scripts/kepler_reference.py`. It backs up the bench's J-Link
+     sensor (5C168B since 2026-12-04, #471), flashes the Kepler firmware named
+     for the release (a parameter of the run, its SHA-256 checked first),
+     runs a fixed subset of Kepler's automated set from an innovateuk-sensor
+     clone at a pinned ref, and restores the sensor and checks the restore.
+     It needs the owner at the bench (`docs/User_Manual.md` §8.2;
+     the procedure is in `specs/qualification/README.md`). Record it in
+     ETB-SYS5-002, under the release's
+     ``Qualification Summary for `v<version>` ``, as a heading starting
+     `Kepler Reference Run`, and report it in the SVD's §6 as
      "Kepler reference run".
 
    The `Release records` check (`scripts/release_records.py`, #433) runs on
    every pull request into `main`, and is required there (see
    `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 and RR11
-   (from `v0.05.0000`, once the Kepler reference specification exists) are
-   filed under the headings `ETB-SUP8-001 §5.6` lists, and, from
-   `v0.04.0000`, the previous release's RR9 and RR10 are in ETB-SUP8-002. The
-   wait for the Kepler reference specification is temporary: the pull request
-   that adds it (#239's third) replaces the wait with a fixed first checked
-   version, after which a missing specification fails the check. Until then,
-   a missing specification already fails RR11 once a release from
-   `v0.05.0000` is tagged. Any other pull request passes, except one from a
+   (from `v0.05.0000`) are filed under the headings `ETB-SUP8-001 §5.6`
+   lists, and, from `v0.04.0000`, the previous release's RR9 and RR10 are in
+   ETB-SUP8-002. From `v0.05.0000` it also fails RR11 when
+   `specs/qualification/kepler_reference.yaml` is missing. Any other pull
+   request passes, except one from a
    malformed `release/` or `hotfix/` branch name.
    Run it locally first:
    `python scripts/release_records.py check --branch release/v<version>`.

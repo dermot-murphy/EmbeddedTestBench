@@ -67,6 +67,7 @@
 | next | 2026-12-09 | Claude | #239: §5.6 - the release record RR11, the Kepler reference run, made on the release branch from `v0.05.0000` and not by a hotfix (owner's decision of 2026-12-08); recorded in ETB-SYS5-002 under the release's qualification summary; `scripts/release_records.py` checks for it. Changed together with CLAUDE.md. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5.6 - RR11 is checked only once `specs/qualification/kepler_reference.yaml` exists, and the RR11 row says what the run does and that the firmware and the innovateuk-sensor ref are its parameters; the ETB-SVD-001 of each release checked reports it as "Kepler reference run", #325's "Kepler regression run" being its precursor; the `Kepler Reference Run` heading may carry a verdict; the decision cited is #239's of 2026-12-08, not #325. |
 | next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5.6 - the wait for the Kepler reference specification is temporary: #239's third pull request replaces it with a fixed first checked version; meanwhile a missing specification fails RR11 once a release from `v0.05.0000` is tagged. |
+| next | 2026-12-09 | Claude | #239, part 3: §5.6 - RR11 is checked for every release from `v0.05.0000`, and a missing Kepler reference specification fails it; the wait is gone. The RR11 row names `scripts/kepler_reference.py`, its two specifications and its run file, the fixed subset of Kepler's automated set, the J-Link sensor (5C168B since 2026-12-04, #471) and QS-20 of ETB-SYS5-001. Changed together with CLAUDE.md. |
 
 ---
 
@@ -333,7 +334,7 @@ release branch, before the pull request into `main` is merged:
 | RR6 | ETB-SVD-001 and the other release documents; the `next` revision rows numbered | §6.2 | ETB-SVD-001 |
 | RR7 | Configuration audit CA2 to CA7 against the release branch head, with CA7 read back from the live rulesets; CA1 needs the tag (RR9) | §7.1 | ETB-SUP8-002 |
 | RR8 | Recovery check | §10 | ETB-SUP8-002 |
-| RR11 | Kepler reference run: the Kepler reference specification `specs/qualification/kepler_reference.yaml` (#239) run on sensor 5C1712. It backs the sensor up, flashes the Kepler firmware named for the release, runs Kepler's automated set from innovateuk-sensor at a pinned ref, restores the sensor and checks the restore. The firmware and the ref are parameters of the run, not fixed in the specification; the image's SHA-256 is checked against its manifest. The record names the firmware and its SHA-256, the innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's folder under `docs/aspice/qualification/`, the result, and the restore check. Required from `v0.05.0000`, once that specification exists; a hotfix does not make it (#239, owner's decision of 2026-12-08). The first such run, assembled by hand, was #325's for `v0.03.0000` | This section (#239); its place among the qualification scenarios of ETB-SYS5-001 is decided with the Kepler reference specification | ETB-SYS5-002, in the release's qualification summary (ETB-SYS5-001 §4.1) |
+| RR11 | Kepler reference run: `scripts/kepler_reference.py` run on the bench's J-Link sensor (5C168B since 2026-12-04, #471), with the Kepler reference specifications `specs/qualification/kepler_reference.yaml` and `kepler_reference_restore.yaml` (#239). In one command it backs the sensor up, flashes the Kepler firmware named for the release with the sensor ID kept, runs a fixed subset of Kepler's automated set from an innovateuk-sensor clone at a pinned ref, restores the sensor from the backup and checks the restore. The firmware, its SHA-256, the ref and the subset are parameters of the run (`specs/qualification/kepler_reference_run.yaml`), not fixed in the specifications; the image's SHA-256 is checked against that file before anything touches the sensor. The record names the firmware and its SHA-256, the innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's folder under `docs/aspice/qualification/`, the result of each subset item, and the restore check. Required for every release from `v0.05.0000`; a hotfix does not make it (#239, owner's decision of 2026-12-08). The first such run, assembled by hand, was #325's for `v0.03.0000` | This section (#239); QS-20 of ETB-SYS5-001 | ETB-SYS5-002, in the release's qualification summary (ETB-SYS5-001 §4.1) |
 
 After the tag exists:
 
@@ -365,14 +366,12 @@ a heading inside the section has exactly the title given:
 | RR9, RR10 | ETB-SUP8-002 | The previous release's ``Baseline `v<version>` ``, holding `Configuration Audit on the Tag` (RR9) and `Export of the GitHub-only Records` (RR10) |
 | RR11 | ETB-SYS5-002 | ``Qualification Summary for `v<version>` ``, holding a heading that starts with `Kepler Reference Run` |
 
-RR11 is checked for a release from `v0.05.0000`, the first release made after
-it was added (#239), and only once `specs/qualification/kepler_reference.yaml`
-exists: until then the run is not defined. That wait is temporary. The pull
-request that adds the Kepler reference specification (#239's third) replaces
-it with a fixed first checked version, after which a missing specification
-fails the check. Until then, the check already fails RR11 when the
-specification is missing and a release from `v0.05.0000` is tagged; without
-tags (git unavailable) it waits. The output says whether RR11 was checked,
+RR11 is checked for every release from `v0.05.0000`, the first release made
+after it was added (#239). A release from `v0.05.0000` without
+`specs/qualification/kepler_reference.yaml` fails RR11 too, because that
+specification defines the run. Until #239's third pull request the check
+waited for the specification; that pull request fixed the first checked
+version instead. The output says whether RR11 was checked,
 and why not. The `Kepler Reference Run` heading need only start with
 that text, so that it can carry the verdict, for example
 `Kepler Reference Run: **PASS**`. The check finds the headings only. Whether
