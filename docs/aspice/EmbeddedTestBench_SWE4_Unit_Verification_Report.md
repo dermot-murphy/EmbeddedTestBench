@@ -141,6 +141,7 @@
 | 1.105 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F18, §7.4 listed the 5 dongle CTest binaries of the first issue (131 cases), while CI runs 8. §7.4 now lists the 8 of `firmware/nordic_dongle/test/CMakeLists.txt`, adding `test_firmware_version`, `test_cmd_dfu` and `test_dfu_client`, all passed in `firmware.yml` run 47325489781 (8 of 8), with the cases counted from the `RUN_TEST` calls at `3116450` (197); PC-12 cites that run. |
 | 1.106 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §4.0.1, the per-test record of `v0.04.0000` is kept in `docs/aspice/unit_results/v0.04.0000/`: `pytest-3.12.xml` from `tests.yml` run 47395407280 and the three firmware JUnit files from `firmware.yml` run 47325489781, each listed with its artefact's expiry date (2027-03-04 for `pytest`, 2027-01-03 for the firmware). §4.0.2 gives the expiry dates of the `v0.03.0000` artefacts (2026-12-17 and 2027-02-15) instead of "after 90 days", which was wrong for the firmware artefacts, kept for 30 days; on the owner's decision of 2026-12-07 |
 | next | 2026-12-09 | Claude | #239: §5 row for SWE4-UT-JLINKBACKUP (52, pass); SWE4-UT-JLINKCLI 30 → 35 and SWE4-UT-KEPLERSIM 132 → 136, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). The rest of §5 is not regenerated. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5 - SWE4-UT-JLINKBACKUP 52 → 68, SWE4-UT-JLINKCLI 35 → 37, SWE4-UT-JLINKSIM 32 → 33, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
 
 ---
 
@@ -470,12 +471,12 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 31 | Pass |
 | SWE4-UT-JLINKSERVER | `instruments/jlink/test_server.py` | 45 | Pass |
 | SWE4-UT-JLINKSOCKETS | `instruments/jlink/test_sockets.py` | 16 | Pass |
-| SWE4-UT-JLINKSIM | `instruments/jlink/test_simulator.py` | 32 | Pass |
-| SWE4-UT-JLINKCLI | `instruments/jlink/test_cli.py` | 35 | Pass |
+| SWE4-UT-JLINKSIM | `instruments/jlink/test_simulator.py` | 33 | Pass |
+| SWE4-UT-JLINKCLI | `instruments/jlink/test_cli.py` | 37 | Pass |
 | SWE4-UT-JLINKRTTONLY | `instruments/jlink/test_rtt_only.py` | 6 | Pass |
 | SWE4-UT-JLINKSEGGER | `instruments/jlink/test_segger.py` | 122 | Pass, 1 skipped (on the Linux legs, Windows only; passed on the Windows leg) |
 | SWE4-UT-JLINKIMAGE | `instruments/jlink/test_image.py` | 15 | Pass |
-| SWE4-UT-JLINKBACKUP | `instruments/jlink/test_backup.py` | 52 | Pass |
+| SWE4-UT-JLINKBACKUP | `instruments/jlink/test_backup.py` | 68 | Pass |
 | SWE4-UT-SERIAL | `core/transport/test_serial.py` | 39 | Pass |
 | SWE4-UT-BLE | `instruments/nordic_dongle/test_dongle.py` | 128 | Pass |
 | SWE4-UT-BLESAMPLE | `instruments/nordic_dongle/test_sampling.py` | 21 | Pass |

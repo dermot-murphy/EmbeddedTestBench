@@ -509,15 +509,18 @@ can bring another SoftDevice and bootloader with it: V10.01.2000 has s140
 full-flash read of 5C1712 has been taken before, with `nrfjprog --readcode`,
 and restored (§4.8); the part has no APPROTECT.
 
-**How.** The core is reset and held halted, and every region is read twice:
-on `gdb` with the core halted between the reads, on `segger` in one Commander
-run (`r`, `h`, then `savebin` of each region twice), because ending a run let
-a halted core go (§4.3). Each region goes to an Intel HEX file that leaves
-out 16-byte records reading all `0xFF`, and a manifest, `jlink_backup.json`,
-records each region's address, size and file, the SHA-256 of its bytes and of
-the file, the backend and the `benchtools` version. Reads that differ, or a
-file that does not read back as the bytes, raise and leave no manifest. Each
-backup goes into a new directory named by the UTC time; none is written over.
+**How.** The core is reset and held halted, and every region is read twice: on
+`gdb` with the core halted between the reads, on `segger` in one Commander run
+(`r`, `h`, then `savebin` of each region twice), because ending a run let a
+halted core go (§4.3). The halt is what keeps the firmware from writing its
+data pages while they are read; the second read catches a fault in the
+transfer or the read, not a firmware write. Each region goes to an Intel HEX
+file that leaves out 16-byte records reading all `0xFF`, and a manifest,
+`jlink_backup.json`, records each region's address, size and file, the SHA-256
+of its bytes and of the file, the backend and the `benchtools` version. Reads
+that differ, or a file that does not read back as the bytes, raise and leave
+no manifest. Each backup goes into a new directory named by the UTC time; none
+is written over.
 
 **Halting a SoftDevice.** The halt stops the radio: a BLE link drops and the
 sensor stops advertising (§4.2). The step ends with `reset(halt=False)` in a
@@ -526,15 +529,31 @@ specification closes its BLE link before the step and scans for the sensor
 afterwards (up to 45 s to come up).
 
 **Restoring.** `probe.restore(backup=<manifest or directory>)` checks every
-file against the manifest before anything is sent to the part, then
-chip-erases it, programmes and verifies each file, and reads every region
-back against its SHA-256. The erase is the SoftDevice caveat: going between
-s140 6.1.0 and 7.2.0 on 5C1712 is done from a chip erase (QS-01 and QS-01b
-erase for it, `specs/qualification/qs01_bringup.yaml`), and it makes
-the records a backup's file leaves out read erased. The erase takes UICR too
-(§4.1, §4.9), so UICR is restored from the backup and checked against it,
-not written back from what it held before the restore. A kept range outside
-the backup is written back as `restore` always did.
+file against the manifest before anything is sent to the part. It then backs
+up the part as it is now - a pre-restore backup, labelled so in its manifest,
+beside the backup's own directory (`backup_first=False`, `--no-backup-first`,
+skips it) - chip-erases the part, programmes and verifies each file, the UICR
+region first, and reads every region back against its SHA-256. It erases by
+default only from a backup that holds the whole flash and UICR; from a backup
+of less it refuses unless the erase is stated (`--erase` or `--no-erase`),
+naming what an erase would lose for good. Either way, a kept range the backup
+does not hold is on disk before the erase. If erasing or programming fails,
+the error says the part is erased and partly programmed, to re-run `restore
+--backup <manifest>`, and where the pre-restore backup is. The erase is the
+SoftDevice caveat: going between s140 6.1.0 and 7.2.0 on 5C1712 is done from a
+chip erase (QS-01 and QS-01b erase for it,
+`specs/qualification/qs01_bringup.yaml`), and it makes the records a backup's
+file leaves out read erased. The erase takes UICR too (§4.1, §4.9), so UICR is
+restored from the backup and checked against it, not written back from what it
+held before the restore. A kept range outside the backup is written back as
+`restore` always did.
+
+**Caveat: UICR first, and APPROTECT.** Programming UICR before the rest after
+an erase is a precaution, and this order, like the whole backup and restore,
+is for 5C1712 as described in §4.1 and §4.9, a part with no APPROTECT. On an
+nRF52840 of revision 3 (build code Fxx) APPROTECT is handled differently, and
+what an erase, a restored UICR and the firmware do to access on such a part
+has not been tested here.
 
 **The restore check** is a specification pattern, not a driver feature:
 `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG` over BLE before the backup,

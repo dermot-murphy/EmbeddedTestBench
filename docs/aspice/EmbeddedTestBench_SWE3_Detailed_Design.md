@@ -140,6 +140,7 @@
 | 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
 | next | 2026-12-09 | Claude | #239: JLINK-DD-BACKUP added - a backup's regions, its new directory, its manifest of SHA-256 values and the check of a backup read back from disk. JLINK-DD-PROBE - `backup` reads each region twice, halted from a reset, and ends with a reset that lets the core run; `restore(backup=...)` checks the backup, chip-erases, programmes and reads every region back against its SHA-256. JLINK-DD-SEGGER - both reads of a backup in one Commander run. JLINK-DD-IMAGE - `write_intel_hex`. JLINK-DD-SIM - `load` of an image on disk programmes its bytes, and a flash erase erases UICR too. JLINK-DD-CLI - `backup` and `restore`. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): JLINK-DD-PROBE - `restore(backup=...)` erases by default only from a backup of the whole part (`_erase_for`), backs up the part first (`_save_before_restore`, `backup_first`, `pre_restore`), programmes UICR first after an erase (`_uicr_first`) and reports a failure while programming with how to recover (`_restore_failed`); the halt, not the second read, keeps the firmware from writing during a backup. JLINK-DD-SEGGER - the same. JLINK-DD-BACKUP - `NRF52_WHOLE_PART`, `NRF52_UICR_RANGE`, `not_held`, the manifest's `label`, and `load_backup` refuses overlapping regions and a repeated name. JLINK-DD-SIM - the erase is bounded to flash and the UICR page. JLINK-DD-CLI - `restore --no-backup-first` and `--pre-restore`. |
 
 ---
 
@@ -1153,10 +1154,11 @@ traffic, ITM events and sections; `SimulatedJLink` answers the MI dialogue.
   `.sec1`, `.sec2`, ... as GDB names an Intel HEX file's sections, and keeps
   them in `loaded_images`; `compare-sections` with that file as the exec file
   compares memory with it. A path that does not exist, or a file holding no
-  data, loads the firmware's
-  sections, as before. `erase_flash` - `monitor flash erase`, and the
-  simulated Commander's `erase` - erases every byte below RAM the model holds,
-  UICR included, as a chip erase did on 5C1712.
+  data, loads the firmware's sections, as before. `erase_flash` - `monitor
+  flash erase`, and the simulated Commander's `erase` - erases every byte the
+  model holds in the flash (below `0x100000`) and the UICR page (`0x10001000`
+  to `0x10001FFF`), as a chip erase did on 5C1712; FICR and RAM keep their
+  contents.
 
 #### JLINK-DD-PROBE — `jlink/probe.py`
 
@@ -1241,7 +1243,9 @@ Design points:
   `restore` puts back** (#239, JLINK-DD-BACKUP). It resets with the core
   halted, reads every region twice (`_read_twice`; on `gdb` the core stays
   halted between the reads), writes each as Intel HEX, and requires the two
-  reads to agree and the file to read back as the bytes; only then is the
+  reads to agree and the file to read back as the bytes. The halt is what
+  keeps the firmware from writing its data pages during the read; the second
+  read catches a fault in the transfer or the read, not a firmware write; only then is the
   manifest written, so a backup that failed cannot be restored by mistake. The
   default regions are the nRF52840's whole flash and its UICR: a reference
   image can bring another SoftDevice and bootloader, and the sensor is
@@ -1250,9 +1254,19 @@ Design points:
   reset that lets the core run (`run=True`), whether or not it succeeded.
 - **`restore(backup=...)` takes a backup instead of images.** The manifest
   and its files are checked (`load_backup`) before anything is sent to the
-  part. Then, with `erase` on by default for a backup, the part is reset,
-  the kept ranges read, the chip erased (UICR too), each region's file
-  flashed without `preserve` and verified, the kept ranges the backup does
+  part. `_erase_for` decides the erase: as asked, else on only when the
+  backup holds the whole part (`NRF52_WHOLE_PART`, the flash and UICR); from
+  a backup of less an unstated erase is refused with a `ConfigurationError`
+  naming what it would lose (`not_held`), since that would be gone for good.
+  `_save_before_restore` then takes a pre-restore backup with `backup(...,
+  label="pre-restore")` under `pre_restore` (by default the directory
+  holding the backup's own): the whole part before an erase, the backup's
+  regions otherwise, and every kept range the backup does not hold; with
+  `backup_first=False`, an erase still saves those kept ranges, which would
+  otherwise exist only in memory. Then the part is reset, the kept ranges
+  read, the chip erased (UICR too), each region's file flashed without
+  `preserve` and verified - the UICR region first (`_uicr_first`), so the
+  page that carries the part's configuration is in place before the rest - the kept ranges the backup does
   not hold written back (`covered`), and every region read back and its
   SHA-256 compared with the manifest's (`_check_regions`). A range the backup
   holds - by default UICR - is restored from the backup, not written back: the
@@ -1260,8 +1274,13 @@ Design points:
   programmed ones would fail. The erase also covers the SoftDevice caveat
   (QS-01 and QS-01b chip-erase 5C1712 to go between s140 6.1.0 and 7.2.0) and makes
   the erased bytes the backup's files leave out read erased. `RestoreResult`
-  adds `backup`, `erased` and `regions` (`name -> address, size, sha256,
-  matched`). `restore` with images keeps its #264 behaviour unless `erase=True`.
+  adds `backup`, `erased`, `regions` (`name -> address, size, sha256,
+  matched`) and `pre_restore`. A `BenchToolsError` while erasing or
+  programming is raised again by `_restore_failed`, saying the part is erased
+  (or not) and partly programmed, the restore to re-run and the pre-restore
+  manifest. `restore` with images keeps its #264 behaviour unless
+  `erase=True`; an erase then saves the kept ranges first, under
+  `results/jlink_pre_restore` unless `pre_restore` says otherwise.
 - **`reset` and `flash` halt a running core first** (`_stop_if_running`,
   #259). GDB refuses every `monitor` command while the target runs ("Cannot
   execute this command while the target is running"), so after
@@ -1381,8 +1400,10 @@ runs instead of GDB/MI commands. `JLinkProbe.connect(backend="segger")` calls
 - **Backup** (#239): `_read_twice` reads every region twice in one Commander
   run - `r`, `h`, then `savebin` of each region, then of each again - since
   ending a run let a halted core go on 5C1712 (§4.3 of the notes) and the
-  firmware could change its data pages between two runs. `backup` and
-  `restore(backup=...)` are otherwise the base class's.
+  firmware could change its data pages between two runs. Inside the run the
+  halt keeps the firmware from writing; the second pass catches transfer and
+  read faults only. `backup` and `restore(backup=...)` are otherwise the base
+  class's.
 - Results carry `backend` (JLINK-FR-009): `FlashResult`, `VerifyResult` and
   `RestoreResult` have the field, `as_dict` reports it, and `JLinkProbe.backend`
   is `"gdb"`, `SeggerJLinkProbe.backend` `"segger"`.
@@ -1464,16 +1485,20 @@ size)`, a mapping or `NAME=ADDRESS:SIZE`, numbers as `0x` strings allowed -
 and refuses an empty or overlapping region, a repeated name, or a name that
 cannot be part of a file name; `None` gives `NRF52_BACKUP_REGIONS`, the whole
 1 MB flash (`NRF52_FLASH`) and UICR (`0x10001000`, `0x310`, as `NRF52_UICR`).
+`NRF52_WHOLE_PART` is what a chip erase takes, the same two ranges, and
+`NRF52_UICR_RANGE` the UICR page; `not_held` gives the parts of ranges no
+region of a backup holds.
 `new_backup_directory` makes a new directory named by the UTC time
 (`20261209T101500Z`, then `-2`, `-3` in the same second) and never reuses one,
 so no backup is written over another. `BackupResult` holds the directory, a
 `BackupRegion` per region (name, address, size, file, the SHA-256 of the
-region's bytes and of the file), the backend, the time and the `benchtools`
-version; `manifest` is the path `restore(backup=...)` takes, and
+region's bytes and of the file), the backend, the time, the `benchtools`
+version and a `label` (`pre-restore` for the backup `restore` takes first); `manifest` is the path `restore(backup=...)` takes, and
 `write_manifest` writes `jlink_backup.json` (`format:
 benchtools-jlink-backup`, `version: 1`). `load_backup` reads a manifest, or
-the directory holding one, and refuses a manifest of another format, a file
-named outside the directory, a missing file, a file whose SHA-256 differs
+the directory holding one, and refuses a manifest of another format, regions
+that overlap or repeat a name (through `backup_regions`), a file named
+outside the directory, a missing file, a file whose SHA-256 differs
 from the manifest's, and a file whose bytes - the erased ones it leaves out
 filled in by `region_bytes` - differ from the region's SHA-256. `covered`
 splits `restore`'s kept ranges into those a backup holds and the rest.
@@ -1483,8 +1508,8 @@ splits `restore`'s kept ranges into those a backup holds and the rest.
 Sub-commands `info`, `flash`, `backup`, `restore`, `verify`, `erase`, `reset`,
 `run`, `halt`, `read`, `write`, `var`, `stack`, `rtt`, `time`, emitting JSON
 (AD-15). `backup DIRECTORY [--region [NAME=]ADDRESS:SIZE]...` and `restore
-[IMAGE...] [--backup PATH] [--keep ADDRESS:SIZE]... [--erase|--no-erase]`
-(#239); `restore` with both images and `--backup`, or with neither, is a usage
+[IMAGE...] [--backup PATH] [--keep ADDRESS:SIZE]... [--erase|--no-erase]
+[--no-backup-first] [--pre-restore DIRECTORY]` (#239); `restore` with both images and `--backup`, or with neither, is a usage
 error, and both leave the core running unless `--halt`. `halt`, `reset`
 without `--run`, and `run --until` set `leave_halted`, since a halted core is their
 purpose; every other sub-command leaves the target running (JLINK-FR-006). `--backend

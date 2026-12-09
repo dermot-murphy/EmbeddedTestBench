@@ -93,8 +93,11 @@ tests:
   - name: The sensor is restored from the backup, region by region
     requirement: JLINK-FR-026, JLINK-FR-025
     steps:
+      # No pre-restore backup: the part has not changed since the backup just
+      # taken, so a second would hold the same bytes. A specification that
+      # reflashes between the two leaves backup_first at its default (true).
       - do: probe.restore
-        with: {backup: {from: backup.manifest}}
+        with: {backup: {from: backup.manifest}, backup_first: false}
         expect:
           - {name: images_verified, measure: verified, equals: true}
           - {name: flash_as_backed_up, measure: regions.flash.matched, equals: true}

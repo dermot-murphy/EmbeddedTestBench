@@ -18,12 +18,12 @@ executes code. The model answers debugger questions consistently; it is not an
 emulator, and a test that needs real instruction behaviour needs real hardware.
 
 An image that exists on disk is programmed for real (#239): ``load "<file>"``
-writes the file's ranges into the model's memory, reports them as GDB names
-an Intel HEX file's sections (``.sec1``, ``.sec2``, ...), and
+writes the file's ranges into the model's memory, reports them as GDB names an
+Intel HEX file's sections (``.sec1``, ``.sec2``, ...), and
 ``compare-sections`` then compares the memory with the file. An image that
 does not exist, or holds no data - the default firmware's, or a path or a
-placeholder a test makes up - is
-loaded as the firmware's sections, as it always was.
+placeholder a test makes up - is loaded as the firmware's sections, as it
+always was.
 
 Traces to: JLINK-FR-090, JLINK-DD-SIM, BLE-DD-SIMWORLD.
 """
@@ -857,14 +857,16 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
     def erase_flash(self) -> None:
         """Make flash read erased: the image's flash sections, the vector
         table at address 0, which the default part aliases to flash as an STM32
-        does at boot, and every other byte below RAM the model holds - UICR at
-        0x10001000 among them, since a chip erase on 5C1712 erased UICR too
-        (JLink_Integration_Notes §4.1, §4.9). RAM sections keep their contents."""
+        does at boot, and every byte the model holds in the nRF52840's flash
+        (below ``0x100000``) and its UICR page (``0x10001000`` to
+        ``0x10001FFF``), since a chip erase on 5C1712 erased UICR too
+        (JLink_Integration_Notes §4.1, §4.9). FICR, which no erase touches,
+        and RAM keep their contents."""
         for address, size in self.firmware.sections.values():
             if address < 0x20000000:
                 for offset in range(size):
                     self.memory[address + offset] = 0xFF
-        for address in [key for key in self.memory if key < 0x20000000]:
+        for address in [key for key in self.memory if _erased_by_chip_erase(key)]:
             self.memory[address] = 0xFF
         for offset in range(4):
             self.memory[offset] = 0xFF
@@ -925,3 +927,9 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
                 self.rtt_started = False
                 return self._ok(token)
         return self._stream(["Executed: %s" % command]) + self._ok(token)
+
+
+def _erased_by_chip_erase(address: int) -> bool:
+    """Whether a chip erase of the nRF52840 takes the byte at *address*: its
+    flash and its UICR page, not FICR (#239, review N1)."""
+    return address < 0x100000 or 0x10001000 <= address < 0x10002000

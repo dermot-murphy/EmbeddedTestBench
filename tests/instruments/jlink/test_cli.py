@@ -6,6 +6,7 @@ Traces to: JLINK-FR-100, SWE4-UT-JLINKCLI.
 from __future__ import annotations
 
 import json
+import os
 
 import pytest
 
@@ -96,9 +97,28 @@ class TestSubcommands:  # pylint: disable=too-many-public-methods  # one test pe
                                "--region", "app=0x27000:0x100", "--region", "uicr=0x10001000:0x310")
         assert status == 0 and taken["checked"] is True
         assert [region["name"] for region in taken["regions"]] == ["app", "uicr"]
-        status, restored, _ = run(capsys, "restore", "--backup", taken["directory"])
+        status, restored, _ = run(capsys, "restore", "--backup", taken["directory"],
+                                  "--erase", "--no-backup-first")
         assert status == 0 and restored["erased"] is True
         assert all(region["matched"] for region in restored["regions"].values())
+        assert restored["pre_restore"] == ""
+
+    def test_a_partial_backup_needs_the_erase_stated(self, capsys, tmp_path):
+        """#239 review F1: a chip erase would lose what the backup lacks."""
+        _, taken, _ = run(capsys, "backup", str(tmp_path), "--region", "app=0x27000:0x100")
+        status, _, error = run(capsys, "restore", "--backup", taken["directory"])
+        assert status == 1 and "does not hold the whole part" in error
+
+    def test_the_part_is_backed_up_before_a_restore(self, capsys, tmp_path):
+        """#239 review F3: by default, beside the backup, labelled."""
+        _, taken, _ = run(capsys, "backup", str(tmp_path / "backups"),
+                          "--region", "app=0x27000:0x100")
+        status, restored, _ = run(capsys, "restore", "--backup", taken["directory"], "--no-erase",
+                                  "--pre-restore", str(tmp_path / "saved"))
+        assert status == 0
+        assert os.path.dirname(os.path.dirname(restored["pre_restore"])) == str(tmp_path / "saved")
+        with open(restored["pre_restore"], encoding="utf-8") as handle:
+            assert json.load(handle)["label"] == "pre-restore"
 
     def test_restore_images_without_erasing(self, capsys):
         status, payload, _ = run(capsys, "restore", "firmware.elf", "--keep", "0x10001080:4")

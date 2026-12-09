@@ -105,6 +105,7 @@ def _cmd_restore(probe: JLinkProbe, args) -> int:
     result = probe.restore(
         args.images or (), keep=args.keep if args.keep is not None else (NRF52_UICR,),
         verify=not args.no_verify, run=not args.halt, backup=args.backup, erase=erase,
+        backup_first=not args.no_backup_first, pre_restore=args.pre_restore,
     )
     _emit(result.as_dict(), args.json)
     return _EXIT_OK
@@ -380,13 +381,24 @@ def _add_target_commands(subparsers) -> None:
                          help="a backup's manifest or directory, instead of images")
     restore.add_argument(
         "--keep", metavar="ADDRESS:SIZE", type=_range, action="append",
-        help="a range that must come through unchanged (default: the nRF52 UICR); repeat",
+        help="a range that must come through unchanged (default: the nRF52 UICR); repeat. "
+             "With --backup, a range the backup holds is restored from it; any other is "
+             "read first, saved in the pre-restore backup and written back",
     )
     erase_choice = restore.add_mutually_exclusive_group()
     erase_choice.add_argument("--erase", action="store_true",
-                              help="chip-erase first (the default for --backup)")
+                              help="chip-erase first (the default for a --backup of the whole "
+                                   "flash and UICR; a --backup of less needs --erase or "
+                                   "--no-erase)")
     erase_choice.add_argument("--no-erase", action="store_true",
                               help="do not chip-erase first (the default for images)")
+    restore.add_argument(
+        "--no-backup-first", action="store_true",
+        help="with --backup, do not back up the part's present state first (by default it "
+             "is, under the directory holding the backup's own)",
+    )
+    restore.add_argument("--pre-restore", metavar="DIRECTORY",
+                         help="where the pre-restore backup's own directory is made")
     restore.add_argument("--no-verify", action="store_true", help="skip verification (not advised)")
     restore.add_argument("--halt", action="store_true",
                          help="leave the core halted (by default it is reset and runs)")

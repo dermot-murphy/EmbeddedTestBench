@@ -900,7 +900,9 @@ Do not rely on what you remember from an earlier session. Read these:
 - **Never pass `--acknowledge` for someone else.** It states that a person has
   acted on the warning. If the owner has not said so, do not pass it.
 - **J-Link**: back up flash and UICR before any erase or flash
-  ([§8.7](#87-backing-up-and-restoring-5c1712)); reset the
+  ([§8.7](#87-backing-up-and-restoring-5c1712)); `restore --backup` backs up
+  the part's present state itself before it erases, unless
+  `--no-backup-first` is given; reset the
   sensor after any run that attaches the probe; use `rtt` (never attaches)
   while a BLE link is open.
 - **Sensor commands**: `RD EOL START` crashes the sensor; `wr mode`,
@@ -991,12 +993,22 @@ verified on hardware, are in `docs/jlink/JLink_Integration_Notes.md` §4.10.
    command ends with a reset that lets it run again. Keep the backup's
    directory, and a second copy away from the session's scratch area.
 3. Do the work that reflashes the sensor.
-4. Restore it. The files are checked against the manifest first; the part is
-   then chip-erased, programmed, verified and read back region by region:
+4. Restore it. The files are checked against the manifest first. The part's
+   present state is then backed up beside the backup (a new directory,
+   labelled `pre-restore` in its manifest; `--no-backup-first` skips it), and
+   the part is chip-erased, programmed (UICR first), verified and read back
+   region by region. The erase is the default only for a backup of the whole
+   flash and UICR, which is what step 2 takes; for a backup of less, the
+   restore refuses until `--erase` or `--no-erase` is given:
 
    ```
    python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> restore --backup backups\5C1712\<UTC time>
    ```
+
+   If the restore fails after the erase, the sensor is erased and partly
+   programmed. The error says so, and names the pre-restore backup. Re-run
+   the same `restore --backup` command. If that fails too, stop and tell the
+   owner, with both backups' directories.
 
 5. Check that the sensor reports what it did before: `RD VERSION`, `RD SHA`,
    `RD ID` and `RD CONFIG` over BLE, before step 2 and after step 4. A

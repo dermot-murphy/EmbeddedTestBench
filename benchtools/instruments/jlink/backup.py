@@ -45,11 +45,14 @@ __all__ = [
     "BACKUP_MANIFEST",
     "NRF52_FLASH",
     "NRF52_BACKUP_REGIONS",
+    "NRF52_UICR_RANGE",
+    "NRF52_WHOLE_PART",
     "BackupRegion",
     "BackupResult",
     "backup_regions",
     "covered",
     "file_sha256",
+    "not_held",
     "new_backup_directory",
     "region_bytes",
     "sha256_of",
@@ -77,6 +80,16 @@ NRF52_BACKUP_REGIONS: Tuple[Tuple[str, int, int], ...] = (
     ("flash",) + NRF52_FLASH,
     ("uicr", 0x10001000, 0x310),
 )
+
+#: The nRF52840's UICR page, as ``(address, size)``. After an erase a restore
+#: programmes a region in it first (#239, review L2).
+NRF52_UICR_RANGE = (0x10001000, 0x1000)
+
+#: What a chip erase takes on the nRF52840, as ``(address, size)``: the
+#: flash and the UICR registers. A restore erases by default only from a
+#: backup that holds all of it (#239, review F1).
+NRF52_WHOLE_PART: Tuple[Tuple[int, int], ...] = tuple(
+    (address, size) for _, address, size in NRF52_BACKUP_REGIONS)
 
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
@@ -243,7 +256,7 @@ class BackupRegion:
 
 
 @dataclass
-class BackupResult:
+class BackupResult:  # pylint: disable=too-many-instance-attributes  # a record
     """Outcome of :meth:`JLinkProbe.backup`, and a backup read back from disk.
 
     Traces to: JLINK-FR-026.
@@ -262,6 +275,9 @@ class BackupResult:
     #: Whether each region read the same twice and its file reads back as
     #: the bytes read. False never returns from ``backup``: it raises.
     checked: bool = True
+    #: What the backup is for, if anything was said: ``pre-restore`` for
+    #: the one ``restore`` takes before it touches the part.
+    label: str = ""
 
     @property
     def manifest(self) -> str:
@@ -296,6 +312,7 @@ class BackupResult:
             "taken": self.taken,
             "benchtools": self.benchtools,
             "backend": self.backend,
+            "label": self.label,
             "regions": [region.as_dict() for region in self.regions],
         }
 
@@ -333,8 +350,9 @@ def load_backup(location: str) -> BackupResult:
 
     :param location: The manifest, or the directory holding it.
     :raises ConfigurationError: for no manifest, one that is not a backup's,
-        a file that is missing, a file whose SHA-256 differs from the
-        manifest's, or a region whose bytes do.
+        regions that repeat a name or overlap (as :func:`backup_regions`
+        refuses them), a file that is missing, a file whose SHA-256 differs
+        from the manifest's, or a region whose bytes do.
     """
     path = os.path.abspath(_manifest_path(str(location)))
     if not os.path.isfile(path):
@@ -351,12 +369,18 @@ def load_backup(location: str) -> BackupResult:
     directory = os.path.dirname(path)
     result = BackupResult(directory=directory, backend=str(data.get("backend", "")),
                           taken=str(data.get("taken", "")),
-                          benchtools=str(data.get("benchtools", "")))
+                          benchtools=str(data.get("benchtools", "")),
+                          label=str(data.get("label", "")))
     entries = data.get("regions")
     if not isinstance(entries, list) or not entries:
         raise ConfigurationError("%s names no regions" % path)
     for entry in entries:
         result.regions.append(_load_region(path, entry))
+    try:
+        backup_regions([(region.name, region.address, region.size)
+                        for region in result.regions])
+    except ConfigurationError as exc:
+        raise ConfigurationError("%s: %s" % (path, exc)) from exc
     return result
 
 
@@ -401,3 +425,28 @@ def covered(ranges: Sequence[Tuple[int, int]], regions: Sequence[BackupRegion]
         else:
             outside.append((address, size))
     return inside, outside
+
+
+def not_held(ranges: Sequence[Tuple[int, int]], regions: Sequence[BackupRegion]
+             ) -> List[Tuple[int, int]]:
+    """The parts of *ranges* that no region of a backup holds, as
+    ``(address, size)``, in address order.
+
+    What a chip erase would lose for good if the part were restored from
+    this backup alone (#239, review F1).
+    """
+    held = sorted((region.address, region.address + region.size) for region in regions)
+    gaps: List[Tuple[int, int]] = []
+    for address, size in sorted(ranges):
+        start, end = address, address + size
+        for low, high in held:
+            if high <= start or low >= end:
+                continue
+            if low > start:
+                gaps.append((start, low - start))
+            start = max(start, high)
+            if start >= end:
+                break
+        if start < end:
+            gaps.append((start, end - start))
+    return gaps

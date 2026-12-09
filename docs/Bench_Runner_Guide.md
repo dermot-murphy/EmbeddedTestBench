@@ -847,7 +847,7 @@ wins.
 | `rtt_samples` | `SampleSet` | `count`, `minimum`, `maximum`, `mean`, `spread` (§3.8) |
 | `measure_time_between` | `TimingResult` | `microseconds`, `milliseconds`, `cycles`, `spread`, `standard_deviation`, `minimum`, `maximum`, `count`, `is_trustworthy`, `halts_target`, `resolution_seconds` |
 | `flash` | `FlashResult` | `bytes_written`, `verify.matched`, `seconds`, `sections` |
-| `restore` | `RestoreResult` | `unchanged`, `verified`, `bytes_written`, `seconds`, `kept`; from a backup also `erased`, `backup`, `regions.<name>.matched`, `regions.<name>.sha256` |
+| `restore` | `RestoreResult` | `unchanged`, `verified`, `bytes_written`, `seconds`, `kept`; from a backup also `erased`, `backup`, `regions.<name>.matched`, `regions.<name>.sha256`, `pre_restore` |
 | `backup` | `BackupResult` | `manifest` (what `restore` takes), `directory`, `checked`, `bytes_read`, `regions.length`, `files`, `seconds` |
 | `verify` | `VerifyResult` | `matched`, `mismatched`, `sections` |
 | `call_stack` | `[StackFrame]` | `0.function`, `0.line`, `0.file` — and the list itself for a depth limit |
@@ -904,8 +904,11 @@ own directory is made, named by the UTC time, so a run never writes over an
 earlier backup; like other outputs it is relative to where the run starts.
 `regions` names others, as `[name, address, size]` or `name=address:size`.
 `probe.restore` with `backup:` checks the files against the manifest before it
-touches the part, chip-erases it, programmes and verifies each file, and reads
-every region back against its SHA-256. The halt stops a SoftDevice's radio, so
+touches the part, backs up the part as it is now (`pre_restore` is that
+backup's manifest; `backup_first: false` skips it), chip-erases the part,
+programmes and verifies each file, UICR's first, and reads every region back
+against its SHA-256. The erase is the default only for a backup of the whole
+flash and UICR; from a backup of less, give `erase: true` or `erase: false`. The halt stops a SoftDevice's radio, so
 close a BLE link first; both steps end with a reset that lets the core run.
 
 The **restore check** is built from existing steps: save the replies that

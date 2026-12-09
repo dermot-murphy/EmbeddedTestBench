@@ -567,9 +567,11 @@ class SeggerJLinkProbe(JLinkProbe):  # pylint: disable=too-many-instance-attribu
 
         Not one run per read, as :meth:`read_memory` makes: ending a Commander
         run let a halted core go on 5C1712 (JLink_Integration_Notes §4.3), so
-        the firmware could write its data pages between two runs and the reads
-        would differ, or worse, agree on a state that was half written. Inside
-        one run the core stays halted from the reset.
+        the firmware could write its data pages between two runs. Inside one
+        run the core stays halted from the reset, and that halt is what keeps
+        the firmware from writing while the regions are read. The second pass
+        catches a fault in the transfer or the read; it is not what guards
+        against a firmware write.
         """
         files = [(self._commander.scratch("backup_a_%08x.bin" % address),
                   self._commander.scratch("backup_b_%08x.bin" % address))
