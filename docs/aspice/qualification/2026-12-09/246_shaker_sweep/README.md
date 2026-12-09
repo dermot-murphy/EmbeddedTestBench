@@ -101,7 +101,18 @@ Findings:
   tighter one at a frequency calibrates that frequency.
 - Against the two-mode check's calibration two hours earlier, the same
   setting gives 5 mm/s at 10 Hz at 61.38 % (61.46 % then) and 1 mm/s at
-  159.2 Hz at 65.9 % (69.0 % then): 0.1 % and 4.6 % apart.
+  159.2 Hz at 65.9 % (69.0 % then). At the common settings the 159.2 Hz curve
+  is +4.3 % to +6.9 % higher than in the morning, beyond either calibration's
+  U (3.5 %, 4.1 %); at 10 Hz the two agree within 1 %. **U is the deviation
+  within one mounting and excludes the reproducibility between calibrations**
+  (the owner, 2026-12-09: note now, measure later; SHAKER-OPEN-06): every
+  setting and expectation says so.
+- Review round 3: a calibrated frequency whose U is above
+  `max_uncertainty_pct` (25, 50, 100 Hz) is no longer used to predict its
+  neighbours. Between calibrated frequencies the expected deviation then
+  becomes 35 Hz 23.2 % (was 52.0 %), 70 Hz 10.5 % (22.2 %), 140 Hz 8.5 %
+  (29.0 %); 95 and 105 Hz 39.1 %, where the 100 Hz fit's own U dominates.
+  The table above is the evidence as first computed.
 - V10-D's 10 mm/s at 10 Hz is beyond this exciter at 80 % (6.59 mm/s); its
   5 and 10 mm/s at 159.2 Hz remain beyond it (1.22 mm/s).
 

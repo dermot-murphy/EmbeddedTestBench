@@ -203,8 +203,11 @@ velocity at each setting up to `amp_max_pct`. How the setting is found:
   neighbours by the same interpolation, and the largest relative error over
   its settings is that frequency's error. Between f1 and f2 the term is the
   larger of f1's and f2's (with only two frequencies, the largest difference
-  between their fits). It is conservative: in use the neighbours are closer
-  than when one is left out;
+  between their fits). A calibrated frequency whose own U is above
+  `max_uncertainty_pct` is not used as a predictor: the next frequency out is
+  (on the bench PC 25, 50 and 100 Hz are passed over, so that 35 Hz is 23 %,
+  not 52 %). It is conservative: in use the neighbours are closer than when one
+  is left out;
 - **outside the calibrated frequencies** (`extrapolated`, with a warning): the
   nearest frequency's fit, the across-frequency term being its difference to
   the next frequency, scaled by how much further away in log frequency the
@@ -214,6 +217,17 @@ velocity at each setting up to `amp_max_pct`. How the setting is found:
   continuing the end segment's slope. Only a velocity that `amp_max_pct`
   cannot reach, or that needs less than the least setting (0.5 %), is
   refused.
+
+Without a velocity, `expect` lists each setting up to `amp_max_pct`; a
+setting beyond those measured carries its own velocity-extrapolation term and
+deviation.
+
+**What U leaves out.** U is the deviation **within one mounting**: the passes
+of one calibration, the reference not remounted. It excludes the
+reproducibility between calibrations - a remount, the magnet's seat, day to
+day - which is not yet measured: the 159.2 Hz curve moved by about 5 % to 7 %
+between two calibrations on 2026-12-09, beyond either U (§5.0,
+SHAKER-OPEN-06). Every setting and expectation carries a note saying so.
 
 The terms combine in quadrature with the fit's combined standard uncertainty
 (the larger of the two fits between frequencies). The across-frequency and
@@ -225,8 +239,9 @@ by `(u_c / u_fit)^4`, and the coverage factor is Student's t at 95 % for them.
 at WARNING:
 
 - the expected deviation above `max_uncertainty_pct` (10 % by default): a
-  threshold to warn at, no longer a refusal. 50 Hz on this exciter is far
-  above it (§5.3);
+  threshold to warn at, no longer a refusal; the warning gives the
+  frequency's own pass-to-pass scatter. 50 Hz on this exciter is far above
+  it (§5.3);
 - within 2 Hz of a multiple of `mains_hz` (50 Hz by default; 0 for none):
   there the exciter's response did not repeat on the bench PC (§5.3). In the
   calibration mode such a frequency is measured, with a note;
@@ -339,7 +354,18 @@ at 20 Hz. Between calibrated frequencies the expected deviation is then:
 | 120 and 159.2 Hz | 140 Hz, 1 mm/s | 29.0 % | 14.7 % |
 | 159.2 and 200 Hz | 180 Hz, 1 mm/s | 6.8 % | 1.2 % |
 
-25, 50 and 100 Hz - half, one and two times mains - do not repeat (§5.3).
+25, 50 and 100 Hz - half, one and two times mains - do not repeat (§5.3), and
+are passed over as predictors of their neighbours' across-frequency term
+(§4): 35 Hz 23.2 %, 70 Hz 10.5 %, 95 and 105 Hz 39.1 % (each at 1 mm/s; at 95
+and 105 Hz the 100 Hz fit's own U dominates). Without that rule 35 Hz was
+52 % and 70 Hz 22 %.
+
+**Between calibrations.** Against the two-mode check's calibration of the
+morning (§5.1), the sweep's 159.2 Hz curve is +4.3 % to +6.9 % higher at the
+same settings, beyond either U (3.5 %, 4.1 %); at 10 Hz the two agree within
+1 %. Nothing was knowingly remounted between them, so the cause - the magnet's
+seat, the exciter warming, the sensor - is not known. U stays the deviation
+within one mounting, with a note; the reproducibility is SHAKER-OPEN-06.
 
 ### 5.1 The two modes
 
@@ -444,6 +470,8 @@ of it is not the drive frequency.
 | SHAKER-OPEN-03 | `specs/shaker.yaml` on real instruments, with the engineer's acknowledgement of its warning (QS-19). |
 | SHAKER-OPEN-04 | The exciter's response at 50 Hz does not repeat (38 % between passes, and 27 % in the sweep), nor at 25 Hz (47 %) or 100 Hz (4.2 %), while at 48 and 52 Hz it repeats within 1.3 % (§5.0, §5.3): mains beating is the likely cause. The use mode sets these frequencies with warnings (U above `max_uncertainty_pct`, and mains within 2 Hz of a multiple of it). Not established: the path of the pick-up (generator output, exciter wiring or the sensor), and whether the mounting adds to it. **Hypothesis only:** the strong industrial magnet holding the sensor could rock between passes or carry mains-frequency force or pick-up from the exciter's field; the scatter falling at 25, 50 and 100 Hz alone points to mains rather than the mounting, but no other mount has been tried (§5.3). |
 | SHAKER-OPEN-05 | The calibration's hold on a device of another mass or mounting: not measured. The masses of 5C314E and of the devices to be tested are not recorded. |
+| SHAKER-OPEN-06 | The reproducibility between calibrations (a remount of the reference, the magnet's seat, day to day) is not measured, and U leaves it out: U is the deviation within one mounting. On 2026-12-09 the 159.2 Hz curve moved by +4.3 % to +6.9 % between the morning and afternoon calibrations, beyond either U (3.5 %, 4.1 %); at 10 Hz the two agree within 1 % at the common settings. Every setting and expectation carries a note saying so (the owner, 2026-12-09: "note now, measure later"). To close: run N calibrations with the reference remounted between each, and add a reproducibility term to the expected deviation. |
+| SHAKER-OPEN-07 | 25 Hz, half the mains frequency, does not repeat (47 % between passes) and is not within 2 Hz of a multiple of `mains_hz`, so it carries only the over-ceiling warning. Before `mains_harmonic` is extended to half multiples, repeat the calibration at 24 and 26 Hz to see whether the scatter is confined to 25 Hz as it is to 50 Hz. No mains/2 rule is added until then. |
 
 ---
 

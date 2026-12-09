@@ -139,7 +139,7 @@
 | 1.103 | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
 | 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
-| next | 2026-12-09 | Claude | #246: §5.11A, SHAKER - SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI and -KEPLERREF, the shaker regulated on a reference accelerometer; `Registry.hook_of` in CORE-DD-PLUGINS; §4 catalogue (158 units) and §4.1 package structure. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5.11A restated: the two modes, the calibration's fit, uncertainty and validity (SHAKER-DD-CALIBRATION), `set_velocity` and `calibration_status` (SHAKER-DD-DRIVER), the CLI's `status` and `set`. Review round 1 (pre-push): SHAKER-DD-CONST - Student's t table, `max_uncertainty_pct`, mains, the interface version; SHAKER-DD-REFERENCE - the `ReferenceAccelerometer` protocol and `check_reference`; SHAKER-DD-CALIBRATION - the uncertainty by Welch-Satterthwaite and Student's t, the largest interpolation error, `unusable`, mains, traceability, notes, the exciter and a future date refused, `warnings`; SHAKER-DD-DRIVER - `closed_loop.py` (the closed loop as a mixin), the reference checked on opening, the channel stopped on opening without `initialise`, mains, `verify` refused before sending, `hold` refused in use; SHAKER-DD-CLI - `--max-uncertainty`, `--mains`. Owner's approval with changes (2026-12-09): SHAKER-DD-CALIBRATION covers `expectation.py` (every frequency, log-log interpolation, the across-frequency and velocity-extrapolation terms - conservative Type B terms at infinite dof beside Welch-Satterthwaite - and the tone frequency deviation), `mounting` and `tone_frequency_hz`; SHAKER-DD-DRIVER covers `open_loop.py`, warnings in place of refusals, `expect`; SHAKER-DD-CLI `expect` and `--mounting`; `setting_for` and `unusable` removed. |
+| next | 2026-12-09 | Claude | #246: §5.11A, SHAKER - SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI and -KEPLERREF, the shaker regulated on a reference accelerometer; `Registry.hook_of` in CORE-DD-PLUGINS; §4 catalogue (158 units) and §4.1 package structure. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5.11A restated: the two modes, the calibration's fit, uncertainty and validity (SHAKER-DD-CALIBRATION), `set_velocity` and `calibration_status` (SHAKER-DD-DRIVER), the CLI's `status` and `set`. Review round 1 (pre-push): SHAKER-DD-CONST - Student's t table, `max_uncertainty_pct`, mains, the interface version; SHAKER-DD-REFERENCE - the `ReferenceAccelerometer` protocol and `check_reference`; SHAKER-DD-CALIBRATION - the uncertainty by Welch-Satterthwaite and Student's t, the largest interpolation error, `unusable`, mains, traceability, notes, the exciter and a future date refused, `warnings`; SHAKER-DD-DRIVER - `closed_loop.py` (the closed loop as a mixin), the reference checked on opening, the channel stopped on opening without `initialise`, mains, `verify` refused before sending, `hold` refused in use; SHAKER-DD-CLI - `--max-uncertainty`, `--mains`. Owner's approval with changes (2026-12-09): SHAKER-DD-CALIBRATION covers `expectation.py` (every frequency, log-log interpolation, the across-frequency and velocity-extrapolation terms - conservative Type B terms at infinite dof beside Welch-Satterthwaite - and the tone frequency deviation), `mounting` and `tone_frequency_hz`; SHAKER-DD-DRIVER covers `open_loop.py`, warnings in place of refusals, `expect`; SHAKER-DD-CLI `expect` and `--mounting`; `setting_for` and `unusable` removed. Review round 3 (pre-push): `expectation.py` - `predictors` passes over a fit whose U is above `max_uncertainty_pct`; `_table` and `forward_term` give each row beyond the measured settings its extrapolation term; `REPRODUCIBILITY_NOTE`; the over-ceiling warning gives the scatter. |
 
 ---
 
@@ -4416,7 +4416,9 @@ each setting of either, the velocity log-log in frequency (`v1^(1-t) v2^t`,
 ends), and the across term is the larger of `left_out_error` at `f1` and at
 `f2` (the inner frequency predicted from its two neighbours, the largest
 relative error over the settings, velocities below `INTERPOLATION_FLOOR_MM_S`
-left out), or, with no inner frequency, `difference(f1, f2)` (the largest
+left out; `predictors` takes the nearest fit either side whose own
+`uncertainty_pct` is at most `max_uncertainty_pct`, passing over the others,
+and the note names those passed over), or, with no inner frequency, `difference(f1, f2)` (the largest
 relative difference between the two fits); beyond the span
 (`extrapolated`, with a warning) the nearest fit, the across term the
 difference to the next fit times `max(1, distance in log f / span of the two
@@ -4432,9 +4434,14 @@ Welch-Satterthwaite with the two added terms as Type B at infinite dof
 `amp_max_pct` or below `MIN_AMPLITUDE_PCT` is a `ShakerLimitError`; nothing
 else is refused. Warnings: an extrapolation, `U` above `max_uncertainty_pct`,
 and mains (`mains_warning`, 2 Hz of a multiple of `mains_hz`). Without a
-velocity it gives `table`, the velocity at each setting of the curve and
-`amp_max_pct`, each marked within the measured range or not, and
-`max_velocity_mm_s`. `tone_deviation` gives the mean, standard deviation and
+velocity it gives `table` (`_table`), the velocity at each setting of the
+curve and `amp_max_pct`, each marked within the measured range or not, with
+its own velocity-extrapolation term (`forward_term`, the proportional reading
+against the end segment's slope continued) and deviation (`_expanded`), and
+`max_velocity_mm_s`. The over-ceiling warning gives each source fit's
+`repeatability_pct` (pass-to-pass scatter), as does `_fit_warning`. Every
+`Expectation`'s notes carry `REPRODUCIBILITY_NOTE`: U is within one mounting
+and excludes reproducibility between calibrations (SHAKER-OPEN-06). `tone_deviation` gives the mean, standard deviation and
 largest relative deviation of the points' `tone_frequency_hz` from the
 frequency set at the source frequencies, or `measured: false`. The
 `Expectation` carries what was calibrated against (`reference_name`) and
