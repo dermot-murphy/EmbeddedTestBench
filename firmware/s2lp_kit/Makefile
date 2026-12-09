@@ -15,7 +15,7 @@ SIZE    := $(ARM_PREFIX)size
 BUILD   := build
 TARGET  := $(BUILD)/s2lp_kit
 
-SOURCES := src/startup.c src/main.c src/hal_l053.c src/s2lp.c src/rx.c src/ring.c src/cmd.c
+SOURCES := src/startup.c src/main.c src/hal_l053.c src/s2lp.c src/rx.c src/tx.c src/ring.c src/cmd.c
 OBJECTS := $(patsubst src/%.c,$(BUILD)/%.o,$(SOURCES))
 
 CPU     := -mcpu=cortex-m0plus -mthumb

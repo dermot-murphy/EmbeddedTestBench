@@ -14,6 +14,21 @@
 #define FAKE_HAL_WORD_BYTES     (4U)
 #define FAKE_HAL_BYTE_BITS      (8U)
 
+/** PCKTLEN1, RX_FIFO_STATUS and TX_FIFO_STATUS; the FIFO's address. */
+#define FAKE_HAL_PCKTLEN1       (0x31U)
+#define FAKE_HAL_RX_FIFO_STATUS (0x90U)
+#define FAKE_HAL_TX_FIFO_STATUS (0x8FU)
+#define FAKE_HAL_FIFO           (0xFFU)
+
+/** Command strobes the fake acts on. */
+#define FAKE_HAL_CMD_TX         (0x60U)
+#define FAKE_HAL_CMD_FLUSHRX    (0x71U)
+#define FAKE_HAL_CMD_FLUSHTX    (0x72U)
+
+/** The FIFO's size, and TX data sent in IRQ_STATUS. */
+#define FAKE_HAL_FIFO_SIZE      (128U)
+#define FAKE_HAL_TX_DATA_SENT   (1UL << 2)
+
 /** Where the fake SPI transaction is. */
 typedef enum
 {
@@ -39,6 +54,12 @@ static bool m_shutdown;
 static fake_hal_phase_t m_phase;
 static uint8_t m_header;
 static uint8_t m_address;
+static uint8_t m_tx_fifo[FAKE_HAL_FIFO_SIZE];
+static uint32_t m_tx_fifo_length;
+static uint8_t m_sent[FAKE_HAL_FIFO_SIZE];
+static uint32_t m_sent_length;
+static uint32_t m_tx_count;
+static uint32_t m_tx_outcome;
 
 void fake_hal_reset(void)
 {
@@ -52,6 +73,35 @@ void fake_hal_reset(void)
 	m_irq_enabled = false;
 	m_shutdown = true;
 	m_phase = FAKE_HAL_PHASE_IDLE;
+	m_tx_fifo_length = 0U;
+	m_sent_length = 0U;
+	m_tx_count = 0U;
+	m_tx_outcome = FAKE_HAL_TX_DATA_SENT;
+}
+
+void fake_hal_set_tx_outcome(uint32_t bits)
+{
+	m_tx_outcome = bits;
+}
+
+const uint8_t *fake_hal_sent(void)
+{
+	return m_sent;
+}
+
+uint32_t fake_hal_sent_length(void)
+{
+	return m_sent_length;
+}
+
+uint32_t fake_hal_tx_count(void)
+{
+	return m_tx_count;
+}
+
+uint32_t fake_hal_tx_fifo_length(void)
+{
+	return m_tx_fifo_length;
 }
 
 uint8_t fake_hal_register(uint8_t address)
@@ -154,6 +204,81 @@ static uint8_t fake_hal_read_byte(void)
 	return value;
 }
 
+/**
+ * @brief The TX strobe: send the FIFO, PCKTLEN bytes of it, and raise the outcome.
+ */
+static void fake_hal_transmit(void)
+{
+	uint32_t length = ((uint32_t)m_registers[FAKE_HAL_PCKTLEN1] << FAKE_HAL_BYTE_BITS)
+		| (uint32_t)m_registers[FAKE_HAL_PCKTLEN1 + 1U];
+
+	if (length > m_tx_fifo_length)
+	{
+		length = m_tx_fifo_length;
+	}
+	(void)memcpy(m_sent, m_tx_fifo, length);
+	m_sent_length = length;
+	m_tx_count++;
+	if (m_tx_outcome != 0U)
+	{
+		m_tx_fifo_length = 0U;
+		m_registers[FAKE_HAL_TX_FIFO_STATUS] = 0U;
+	}
+	fake_hal_raise_irq(m_tx_outcome);
+}
+
+/**
+ * @brief A command strobe: logged, and the FIFO strobes and TX acted on.
+ */
+static void fake_hal_strobe(uint8_t code)
+{
+	if (m_command_count < FAKE_HAL_MAX_COMMANDS)
+	{
+		m_commands[m_command_count] = code;
+		m_command_count++;
+	}
+	if (code == FAKE_HAL_CMD_FLUSHRX)
+	{
+		m_fifo_length = 0U;
+		m_fifo_read = 0U;
+		m_registers[FAKE_HAL_RX_FIFO_STATUS] = 0U;
+	}
+	else if (code == FAKE_HAL_CMD_FLUSHTX)
+	{
+		m_tx_fifo_length = 0U;
+		m_registers[FAKE_HAL_TX_FIFO_STATUS] = 0U;
+	}
+	else if (code == FAKE_HAL_CMD_TX)
+	{
+		fake_hal_transmit();
+	}
+	else
+	{
+		/* Logged only. */
+	}
+}
+
+/**
+ * @brief One byte written to the radio at the current address.
+ */
+static void fake_hal_write_byte(uint8_t byte)
+{
+	if (m_address == FAKE_HAL_FIFO)
+	{
+		if (m_tx_fifo_length < FAKE_HAL_FIFO_SIZE)
+		{
+			m_tx_fifo[m_tx_fifo_length] = byte;
+			m_tx_fifo_length++;
+			m_registers[FAKE_HAL_TX_FIFO_STATUS] = (uint8_t)m_tx_fifo_length;
+		}
+	}
+	else
+	{
+		m_registers[m_address] = byte;
+		m_address++;
+	}
+}
+
 uint8_t hal_spi_transfer(uint8_t byte)
 {
 	uint8_t reply = 0U;
@@ -170,17 +295,7 @@ uint8_t hal_spi_transfer(uint8_t byte)
 	case FAKE_HAL_PHASE_COMMAND:
 		if (m_header == 0x80U)
 		{
-			if (m_command_count < FAKE_HAL_MAX_COMMANDS)
-			{
-				m_commands[m_command_count] = byte;
-				m_command_count++;
-			}
-			if (byte == 0x71U)
-			{
-				m_fifo_length = 0U;
-				m_fifo_read = 0U;
-				m_registers[0x90] = 0U;
-			}
+			fake_hal_strobe(byte);
 			m_phase = FAKE_HAL_PHASE_DONE;
 		}
 		else
@@ -194,8 +309,7 @@ uint8_t hal_spi_transfer(uint8_t byte)
 		reply = fake_hal_read_byte();
 		break;
 	case FAKE_HAL_PHASE_WRITING:
-		m_registers[m_address] = byte;
-		m_address++;
+		fake_hal_write_byte(byte);
 		break;
 	default:
 		break;

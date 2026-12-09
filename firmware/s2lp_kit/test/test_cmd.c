@@ -39,7 +39,7 @@ static void test_cmd_run(const char *command)
 static void test_id_names_firmware_protocol_and_silicon(void)
 {
 	test_cmd_run("id");
-	TEST_ASSERT_EQUAL_STRING("ok etb-s2lp-kit V1.00.0001 proto=1 silicon=c1\r\n",
+	TEST_ASSERT_EQUAL_STRING("ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1\r\n",
 		fake_hal_output());
 }
 
@@ -60,7 +60,7 @@ static void test_bad_arguments_are_refused(void)
 		"rd 50", "rd 50 0", "rd 50 129", "rd 1ff 1", "rd zz 1",
 		"wr 50", "wr 50 abc", "wr 50 0g", "cmd", "cmd 100",
 		"sdn 2", "rx", "rx go", "rx start 1,2,3,4,5,6,7,8,9", "rx start a2,,9f",
-		"rd 50 4 extra extra",
+		"rd 50 4 extra extra", "tx", "tx 0", "tx 0g", "tx 01 02",
 	};
 	uint32_t index;
 
@@ -89,6 +89,66 @@ static void test_sdn(void)
 	test_cmd_run("sdn 0");
 	TEST_ASSERT_FALSE(fake_hal_shutdown());
 	TEST_ASSERT_EQUAL_STRING("ok\r\n", fake_hal_output());
+}
+
+static void test_tx_sends_and_answers_ok(void)
+{
+	test_cmd_run("tx 455442");
+	TEST_ASSERT_EQUAL_STRING("ok\r\n", fake_hal_output());
+	TEST_ASSERT_EQUAL_UINT32(3U, fake_hal_sent_length());
+	TEST_ASSERT_EQUAL_HEX8(0x42U, fake_hal_sent()[2]);
+	TEST_ASSERT_EQUAL_HEX8(0x03U, fake_hal_register(0x32U));
+}
+
+static void test_tx_takes_128_bytes_and_no_more(void)
+{
+	char line[PROTO_LINE_MAX + 1U];
+	uint32_t index;
+
+	(void)strcpy(line, "tx ");
+	for (index = 0U; index < (2U * PROTO_MAX_PAYLOAD); index++)
+	{
+		line[3U + index] = 'a';
+	}
+	line[3U + (2U * PROTO_MAX_PAYLOAD)] = '\0';
+	test_cmd_run(line);
+	TEST_ASSERT_EQUAL_STRING("ok\r\n", fake_hal_output());
+	TEST_ASSERT_EQUAL_UINT32(PROTO_MAX_PAYLOAD, fake_hal_sent_length());
+
+	line[3U + (2U * PROTO_MAX_PAYLOAD)] = 'a';
+	line[4U + (2U * PROTO_MAX_PAYLOAD)] = 'a';
+	line[5U + (2U * PROTO_MAX_PAYLOAD)] = '\0';
+	test_cmd_run(line);
+	TEST_ASSERT_EQUAL_STRING("err bad argument\r\n", fake_hal_output());
+	TEST_ASSERT_EQUAL_UINT32(1U, fake_hal_tx_count());
+}
+
+static void test_tx_timeout_and_fifo_error_are_answered(void)
+{
+	fake_hal_set_tx_outcome(0U);
+	test_cmd_run("tx 01");
+	TEST_ASSERT_EQUAL_STRING("err tx timeout\r\n", fake_hal_output());
+	fake_hal_set_tx_outcome(S2LP_IRQ_TX_FIFO_ERROR);
+	test_cmd_run("tx 01");
+	TEST_ASSERT_EQUAL_STRING("err tx fifo error\r\n", fake_hal_output());
+}
+
+static void test_tx_refused_while_receiving_then_receiving_works(void)
+{
+	const uint8_t payload[] = {0x5CU};
+
+	test_cmd_run("tx 01");
+	TEST_ASSERT_EQUAL_STRING("ok\r\n", fake_hal_output());
+	test_cmd_run("rx start");
+	test_cmd_run("tx 01");
+	TEST_ASSERT_EQUAL_STRING("err receiving\r\n", fake_hal_output());
+	TEST_ASSERT_EQUAL_UINT32(1U, fake_hal_tx_count());
+	fake_hal_queue_frame(payload, 1U);
+	fake_hal_raise_irq(S2LP_IRQ_RX_DATA_READY);
+	rx_on_irq();
+	test_cmd_run("rx stop");
+	TEST_ASSERT_EQUAL_STRING_LEN("f 0 ", fake_hal_output(), 4U);
+	TEST_ASSERT_NOT_NULL(strstr(fake_hal_output(), "ok frames=1 rejects=0"));
 }
 
 static void test_receiving_refuses_register_access_but_answers_stat(void)
@@ -191,6 +251,10 @@ int main(void)
 	RUN_TEST(test_bad_arguments_are_refused);
 	RUN_TEST(test_cmd_strobes_and_reports_status);
 	RUN_TEST(test_sdn);
+	RUN_TEST(test_tx_sends_and_answers_ok);
+	RUN_TEST(test_tx_takes_128_bytes_and_no_more);
+	RUN_TEST(test_tx_timeout_and_fifo_error_are_answered);
+	RUN_TEST(test_tx_refused_while_receiving_then_receiving_works);
 	RUN_TEST(test_receiving_refuses_register_access_but_answers_stat);
 	RUN_TEST(test_rx_stop_sends_what_is_queued_before_its_answer);
 	RUN_TEST(test_a_line_too_long_is_refused);

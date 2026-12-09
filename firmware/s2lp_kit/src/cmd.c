@@ -16,6 +16,7 @@
 #include "protocol.h"
 #include "rx.h"
 #include "s2lp.h"
+#include "tx.h"
 
 /** Most words in a command line. */
 #define CMD_MAX_WORDS           (4U)
@@ -347,6 +348,34 @@ static void cmd_sdn(const char *setting, uint32_t count)
 	}
 }
 
+static void cmd_tx(char *words[], uint32_t count)
+{
+	uint32_t length = 0U;
+	uint8_t data[PROTO_MAX_PAYLOAD];
+
+	if ((count != 2U) || !cmd_parse_bytes(words[1], data, &length))
+	{
+		cmd_send_text("err bad argument");
+	}
+	else
+	{
+		tx_result_t result = tx_send(data, length);
+
+		if (result == TX_RESULT_SENT)
+		{
+			cmd_send_text("ok");
+		}
+		else if (result == TX_RESULT_FIFO_ERROR)
+		{
+			cmd_send_text("err tx fifo error");
+		}
+		else
+		{
+			cmd_send_text("err tx timeout");
+		}
+	}
+}
+
 static void cmd_counters(cmd_out_t *out)
 {
 	cmd_put_text(out, "frames=");
@@ -495,7 +524,8 @@ void cmd_handle_line(char *line)
 		cmd_rx(words, count);
 	}
 	else if ((strcmp(words[0], "rd") != 0) && (strcmp(words[0], "wr") != 0)
-		&& (strcmp(words[0], "cmd") != 0) && (strcmp(words[0], "sdn") != 0))
+		&& (strcmp(words[0], "cmd") != 0) && (strcmp(words[0], "sdn") != 0)
+		&& (strcmp(words[0], "tx") != 0))
 	{
 		cmd_send_text("err unknown command");
 	}
@@ -514,6 +544,10 @@ void cmd_handle_line(char *line)
 	else if (strcmp(words[0], "cmd") == 0)
 	{
 		cmd_cmd(words, count);
+	}
+	else if (strcmp(words[0], "tx") == 0)
+	{
+		cmd_tx(words, count);
 	}
 	else
 	{

@@ -1,8 +1,9 @@
 # ETB S2-LP kit firmware
 
-Firmware `V1.00.0001`, line protocol 1 (#84; patch for #379, MISRA conformance). It runs on the S2-LP kit's
-NUCLEO-L053R8, with the S2-LP board on its Arduino headers, in place of ST's CLI
-firmware. It receives frames on the radio's interrupt and queues them on the board.
+Firmware `V1.01.0000`, line protocol 2 (#84; patch for #379, MISRA conformance;
+transmit for #463). It runs on the S2-LP kit's NUCLEO-L053R8, with the S2-LP
+board on its Arduino headers, in place of ST's CLI firmware. It receives frames
+on the radio's interrupt and queues them on the board, and sends single packets.
 
 **Why it exists:** ST's CLI firmware arms the radio for one packet at a time
 from the host. So a stream that reads PQI and SQI after each frame is deaf for
@@ -27,11 +28,14 @@ One per line, `\n` or `\r` ended; each is answered by one line, `ok ...` or
 `err <reason>`.
 
 ```
-id                      ok etb-s2lp-kit V1.00.0001 proto=1 silicon=c1
+id                      ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1
 rd <addr> <count>       ok <hex>              count 1 .. 128, decimal
 wr <addr> <hex>         ok                    1 .. 128 bytes
 cmd <code>              ok <MC_STATE1><MC_STATE0>, after a command strobe
 sdn <0|1>               ok                    1 holds the radio in shutdown
+tx <hex>                ok                    1 .. 128 bytes, sent (protocol 2)
+                        err tx timeout        not reported sent within 3 s
+                        err tx fifo error     the radio reported a TX FIFO error
 rx start [<addr>,...]   ok                    up to 8 registers read after each frame
 rx stop                 (the records still queued, then)
                         ok frames=<n> rejects=<n> overflows=<n> deaf_max_us=<n>
@@ -39,8 +43,8 @@ stat                    ok running=<0|1> frames=<n> rejects=<n> overflows=<n>
                         deaf_max_us=<n> queued=<n> uart_overruns=<n>
 ```
 
-Addresses, codes and data are hexadecimal. While receiving, `rd`, `wr`, `cmd`
-and `sdn` answer `err receiving`. A line longer than 300 characters is not run:
+Addresses, codes and data are hexadecimal. While receiving, `rd`, `wr`, `cmd`,
+`sdn` and `tx` answer `err receiving`. A line longer than 300 characters is not run:
 it answers `err line too long`.
 
 - `deaf_max_us` is the longest time from a reception's interrupt to the radio
@@ -65,6 +69,21 @@ r <seq> <time_us> <irq status hex>
 `rx start` routes nIRQ to S2-LP GPIO3 (mode 2) and sets the interrupt mask to
 data ready, data discarded and FIFO error. Everything else is the host's setup:
 frequency, modulation, packet handler and filters.
+
+`tx` (#463, `src/tx.c`) sends one packet of 1 to 128 bytes, the TX FIFO's size:
+
+1. it flushes the TX FIFO, sets PCKTLEN1/0 to the payload's length and writes
+   the payload to the FIFO;
+2. it reads IRQ_STATUS, which clears it, and strobes TX;
+3. it polls IRQ_STATUS every 100 µs until TX data sent (`ok`) or a TX FIFO
+   error, for at most 3 s (`err tx timeout`).
+
+After a send the radio is back in READY and its TX FIFO is flushed. After a
+timeout or a FIFO error the radio is aborted to READY and the FIFO flushed. The
+send is polled, so it does not touch GPIO3, the interrupt mask or the receive
+interrupt: a receive after a transmit is set up by `rx start` as before.
+Everything else is again the host's setup, and the TX source (PCKTCTRL1) must
+be the FIFO: the host driver checks it. Line protocol 1 (V1.00) has no `tx`.
 
 ## Wiring (NUCLEO-L053R8 and the S2-LP DK board)
 
@@ -101,8 +120,10 @@ with S2lpDevkit.connect("COM4", log_path="kit.log") as radio:
     print(radio.kit_counters)
 ```
 
-`firmware="st"` or `"kit"` names the firmware instead of asking. ST's radio
-commands, `transmit`, `receive` and `capture` need ST's firmware and are
+`firmware="st"` or `"kit"` names the firmware instead of asking. On this
+firmware `transmit` sends with `tx` (line protocol 2), and `can_transmit` says
+so; on V1.00 (protocol 1) it is refused, naming the firmware. ST's radio
+commands, `transmit_batch`, `receive` and `capture` need ST's firmware and are
 refused here with a message saying so.
 
 ## Build
