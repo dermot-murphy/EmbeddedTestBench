@@ -39,6 +39,7 @@
 | 1.11 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F4 - §13.3 says what each figure counts and makes them add up to 73: 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29; the 20 of §12.4 explained. F17 - §13.4 shows ETB-DEV-004 §6 items 4 and 5 met. §13.4 item 5 cites the TDS3014B to the README and §3.3 only, and ETB-SVD-001 §7.1 item 4 for the PPK2 and serial capture only. F19 - §13.2, the dongle row adds #368 (1c020d5) and #427 (6536a27). §3.2 adds the documents §13 cites. |
 | next | 2026-12-09 | Claude | #239: §3.1 - a release's qualification summary is headed ``Qualification Summary for `v<version>` ``, and from `v0.05.0000` holds `Kepler Reference Run`, the release record RR11 of ETB-SUP8-001 §5.6, with what it records; a hotfix makes no RR11. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §3.1 - the `Kepler Reference Run` heading need only start with that text, and RR11 is the run of `specs/qualification/kepler_reference.yaml`, checked once it exists. §3.2 - ETB-SUP8-001 added. |
+| next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §3.1 - a missing Kepler reference specification fails RR11 once a release from `v0.05.0000` is tagged. |
 
 ---
 
@@ -61,7 +62,8 @@ and restored after: the Kepler firmware named for the release and its SHA-256,
 the innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's
 folder under `docs/aspice/qualification/`, the result, and the restore check.
 `scripts/release_records.py` looks for both headings on the release pull
-request, once that specification exists. A hotfix makes no RR11.
+request, once that specification exists, and fails RR11 if it is missing
+once a release from `v0.05.0000` is tagged. A hotfix makes no RR11.
 
 ### 3.2 Referenced Documents
 

@@ -264,6 +264,23 @@ class TestRr11Check:
         files = records(kepler=False, drop=(rr.KEPLER_SPEC, rr.SYS5_002))
         assert rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS) == []
 
+    def test_a_missing_spec_fails_once_a_release_from_v0_05_0000_is_tagged(self, tmp_path):
+        # The wait for the specification cannot switch RR11 off after it exists.
+        files = records(version="0.06.0000", previous=VERSION, drop=(rr.KEPLER_SPEC,))
+        found = rr.problems("0.06.0000", root=write(tmp_path, files),
+                            tags=TAGS + ["v" + VERSION])
+        assert len(found) == 1 and found[0].startswith("RR11")
+        assert rr.KEPLER_SPEC in found[0] and "v" + VERSION in found[0]
+
+    def test_a_missing_spec_waits_while_only_earlier_releases_are_tagged(self, tmp_path):
+        files = records(version="0.06.0000", previous=PREVIOUS, drop=(rr.KEPLER_SPEC,))
+        assert rr.problems("0.06.0000", root=write(tmp_path, files), tags=TAGS) == []
+
+    def test_without_tags_a_missing_spec_waits(self, tmp_path):
+        # Git unavailable, or a clone without tags: the wait is kept.
+        files = records(drop=(rr.KEPLER_SPEC,))
+        assert rr.rr11_state(VERSION, root=write(tmp_path, files), tags=[]) == "waiting"
+
     def test_with_the_kepler_reference_spec_rr11_is_checked(self, tmp_path):
         found = rr.problems(VERSION, root=write(tmp_path, records(kepler=False)), tags=TAGS)
         assert len(found) == 1 and found[0].startswith("RR11")
@@ -361,6 +378,16 @@ class TestCommand:
                         "--root", str(write(tmp_path, files))])
         assert code == 0
         assert "does not exist yet" in capsys.readouterr().out
+
+    def test_a_missing_spec_after_v0_05_0000_fails_the_command(self, tmp_path, monkeypatch,
+                                                               capsys):
+        monkeypatch.setattr(rr, "git_tags", lambda root: TAGS + ["v" + VERSION])
+        files = records(version="0.06.0000", previous=VERSION, drop=(rr.KEPLER_SPEC,))
+        code = rr.main(["check", "--branch", "release/v0.06.0000",
+                        "--root", str(write(tmp_path, files))])
+        out = capsys.readouterr().out
+        assert code == 1
+        assert "Kepler reference run (RR11): fails" in out
 
     def test_a_hotfix_branch_passes_without_rr11(self, tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(rr, "git_tags", lambda root: TAGS)

@@ -251,10 +251,14 @@ A release is made only when the repository owner says so.
    every pull request into `main`, and is required there (see
    `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 and RR11
    (from `v0.05.0000`, once the Kepler reference specification exists) are
-   filed under the headings `ETB-SUP8-001 §5.6` lists,
-   and, from `v0.04.0000`, the previous release's RR9 and RR10 are in
-   ETB-SUP8-002. Any other pull request passes, except one from a malformed
-   `release/` or `hotfix/` branch name.
+   filed under the headings `ETB-SUP8-001 §5.6` lists, and, from
+   `v0.04.0000`, the previous release's RR9 and RR10 are in ETB-SUP8-002. The
+   wait for the Kepler reference specification is temporary: the pull request
+   that adds it (#239's third) replaces the wait with a fixed first checked
+   version, after which a missing specification fails the check. Until then,
+   a missing specification already fails RR11 once a release from
+   `v0.05.0000` is tagged. Any other pull request passes, except one from a
+   malformed `release/` or `hotfix/` branch name.
    Run it locally first:
    `python scripts/release_records.py check --branch release/v<version>`.
    Do not merge the release while it fails.

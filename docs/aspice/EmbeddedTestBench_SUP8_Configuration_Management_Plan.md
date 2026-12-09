@@ -66,6 +66,7 @@
 | next | 2026-12-08 | Claude | #454: §6.1 - each firmware's build writes its manifest beside the image, in the same invocation (the PICO2 Test Board and S2-LP kit builds now do too), with the build date from `SOURCE_DATE_EPOCH`. A release keeps the images it names, with their manifests, in `docs/aspice/firmware_images/v<version>/<firmware>/`. §7.1 CA5 checks for the image as well as the manifest, and checks the image's hash. §6.1 names, for each firmware, the file its manifest's `sha256` covers (#462 review F2). |
 | next | 2026-12-09 | Claude | #239: §5.6 - the release record RR11, the Kepler reference run, made on the release branch from `v0.05.0000` and not by a hotfix (owner's decision of 2026-12-08); recorded in ETB-SYS5-002 under the release's qualification summary; `scripts/release_records.py` checks for it. Changed together with CLAUDE.md. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5.6 - RR11 is checked only once `specs/qualification/kepler_reference.yaml` exists, and the RR11 row says what the run does and that the firmware and the innovateuk-sensor ref are its parameters; the ETB-SVD-001 of each release checked reports it as "Kepler reference run", #325's "Kepler regression run" being its precursor; the `Kepler Reference Run` heading may carry a verdict; the decision cited is #239's of 2026-12-08, not #325. |
+| next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5.6 - the wait for the Kepler reference specification is temporary: #239's third pull request replaces it with a fixed first checked version; meanwhile a missing specification fails RR11 once a release from `v0.05.0000` is tagged. |
 
 ---
 
@@ -366,8 +367,13 @@ a heading inside the section has exactly the title given:
 
 RR11 is checked for a release from `v0.05.0000`, the first release made after
 it was added (#239), and only once `specs/qualification/kepler_reference.yaml`
-exists: until then the run is not defined. The output says whether RR11 was
-checked, and why not. The `Kepler Reference Run` heading need only start with
+exists: until then the run is not defined. That wait is temporary. The pull
+request that adds the Kepler reference specification (#239's third) replaces
+it with a fixed first checked version, after which a missing specification
+fails the check. Until then, the check already fails RR11 when the
+specification is missing and a release from `v0.05.0000` is tagged; without
+tags (git unavailable) it waits. The output says whether RR11 was checked,
+and why not. The `Kepler Reference Run` heading need only start with
 that text, so that it can carry the verdict, for example
 `Kepler Reference Run: **PASS**`. The check finds the headings only. Whether
 the section records the run in full, and whether the run passed and the sensor
