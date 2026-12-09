@@ -385,6 +385,8 @@ def main(argv=None):
         hotfix = args.hotfix
 
     tags = git_tags(args.root)
+    if not tags:
+        print("No tags found; RR9/RR10 and the RR11 tag test not applied.")
     missing = problems(version, root=args.root, hotfix=hotfix, tags=tags)
     print(previous_note(version, hotfix=hotfix, tags=tags))
     print(rr11_note(version, hotfix=hotfix, root=args.root, tags=tags))

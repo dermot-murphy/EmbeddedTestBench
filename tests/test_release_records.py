@@ -389,6 +389,14 @@ class TestCommand:
         assert code == 1
         assert "Kepler reference run (RR11): fails" in out
 
+    def test_no_tags_is_noted_and_does_not_fail(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(rr, "git_tags", lambda root: [])
+        code = rr.main(["check", "--branch", "release/v" + VERSION,
+                        "--root", str(write(tmp_path, records()))])
+        assert code == 0
+        assert "No tags found; RR9/RR10 and the RR11 tag test not applied." in (
+            capsys.readouterr().out)
+
     def test_a_hotfix_branch_passes_without_rr11(self, tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(rr, "git_tags", lambda root: TAGS)
         version = "0.05.0001"
