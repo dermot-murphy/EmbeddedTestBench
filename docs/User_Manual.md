@@ -511,7 +511,10 @@ From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
 `specs/qualification/README.md` and ETB-SYS5-002:
 
 - **5C1712 is the only sensor approved for destructive tests** and
-  configuration changes.
+  configuration changes. It no longer has the J-Link (5C168B has, since
+  2026-12-04); which sensor is approved now is the owner's decision in #471.
+  The erase and restore of 5C168B on 2026-12-09 (§8.7) was made on the
+  owner's instruction for that run, quoted on #239.
 - **Back up the sensor before any erase or flash** (code flash and UICR, with
   `nrfjprog --readcode ... --readuicr`). A chip erase also erases UICR, and with
   it the sensor ID. `jlink flash --preserve 0x10001080:4` keeps the ID across a

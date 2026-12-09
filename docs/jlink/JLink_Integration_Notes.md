@@ -552,8 +552,7 @@ held before the restore. A kept range outside the backup is written back as
 **Caveat: UICR first, and APPROTECT.** Programming UICR before the rest after
 an erase is a precaution, and this order, like the whole backup and restore,
 is for 5C1712 as described in §4.1 and §4.9, and 5C168B as below, parts with
-no APPROTECT. On an
-nRF52840 of revision 3 (build code Fxx) APPROTECT is handled differently, and
+no APPROTECT. On an nRF52840 of revision 3 (build code Fxx) APPROTECT is handled differently, and
 what an erase, a restored UICR and the firmware do to access on such a part
 has not been tested here.
 
@@ -594,8 +593,8 @@ python -m benchtools run <copy> --bench benches/bench_pc.yaml
 
 Nothing checks that the parameters name the sensor on the probe; if they did
 not, the run would restore one sensor and compare another's replies. An
-enforced guard is #471. The run takes a second backup, restores the sensor from it and checks the four
-replies. Record the backup and restore times, the size of the files, and
+enforced guard is #471. The run takes a second backup, restores the sensor
+from it and checks the four replies. Record the backup and restore times, the size of the files, and
 whether the sensor advertised as `KAPPA_5C168B_...` afterwards. The same with
 `--backend segger` covers the other backend.
 

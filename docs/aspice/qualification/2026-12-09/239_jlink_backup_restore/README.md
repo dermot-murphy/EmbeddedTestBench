@@ -1,6 +1,20 @@
 # #239 on hardware: J-Link backup, and restore from the backup (JLINK-OPEN-06)
 
-Run on 2026-12-09 on the bench PC, unattended, on the owner's instruction:
+Run on 2026-12-09 on the bench PC, unattended, on the owner's instruction
+(quoted on #239, issuecomment 7567039450):
+
+- **The instruction**, given in the session: "Go ahead with an unattended
+  test.  The psu does not need to be switched on as the jlink powers the
+  sensor." It did not name a sensor: it was given when this repository still
+  named 5C1712 as the J-Link sensor.
+- **The sensor:** before any erase, the probe's UICR read 5C168B. The owner
+  was told, and answered: "The kepler bench was recently reorganised.  There
+  is a kepler document describing it". That document (below) names 5C168B as
+  the J-Link unit, and the run went ahead on it.
+- 5C1712 is still the only sensor User Manual §4.3 approves for destructive
+  tests; which sensor is approved now is the owner's decision in #471.
+
+The run:
 
 - **Probe:** J-Link OB-SAM3U128-V2-NordicSem, S/N 682395790, hardware V8
   (firmware "J-Link ARM V8 compiled Nov 28 2014"); J-Link software V9.42
