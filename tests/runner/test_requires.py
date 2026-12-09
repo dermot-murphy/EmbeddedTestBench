@@ -165,6 +165,13 @@ class TestSpecificationRequires:
             with pytest.raises(ConfigurationError, match="requires benchtools"):
                 TestSpec.from_mapping(dict(SPEC, requires={"benchtools": NEVER}, **broken))
 
+    def test_an_unnamed_specification_is_called_so(self):
+        """Not "specification ''" (review of #239, N2)."""
+        with pytest.raises(ConfigurationError, match=r"^specification \(unnamed\) requires"):
+            TestSpec.from_mapping(dict(SPEC, name="", requires={"benchtools": NEVER}))
+        with pytest.raises(ConfigurationError, match=r"^specification 'versioned' requires"):
+            TestSpec.from_mapping(dict(SPEC, requires={"benchtools": NEVER}))
+
     def test_it_is_read_as_written_not_from_a_parameter(self):
         with pytest.raises(SpecError, match="is text"):
             TestSpec.from_mapping(dict(SPEC, parameters={"wanted": ALWAYS},
@@ -323,7 +330,7 @@ class TestTheCommitBesideTheVersion:
         ref = "0123456789abcdef0123456789abcdef01234567"
         assert benchtools_text("0.04.0000", ref, False) == "0.04.0000 at 0123456789ab"
         assert benchtools_text("0.04.0000", ref, True) == \
-            "0.04.0000 at 0123456789ab, with uncommitted changes"
+            "0.04.0000 at 0123456789ab, with uncommitted changes to benchtools"
 
     def test_an_installed_package_records_the_version_alone(self, tmp_path, monkeypatch):
         monkeypatch.setattr(runner_module, "benchtools_source", lambda: (None, False))

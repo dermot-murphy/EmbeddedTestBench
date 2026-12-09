@@ -99,13 +99,15 @@ def plugin_text(plugin: Dict[str, Any]) -> str:
 
 def benchtools_text(version: Optional[str], ref: Optional[str], dirty: bool) -> str:
     """The benchtools that made a run, in one line: its version, then the git
-    commit it was at (marked if it had changes), or that it is not a checkout.
+    commit it was at (marked if the package folder had changes; changes
+    elsewhere in the checkout are not counted), or that it is not a checkout.
 
     A development checkout reports the last release's version number, so the
     commit is what tells it from that release (#239).
     """
     if ref:
-        where = "at %s%s" % (ref[:12], ", with uncommitted changes" if dirty else "")
+        where = "at %s%s" % (ref[:12],
+                             ", with uncommitted changes to benchtools" if dirty else "")
     else:
         where = "(not a git checkout)"
     return "%s %s" % (version or "?", where)

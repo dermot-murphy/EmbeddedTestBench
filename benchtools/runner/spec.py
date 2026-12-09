@@ -719,7 +719,8 @@ class TestSpec:  # pylint: disable=too-many-instance-attributes  # one field per
         # is read as written: a parameter cannot stand for it.
         requires = required_benchtools(
             data.get("requires"),
-            "specification %s" % (source or repr(str(data.get("name") or ""))))
+            "specification %s" % (source or (repr(str(data["name"])) if data.get("name")
+                                             else "(unnamed)")))
         parameters = data.get("parameters", {}) or {}
         if not isinstance(parameters, dict):
             raise SpecError(

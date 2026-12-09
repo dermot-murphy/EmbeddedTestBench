@@ -1419,7 +1419,9 @@ plugins (§6.6): the code that drove the instruments and judged the limits is
 part of the evidence too. The version number changes only at a release, so a
 development checkout reports the last release's number; the git commit the
 package is at, and whether it had uncommitted changes, are recorded beside it,
-found as a plugin's are. An installed package that is not a git checkout is
+found as a plugin's are. Both describe the `benchtools` package folder, not the
+whole checkout: a change to a test, a document or a specification does not mark
+the run as made with uncommitted changes. An installed package that is not a git checkout is
 recorded by its version alone. The `requires` the specification and the bench
 file stated are recorded too.
 
@@ -1427,7 +1429,7 @@ file stated are recorded too.
 |---|---|
 | JSON record | `benchtools` (the version), `benchtools_ref` (the commit, or `null`), `benchtools_dirty`, and `requires` (`specification` and `bench`, those stated) |
 | `run_start` in the event log | the same four keys |
-| Markdown report | a `benchtools` row, such as `0.04.0000 at 3d15c86a1b2c`, `..., with uncommitted changes` or `0.04.0000 (not a git checkout)`, and a `Requires benchtools` row when a file stated one |
+| Markdown report | a `benchtools` row, such as `0.04.0000 at 3d15c86a1b2c`, `..., with uncommitted changes to benchtools` or `0.04.0000 (not a git checkout)`, and a `Requires benchtools` row when a file stated one |
 | JUnit XML | a `benchtools` property with the same text, and a `requires benchtools, specification` or `..., bench` property for each stated |
 | Viewer's HTML report | `benchtools` and `Requires benchtools` rows in the Run table, read from the run's `run_start`. The line under the report's title names the `benchtools` that made the report, which can differ. A log written before these were recorded shows `not recorded` and `none stated` |
 

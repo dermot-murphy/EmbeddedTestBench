@@ -141,6 +141,7 @@
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
 | next | 2026-12-09 | Claude | #239: RUN-DD-SPEC - `requires:` (`required_benchtools`, `VersionRequirement`, `parse_version`, `TestSpec.requires`), refused with `ConfigurationError` naming both versions; RUN-DD-BENCH - the same for a bench file (`BenchConfig.requires`); RUN-DD-RESULTS - `RunRecord.benchtools`; RUN-DD-RUNNER - `run_start` names the version; RUN-DD-REPORT - the `benchtools` row and JUnit property; VIEW-DD-STATE and VIEW-DD-REPORT - the run's version in the HTML report's Run table. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): RUN-DD-SPEC - `requires` checked first and read as written, `<=`, `>`, `!=` refused; RUN-DD-RESULTS, -RUNNER, -REPORT - the commit and changes of a `benchtools` checkout (`benchtools_source`, `benchtools_text`) and the stated `requires` (`requires_text`); CORE-DD-PLUGINS - `source_ref`; VIEW-DD-STATE and VIEW-DD-REPORT - both in the Run table. |
+| next | 2026-12-09 | Claude | #239, review round 2 (pre-push): RUN-DD-REPORT - the changes `benchtools_text` reports are the package folder's; RUN-DD-SPEC - an unnamed specification is "(unnamed)" in the refusal. |
 
 ---
 
@@ -4317,7 +4318,8 @@ An `instruments:` entry is a driver name or a mapping with `driver` and
 A `requires:` block (#239, RUN-FR-071) is read by `required_benchtools`, which
 `TestSpec.from_mapping` and `BenchConfig.from_mapping` call first, once the
 document is known to be a mapping and before anything else in it is parsed, so
-a file written for another `benchtools` is refused with the versions. It is
+a file written for another `benchtools` is refused with the versions. The file
+is named by its path, else by its name, else "(unnamed)". It is
 read as written, before the parameters are applied. It takes only the key
 `benchtools`; anything else, or a block that is not a mapping, raises the
 file's own error, `SpecError` or `BenchConfigError`. `VersionRequirement.parse`
@@ -4536,8 +4538,9 @@ the event log can be traced to the instrument in the report (RUN-FR-008).
 
 The markdown summary has a `benchtools` row and the JUnit properties a
 `benchtools` property, written by `benchtools_text` - the version, then the
-commit's first 12 characters and any uncommitted changes, or "not a git
-checkout" - and a `Requires benchtools` row and a `requires benchtools, <file>`
+commit's first 12 characters and "with uncommitted changes to benchtools" when
+the package folder has any (changes elsewhere in the checkout are not
+counted), or "not a git checkout" - and a `Requires benchtools` row and a `requires benchtools, <file>`
 property for each stated, written by `requires_text` (RUN-FR-072, #239).
 
 
