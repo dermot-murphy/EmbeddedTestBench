@@ -4,15 +4,17 @@
     python scripts/release_records.py check --branch release/v0.04.0000
     python scripts/release_records.py check --version 0.04.0000 [--hotfix]
 
-Every release makes the records RR1 to RR10 of ETB-SUP8-001 §5.6 (#423). RR1
-to RR8 are made on the release branch, before its pull request into ``main``
-merges. RR9 and RR10 need the tag, so they reach ``develop`` through a later
-pull request; the next release's check confirms them. A hotfix makes RR6 to
-RR10, and is checked for RR6 to RR8 only: it branches from ``main``, which
-never holds the RR9 and RR10 that went to ``develop``.
+Every release makes the records RR1 to RR11 of ETB-SUP8-001 §5.6 (#423,
+#239). RR1 to RR8 and RR11 are made on the release branch, before its pull
+request into ``main`` merges. RR9 and RR10 need the tag, so they reach
+``develop`` through a later pull request; the next release's check confirms
+them. A hotfix makes RR6 to RR10, and is checked for RR6 to RR8 only: it
+branches from ``main``, which never holds the RR9 and RR10 that went to
+``develop``, and it does not make RR11, the Kepler reference run.
 
 ``check`` looks for each record by the heading it is filed under, as the
-record documents define them (ETB-MAN3-002 and ETB-SUP8-002 section 3.1). A
+record documents define them (ETB-MAN3-002, ETB-SUP8-002 and ETB-SYS5-002
+section 3.1). A
 heading's title, less its section number, must start with the text below; a
 heading inside a section must equal it.
 
@@ -33,11 +35,14 @@ RR9     ETB-SUP8-002        ``Configuration Audit on the Tag`` in the previous
                             release's section
 RR10    ETB-SUP8-002        ``Export of the GitHub-only Records`` in the previous
                             release's section
+RR11    ETB-SYS5-002        ``Qualification Summary for `v<version>```, holding
+                            ``Kepler Reference Run``
 ======  ==================  =====================================================
 
 RR9 and RR10 are checked for the previous release only from ``v0.04.0000``
 onwards; earlier releases predate the rule. The output names the previous
-release it checked, or says none was found.
+release it checked, or says none was found. RR11 is checked from the release
+``v0.05.0000`` onwards (#239); the output says when it is not checked.
 
 With ``--branch``, a branch outside ``release/`` and ``hotfix/`` has nothing to
 check, and the command passes. A branch inside them whose name is not
@@ -49,7 +54,7 @@ lists each record it did not find.
 
 Standard library only, Python 3.8 and later.
 
-Traces to: ETB-SUP8-001 §5.6, issues #423 and #433.
+Traces to: ETB-SUP8-001 §5.6, issues #423, #433 and #239.
 """
 
 from __future__ import annotations
@@ -68,9 +73,13 @@ MAN3_002 = "docs/aspice/EmbeddedTestBench_MAN3_002_Progress_and_Risk_Review_Reco
 SUP9_001 = "docs/aspice/EmbeddedTestBench_SUP9_Problem_Resolution_Management_Plan.md"
 SVD_001 = "docs/aspice/EmbeddedTestBench_SVD_Software_Version_Description.md"
 SUP8_002 = "docs/aspice/EmbeddedTestBench_SUP8_002_Configuration_Audit_Record.md"
+SYS5_002 = "docs/aspice/EmbeddedTestBench_SYS5_002_System_Qualification_Test_Report.md"
 
 #: The first release whose RR9 and RR10 are checked, by the release after it.
 FIRST_CHECKED = (0, 4, 0)
+
+#: The first release that must carry RR11, the Kepler reference run (#239).
+FIRST_RR11 = (0, 5, 0)
 
 _VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 _BRANCH = re.compile(r"^(release|hotfix)/v(\d+\.\d+\.\d+)$")
@@ -221,10 +230,13 @@ def problems(version, root=ROOT, hotfix=False, tags=None):
     """Every release record missing for ``version``, as a list of messages.
 
     ``tags`` defaults to the repository's tags. The previous release's RR9 and
-    RR10 are checked for a release, not for a hotfix.
+    RR10 are checked for a release, not for a hotfix. RR11 is checked for a
+    release from ``v0.05.0000``, not for a hotfix.
     """
-    texts = {path: _read(root, path)
-             for path in (SUP1_003, MAN3_002, SUP9_001, SVD_001, SUP8_002)}
+    paths = [SUP1_003, MAN3_002, SUP9_001, SVD_001, SUP8_002]
+    if rr11_checked(version, hotfix):
+        paths.append(SYS5_002)
+    texts = {path: _read(root, path) for path in paths}
     missing = ["%s: file not found" % path for path, text in texts.items() if text is None]
     if missing:
         return missing
@@ -250,7 +262,25 @@ def problems(version, root=ROOT, hotfix=False, tags=None):
                                    "Baseline " + _tag(previous), "RR9",
                                    [("RR9", "Configuration Audit on the Tag"),
                                     ("RR10", "Export of the GitHub-only Records")])
+    if rr11_checked(version, hotfix):
+        found += _section_problems(texts[SYS5_002], "ETB-SYS5-002",
+                                   "Qualification Summary for " + tag, "RR11",
+                                   [("RR11", "Kepler Reference Run")])
     return found
+
+
+def rr11_checked(version, hotfix=False):
+    """True when ``version`` must carry RR11: a release from ``v0.05.0000``."""
+    return not hotfix and parse_version(version) >= FIRST_RR11
+
+
+def rr11_note(version, hotfix=False):
+    """One line saying whether RR11, the Kepler reference run, was checked."""
+    if hotfix:
+        return "Kepler reference run (RR11): not checked for a hotfix."
+    if not rr11_checked(version):
+        return "Kepler reference run (RR11): not checked before v0.05.0000."
+    return "Kepler reference run (RR11): checked."
 
 
 def previous_note(version, root=ROOT, hotfix=False, tags=None):
@@ -298,6 +328,7 @@ def main(argv=None):
     tags = git_tags(args.root)
     missing = problems(version, root=args.root, hotfix=hotfix, tags=tags)
     print(previous_note(version, hotfix=hotfix, tags=tags))
+    print(rr11_note(version, hotfix=hotfix))
     kind = "hotfix" if hotfix else "release"
     if missing:
         print("Release records missing for %s v%s (ETB-SUP8-001 section 5.6):" % (kind, version))
