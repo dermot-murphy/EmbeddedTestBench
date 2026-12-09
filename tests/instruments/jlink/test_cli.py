@@ -27,7 +27,7 @@ def run(capsys, *arguments):
     return status, payload, captured.err
 
 
-class TestSubcommands:
+class TestSubcommands:  # pylint: disable=too-many-public-methods  # one test per sub-command
     def test_info(self, capsys):
         status, payload, _ = run(capsys, "info")
         assert status == 0
@@ -87,6 +87,32 @@ class TestSubcommands:
         status, _, _ = run(capsys, *arguments)
         assert status == 0
         assert opened[0].halted is left_halted
+
+    def test_backup_then_restore_from_it(self, capsys, tmp_path):
+        """#239: a backup in a new directory, and a restore that checks it.
+        Each invocation is a fresh simulated target, which the backup came
+        from, so the restore puts back what that target held."""
+        status, taken, _ = run(capsys, "backup", str(tmp_path),
+                               "--region", "app=0x27000:0x100", "--region", "uicr=0x10001000:0x310")
+        assert status == 0 and taken["checked"] is True
+        assert [region["name"] for region in taken["regions"]] == ["app", "uicr"]
+        status, restored, _ = run(capsys, "restore", "--backup", taken["directory"])
+        assert status == 0 and restored["erased"] is True
+        assert all(region["matched"] for region in restored["regions"].values())
+
+    def test_restore_images_without_erasing(self, capsys):
+        status, payload, _ = run(capsys, "restore", "firmware.elf", "--keep", "0x10001080:4")
+        assert status == 0 and payload["erased"] is False
+        assert list(payload["kept"]) == ["0x10001080"]
+
+    @pytest.mark.parametrize("arguments", [["restore"], ["restore", "a.hex", "--backup", "b"]])
+    def test_restore_needs_images_or_a_backup(self, capsys, arguments):
+        status, _, error = run(capsys, *arguments)
+        assert status == 2 and "not both and not neither" in error
+
+    def test_a_backup_that_is_not_there_is_an_error(self, capsys, tmp_path):
+        status, _, error = run(capsys, "restore", "--backup", str(tmp_path))
+        assert status == 1 and "no J-Link backup manifest" in error
 
     def test_run_until(self, capsys):
         status, payload, _ = run(capsys, "run", "--until", "sensor.c:75")

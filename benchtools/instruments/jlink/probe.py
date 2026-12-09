@@ -28,12 +28,14 @@ Traces to: JLINK-FR-001 .. JLINK-FR-100, JLINK-ARC-001, JLINK-DD-PROBE.
 
 from __future__ import annotations
 
+import datetime
 import os
 import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
+from ... import __version__
 from ...analysis.samples import SampleSet, extract_number
 from ...core.errors import (
     BenchToolsError,
@@ -65,6 +67,18 @@ from .constants import (
     TimingMethod,
     WatchpointKind,
 )
+from .backup import (
+    BackupRegion,
+    BackupResult,
+    backup_regions,
+    covered,
+    file_sha256,
+    load_backup,
+    new_backup_directory,
+    region_bytes,
+    sha256_of,
+)
+from .image import write_intel_hex
 from .rtt import RttClient, SimulatedRttBackend, SocketRttBackend
 from .server import GdbServer, find_gdb
 from .session import GdbError, GdbMiSession
@@ -80,6 +94,7 @@ __all__ = [
     "HaltInfo",
     "FlashResult",
     "RestoreResult",
+    "BackupResult",
     "VerifyResult",
     "SectionVerdict",
     "NRF52_UICR",
@@ -267,7 +282,7 @@ class VerifyResult:
 
 
 @dataclass
-class RestoreResult:
+class RestoreResult:  # pylint: disable=too-many-instance-attributes  # a record
     """Outcome of :meth:`JLinkProbe.restore`: every image, and the ranges kept.
 
     Traces to: JLINK-FR-025.
@@ -283,6 +298,14 @@ class RestoreResult:
     seconds: float = 0.0
     #: The J-Link backend that programmed the images (#71).
     backend: str = "gdb"
+    #: The backup's manifest, when the images came from a backup (#239).
+    backup: str = ""
+    #: Whether the part was chip-erased before programming.
+    erased: bool = False
+    #: Each backed-up region read back afterwards, ``name -> {address, size,
+    #: sha256, matched}``. A region that does not match never returns:
+    #: restore raises instead.
+    regions: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
     @property
     def verified(self) -> Optional[bool]:
@@ -306,6 +329,9 @@ class RestoreResult:
             "kept": {"0x%08x" % address: data for address, data in self.kept.items()},
             "seconds": self.seconds,
             "flashes": [flash.as_dict() for flash in self.flashes],
+            "backup": self.backup,
+            "erased": self.erased,
+            "regions": {name: dict(region) for name, region in self.regions.items()},
         }
 
 
@@ -917,14 +943,16 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
         self._cycle_counter_ready = False
         return result
 
-    @input_paths("images")
-    def restore(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    @input_paths("images", "backup")
+    def restore(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
         self,
-        images: Sequence[str],
+        images: Sequence[str] = (),
         keep: Sequence[Tuple[int, int]] = (NRF52_UICR,),
         verify: bool = True,
         run: bool = True,
         timeout: float = 180.0,
+        backup: Optional[str] = None,
+        erase: Optional[bool] = None,
     ) -> RestoreResult:
         """Put a known set of images back on the target, keeping UICR.
 
@@ -935,47 +963,193 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
         disturbs it, and read again at the end; a range that does not read as
         it did is an error, because a sensor that lost its ID is not restored.
 
+        Or a backup :meth:`backup` took (#239), named by its manifest or
+        directory. Its files are checked against the manifest before anything
+        touches the part; then the part is chip-erased, each region's file is
+        programmed and verified, and every region is read back and compared
+        with the SHA-256 the manifest holds. The erase is what the SoftDevice
+        caveat needs - QS-01 and QS-01b chip-erase 5C1712 to go between s140
+        6.1.0 (V10) and 7.2.0 (V11) - and what makes the erased bytes a backup's file
+        leaves out read erased. It erases UICR too, so a *keep* range the
+        backup holds is restored from the backup and checked against it, not
+        written back; a *keep* range outside the backup is written back as
+        before.
+
         :param images: Image files, programmed in this order.
         :param keep: ``(address, size)`` ranges that must come through
             unchanged; by default the nRF52's UICR page.
         :param verify: Verify each image after programming it.
         :param run: Leave the core running afterwards, else halted.
-        :raises ConfigurationError: for no images, or an image that does not exist.
-        :raises BenchToolsError: if an image does not verify, or a kept range
-            does not read back as it was.
+        :param backup: A backup's manifest, or the directory holding it,
+            instead of *images*.
+        :param erase: Chip-erase before programming. By default on for a
+            backup and off for *images*.
+        :raises ConfigurationError: for no images, both images and a backup,
+            an image that does not exist, or a backup whose files are not
+            what its manifest records.
+        :raises BenchToolsError: if an image does not verify, a kept range
+            does not read back as it was, or a backed-up region does not read
+            as it was backed up.
 
-        Traces to: JLINK-FR-025.
+        Traces to: JLINK-FR-025, JLINK-FR-026.
         """
+        if images and backup:
+            raise ConfigurationError("restore takes images or a backup, not both")
+        loaded = load_backup(backup) if backup else None
+        if loaded is not None:
+            images = loaded.files
         if not images:
             raise ConfigurationError("restore needs at least one image")
         for path in images:
             self._check_image(path)
+        erase = loaded is not None if erase is None else bool(erase)
+        ranges = [(int(address), int(size)) for address, size in keep]
+        outside = covered(ranges, loaded.regions)[1] if loaded is not None else ranges
         started = time.monotonic()
         self.reset(halt=True, timeout=timeout)
-        before = [(address, self.read_memory(address, size)) for address, size in keep]
+        before = [(address, self.read_memory(address, size)) for address, size in ranges]
         result = RestoreResult(
             images=list(images),
             kept={address: data.hex() for address, data in before},
             backend=self.backend,
+            backup=loaded.manifest if loaded is not None else "",
+            erased=erase,
         )
-        for path in images:
-            result.flashes.append(
-                self.flash(path, verify=verify, reset=False, timeout=timeout, preserve=keep))
+        written_back = [(address, data) for address, data in before
+                        if (address, len(data)) in outside]
+        if erase:
+            # The erase takes UICR with it, so nothing is preserved image by
+            # image: what is kept is written back once, after the last.
+            self.erase(timeout=timeout)
+            for path in images:
+                result.flashes.append(self.flash(path, verify=verify, reset=False, timeout=timeout))
+            self._restore(written_back)
+        else:
+            for path in images:
+                result.flashes.append(self.flash(
+                    path, verify=verify, reset=False, timeout=timeout, preserve=outside))
         changed = [
-            address for address, data in before
+            address for address, data in written_back
             if self.read_memory(address, len(data)) != data
         ]
+        mismatched = self._check_regions(loaded, result) if loaded is not None else []
         result.unchanged = not changed
         result.seconds = time.monotonic() - started
         if changed:
             raise BenchToolsError(
                 "restore programmed %d image(s) but %s no longer read as before"
                 % (len(images), ", ".join("0x%08x" % address for address in changed)))
+        if mismatched:
+            raise BenchToolsError(
+                "restore programmed the backup %s but region(s) %s do not read as "
+                "they were backed up" % (result.backup, ", ".join(mismatched)))
         self._logger.info("restored %d image(s), %d bytes, in %.1f s; kept %s unchanged",
                           len(images), result.bytes_written, result.seconds,
                           ", ".join("0x%08x" % address for address, _ in before) or "nothing")
         self.reset(halt=not run, timeout=timeout)
         return result
+
+    def _check_regions(self, loaded: BackupResult, result: RestoreResult) -> List[str]:
+        """Read every backed-up region back and compare it with the manifest's
+        SHA-256; record each in *result* and return the names that differ."""
+        mismatched: List[str] = []
+        for region in loaded.regions:
+            digest = sha256_of(self.read_memory(region.address, region.size))
+            matched = digest == region.sha256
+            result.regions[region.name] = {
+                "address": "0x%08x" % region.address, "size": region.size,
+                "sha256": digest, "matched": matched,
+            }
+            if not matched:
+                mismatched.append(region.name)
+        return mismatched
+
+    def backup(  # pylint: disable=too-many-locals  # each region's file and its checks
+        self,
+        directory: str,
+        regions: Optional[Sequence[Any]] = None,
+        run: bool = True,
+        timeout: float = 180.0,
+    ) -> BackupResult:
+        """Read the target's memory into a backup that :meth:`restore` puts back.
+
+        Each region is read twice with the core held halted from a reset, and
+        written as an Intel HEX file; the two reads must agree and the file
+        must read back as the bytes, or nothing is recorded. The manifest,
+        written last, holds each region's SHA-256 and its file's (see
+        :mod:`.backup`). A new directory, named by the UTC time, is made under
+        *directory* for every backup, so none is written over another.
+
+        Halting a target that runs a SoftDevice stops its radio: a BLE link to
+        it drops and it stops advertising (JLink_Integration_Notes §4.2). The
+        step therefore ends with a reset that lets the core run, unless *run*
+        is ``False``. It does so even when the backup fails.
+
+        :param directory: Where the backup's own directory is made; relative
+            to the current directory, as other outputs are.
+        :param regions: What to read; by default the nRF52840's whole flash
+            and its UICR (:data:`.backup.NRF52_BACKUP_REGIONS`). See
+            :func:`.backup.backup_regions` for the forms an entry takes.
+        :param run: Leave the core running afterwards, else halted.
+        :raises ConfigurationError: for a region that is not valid.
+        :raises BenchToolsError: if a region read differently twice, or its
+            file does not read back as what was read.
+
+        Traces to: JLINK-FR-026.
+        """
+        parsed = backup_regions(regions)
+        started = time.monotonic()
+        now = datetime.datetime.now(datetime.timezone.utc)
+        try:
+            self.reset(halt=True, timeout=timeout)
+            reads = self._read_twice(parsed, timeout=timeout)
+            result = BackupResult(
+                directory=new_backup_directory(str(directory), now),
+                backend=self.backend,
+                taken=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                benchtools=__version__,
+            )
+            problems: List[str] = []
+            for (name, address, size), (data, again) in zip(parsed, reads):
+                path = os.path.join(result.directory, "%s_%08x.hex" % (name, address))
+                with open(path, "w", encoding="ascii", newline="\n") as handle:
+                    handle.write(write_intel_hex(address, data))
+                if again != data:
+                    problems.append("%s read differently the second time" % name)
+                elif region_bytes(path, address, size) != data:
+                    problems.append("%s does not read back from %s" % (name, path))
+                result.regions.append(BackupRegion(
+                    name, address, size, path, sha256_of(data), file_sha256(path)))
+            if problems:
+                result.checked = False
+                raise BenchToolsError(
+                    "the backup in %s is not usable, so no manifest was written: %s"
+                    % (result.directory, "; ".join(problems)))
+            result.write_manifest()
+            result.seconds = time.monotonic() - started
+            self._logger.info("backed up %d region(s), %d bytes, to %s in %.1f s",
+                              len(result.regions), result.bytes_read, result.directory,
+                              result.seconds)
+        finally:
+            self._leave_after_backup(run, timeout)
+        return result
+
+    def _leave_after_backup(self, run: bool, timeout: float) -> None:
+        """End a backup with the reset that lets the core run, if asked; a
+        failure to do so is logged, so it does not hide why the backup failed."""
+        if not run:
+            return
+        try:
+            self.reset(halt=False, timeout=timeout)
+        except BenchToolsError:
+            self._logger.warning("the reset that ends the backup failed", exc_info=True)
+
+    def _read_twice(self, regions: Sequence[Tuple[str, int, int]],
+                    timeout: float = 180.0) -> List[Tuple[bytes, bytes]]:
+        """Each region read twice, with the core held halted between."""
+        del timeout  # each read is a GDB transfer with its own limit
+        return [(self.read_memory(address, size), self.read_memory(address, size))
+                for _, address, size in regions]
 
     def _restore(self, kept: Sequence[Tuple[int, bytes]]) -> Dict[int, str]:
         """Write back ranges read before a flash, checking each one sticks."""
