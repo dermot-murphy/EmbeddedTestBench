@@ -11,13 +11,18 @@ has two modes (the owner's design, 2026-12-09):
   frequencies and ``amp`` settings, ``repeats`` times, and saves a calibration
   file (:mod:`.calibration`) with its fit and uncertainty, the date, the
   reference, the mounted mass, the generator and the exciter. The closed loop
-  (:meth:`Shaker.regulate`, :meth:`Shaker.hold`) is kept as a calibration aid:
-  it finds the setting for a target with the reference on.
+  (:mod:`.closed_loop`: ``regulate``, ``hold``) is kept as a calibration aid:
+  it finds the setting for a target with the reference on, and is refused in
+  the use mode. A calibration is only as traceable as its reference: one made
+  against a product sensor says so.
 * **use** - the device under test is on the exciter and there is no reference.
   :meth:`Shaker.set_velocity` sets the amplitude for a target velocity at a
   frequency from a valid calibration, open loop, refusing a frequency or
-  velocity the calibration does not cover, and reports the calibration used
-  (file, SHA-256, date) and its expected uncertainty. If the device under test
+  velocity the calibration does not cover, a frequency whose uncertainty is
+  above the bench's ``max_uncertainty_pct``, and a frequency within 2 Hz of a
+  multiple of mains (``mains_hz``), and reports the calibration used (file,
+  SHA-256, date, what it was made against) and its expected uncertainty. The
+  use mode needs the bench to name the exciter (``shaker_id``). If the device under test
   reports acceleration itself, a plugin may provide it as a ``check``, which
   :meth:`Shaker.set_velocity` can read as a comparison, never as a reference.
 
@@ -29,10 +34,10 @@ mode and the check in the use mode.
 
 **Safety.** The bench file's ``amp_max_pct`` and ``freq_range_hz`` bound
 every setting, and one outside them is refused with nothing sent; the
-default is 50 % and 10 Hz to 200 Hz. Connecting stops the channel, closing
-stops it, and any error while the driver is driving it stops it before the
-error is raised. The PICO2 Test Board does not stop its generator when its
-host goes away, so every start is a finite run (``cycles``) that ends by
+default is 50 % and 10 Hz to 200 Hz. Connecting stops the channel (with or
+without ``initialise``), closing stops it, and any error while the driver is
+driving it stops it before the error is raised. The PICO2 Test Board does not
+stop its generator when its host goes away, so every start is a finite run (``cycles``) that ends by
 itself after ``on_limit_s`` seconds, 600 by default: a lost host leaves the
 exciter running for that long at most. A specification that drives the
 shaker carries a ``warning``.
@@ -55,33 +60,34 @@ from ...core.instrument import Instrument, InstrumentIdentity
 from ...core.paths import input_paths
 from ...core.plugins import REGISTRY
 from ..pico2_test_board import Pico2TestBoard
-from .calibration import Calibration, CalibrationPoint, utc_now
+from .calibration import Calibration, CalibrationPoint, mains_harmonic, utc_now
+from .closed_loop import ClosedLoopMixin, Hold, Regulation
+from .closed_loop import checked_number as _number
 from .constants import (
     DEFAULT_AMP_MAX_PCT,
     DEFAULT_CALIBRATION_MAX_AGE_DAYS,
     DEFAULT_CHANNEL,
     DEFAULT_FREQ_RANGE_HZ,
+    DEFAULT_MAINS_HZ,
     DEFAULT_MASS_TOLERANCE_PCT,
     DEFAULT_MAX_ITERATIONS,
+    DEFAULT_MAX_UNCERTAINTY_PCT,
     DEFAULT_ON_LIMIT_S,
     DEFAULT_REPEATS,
     DEFAULT_SETTLE_S,
-    DEFAULT_START_PCT,
     DEFAULT_TOLERANCE_PCT,
     DEFAULT_WAVE,
     GENERATOR_FREQ_RANGE_HZ,
+    MAINS_BAND_HZ,
     MANUFACTURER,
     MAX_ITERATIONS_LIMIT,
     MAX_REPEATS,
-    MAX_STEP_RATIO,
     MEASURES,
-    MIN_AMPLITUDE_PCT,
     MODEL,
     MODES,
-    NOISE_FLOOR_MM_S,
     ON_LIMIT_RANGE_S,
 )
-from .reference import REFERENCE_HOOK
+from .reference import REFERENCE_HOOK, check_reference
 from .simulator import ExciterModel, SimulatedReference
 from .vibration import Vibration, analyse
 
@@ -93,74 +99,21 @@ class ShakerLimitError(ConfigurationError):
 
 
 @dataclass
-class Regulation:  # pylint: disable=too-many-instance-attributes
-    """What the closed loop did, and where it ended.
-
-    :ivar reached: True if the last measurement was within the tolerance.
-    :ivar velocity_mm_s: The last measured velocity RMS.
-    :ivar error_pct: Its error from the target, in percent of the target.
-    :ivar amplitude_pct: The setting the loop ended at.
-    :ivar iterations: Measurements made.
-    :ivar steps: Each measurement, as a dictionary.
-    :ivar reason: Why the loop stopped short, empty when it reached.
-    """
-
-    frequency_hz: float
-    target_mm_s: float
-    tolerance_pct: float
-    measure: str
-    reached: bool = False
-    velocity_mm_s: float = 0.0
-    error_pct: float = 0.0
-    amplitude_pct: float = 0.0
-    iterations: int = 0
-    started_from: str = ""
-    steps: List[Dict[str, Any]] = field(default_factory=list)
-    reason: str = ""
-
-    def as_dict(self) -> Dict[str, Any]:
-        """The result as a JSON-ready dictionary."""
-        return dict(self.__dict__)
-
-
-@dataclass
-class Hold:  # pylint: disable=too-many-instance-attributes
-    """Repeated measurements at one setting, against a target.
-
-    :ivar held: True if every measurement was within the tolerance.
-    """
-
-    frequency_hz: float
-    amplitude_pct: float
-    target_mm_s: float
-    tolerance_pct: float
-    measure: str
-    held: bool = False
-    count: int = 0
-    minimum_mm_s: float = 0.0
-    maximum_mm_s: float = 0.0
-    mean_mm_s: float = 0.0
-    worst_error_pct: float = 0.0
-    duration_s: float = 0.0
-    values: List[float] = field(default_factory=list)
-
-    def as_dict(self) -> Dict[str, Any]:
-        """The result as a JSON-ready dictionary."""
-        return dict(self.__dict__)
-
-
-@dataclass
 class Setting:  # pylint: disable=too-many-instance-attributes
     """What the use mode set, from which calibration, and how sure it is.
 
     :ivar amplitude_pct: The ``amp`` setting the calibration gives.
-    :ivar uncertainty_pct: The calibration's expanded uncertainty (k = 2) at
-        the frequency, in percent of the target: the velocity expected on a
-        device of the calibration's mass and mounting.
+    :ivar uncertainty_pct: The calibration's expanded uncertainty at the
+        frequency (about 95 % coverage; the fit's coverage factor), in percent
+        of the target: the velocity expected on a device of the calibration's
+        mass and mounting, relative to the reference it was made against.
+    :ivar calibrated_against: The reference the calibration was made against.
+    :ivar traceable: True only if that reference is traceable to a national
+        standard; otherwise the velocity is relative to that reference only.
     :ivar calibration: The file, its SHA-256, its date, its reference and the
         mass it was made with.
     :ivar warnings: What may make the calibration not hold, such as a mounted
-        mass unlike the calibration's.
+        mass unlike the calibration's, or what could not be checked.
     :ivar checked: True if a ``check`` was read; then ``measured_mm_s``,
         ``error_pct`` and ``within_uncertainty`` say what it read.
     """
@@ -171,6 +124,8 @@ class Setting:  # pylint: disable=too-many-instance-attributes
     mode: str
     uncertainty_pct: float
     measure: str
+    calibrated_against: str = ""
+    traceable: bool = False
     calibration: Dict[str, Any] = field(default_factory=dict)
     uncertainty_notes: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
@@ -185,16 +140,6 @@ class Setting:  # pylint: disable=too-many-instance-attributes
         return dict(self.__dict__)
 
 
-def _number(name: str, value: Any) -> float:
-    try:
-        number = float(value)
-    except (TypeError, ValueError) as exc:
-        raise ConfigurationError("%s must be a number, not %r" % (name, value)) from exc
-    if math.isnan(number) or math.isinf(number):
-        raise ConfigurationError("%s must be a finite number, not %r" % (name, value))
-    return number
-
-
 def _positive(name: str, value: Any) -> float:
     number = _number(name, value)
     if number <= 0:
@@ -206,7 +151,8 @@ def _positive(name: str, value: Any) -> float:
 _OPTIONS = frozenset((
     "channel", "amp_max_pct", "freq_range_hz", "on_limit_s", "settle_s", "tolerance_pct",
     "max_iterations", "measure", "calibration_max_age_days", "repeats", "shaker_id",
-    "mounted_mass_g", "mass_tolerance_pct", "reference_uncertainty_pct", "sleep"))
+    "mounted_mass_g", "mass_tolerance_pct", "reference_uncertainty_pct",
+    "max_uncertainty_pct", "mains_hz", "sleep"))
 
 
 def _is_simulated(resource: str) -> bool:
@@ -214,14 +160,15 @@ def _is_simulated(resource: str) -> bool:
     return not text or text.startswith(("sim://", "mock://")) or text in ("sim", "mock")
 
 
-class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-many-public-methods
+class Shaker(ClosedLoopMixin, Instrument):  # pylint: disable=too-many-instance-attributes
     """An exciter on a frequency generator channel: calibrated, then used open loop.
 
     Use :meth:`connect`. Example::
 
-        with Shaker.connect("sim://", amp_max_pct=80, mode="calibration") as shaker:
+        with Shaker.connect("sim://", amp_max_pct=80, mode="calibration",
+                            shaker_id="exciter-1") as shaker:
             shaker.calibrate([10], [20, 40, 60, 80], path="cal.json")
-        with Shaker.connect("sim://", amp_max_pct=80, mode="use",
+        with Shaker.connect("sim://", amp_max_pct=80, mode="use", shaker_id="exciter-1",
                             calibration="cal.json") as shaker:
             setting = shaker.set_velocity(10, 5.0)
             print(setting.amplitude_pct, setting.uncertainty_pct)
@@ -230,7 +177,7 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
     MODEL_NAME = "shaker"
     EVENT_SOURCE = "SHAKER"
 
-    def __init__(  # pylint: disable=too-many-arguments,too-many-locals,too-many-statements  # each option is a bench option, checked here
+    def __init__(  # pylint: disable=too-many-arguments,too-many-locals  # each option is a bench option, checked here
         self,
         generator,
         reference=None,
@@ -252,6 +199,8 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
         mounted_mass_g: Optional[float] = None,
         mass_tolerance_pct: float = DEFAULT_MASS_TOLERANCE_PCT,
         reference_uncertainty_pct: Optional[float] = None,
+        max_uncertainty_pct: float = DEFAULT_MAX_UNCERTAINTY_PCT,
+        mains_hz: float = DEFAULT_MAINS_HZ,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         super().__init__(auto_check_errors=False)
@@ -288,12 +237,20 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
                                                 calibration_max_age_days)
         self.repeats = self._repeats(repeats)
         self.shaker_id = str(shaker_id or "")
+        if self.mode == "use" and not self.shaker_id:
+            raise ConfigurationError(
+                "the use mode needs 'shaker_id', the exciter's identity, so that a "
+                "calibration of another exciter is not used")
         self.mounted_mass_g = (None if mounted_mass_g is None
                                else _positive("mounted_mass_g", mounted_mass_g))
         self.mass_tolerance_pct = _positive("mass_tolerance_pct", mass_tolerance_pct)
         self.reference_uncertainty_pct = (
             None if reference_uncertainty_pct is None
             else _positive("reference_uncertainty_pct", reference_uncertainty_pct))
+        self.max_uncertainty_pct = _positive("max_uncertainty_pct", max_uncertainty_pct)
+        self.mains_hz = _number("mains_hz", mains_hz)
+        if self.mains_hz < 0:
+            raise ConfigurationError("mains_hz must be 0 (no check) or above, not %r" % mains_hz)
         #: Where :meth:`calibrate` saves when given no path: the bench's file.
         self.calibration_path: Optional[str] = None
         self._sleep = sleep
@@ -359,8 +316,12 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
             ``amp_max_pct``, ``freq_range_hz``, ``on_limit_s``, ``settle_s``,
             ``tolerance_pct``, ``max_iterations``, ``measure``,
             ``calibration_max_age_days``, ``repeats``, ``shaker_id``,
-            ``mounted_mass_g``, ``mass_tolerance_pct`` and
-            ``reference_uncertainty_pct``.
+            ``mounted_mass_g``, ``mass_tolerance_pct``,
+            ``reference_uncertainty_pct``, ``max_uncertainty_pct`` and
+            ``mains_hz``.
+
+        The channel is stopped whether or not *initialise* is given: a run
+        left from a lost host must not go on under a new connection.
         """
         unknown = set(options) - _OPTIONS
         if unknown:
@@ -387,17 +348,19 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
         opened = None
         try:
             if simulated:
-                opened = SimulatedReference(generator, channel, model=model, seed=seed)
+                opened = check_reference(SimulatedReference(generator, channel, model=model,
+                                                            seed=seed))
             elif mode == "calibration":
-                opened = _open_reference(reference)
+                opened = _open_reference(reference, "reference")
             elif check:
-                opened = _open_reference(check)
+                opened = _open_reference(check, "check")
             if mode == "calibration":
                 shaker = cls(generator, opened, mode=mode, calibration=loaded, **options)
             else:
                 shaker = cls(generator, None, mode=mode, check=opened, calibration=loaded,
                              **options)
             shaker.calibration_path = calibration
+            shaker.off()                 # with or without initialise
             if initialise:
                 shaker.initialise()
         except Exception:
@@ -652,137 +615,6 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
         return result
 
     # ------------------------------------------------------------------
-    # Closed loop: a calibration aid, with the reference on the exciter
-    # ------------------------------------------------------------------
-    def _start_amplitude(self, frequency: float, target: float) -> tuple:
-        estimate = None
-        if self.calibration is not None and self.calibration.measure == self.measure_by:
-            estimate = self.calibration.amplitude_for(frequency, target)
-        if estimate is not None:
-            return min(max(estimate, MIN_AMPLITUDE_PCT), self.amp_max_pct), "calibration"
-        return self.amp_max_pct * DEFAULT_START_PCT / 100.0, "default"
-
-    def regulate(  # pylint: disable=too-many-arguments,too-many-locals
-        self,
-        frequency: float,
-        velocity: float,
-        tolerance_pct: Optional[float] = None,
-        max_iterations: Optional[int] = None,
-        measure: Optional[str] = None,
-    ) -> Regulation:
-        """Drive the reference to *velocity* mm/s RMS at *frequency* hertz.
-
-        The calibration mode only: a calibration aid that finds the setting for
-        a target with the reference on the exciter. A project, with its device
-        under test on the exciter and no reference, uses :meth:`set_velocity`.
-
-        Starts from the calibration's setting for the frequency, or a quarter
-        of the amplitude limit with none; then measures, and corrects by the
-        secant through the last two measurements (by proportion after the
-        first), each step at most doubling or halving the setting and never
-        beyond the limit. Stops when a measurement is within the tolerance
-        (reached: the shaker is left on), when the limit cannot give enough,
-        or after *max_iterations* measurements (not reached: the shaker is
-        switched off).
-
-        :param measure: ``tone`` or ``band``; the driver's default if None.
-        :raises ShakerLimitError: for a frequency outside the bench's limits.
-        """
-        frequency = self.check_frequency(frequency)
-        target = _number("velocity", velocity)
-        if target <= 0:
-            raise ConfigurationError("the target velocity must be above 0 mm/s, not %r" % velocity)
-        tolerance = self.tolerance_pct if tolerance_pct is None else self._tolerance(tolerance_pct)
-        limit = self.max_iterations if max_iterations is None else self._iterations(max_iterations)
-        by = self.measure_by if measure is None else self._measure(measure)
-        self._need_reference()
-        amplitude, origin = self._start_amplitude(frequency, target)
-        result = Regulation(frequency, target, tolerance, by, started_from=origin)
-        history: List[tuple] = []
-        for _ in range(limit):
-            self.on(frequency, amplitude)
-            self._sleep(self.settle_s)
-            measured = self.measure(frequency)
-            value = measured.value(by)
-            error = 100.0 * (value - target) / target
-            history.append((amplitude, value))
-            result.steps.append({"amplitude_pct": round(amplitude, 3),
-                                 "velocity_mm_s": round(value, 4), "error_pct": round(error, 2)})
-            result.iterations += 1
-            result.velocity_mm_s, result.error_pct, result.amplitude_pct = value, error, amplitude
-            if abs(error) <= tolerance:
-                result.reached = True
-                break
-            following = self._next_amplitude(history, target)
-            if following >= self.amp_max_pct and amplitude >= self.amp_max_pct and value < target:
-                result.reason = ("%.3f mm/s at the %g %% limit is below the %g mm/s asked"
-                                 % (value, self.amp_max_pct, target))
-                break
-            amplitude = following
-        else:
-            result.reason = "not within %g %% after %d measurements" % (tolerance, limit)
-        if not result.reached:
-            self.off()
-        else:
-            self._target = target
-        log_event(self._logger, "shaker_regulation",
-                  "shaker %s %g mm/s at %g Hz: %.3f mm/s, amp %.2f %%, %d step(s)%s"
-                  % ("reached" if result.reached else "did not reach", target, frequency,
-                     result.velocity_mm_s, result.amplitude_pct, result.iterations,
-                     "" if result.reached else " - " + result.reason),
-                  result.as_dict())
-        return result
-
-    def _next_amplitude(self, history: List[tuple], target: float) -> float:
-        amplitude, value = history[-1]
-        proposal = None
-        if len(history) >= 2:
-            (a_0, v_0), (a_1, v_1) = history[-2], history[-1]
-            if a_1 != a_0 and (v_1 - v_0) / (a_1 - a_0) > 0 and v_1 > NOISE_FLOOR_MM_S:
-                proposal = a_1 + (target - v_1) * (a_1 - a_0) / (v_1 - v_0)
-        if proposal is None:
-            proposal = amplitude * (target / value if value > NOISE_FLOOR_MM_S else MAX_STEP_RATIO)
-        proposal = min(max(proposal, amplitude / MAX_STEP_RATIO), amplitude * MAX_STEP_RATIO)
-        return min(max(proposal, MIN_AMPLITUDE_PCT), self.amp_max_pct)
-
-    def hold(self, duration: float = 30.0, velocity: Optional[float] = None,
-             tolerance_pct: Optional[float] = None, measure: Optional[str] = None) -> Hold:
-        """Measure again and again for *duration* seconds at the present setting.
-
-        Reads the reference, or in the use mode the check; refused with neither.
-
-        At least two measurements. *velocity* is the last regulated target
-        when not given.
-
-        :raises ConfigurationError: if the shaker is off, or there is no target.
-        """
-        if not self._running or self._frequency is None:
-            raise ConfigurationError("the shaker is off: regulate or switch it on first")
-        target = self._target if velocity is None else _number("velocity", velocity)
-        if not target:
-            raise ConfigurationError("no target velocity: give one, or regulate first")
-        tolerance = self.tolerance_pct if tolerance_pct is None else self._tolerance(tolerance_pct)
-        by = self.measure_by if measure is None else self._measure(measure)
-        seconds = max(_number("duration", duration), 0.0)
-        result = Hold(self._frequency, self._amplitude or 0.0, target, tolerance, by)
-        started = time.monotonic()
-        while result.count < 2 or time.monotonic() - started < seconds:
-            result.values.append(self.measure(self._frequency).value(by))
-            result.count += 1
-        result.duration_s = round(time.monotonic() - started, 2)
-        errors = [100.0 * (value - target) / target for value in result.values]
-        result.minimum_mm_s, result.maximum_mm_s = min(result.values), max(result.values)
-        result.mean_mm_s = sum(result.values) / result.count
-        result.worst_error_pct = max(errors, key=abs)
-        result.held = all(abs(error) <= tolerance for error in errors)
-        log_event(self._logger, "shaker_hold",
-                  "shaker held %g mm/s at %g Hz: %d measurement(s), %.3f to %.3f mm/s, %s"
-                  % (target, self._frequency, result.count, result.minimum_mm_s,
-                     result.maximum_mm_s, "within" if result.held else "NOT within"),
-                  result.as_dict())
-        return result
-
-    # ------------------------------------------------------------------
     # Calibration
     # ------------------------------------------------------------------
     def calibrate(self, frequencies: Sequence[float], amplitudes: Sequence[float],  # pylint: disable=too-many-locals
@@ -794,12 +626,19 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
         repeatability. Every setting is checked against the limits before the
         shaker starts. The shaker is switched off between frequencies and at
         the end. The calibration records the date, the generator and channel,
-        the exciter (``shaker_id``), the reference, the mounted mass and the
-        reference's uncertainty, and becomes the shaker's calibration. *path*
-        is the bench file's ``calibration`` when not given; none means not
-        saved.
+        the exciter (``shaker_id``, required), the reference and whether it is
+        traceable, the mounted mass and the reference's uncertainty, and
+        becomes the shaker's calibration. A frequency within 2 Hz of a
+        multiple of mains is calibrated, with a warning in the calibration's
+        notes. *path* is the bench file's ``calibration`` when not given;
+        none means not saved.
+
+        :raises ConfigurationError: in the use mode, or with no ``shaker_id``.
         """
         reference = self._need_reference()
+        if not self.shaker_id:
+            raise ConfigurationError("a calibration needs 'shaker_id', the exciter's "
+                                     "identity: the use mode refuses one without it")
         checked_f = [self.check_frequency(item) for item in frequencies]
         checked_a = sorted(self.check_amplitude(item) for item in amplitudes)
         passes = self.repeats if repeats is None else self._repeats(repeats)
@@ -807,6 +646,7 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
             raise ConfigurationError("a calibration needs a frequency and an amplitude")
         board = self.generator.identify()
         described = dict(reference.describe())
+        described["traceable"] = described.get("traceable") is True
         uncertainty = self.reference_uncertainty_pct
         if uncertainty is None and described.get("uncertainty_pct") is not None:
             uncertainty = _positive("uncertainty_pct", described["uncertainty_pct"])
@@ -819,7 +659,10 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
                                              "channel": self.channel},
                                   shaker={"id": self.shaker_id},
                                   reference=described, mounted_mass_g=mass,
-                                  reference_uncertainty_pct=uncertainty)
+                                  reference_uncertainty_pct=uncertainty,
+                                  notes=self._mains_notes(checked_f))
+        for note in calibration.notes:
+            self._logger.warning("shaker calibration: %s", note)
 
         def run() -> None:
             for repeat in range(1, passes + 1):
@@ -853,31 +696,59 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
     def calibration_status(self) -> Dict[str, Any]:
         """Whether the shaker has a valid calibration, and why not.
 
-        ``valid``, ``problems``, ``file``, ``sha256``, ``created``,
-        ``age_days``, ``frequencies_hz`` and each frequency's velocity range
-        and uncertainty.
+        ``valid``, ``problems``, ``warnings``, ``file``, ``sha256``,
+        ``created``, ``age_days``, ``calibrated_against``, ``traceable``,
+        ``frequencies_hz`` and each frequency's velocity range, uncertainty and
+        whether it is calibrated for use (``usable``, and ``reason`` when not:
+        its uncertainty above ``max_uncertainty_pct``, or mains).
         """
         calibration = self.calibration
         if calibration is None:
             return {"valid": False, "problems": ["no calibration is loaded%s" % (
                 " (%s does not exist yet)" % self.calibration_path
                 if self.calibration_path else "")],
-                "file": self.calibration_path, "sha256": "", "created": "",
-                "age_days": None, "frequencies_hz": [], "fits": []}
+                "warnings": [], "file": self.calibration_path, "sha256": "", "created": "",
+                "age_days": None, "calibrated_against": "", "traceable": False,
+                "frequencies_hz": [], "fits": []}
         problems = calibration.problems(channel=self.channel, measure=self.measure_by,
                                         max_age_days=self.calibration_max_age_days,
                                         board_serial=self._board_serial(),
                                         shaker_id=self.shaker_id)
         age = calibration.age_days()
+        fits = []
+        for fit in calibration.fits:
+            reason = self._unusable(fit)
+            fits.append({"frequency_hz": fit.frequency_hz,
+                         "velocity_range_mm_s": list(fit.velocity_range_mm_s),
+                         "uncertainty_pct": round(fit.uncertainty_pct, 3),
+                         "coverage_factor": round(fit.coverage_factor, 3),
+                         "usable": not reason, "reason": reason})
         return {"valid": not problems, "problems": problems,
+                "warnings": calibration.warnings(self._board_serial()),
                 "file": calibration.source or self.calibration_path,
                 "sha256": calibration.sha256, "created": calibration.created,
                 "age_days": None if age is None else round(age, 2),
-                "frequencies_hz": calibration.frequencies,
-                "fits": [{"frequency_hz": fit.frequency_hz,
-                          "velocity_range_mm_s": list(fit.velocity_range_mm_s),
-                          "uncertainty_pct": round(fit.uncertainty_pct, 3)}
-                         for fit in calibration.fits]}
+                "calibrated_against": calibration.against,
+                "traceable": calibration.traceable,
+                "frequencies_hz": calibration.frequencies, "fits": fits}
+
+    def _mains(self, frequency: float) -> str:
+        """Why *frequency* is near mains; empty when it is not."""
+        harmonic = mains_harmonic(frequency, self.mains_hz)
+        if harmonic is None:
+            return ""
+        return ("%g Hz is within %g Hz of %g Hz (%s mains), where the exciter's response "
+                "may beat with mains pick-up" % (
+                    frequency, MAINS_BAND_HZ, harmonic * self.mains_hz,
+                    "the" if harmonic == 1 else "harmonic %d of" % harmonic))
+
+    def _mains_notes(self, frequencies: Sequence[float]) -> List[str]:
+        return [reason for reason in (self._mains(item) for item in frequencies) if reason]
+
+    def _unusable(self, fit) -> str:
+        """Why the use mode will not set at *fit*'s frequency; empty when it will."""
+        return (Calibration.unusable(fit, self.max_uncertainty_pct)
+                or self._mains(fit.frequency_hz))
 
     def _board_serial(self) -> str:
         try:
@@ -896,7 +767,7 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
                         "of the mounted device is")]
         differs = 100.0 * abs(mounted - made) / made
         if differs > self.mass_tolerance_pct:
-            return ["the mounted %g g differs from the calibration's %g g by %.0f %%, more "
+            return ["the mounted mass of %g g differs from the calibration's %g g by %.0f %%, more "
                     "than the %g %% allowed: the exciter's response may not be the "
                     "calibrated one" % (mounted, made, differs, self.mass_tolerance_pct)]
         return []
@@ -906,33 +777,45 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
         """Shake at *velocity* mm/s RMS at *frequency* hertz, open loop.
 
         The amplitude comes from the calibration (:meth:`Calibration.setting_for`):
-        only a calibrated frequency, only a velocity within those measured
-        there, and only a valid calibration (:meth:`calibration_status`).
+        only a calibrated frequency whose uncertainty is within
+        ``max_uncertainty_pct``, only a velocity within those measured there,
+        and only a valid calibration (:meth:`calibration_status`). In the use
+        mode a frequency within 2 Hz of a multiple of ``mains_hz`` is refused.
         The shaker is left on. The result names the calibration (file,
-        SHA-256, date) and its expected uncertainty, with any warning about
-        the mounted mass. With *verify*, after the settling time the reference
-        (calibration mode) or the check (use mode) is read and compared; in
-        a project there is usually none, and the setting is not corrected.
+        SHA-256, date, what it was made against and whether that is
+        traceable) and its expected uncertainty, with any warning about the
+        mounted mass or what could not be checked. With *verify*, after the
+        settling time the reference (calibration mode) or the check (use mode)
+        is read and compared; in a project there is usually none, and the
+        setting is not corrected.
 
-        :raises ConfigurationError: with no calibration, or one not valid.
+        :raises ConfigurationError: with no calibration, or one not valid; or
+            *verify* with nothing to read. Nothing is sent.
         :raises CalibrationRangeError: for a frequency or velocity it does not
             cover; nothing is sent.
-        :raises ShakerLimitError: for a setting beyond the bench's limits.
+        :raises ShakerLimitError: for a setting beyond the bench's limits, or
+            near mains in the use mode; nothing is sent.
         """
         frequency = self.check_frequency(frequency)
         target = _number("velocity", velocity)
         if target <= 0:
             raise ConfigurationError("the target velocity must be above 0 mm/s, not %r" % velocity)
+        if verify and self._sensor() is None:
+            raise ConfigurationError("verify needs a reference or a check to read; "
+                                     "this bench has neither")
+        mains = self._mains(frequency)
+        if mains and self.mode == "use":
+            raise ShakerLimitError("refused: %s" % mains)
         status = self.calibration_status()
-        if not status["valid"]:
+        calibration = self.calibration
+        if calibration is None or not status["valid"]:
             raise ConfigurationError("no valid shaker calibration: %s"
                                      % "; ".join(status["problems"]))
-        calibration = self.calibration
-        assert calibration is not None
-        amplitude, fit = calibration.setting_for(frequency, target)
+        amplitude, fit = calibration.setting_for(frequency, target, self.max_uncertainty_pct)
         amplitude = self.check_amplitude(round(amplitude, 3))
         result = Setting(frequency, target, amplitude, self.mode, round(fit.uncertainty_pct, 3),
-                         calibration.measure,
+                         calibration.measure, calibrated_against=calibration.against,
+                         traceable=calibration.traceable,
                          calibration={"file": status["file"], "sha256": status["sha256"],
                                       "created": status["created"],
                                       "age_days": status["age_days"],
@@ -940,13 +823,11 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
                                       "mounted_mass_g": calibration.mounted_mass_g,
                                       "shaker": calibration.shaker},
                          uncertainty_notes=list(fit.notes),
-                         warnings=self._mass_warnings(calibration))
+                         warnings=(self._mass_warnings(calibration) + status["warnings"]
+                                   + ([mains] if mains else [])))
         self.on(frequency, amplitude)
         self._target = target
         if verify:
-            if self._sensor() is None:
-                raise ConfigurationError("verify needs a reference or a check to read; "
-                                         "this bench has neither")
             self._sleep(self.settle_s)
             value = self.measure(frequency).value(calibration.measure)
             result.checked, result.checked_by = True, (
@@ -955,9 +836,10 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
             result.error_pct = round(100.0 * (value - target) / target, 2)
             result.within_uncertainty = abs(result.error_pct) <= result.uncertainty_pct
         log_event(self._logger, "shaker_setting",
-                  "shaker set %g mm/s at %g Hz open loop: amp %.2f %%, +/-%.1f %% (k=2), "
-                  "calibration %s of %s%s" % (
+                  "shaker set %g mm/s at %g Hz open loop: amp %.2f %%, +/-%.1f %% (95 %%), "
+                  "calibrated against %s%s, calibration %s of %s%s" % (
                       target, frequency, amplitude, result.uncertainty_pct,
+                      result.calibrated_against, "" if result.traceable else " (not traceable)",
                       (status["sha256"] or "")[:12], status["created"],
                       "; %s read %.3f mm/s (%+.1f %%)" % (result.checked_by,
                                                           result.measured_mm_s or 0.0,
@@ -973,20 +855,29 @@ class Shaker(Instrument):  # pylint: disable=too-many-instance-attributes,too-ma
         return self.calibration
 
 
-def _open_reference(options: Dict[str, Any]):
-    """The reference a plugin provides, from the bench file's ``reference``."""
+def _open_reference(options: Dict[str, Any], role: str = "reference"):
+    """The reference (or check) a plugin provides, from the bench file's
+    ``reference`` (or ``check``), checked against the interface."""
     if not isinstance(options, dict) or not options.get("plugin"):
         raise ConfigurationError(
-            "the shaker's reference must be a mapping naming its 'plugin', not %r" % (options,))
+            "the shaker's %s must be a mapping naming its 'plugin', not %r" % (role, options))
     settings = dict(options)
     name = str(settings.pop("plugin"))
     factory = REGISTRY.hook_of(name, REFERENCE_HOOK)
     try:
-        return factory(**settings)
+        opened = factory(**settings)
     except BenchToolsError:
         raise
     except TypeError as exc:
         raise ConfigurationError("plugin %s's %s does not take these options: %s"
                                  % (name, REFERENCE_HOOK, exc)) from exc
-    except Exception as exc:  # pylint: disable=broad-exception-caught
-        raise InstrumentError("plugin %s could not open its reference: %s" % (name, exc)) from exc
+    except Exception as exc:
+        raise InstrumentError("plugin %s could not open its %s: %s" % (name, role, exc)) from exc
+    try:
+        return check_reference(opened, "plugin %s's %s" % (name, role))
+    except ConfigurationError:
+        try:
+            opened.close()
+        except Exception:  # pylint: disable=broad-exception-caught  # the refusal is what matters
+            pass
+        raise

@@ -16,6 +16,11 @@ from benchtools.runner.bench import BenchConfig, registered_drivers
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
+#: Settings close enough for the simulated exciter's uncertainty to be within
+#: the default max_uncertainty_pct of 10 %.
+GRID = ("20", "30", "40", "50", "60", "70", "80")
+
+
 def run(capsys, *argv):
     """The exit status and the JSON printed."""
     status = cli.main(list(argv))
@@ -44,8 +49,8 @@ class TestCommandLine:
 
     def test_calibrate_and_save(self, capsys, tmp_path):
         path = str(tmp_path / "cal.json")
-        status, payload = run(capsys, "calibrate", "-f", "10", "-a", "20", "40",
-                              "--save", path, "--repeats", "1")
+        status, payload = run(capsys, "--shaker-id", "x1", "calibrate", "-f", "10", "-a", "20",
+                              "40", "--save", path, "--repeats", "1")
         assert status == 0 and len(payload["points"]) == 2
         status, payload = run(capsys, "--amp-max", "80", "--calibration", path,
                               "regulate", "10", "4")
@@ -54,27 +59,51 @@ class TestCommandLine:
     def test_calibrate_then_set_in_the_use_mode(self, capsys, tmp_path):
         path = str(tmp_path / "cal.json")
         status, _ = run(capsys, "--amp-max", "80", "--shaker-id", "x1", "--mass", "40",
-                        "calibrate", "-f", "10", "-a", "20", "40", "60", "80", "--save", path)
+                        "calibrate", "-f", "10", "-a", *GRID, "--save", path)
         assert status == 0
         use = ("--amp-max", "80", "--mode", "use", "--calibration", path, "--shaker-id", "x1")
         status, payload = run(capsys, *use, "status")
         assert status == 0 and payload["valid"] and payload["frequencies_hz"] == [10.0]
         status, payload = run(capsys, *use, "--mass", "41", "set", "10", "5", "--verify")
         assert status == 0 and payload["mode"] == "use" and payload["checked_by"] == "check"
-        assert payload["calibration"]["sha256"] and payload["warnings"] == []
+        assert payload["calibration"]["sha256"]
+        assert not any("mass" in warning for warning in payload["warnings"])
+        assert payload["calibrated_against"] == "simulated" and payload["traceable"] is False
         assert abs(payload["error_pct"]) < 10.0
 
     def test_set_outside_the_calibration_is_an_error(self, capsys, tmp_path):
         path = str(tmp_path / "cal.json")
-        run(capsys, "--amp-max", "80", "calibrate", "-f", "10", "-a", "20", "40", "--save", path)
+        run(capsys, "--amp-max", "80", "--shaker-id", "x1", "calibrate", "-f", "10", "-a",
+            "20", "40", "--save", path)
         capsys.readouterr()
         status = cli.main(["--amp-max", "80", "--mode", "use", "--calibration", path,
-                           "set", "20", "1"])
+                           "--shaker-id", "x1", "set", "20", "1"])
         assert status == 1 and "not a calibrated frequency" in capsys.readouterr().err
 
     def test_set_with_no_calibration_is_an_error(self, capsys):
-        status = cli.main(["--mode", "use", "set", "10", "1"])
+        status = cli.main(["--mode", "use", "--shaker-id", "x1", "set", "10", "1"])
         assert status == 1 and "no valid shaker calibration" in capsys.readouterr().err
+
+    def test_the_uncertainty_limit_and_mains(self, capsys, tmp_path):
+        path = str(tmp_path / "cal.json")
+        run(capsys, "--amp-max", "80", "--shaker-id", "x1", "calibrate", "-f", "10", "50",
+            "-a", *GRID, "--save", path)
+        use = ["--amp-max", "80", "--mode", "use", "--calibration", path, "--shaker-id", "x1"]
+        capsys.readouterr()
+        assert cli.main(use + ["--max-uncertainty", "0.01", "set", "10", "3"]) == 1
+        assert "not calibrated for use" in capsys.readouterr().err
+        assert cli.main(use + ["set", "50", "2"]) == 1
+        assert "mains" in capsys.readouterr().err
+        status, payload = run(capsys, *use, "--mains", "0", "set", "50", "2")
+        assert status == 0 and payload["frequency_hz"] == 50
+
+    def test_the_use_mode_needs_the_exciter_named(self, capsys):
+        status = cli.main(["--mode", "use", "status"])
+        assert status == 1 and "shaker_id" in capsys.readouterr().err
+
+    def test_calibrating_needs_the_exciter_named(self, capsys):
+        status = cli.main(["calibrate", "-f", "10", "-a", "20", "40"])
+        assert status == 1 and "shaker_id" in capsys.readouterr().err
 
     def test_on_and_off(self, capsys):
         status, payload = run(capsys, "on", "10", "20")

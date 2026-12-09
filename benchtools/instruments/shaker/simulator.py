@@ -92,6 +92,9 @@ class SimulatedReference:
     :param axis: The axis reported.
     """
 
+    #: The reference interface version this meets (:mod:`.reference`).
+    interface_version = "1"
+
     def __init__(self, generator, channel: int, model: Optional[ExciterModel] = None,
                  seed: Optional[int] = 246, axis: str = "z") -> None:
         self.generator = generator
@@ -132,7 +135,8 @@ class SimulatedReference:
 
     def describe(self) -> Dict[str, Any]:
         """What this reference is."""
-        return {"kind": "simulated", "axis": self.axis, "range_g": self.model.range_g}
+        return {"kind": "simulated", "axis": self.axis, "range_g": self.model.range_g,
+                "traceable": False}
 
     def close(self) -> None:
         """Nothing to release."""

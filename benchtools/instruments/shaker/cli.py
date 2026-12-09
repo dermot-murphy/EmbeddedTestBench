@@ -11,13 +11,15 @@ holds one sensor, so it has two modes:
 * ``--mode use``: the device under test is on the exciter, with no reference.
   ``set`` sets a velocity from ``--calibration``, open loop; ``--check`` names
   the device's own accelerometer, if a plugin provides it, for ``set --verify``.
+  ``--shaker-id`` is required, and ``set`` refuses a frequency whose
+  uncertainty is above ``--max-uncertainty`` or that is near ``--mains``.
 
 Examples::
 
     benchtools shaker info
-    benchtools shaker --amp-max 80 calibrate -f 10 159.2 -a 20 40 60 80 --save cal.json
-    benchtools shaker --amp-max 80 --mode use --calibration cal.json status
-    benchtools shaker --amp-max 80 --mode use --calibration cal.json set 10 5.0
+    benchtools shaker --amp-max 80 --shaker-id x1 calibrate -f 10 -a 20 40 60 80 --save cal.json
+    benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json status
+    benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json set 10 5.0
     benchtools shaker --amp-max 80 regulate 10 5.0
     benchtools shaker -r COM14 on 10 30
     benchtools shaker -r COM14 off
@@ -98,7 +100,14 @@ def build_parser() -> argparse.ArgumentParser:
                         help="calibration file: set from it, or calibrate into it")
     parser.add_argument("--max-age", type=float, metavar="DAYS",
                         help="days a calibration is valid (default 90; 0 for no limit)")
-    parser.add_argument("--shaker-id", default="", help="the exciter's identity")
+    parser.add_argument("--shaker-id", default="",
+                        help="the exciter's identity (required to calibrate and in the use "
+                             "mode)")
+    parser.add_argument("--max-uncertainty", type=float, metavar="PCT",
+                        help="use mode: largest expanded uncertainty set from (default 10)")
+    parser.add_argument("--mains", type=float, metavar="HZ",
+                        help="mains frequency; use mode refuses within 2 Hz of a multiple "
+                             "(default 50; 0 for none)")
     parser.add_argument("--mass", type=float, metavar="GRAMS",
                         help="mass of what is mounted on the exciter")
     parser.add_argument("--measure", choices=("tone", "band"), default="tone",
@@ -196,6 +205,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             options["calibration_max_age_days"] = args.max_age
         if args.mass is not None:
             options["mounted_mass_g"] = args.mass
+        if args.max_uncertainty is not None:
+            options["max_uncertainty_pct"] = args.max_uncertainty
+        if args.mains is not None:
+            options["mains_hz"] = args.mains
         shaker = Shaker.connect(args.resource, mode=args.mode, channel=args.channel,
                                 amp_max_pct=args.amp_max, freq_range_hz=args.freq_range,
                                 on_limit_s=args.on_limit, calibration=args.calibration,

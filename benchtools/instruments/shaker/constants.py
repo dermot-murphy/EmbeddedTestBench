@@ -38,7 +38,13 @@ __all__ = [
     "MODES",
     "DEFAULT_REPEATS",
     "MAX_REPEATS",
-    "COVERAGE_FACTOR",
+    "COVERAGE_PROBABILITY",
+    "T95_TABLE",
+    "T95_INFINITE",
+    "DEFAULT_MAX_UNCERTAINTY_PCT",
+    "DEFAULT_MAINS_HZ",
+    "MAINS_BAND_HZ",
+    "REFERENCE_INTERFACE_VERSION",
     "DEFAULT_CALIBRATION_MAX_AGE_DAYS",
     "DEFAULT_MASS_TOLERANCE_PCT",
 ]
@@ -109,6 +115,10 @@ CAPTURE_RATES_HZ: Tuple[int, ...] = (50, 100, 200, 400, 800, 1600, 3200)
 MIN_CAPTURE_S = 5.0
 SAMPLES_RANGE: Tuple[int, int] = (1024, 16384)
 
+#: The version of the reference accelerometer interface (:mod:`.reference`):
+#: a reference's ``interface_version`` must be this.
+REFERENCE_INTERFACE_VERSION = "1"
+
 #: A calibration file's ``format`` and ``version``. Version 1 files (before
 #: the two modes) carry no uncertainty and are refused: recalibrate.
 CALIBRATION_FORMAT = "etb-shaker-calibration"
@@ -129,8 +139,32 @@ MODES = ("calibration", "use")
 DEFAULT_REPEATS = 2
 MAX_REPEATS = 10
 
-#: The coverage factor of the uncertainty a calibration states (about 95 %).
-COVERAGE_FACTOR = 2.0
+#: The coverage probability of the uncertainty a calibration states. The
+#: coverage factor is Student's t at this probability for the fit's effective
+#: degrees of freedom (Welch-Satterthwaite), not a fixed 2.
+COVERAGE_PROBABILITY = 0.95
+
+#: Two-sided Student t at 95 % for 1 to 30 degrees of freedom, then 40, 60 and
+#: 120; :data:`T95_INFINITE` beyond.
+T95_TABLE: Tuple[Tuple[float, float], ...] = (
+    (1, 12.706), (2, 4.303), (3, 3.182), (4, 2.776), (5, 2.571), (6, 2.447),
+    (7, 2.365), (8, 2.306), (9, 2.262), (10, 2.228), (11, 2.201), (12, 2.179),
+    (13, 2.160), (14, 2.145), (15, 2.131), (16, 2.120), (17, 2.110), (18, 2.101),
+    (19, 2.093), (20, 2.086), (21, 2.080), (22, 2.074), (23, 2.069), (24, 2.064),
+    (25, 2.060), (26, 2.056), (27, 2.052), (28, 2.048), (29, 2.045), (30, 2.042),
+    (40, 2.021), (60, 2.000), (120, 1.980))
+T95_INFINITE = 1.960
+
+#: The largest expanded uncertainty, in percent, a frequency may have and still
+#: be set from in the use mode, when the bench names no other. A fit above it
+#: is not calibrated for use.
+DEFAULT_MAX_UNCERTAINTY_PCT = 10.0
+
+#: The mains frequency, in hertz, when the bench names no other (UK: 50 Hz);
+#: 0 for none. A drive within :data:`MAINS_BAND_HZ` of a multiple of it may beat
+#: with mains pick-up: refused in the use mode, warned of in the calibration mode.
+DEFAULT_MAINS_HZ = 50.0
+MAINS_BAND_HZ = 2.0
 
 #: Days a calibration is valid for when the bench names no other.
 DEFAULT_CALIBRATION_MAX_AGE_DAYS = 90.0

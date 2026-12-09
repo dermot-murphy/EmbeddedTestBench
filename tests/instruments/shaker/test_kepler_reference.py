@@ -17,7 +17,7 @@ import pytest
 
 from benchtools.core.errors import ConfigurationError, InstrumentError
 from benchtools.instruments.nordic_dongle.latency import ResponseSample
-from benchtools.instruments.shaker import REFERENCE_HOOK, Shaker
+from benchtools.instruments.shaker import REFERENCE_HOOK, Shaker, check_reference
 from tests.kepler_plugin import PLUGIN
 
 reference = importlib.import_module(PLUGIN.module + ".reference")
@@ -105,7 +105,9 @@ class TestReference:
         assert found.settings_found == (200, 4096)
         assert found.describe() == {"kind": "kepler-screen", "axis": "z",
                                     "id": "ACK rd id = 0x5C314E",
-                                    "version": "ACK rd version = V11.05.0000"}
+                                    "version": "ACK rd version = V11.05.0000",
+                                    "traceable": False}
+        assert check_reference(found) is found
 
     def test_a_capture_at_10_hz(self):
         dongle = ScriptedDongle(peak_counts=100, frequency=10.0)

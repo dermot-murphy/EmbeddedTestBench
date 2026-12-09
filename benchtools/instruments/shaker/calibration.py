@@ -10,29 +10,47 @@ velocity RMS the reference measured there and the pass it was measured in.
 The grid is measured ``repeats`` times, so each setting has several readings.
 For each frequency the calibration derives a **fit** (:class:`Fit`): the mean
 velocity at each setting, made non-decreasing so the inverse is defined, read
-piecewise linearly; and an **uncertainty**:
+piecewise linearly; and an **uncertainty**, from three standard uncertainties:
 
-* *repeatability* - the relative standard deviation between passes, the root
-  mean square over the settings;
-* *interpolation* - each inner point predicted from its two neighbours (the
-  origin below the first), the relative error's root mean square: a
-  conservative estimate of the error between points, since the neighbours are
-  twice as far apart as in use;
-* *reference* - the reference's own uncertainty, when the bench or the
-  reference states it; otherwise not included, and the calibration says so.
+* *repeatability* (Type A) - the relative standard deviation between passes,
+  pooled over the settings, with ``sum(n - 1)`` degrees of freedom. It enters
+  as ``s * sqrt(1 + 1/n)``: the error of the mean of *n* passes that the fit
+  is, and the pass-to-pass scatter of the run that uses it;
+* *interpolation* (Type B) - each inner setting predicted linearly from the
+  settings either side of it, the **largest** relative error (the origin is
+  not used: the use mode never sets below the first setting, and the
+  generator's ``amp`` is not proportional near 0);
+  points below :data:`INTERPOLATION_FLOOR_MM_S` are left out, because near the
+  noise floor a relative error means nothing. Conservative: in use the
+  neighbours are half as far apart. Taken as known exactly (infinite degrees
+  of freedom);
+* *reference* (Type B) - the reference's own uncertainty, when the bench or
+  the reference states it; otherwise not included, and the calibration says so.
 
-They are combined in quadrature and expanded by :data:`~.constants.COVERAGE_FACTOR`.
+They are combined in quadrature. The effective degrees of freedom come from
+the Welch-Satterthwaite formula, and the expanded uncertainty is the combined
+times Student's t at :data:`~.constants.COVERAGE_PROBABILITY` (95 %) for them
+(:func:`coverage_factor`), not a fixed 2.
+
+A calibration is only as good as its reference. A reference that is not
+traceable to a national standard (a product sensor, as on the bench PC on
+2026-12-09) gives a calibration *against that reference*, not a traceable
+one: the file records ``reference.traceable`` and :attr:`Calibration.against`
+names the reference.
 
 In the use mode the setting for a velocity comes from :meth:`Calibration.setting_for`:
-only at a calibrated frequency and only within the velocities measured there,
+only at a calibrated frequency, only within the velocities measured there,
 since the exciter resonates and its response between frequencies or beyond the
-measured range is not known. :meth:`Calibration.amplitude_for` is looser: it is
+measured range is not known, and only where the expanded uncertainty is within
+the bench's ``max_uncertainty_pct``. :meth:`Calibration.amplitude_for` is looser: it is
 where the calibration mode's loop starts, and the loop decides.
 
 What invalidates a calibration (:meth:`Calibration.problems`): another format
-version, another generator channel or board, another exciter, another measure,
-and age beyond the bench's limit. A mounted mass unlike the calibration's is a
-warning, given by the shaker, not a refusal.
+version, another generator channel or board, no exciter named or another one,
+another measure, a date that cannot be read or is in the future, and age beyond
+the bench's limit. A board serial that cannot be compared is a warning
+(:meth:`Calibration.warnings`), as is a mounted mass unlike the calibration's
+(given by the shaker).
 
 A calibration is saved as JSON (:data:`~.constants.CALIBRATION_FORMAT`, version
 2)::
@@ -40,11 +58,11 @@ A calibration is saved as JSON (:data:`~.constants.CALIBRATION_FORMAT`, version
     {"format": "etb-shaker-calibration", "version": 2,
      "created": "2026-12-09T14:00:00Z", "measure": "tone", "repeats": 2,
      "generator": {"model": ..., "serial": ..., "channel": 2},
-     "shaker": {"id": ...}, "reference": {..., "mass_g": ...},
+     "shaker": {"id": ...}, "reference": {..., "traceable": false},
      "mounted_mass_g": ..., "reference_uncertainty_pct": null,
      "points": [{"frequency_hz": 10.0, "amplitude_pct": 50.0,
                  "velocity_rms_mm_s": 4.1, "repeat": 1, ...}, ...],
-     "fits": [...]}
+     "notes": [...], "fits": [...]}
 
 ``fits`` is written for the reader; on loading it is derived again from the
 points. :attr:`Calibration.sha256` is the hash of the file's bytes.
@@ -63,12 +81,28 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...core.errors import ConfigurationError
-from .constants import CALIBRATION_FORMAT, CALIBRATION_VERSION, COVERAGE_FACTOR, MEASURES
+from .constants import (
+    CALIBRATION_FORMAT,
+    CALIBRATION_VERSION,
+    MAINS_BAND_HZ,
+    MEASURES,
+    NOISE_FLOOR_MM_S,
+    T95_INFINITE,
+    T95_TABLE,
+)
 
-__all__ = ["Calibration", "CalibrationPoint", "Fit", "CalibrationRangeError", "utc_now"]
+__all__ = ["Calibration", "CalibrationPoint", "Fit", "CalibrationRangeError", "utc_now",
+           "coverage_factor", "mains_harmonic", "reference_name", "INTERPOLATION_FLOOR_MM_S"]
 
 #: Frequencies within this fraction of each other are the same frequency.
 _SAME_FREQUENCY = 1e-3
+
+#: Points below this mean velocity, in mm/s RMS, are left out of the
+#: interpolation error: near the noise floor a relative error means nothing.
+INTERPOLATION_FLOOR_MM_S = 4.0 * NOISE_FLOOR_MM_S
+
+#: A calibration dated more than this many days ahead of now is from the future.
+_CLOCK_SLACK_DAYS = 5.0 / 1440.0
 
 
 class CalibrationRangeError(ConfigurationError):
@@ -95,17 +129,57 @@ class CalibrationPoint:
                 "repeat": self.repeat}
 
 
+def coverage_factor(degrees_of_freedom: Optional[float]) -> float:
+    """Student's t, two-sided 95 %, for *degrees_of_freedom* (None: infinite).
+
+    Read from :data:`~.constants.T95_TABLE`, linear in ``1/dof`` between its
+    entries; fewer than 1 degree of freedom is taken as 1.
+    """
+    if degrees_of_freedom is None or math.isinf(degrees_of_freedom):
+        return T95_INFINITE
+    dof = max(float(degrees_of_freedom), 1.0)
+    table = list(T95_TABLE) + [(math.inf, T95_INFINITE)]
+    for (d_0, t_0), (d_1, t_1) in zip(table, table[1:]):
+        if dof <= d_1:
+            inverse_0, inverse_1 = 1.0 / d_0, (0.0 if math.isinf(d_1) else 1.0 / d_1)
+            fraction = (1.0 / dof - inverse_0) / (inverse_1 - inverse_0)
+            return t_0 + (t_1 - t_0) * fraction
+    return T95_INFINITE  # pragma: no cover - the last entry is infinite
+
+
+def mains_harmonic(frequency_hz: float, mains_hz: float,
+                   band_hz: float = MAINS_BAND_HZ) -> Optional[int]:
+    """The multiple of *mains_hz* that *frequency_hz* is within *band_hz* of.
+
+    None when it is near none, or *mains_hz* is 0 (no mains check).
+    """
+    if mains_hz <= 0:
+        return None
+    harmonic = int(round(frequency_hz / mains_hz))
+    if harmonic >= 1 and abs(frequency_hz - harmonic * mains_hz) <= band_hz:
+        return harmonic
+    return None
+
+
 @dataclass
 class Fit:  # pylint: disable=too-many-instance-attributes
     """One frequency's fit and uncertainty, derived from its points.
 
     :ivar amplitudes_pct: The settings measured, lowest first.
     :ivar velocities_mm_s: The mean velocity at each, made non-decreasing.
-    :ivar repeatability_pct: Relative standard deviation between passes.
-    :ivar interpolation_pct: Leave-one-out error between points.
+    :ivar repeatability_pct: Relative standard deviation between passes,
+        pooled over the settings (Type A).
+    :ivar interpolation_pct: The largest leave-one-out error between points
+        (Type B).
     :ivar reference_pct: The reference's own uncertainty; None if not known.
-    :ivar uncertainty_pct: The three combined and expanded (k = 2).
+    :ivar uncertainty_pct: The expanded uncertainty, ``coverage_factor *
+        combined_pct``: about 95 % coverage.
     :ivar notes: What the uncertainty leaves out, or what was odd.
+    :ivar repeatability_dof: The repeatability's degrees of freedom, ``sum(n - 1)``.
+    :ivar combined_pct: The standard uncertainties combined in quadrature,
+        the repeatability as ``s * sqrt(1 + 1/n)``.
+    :ivar degrees_of_freedom: Welch-Satterthwaite; None for infinite.
+    :ivar coverage_factor: Student's t at 95 % for them.
     """
 
     frequency_hz: float
@@ -117,6 +191,10 @@ class Fit:  # pylint: disable=too-many-instance-attributes
     reference_pct: Optional[float]
     uncertainty_pct: float
     notes: List[str] = field(default_factory=list)
+    repeatability_dof: int = 0
+    combined_pct: float = 0.0
+    degrees_of_freedom: Optional[float] = None
+    coverage_factor: float = T95_INFINITE
 
     @property
     def velocity_range_mm_s(self) -> Tuple[float, float]:
@@ -142,9 +220,14 @@ class Fit:  # pylint: disable=too-many-instance-attributes
                 "velocity_range_mm_s": [round(value, 5) for value in self.velocity_range_mm_s],
                 "repeats": self.repeats,
                 "repeatability_pct": round(self.repeatability_pct, 3),
+                "repeatability_dof": self.repeatability_dof,
                 "interpolation_pct": round(self.interpolation_pct, 3),
                 "reference_pct": self.reference_pct,
-                "coverage_factor": COVERAGE_FACTOR,
+                "combined_pct": round(self.combined_pct, 3),
+                "degrees_of_freedom": (None if self.degrees_of_freedom is None
+                                       else round(self.degrees_of_freedom, 1)),
+                "coverage_probability": 0.95,
+                "coverage_factor": round(self.coverage_factor, 3),
                 "uncertainty_pct": round(self.uncertainty_pct, 3),
                 "notes": list(self.notes)}
 
@@ -162,6 +245,7 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
     mounted_mass_g: Optional[float] = None
     reference_uncertainty_pct: Optional[float] = None
     repeats: int = 1
+    notes: List[str] = field(default_factory=list)
     source: str = ""
     sha256: str = ""
 
@@ -171,6 +255,16 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
                                      % (" or ".join(MEASURES), self.measure))
 
     # ------------------------------------------------------------------
+    @property
+    def traceable(self) -> bool:
+        """True only if the reference says it is traceable to a national standard."""
+        return self.reference.get("traceable") is True
+
+    @property
+    def against(self) -> str:
+        """What the calibration was made against: the reference's name."""
+        return reference_name(self.reference)
+
     def add(self, point: CalibrationPoint) -> None:
         """Add a measured point."""
         self.points.append(point)
@@ -222,22 +316,39 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
         if lifted != means:
             notes.append("the velocity fell as the setting rose; such points were lifted to "
                          "their predecessor, and the response there is not to be trusted")
-        repeatability = _repeatability(readings)
-        if max(len(values) for values in readings.values()) < 2:
-            notes.append("one pass only: the repeatability was not measured")
-        interpolation = _interpolation(amplitudes, means)
-        if len(amplitudes) < 2:
-            notes.append("one setting only: the error between settings was not measured")
-        parts = [repeatability, interpolation]
+        fit = Fit(frequency, amplitudes, lifted, max(len(values) for values in readings.values()),
+                  0.0, 0.0, self.reference_uncertainty_pct, 0.0, notes)
+        self._uncertainty(fit, readings, means)
+        return fit
+
+    def _uncertainty(self, fit: Fit, readings: Dict[float, List[float]],
+                     means: List[float]) -> None:
+        """Fill in *fit*'s uncertainty: the terms, Welch-Satterthwaite, t at 95 %."""
+        fit.repeatability_pct, fit.repeatability_dof = _repeatability(readings)
+        if fit.repeats < 2:
+            fit.notes.append("one pass only: the repeatability was not measured")
+        fit.interpolation_pct, left_out = _interpolation(fit.amplitudes_pct, means)
+        if len(fit.amplitudes_pct) < 3:
+            fit.notes.append("fewer than three settings: the error between settings was "
+                             "not measured")
+        if left_out:
+            fit.notes.append("%d point(s) below %g mm/s left out of the interpolation error"
+                             % (left_out, INTERPOLATION_FLOOR_MM_S))
+        repeat_term = fit.repeatability_pct * math.sqrt(1.0 + 1.0 / fit.repeats)
+        parts = [repeat_term, fit.interpolation_pct]
         if self.reference_uncertainty_pct is None:
-            notes.append("the reference's own uncertainty is not known and not included")
+            fit.notes.append("the reference's own uncertainty is not known and not included")
         else:
             parts.append(self.reference_uncertainty_pct)
-        combined = math.sqrt(sum(part * part for part in parts))
-        return Fit(frequency, amplitudes, lifted,
-                   max(len(values) for values in readings.values()),
-                   repeatability, interpolation, self.reference_uncertainty_pct,
-                   COVERAGE_FACTOR * combined, notes)
+        if not self.traceable:
+            fit.notes.append("calibrated against %s, which is not traceable to a national "
+                             "standard" % self.against)
+        fit.combined_pct = math.sqrt(sum(part * part for part in parts))
+        if repeat_term > 0 and fit.repeatability_dof > 0:
+            fit.degrees_of_freedom = (fit.combined_pct ** 4
+                                      / (repeat_term ** 4 / fit.repeatability_dof))
+        fit.coverage_factor = coverage_factor(fit.degrees_of_freedom)
+        fit.uncertainty_pct = fit.coverage_factor * fit.combined_pct
 
     @property
     def fits(self) -> List[Fit]:
@@ -245,11 +356,21 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
         return [fit for fit in (self.fit(frequency) for frequency in self.frequencies)
                 if fit is not None]
 
-    def setting_for(self, frequency_hz: float, velocity_mm_s: float) -> Tuple[float, Fit]:
+    @staticmethod
+    def unusable(fit: Fit, max_uncertainty_pct: Optional[float]) -> str:
+        """Why *fit* is not calibrated for use; empty when it is."""
+        if max_uncertainty_pct is not None and fit.uncertainty_pct > max_uncertainty_pct:
+            return ("its expanded uncertainty U = %.1f %% is above the bench's "
+                    "max_uncertainty_pct of %g %%" % (fit.uncertainty_pct, max_uncertainty_pct))
+        return ""
+
+    def setting_for(self, frequency_hz: float, velocity_mm_s: float,
+                    max_uncertainty_pct: Optional[float] = None) -> Tuple[float, Fit]:
         """The ``amp`` setting for *velocity_mm_s* at *frequency_hz*, and the fit.
 
-        The use mode's open loop. Only at a calibrated frequency, and only
-        within the velocities measured there.
+        The use mode's open loop. Only at a calibrated frequency whose
+        expanded uncertainty is at most *max_uncertainty_pct* (no limit when
+        None), and only within the velocities measured there.
 
         :raises CalibrationRangeError: for any other frequency or velocity.
         """
@@ -258,6 +379,10 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
             raise CalibrationRangeError(
                 "%g Hz is not a calibrated frequency; the calibration has %s Hz"
                 % (frequency_hz, ", ".join("%g" % item for item in self.frequencies) or "none"))
+        reason = self.unusable(fit, max_uncertainty_pct)
+        if reason:
+            raise CalibrationRangeError("%g Hz is not calibrated for use: %s"
+                                        % (fit.frequency_hz, reason))
         amplitude = fit.amplitude_for(velocity_mm_s)
         if amplitude is None:
             low, high = fit.velocity_range_mm_s
@@ -334,16 +459,29 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
         if serial and board_serial and serial != board_serial:
             found.append("it was made on generator %s, not %s" % (serial, board_serial))
         made_on = str(self.shaker.get("id") or "")
-        if made_on and shaker_id and made_on != shaker_id:
+        if not made_on:
+            found.append("it names no exciter (shaker id): calibrate again with 'shaker_id'")
+        elif shaker_id and made_on != shaker_id:
             found.append("it was made on shaker %r, not %r" % (made_on, shaker_id))
         if self.measure != measure:
             found.append("it measured the %s, not the %s" % (self.measure, measure))
         age = self.age_days(now)
         if age is None:
             found.append("its date %r cannot be read" % (self.created,))
+        elif age < -_CLOCK_SLACK_DAYS:
+            found.append("it is dated %s, in the future" % self.created)
         elif 0 < max_age_days < age:
             found.append("it is %.0f days old; the bench allows %g" % (age, max_age_days))
         return found
+
+    def warnings(self, board_serial: str = "") -> List[str]:
+        """What could not be checked: a generator serial missing on either side."""
+        serial = str(self.generator.get("serial") or "")
+        if serial and board_serial:
+            return []
+        return ["the generator's serial cannot be matched (the calibration's %r, the "
+                "board's %r): that it is the same board was not checked"
+                % (serial, board_serial)]
 
     # ------------------------------------------------------------------
     # The file
@@ -357,6 +495,7 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
                 "reference": self.reference, "mounted_mass_g": self.mounted_mass_g,
                 "reference_uncertainty_pct": self.reference_uncertainty_pct,
                 "frequencies_hz": self.frequencies,
+                "notes": list(self.notes),
                 "points": [point.as_dict() for point in
                            sorted(self.points, key=lambda item: (item.frequency_hz,
                                                                  item.amplitude_pct,
@@ -412,7 +551,8 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
                    mounted_mass_g=_optional(data.get("mounted_mass_g"), where, "mounted_mass_g"),
                    reference_uncertainty_pct=_optional(data.get("reference_uncertainty_pct"),
                                                        where, "reference_uncertainty_pct"),
-                   repeats=int(data.get("repeats") or 1), source=source)
+                   repeats=int(data.get("repeats") or 1),
+                   notes=[str(item) for item in data.get("notes") or []], source=source)
 
     @classmethod
     def load(cls, path: str) -> "Calibration":
@@ -450,10 +590,20 @@ def utc_now() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _repeatability(readings: Dict[float, List[float]]) -> float:
-    """Root mean square, over the settings, of the relative standard deviation
-    between passes, in percent; 0 where a setting has one reading."""
-    squares = []
+def reference_name(reference: Dict[str, Any]) -> str:
+    """A short name for a reference from its description: its identity's last
+    word (``ACK rd id = 0x5C314E`` gives ``5C314E``), else its kind."""
+    identity = str(reference.get("id") or "").rsplit("=", 1)[-1].strip()
+    if identity.lower().startswith("0x"):
+        identity = identity[2:]
+    return identity or str(reference.get("kind") or "an unnamed reference")
+
+
+def _repeatability(readings: Dict[float, List[float]]) -> Tuple[float, int]:
+    """The relative standard deviation between passes, in percent, pooled over
+    the settings (variances weighted by their degrees of freedom), and its
+    degrees of freedom; (0, 0) where no setting has two readings."""
+    weighted, dof = 0.0, 0
     for values in readings.values():
         if len(values) < 2:
             continue
@@ -461,21 +611,26 @@ def _repeatability(readings: Dict[float, List[float]]) -> float:
         if mean <= 0:
             continue
         variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
-        squares.append((100.0 * math.sqrt(variance) / mean) ** 2)
-    return math.sqrt(sum(squares) / len(squares)) if squares else 0.0
+        weighted += (len(values) - 1) * (100.0 * math.sqrt(variance) / mean) ** 2
+        dof += len(values) - 1
+    return (math.sqrt(weighted / dof), dof) if dof else (0.0, 0)
 
 
-def _interpolation(amplitudes: List[float], means: List[float]) -> float:
-    """Root mean square of the relative error, in percent, of each point
-    predicted linearly from its neighbours, the origin below the first."""
-    pairs = [(0.0, 0.0)] + list(zip(amplitudes, means))
-    squares = []
+def _interpolation(amplitudes: List[float], means: List[float]) -> Tuple[float, int]:
+    """The largest relative error, in percent, of an inner point predicted
+    linearly from its neighbours, and how many points were left out for being
+    below :data:`INTERPOLATION_FLOOR_MM_S`."""
+    pairs = list(zip(amplitudes, means))
+    worst, left_out = 0.0, 0
     for (a_0, v_0), (a_1, v_1), (a_2, v_2) in zip(pairs, pairs[1:], pairs[2:]):
-        if v_1 <= 0 or a_2 == a_0:
+        if v_1 < INTERPOLATION_FLOOR_MM_S:
+            left_out += 1
+            continue
+        if a_2 == a_0:
             continue
         predicted = v_0 + (v_2 - v_0) * (a_1 - a_0) / (a_2 - a_0)
-        squares.append((100.0 * (predicted - v_1) / v_1) ** 2)
-    return math.sqrt(sum(squares) / len(squares)) if squares else 0.0
+        worst = max(worst, abs(100.0 * (predicted - v_1) / v_1))
+    return worst, left_out
 
 
 def _interpolate(pairs: List[Tuple[float, float]], x: float) -> float:

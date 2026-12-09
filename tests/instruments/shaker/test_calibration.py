@@ -15,6 +15,12 @@ import pytest
 
 from benchtools.core.errors import ConfigurationError
 from benchtools.instruments.shaker import Calibration, CalibrationPoint, CalibrationRangeError
+from benchtools.instruments.shaker.calibration import (
+    INTERPOLATION_FLOOR_MM_S,
+    coverage_factor,
+    mains_harmonic,
+    reference_name,
+)
 
 
 def table() -> Calibration:
@@ -73,7 +79,10 @@ class TestFile:
         assert data["format"] == "etb-shaker-calibration" and data["version"] == 2
         assert data["created"] and len(data["points"]) == 5
         assert data["frequencies_hz"] == [10.0, 40.0] and len(data["fits"]) == 2
-        assert data["fits"][0]["coverage_factor"] == 2.0
+        # One pass: no Type A term, infinite degrees of freedom, t = 1.96.
+        assert data["fits"][0]["coverage_factor"] == 1.96
+        assert data["fits"][0]["degrees_of_freedom"] is None
+        assert data["notes"] == []
         loaded = Calibration.load(path)
         assert loaded.source == path and loaded.reference == {"kind": "simulated"}
         assert loaded.amplitude_for(10.0, 2.1) == pytest.approx(30.0)
@@ -139,23 +148,69 @@ class TestFit:
         assert repeated().fit(10.0).repeatability_pct == pytest.approx(math.sqrt(2), rel=1e-6)
 
     def test_interpolation_leaves_one_out(self):
-        # 20 % from (0, 0) and (40, 2.2): 1.1 against 1.0, +10 %; 40 % from
-        # (20, 1.0) and (60, 3.0): 2.0 against 2.2, -9.09 %.
-        expected = math.sqrt((10.0 ** 2 + (100 * 0.2 / 2.2) ** 2) / 2)
-        assert repeated().fit(10.0).interpolation_pct == pytest.approx(expected)
+        # Only 40 % is inside: from (20, 1.0) and (60, 3.0) it is 2.0 against
+        # 2.2, -9.09 %. The origin is not used.
+        assert repeated().fit(10.0).interpolation_pct == pytest.approx(100 * 0.2 / 2.2)
+
+    def test_interpolation_takes_the_largest_error(self):
+        calibration = Calibration()
+        for amplitude, velocity in ((10, 1.0), (20, 2.0), (30, 3.3), (40, 4.0), (50, 5.0)):
+            calibration.add(CalibrationPoint(10.0, amplitude, velocity))
+        # 20 %: 2.15 against 2.0 (+7.5 %); 30 %: 3.0 against 3.3 (-9.09 %);
+        # 40 %: 4.15 against 4.0 (+3.75 %).
+        assert calibration.fit(10.0).interpolation_pct == pytest.approx(100 * 0.3 / 3.3)
+
+    def test_points_near_the_noise_floor_are_left_out(self):
+        calibration = Calibration()
+        low = INTERPOLATION_FLOOR_MM_S / 2
+        for amplitude, velocity in ((10, 0.0), (20, low), (30, 1.0), (40, 2.0), (50, 3.0)):
+            calibration.add(CalibrationPoint(10.0, amplitude, velocity))
+        fit = calibration.fit(10.0)
+        # 20 % (0.1 mm/s, predicted 0.5: +400 %) is left out; 30 % is 1.05
+        # against 1.0, +5 %; 40 % is exact.
+        assert fit.interpolation_pct == pytest.approx(5.0)
+        assert any("1 point(s) below" in note for note in fit.notes)
 
     def test_expanded_uncertainty_with_and_without_the_reference(self):
         calibration = repeated()
         fit = calibration.fit(10.0)
-        assert fit.reference_pct is None
-        assert fit.uncertainty_pct == pytest.approx(
-            2 * math.hypot(fit.repeatability_pct, fit.interpolation_pct))
+        assert fit.reference_pct is None and fit.repeatability_dof == 3
+        repeat_term = fit.repeatability_pct * math.sqrt(1 + 1 / 2)
+        combined = math.hypot(repeat_term, fit.interpolation_pct)
+        dof = combined ** 4 / (repeat_term ** 4 / 3)
+        assert fit.combined_pct == pytest.approx(combined)
+        assert fit.degrees_of_freedom == pytest.approx(dof)
+        assert fit.coverage_factor == pytest.approx(coverage_factor(dof))
+        assert fit.uncertainty_pct == pytest.approx(coverage_factor(dof) * combined)
         assert any("not known" in note for note in fit.notes)
         calibration.reference_uncertainty_pct = 5.0
         fit = calibration.fit(10.0)
-        assert fit.uncertainty_pct == pytest.approx(
-            2 * math.sqrt(fit.repeatability_pct ** 2 + fit.interpolation_pct ** 2 + 25.0))
+        combined = math.sqrt(repeat_term ** 2 + fit.interpolation_pct ** 2 + 25.0)
+        assert fit.uncertainty_pct == pytest.approx(fit.coverage_factor * combined)
         assert not any("not known" in note for note in fit.notes)
+
+    def test_few_degrees_of_freedom_widen_the_coverage_factor(self):
+        # Repeatability alone, from 3 degrees of freedom: t = 3.182, not 2.
+        calibration = Calibration()
+        for repeat, scale in ((1, 1.01), (2, 0.99)):
+            for amplitude, velocity in ((20, 1.0), (40, 2.0), (60, 3.0)):
+                calibration.add(CalibrationPoint(10.0, amplitude, velocity * scale,
+                                                 repeat=repeat))
+        fit = calibration.fit(10.0)
+        assert fit.interpolation_pct == pytest.approx(0.0, abs=1e-9)
+        assert fit.degrees_of_freedom == pytest.approx(3.0)
+        assert fit.coverage_factor == pytest.approx(3.182)
+        assert fit.as_dict()["coverage_probability"] == 0.95
+
+    def test_not_traceable_unless_the_reference_says_so(self):
+        calibration = repeated()
+        calibration.reference = {"kind": "kepler-screen", "id": "ACK rd id = 0x5C314E"}
+        assert not calibration.traceable and calibration.against == "5C314E"
+        assert any("against 5C314E, which is not traceable" in note
+                   for note in calibration.fit(10.0).notes)
+        calibration.reference = {"kind": "accelerometer", "traceable": True}
+        assert calibration.traceable
+        assert not any("traceable" in note for note in calibration.fit(10.0).notes)
 
     def test_one_pass_says_so(self):
         assert any("one pass" in note for note in table().fit(10.0).notes)
@@ -170,6 +225,30 @@ class TestFit:
 
     def test_no_fit_between_frequencies(self):
         assert table().fit(20.0) is None
+
+
+class TestHelpers:
+    @pytest.mark.parametrize("dof, expected", [
+        (1, 12.706), (2, 4.303), (4, 2.776), (30, 2.042), (120, 1.980), (None, 1.960),
+        (0.5, 12.706), (float("inf"), 1.960)])
+    def test_coverage_factor(self, dof, expected):
+        assert coverage_factor(dof) == pytest.approx(expected)
+
+    def test_coverage_factor_between_the_table(self):
+        assert 2.021 > coverage_factor(50) > 2.000
+
+    @pytest.mark.parametrize("frequency, mains, expected", [
+        (50.0, 50.0, 1), (48.0, 50.0, 1), (52.0, 50.0, 1), (47.9, 50.0, None),
+        (100.5, 50.0, 2), (10.0, 50.0, None), (159.2, 50.0, None), (60.0, 60.0, 1),
+        (50.0, 0.0, None)])
+    def test_mains_harmonic(self, frequency, mains, expected):
+        assert mains_harmonic(frequency, mains) == expected
+
+    @pytest.mark.parametrize("reference, name", [
+        ({"id": "ACK rd id = 0x5C314E"}, "5C314E"), ({"id": "AB12"}, "AB12"),
+        ({"kind": "simulated"}, "simulated"), ({}, "an unnamed reference")])
+    def test_reference_name(self, reference, name):
+        assert reference_name(reference) == name
 
 
 class TestSettingFor:
@@ -190,6 +269,12 @@ class TestSettingFor:
     def test_refused(self, frequency, velocity, message):
         with pytest.raises(CalibrationRangeError, match=message):
             repeated().setting_for(frequency, velocity)
+
+    def test_an_uncertainty_above_the_limit_is_not_calibrated(self):
+        fit = repeated().fit(10.0)
+        with pytest.raises(CalibrationRangeError, match="not calibrated for use.*U = "):
+            repeated().setting_for(10.0, 2.0, max_uncertainty_pct=fit.uncertainty_pct / 2)
+        assert repeated().setting_for(10.0, 2.0, max_uncertainty_pct=fit.uncertainty_pct)
 
     def test_a_range_error_is_a_configuration_error(self):
         assert issubclass(CalibrationRangeError, ConfigurationError)
@@ -228,8 +313,27 @@ class TestValidity:
         assert not self.made().problems(channel=2, measure="tone", max_age_days=0,
                                         now=NOW + datetime.timedelta(days=9999))
 
-    def test_unknown_serial_or_exciter_is_not_a_problem(self):
+    def test_an_unknown_serial_is_not_a_problem_but_a_warning(self):
         assert not self.made().problems(channel=2, measure="tone", max_age_days=90, now=NOW)
+        assert not self.made().warnings("AB")
+        assert "cannot be matched" in self.made().warnings("")[0]
+        calibration = self.made()
+        calibration.generator = {"channel": 2}
+        assert "cannot be matched" in calibration.warnings("AB")[0]
+
+    def test_a_calibration_naming_no_exciter_is_refused(self):
+        calibration = self.made()
+        calibration.shaker = {}
+        problems = calibration.problems(channel=2, measure="tone", max_age_days=90,
+                                        shaker_id="exciter-1", now=NOW)
+        assert len(problems) == 1 and "names no exciter" in problems[0]
+
+    def test_a_calibration_from_the_future_is_refused(self):
+        problems = self.made().problems(channel=2, measure="tone", max_age_days=90,
+                                        now=NOW - datetime.timedelta(days=2))
+        assert len(problems) == 1 and "in the future" in problems[0]
+        assert not self.made().problems(channel=2, measure="tone", max_age_days=90,
+                                        now=NOW - datetime.timedelta(days=1, minutes=2))
 
     @pytest.mark.parametrize("calibration, message", [
         (Calibration(created="2026-12-09T12:00:00Z"), "no points"),

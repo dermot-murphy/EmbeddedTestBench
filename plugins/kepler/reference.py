@@ -65,7 +65,7 @@ def counts_to_g(data: bytes, range_g: float) -> List[float]:
             for index in range(0, len(data), 2)]
 
 
-class KeplerScreenReference:  # pylint: disable=too-many-instance-attributes
+class KeplerScreenReference:
     """A Kepler sensor's accelerometer, read with its screen routine.
 
     :param dongle: An open :class:`~benchtools.instruments.nordic_dongle.NordicDongle`
@@ -75,6 +75,9 @@ class KeplerScreenReference:  # pylint: disable=too-many-instance-attributes
     :param reply_timeout: Seconds to wait for an ordinary reply.
     :param owns_dongle: Close the dongle on :meth:`close`.
     """
+
+    #: The shaker's reference interface version this meets.
+    interface_version = "1"
 
     def __init__(self, dongle, axis: str = "z", min_seconds: float = 5.0,
                  reply_timeout: float = 20.0, owns_dongle: bool = True) -> None:
@@ -171,9 +174,14 @@ class KeplerScreenReference:  # pylint: disable=too-many-instance-attributes
         return self.settings_found
 
     def describe(self) -> Dict[str, Any]:
-        """What this reference is: the sensor's identity and the axis."""
+        """What this reference is: the sensor's identity and the axis.
+
+        A Kepler sensor is a product, not a reference accelerometer with a
+        calibration certificate: it is not traceable, and its mass and its
+        own uncertainty are not known."""
         return {"kind": "kepler-screen", "axis": self.axis,
-                "id": self.found.get("id", ""), "version": self.found.get("version", "")}
+                "id": self.found.get("id", ""), "version": self.found.get("version", ""),
+                "traceable": False}
 
     def close(self) -> None:
         """Close the link and the dongle if this reference opened them."""
