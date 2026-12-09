@@ -47,7 +47,7 @@ Write each run's evidence beside the others:
 | 3 | restore | see below | The backup |
 | 4 | QS-02 | `... qs02_kepler_commands.yaml ...` | The sensor's own firmware, restored |
 | 5 | QS-07 | `... qs07_subghz_link.yaml ...` | The S2-LP kit on COM4, running ST's CLI firmware |
-| 5b | QS-07 | `... qs07b_kit_firmware.yaml ...` | The S2-LP kit on COM4, flashed with the project's kit firmware (`firmware/s2lp_kit/README.md`, "Flash and roll back"). Its transmit test is expected to end in ERROR. Roll the kit back to ST's firmware afterwards (#457) |
+| 5b | QS-07 | `... qs07b_kit_firmware.yaml ...` | The S2-LP kit on COM4, flashed with the project's kit firmware (`firmware/s2lp_kit/README.md`, "Flash and roll back"). Kit firmware V1.01.0000 or later, which transmits (#463); every test is expected to pass. Roll the kit back to ST's firmware afterwards (#457) |
 | 6 | QS-03 | `... qs03_supply.yaml ...` | The supply in INDEPENDENT, outputs off |
 | 7 | QS-06 | `... qs06a_missing_instrument.yaml ...` and `... qs06b_refusals.yaml ...` | Then reset the sensor (below) |
 | 8 | QS-09 | `set BENCHTOOLS_TTI1604=COM13` and `set BENCHTOOLS_TTI1604_REPORT=E\qs09_tti1604_bench_findings.md`, then `python -m pytest tests/bench/tti1604 -v --junitxml=E\qs09.junit.xml` | Multimeter inputs open |

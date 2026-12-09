@@ -144,15 +144,29 @@ class TestTheKitFirmwareProtocolAgrees:
 
     PROTOCOL_H = ROOT / "firmware" / "s2lp_kit" / "include" / "protocol.h"
     VERSION_H = ROOT / "firmware" / "s2lp_kit" / "include" / "firmware_version.h"
+    TX_H = ROOT / "firmware" / "s2lp_kit" / "src" / "tx.h"
+    CMD_C = ROOT / "firmware" / "s2lp_kit" / "src" / "cmd.c"
 
     @staticmethod
     def _number(text: str) -> int:
         return int(re.search(r"\d+", text).group(0))
 
     def test_the_protocol_version(self):
-        """Both sides speak protocol version 1."""
+        """The firmware's protocol version is the newest the host speaks (2, #463)."""
         defines = _firmware_defines(self.PROTOCOL_H)
         assert self._number(defines["PROTO_VERSION"]) == kit_firmware.KIT_PROTOCOL
+        assert kit_firmware.KIT_PROTOCOL == max(kit_firmware.KIT_PROTOCOLS)
+
+    def test_the_transmit_command(self):
+        """The firmware takes `tx` from the version the host sends it on, and
+        gives up on the radio before the host gives up on the answer (#463)."""
+        defines = _firmware_defines(self.PROTOCOL_H)
+        assert self._number(defines["PROTO_VERSION"]) >= kit_firmware.TX_PROTOCOL
+        assert 'strcmp(words[0], "tx")' in self.CMD_C.read_text(encoding="utf-8")
+        timeout_us = self._number(_firmware_defines(self.TX_H)["TX_TIMEOUT_US"])
+        assert timeout_us == kit_firmware.TX_TIMEOUT * 1e6
+        host = pathlib.Path(kit_firmware.__file__).read_text(encoding="utf-8")
+        assert '"tx " + data.hex()' in host and "TX_TIMEOUT + 1.0" in host
 
     def test_the_limits(self):
         """Register, payload and line limits are the same on both sides."""

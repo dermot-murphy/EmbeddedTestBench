@@ -7,7 +7,7 @@ differs on the ETB firmware: choosing the session on connecting, identifying
 the board, and a stream in which the board re-arms the radio itself. The line
 protocol is :mod:`.kit_firmware`'s.
 
-Traces to: S2LP-FR-098 .. S2LP-FR-100, S2LP-DD-KITHOST.
+Traces to: S2LP-FR-098 .. S2LP-FR-101, S2LP-DD-KITHOST.
 """
 
 from __future__ import annotations
@@ -15,10 +15,10 @@ from __future__ import annotations
 import time
 from typing import Dict, Iterator, List, Optional
 
-from ...core.errors import InstrumentError
+from ...core.errors import ConfigurationError, InstrumentError, ProtocolError
 from ...core.instrument import InstrumentIdentity
 from .constants import MANUFACTURER, MODEL
-from .kit_firmware import KIT_PROTOCOL, KitRecord, KitSession, probe
+from .kit_firmware import KIT_PROTOCOLS, MAX_PAYLOAD, KitRecord, KitSession, probe
 from .packets import Packet
 from .session import S2lpSession
 
@@ -55,10 +55,11 @@ class KitFirmwareMixin:
                 self._session = session
                 self._adopt(session)
             return
-        if identity.protocol != KIT_PROTOCOL:
+        if identity.protocol not in KIT_PROTOCOLS:
             raise InstrumentError(
-                "the board runs %s %s with line protocol %d; this driver speaks %d"
-                % (identity.name, identity.version, identity.protocol, KIT_PROTOCOL))
+                "the board runs %s %s with line protocol %d; this driver speaks %s"
+                % (identity.name, identity.version, identity.protocol,
+                   " and ".join(str(version) for version in KIT_PROTOCOLS)))
         self._session = KitSession(self._session, identity)
         self._adopt(self._session)
         if self._session.stat().get("running"):
@@ -69,6 +70,17 @@ class KitFirmwareMixin:
     def kit_firmware(self) -> bool:
         """Whether the board runs the ETB kit firmware rather than ST's."""
         return isinstance(self._session, KitSession)
+
+    @property
+    def can_transmit(self) -> bool:
+        """Whether :meth:`transmit` can send on the firmware the board runs.
+
+        True on ST's CLI firmware, and on the ETB kit firmware from line
+        protocol 2 (V1.01.0000, #463); False on kit firmware V1.00, which has
+        no transmit.
+        """
+        session = self._session
+        return session.can_transmit if isinstance(session, KitSession) else True
 
     @property
     def kit_counters(self) -> Dict[str, int]:
@@ -109,6 +121,37 @@ class KitFirmwareMixin:
         return InstrumentIdentity(raw=raw, manufacturer=MANUFACTURER,
                                   model=self._board or MODEL, serial_number="",
                                   firmware=firmware)
+
+    # ------------------------------------------------------------------
+    # Transmitting
+    # ------------------------------------------------------------------
+    def _transmit_kit(self, session: KitSession, payload: bytes, note: str,
+                      timeout: Optional[float]) -> Packet:
+        """Send one packet with the kit firmware's ``tx`` (#463, S2LP-FR-101).
+
+        On line protocol 1 the session refuses it, naming the firmware, before
+        anything is sent. The firmware sets PCKTLEN itself and polls the radio,
+        so the interrupt routing (``prepare_traffic``) is not needed.
+        """
+        if not session.can_transmit:
+            session.transmit(payload)           # raises, naming the firmware
+        if len(payload) > MAX_PAYLOAD:
+            raise ConfigurationError(
+                "%d bytes is more than the kit firmware's TX FIFO holds (%d). "
+                "Send it in parts." % (len(payload), MAX_PAYLOAD))
+        self._check_tx_source()
+        try:
+            session.transmit(payload, timeout=timeout)
+        except ProtocolError as error:
+            reason = str(error).rsplit(": ", 1)[-1]
+            if reason in ("tx timeout", "tx fifo error"):
+                raise InstrumentError(
+                    "the radio did not report the packet sent (%s). The kit "
+                    "firmware aborted the radio to READY and flushed its TX "
+                    "FIFO." % reason) from None
+            raise
+        self._payload_length = len(payload)     # the firmware set PCKTLEN
+        return self._record(Packet(direction="tx", data=payload, note=note))
 
     # ------------------------------------------------------------------
     # Receiving
