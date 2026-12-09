@@ -1,5 +1,13 @@
 # #246 shaker, two modes: bench check, 2026-12-09
 
+> **Superseded as the bench calibration.** `shaker_calibration.json` here
+> (SHA-256 `27cfd539…`) was `benches/calibration/bench_pc_shaker.json` until
+> the calibration sweep of the same afternoon replaced it
+> (`../246_shaker_sweep/`, SHA-256 `a12d2956…`). It stays as the evidence of
+> this check. The use mode's refusals recorded below (20 Hz, 50 Hz) were the
+> first design's; since the owner's approval of 2026-12-09 every frequency
+> within the bench's limits is set, with warnings.
+
 The owner decided on 2026-12-09 that the shaker holds one sensor: it is
 calibrated with a reference accelerometer on it, and in a project it is used
 with the device under test on it and no reference, the drive set open loop from

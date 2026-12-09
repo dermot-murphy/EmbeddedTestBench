@@ -1,0 +1,2230 @@
+{
+  "format": "etb-shaker-calibration",
+  "version": 2,
+  "created": "2026-12-09T15:56:13Z",
+  "measure": "tone",
+  "repeats": 2,
+  "generator": {
+    "model": "Pico 2/SHT30",
+    "firmware": "V1.00.0000 (9955ed5)",
+    "serial": "",
+    "channel": 2
+  },
+  "shaker": {
+    "id": "bench-pc-exciter-1"
+  },
+  "reference": {
+    "kind": "kepler-screen",
+    "axis": "z",
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "traceable": false
+  },
+  "mounted_mass_g": null,
+  "reference_uncertainty_pct": null,
+  "mounting": "strong industrial magnet between the sensor and the exciter's table",
+  "frequencies_hz": [
+    10.0,
+    15.0,
+    20.0,
+    25.0,
+    30.0,
+    40.0,
+    48.0,
+    50.0,
+    52.0,
+    60.0,
+    80.0,
+    100.0,
+    120.0,
+    159.2,
+    200.0
+  ],
+  "notes": [
+    "48 Hz is within 2 Hz of 50 Hz (the mains), where the exciter's response may beat with mains pick-up",
+    "50 Hz is within 2 Hz of 50 Hz (the mains), where the exciter's response may beat with mains pick-up",
+    "52 Hz is within 2 Hz of 50 Hz (the mains), where the exciter's response may beat with mains pick-up",
+    "100 Hz is within 2 Hz of 100 Hz (harmonic 2 of mains), where the exciter's response may beat with mains pick-up",
+    "200 Hz is within 2 Hz of 200 Hz (harmonic 4 of mains), where the exciter's response may beat with mains pick-up"
+  ],
+  "points": [
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.4708,
+      "acceleration_peak_g": 0.013328,
+      "band_velocity_rms_mm_s": 2.07453,
+      "repeat": 1,
+      "tone_frequency_hz": 10.001
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.54124,
+      "acceleration_peak_g": 0.013968,
+      "band_velocity_rms_mm_s": 2.19943,
+      "repeat": 2,
+      "tone_frequency_hz": 10.0023
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 2.46072,
+      "acceleration_peak_g": 0.022302,
+      "band_velocity_rms_mm_s": 3.25088,
+      "repeat": 1,
+      "tone_frequency_hz": 10.0027
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 2.43869,
+      "acceleration_peak_g": 0.022089,
+      "band_velocity_rms_mm_s": 3.27222,
+      "repeat": 2,
+      "tone_frequency_hz": 9.9965
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 3.46636,
+      "acceleration_peak_g": 0.031408,
+      "band_velocity_rms_mm_s": 4.52363,
+      "repeat": 1,
+      "tone_frequency_hz": 9.9999
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 3.56489,
+      "acceleration_peak_g": 0.032303,
+      "band_velocity_rms_mm_s": 4.57753,
+      "repeat": 2,
+      "tone_frequency_hz": 10.0006
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 4.46699,
+      "acceleration_peak_g": 0.040474,
+      "band_velocity_rms_mm_s": 5.71995,
+      "repeat": 1,
+      "tone_frequency_hz": 9.9996
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 4.55381,
+      "acceleration_peak_g": 0.041266,
+      "band_velocity_rms_mm_s": 5.8848,
+      "repeat": 2,
+      "tone_frequency_hz": 10.0009
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 5.51884,
+      "acceleration_peak_g": 0.050007,
+      "band_velocity_rms_mm_s": 6.85629,
+      "repeat": 1,
+      "tone_frequency_hz": 10.0001
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 5.68436,
+      "acceleration_peak_g": 0.0515,
+      "band_velocity_rms_mm_s": 7.03734,
+      "repeat": 2,
+      "tone_frequency_hz": 9.9989
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 6.62632,
+      "acceleration_peak_g": 0.060032,
+      "band_velocity_rms_mm_s": 8.37,
+      "repeat": 1,
+      "tone_frequency_hz": 9.9986
+    },
+    {
+      "frequency_hz": 10.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 6.549,
+      "acceleration_peak_g": 0.059345,
+      "band_velocity_rms_mm_s": 8.45481,
+      "repeat": 2,
+      "tone_frequency_hz": 10.0008
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 4.09492,
+      "acceleration_peak_g": 0.055663,
+      "band_velocity_rms_mm_s": 4.44003,
+      "repeat": 1,
+      "tone_frequency_hz": 15.002
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 4.15472,
+      "acceleration_peak_g": 0.056467,
+      "band_velocity_rms_mm_s": 4.55548,
+      "repeat": 2,
+      "tone_frequency_hz": 14.9996
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 6.74495,
+      "acceleration_peak_g": 0.091669,
+      "band_velocity_rms_mm_s": 7.17209,
+      "repeat": 1,
+      "tone_frequency_hz": 14.9993
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 6.66033,
+      "acceleration_peak_g": 0.090532,
+      "band_velocity_rms_mm_s": 7.01823,
+      "repeat": 2,
+      "tone_frequency_hz": 15.0013
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 9.2553,
+      "acceleration_peak_g": 0.125788,
+      "band_velocity_rms_mm_s": 9.89094,
+      "repeat": 1,
+      "tone_frequency_hz": 14.9995
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 9.20963,
+      "acceleration_peak_g": 0.125169,
+      "band_velocity_rms_mm_s": 9.74904,
+      "repeat": 2,
+      "tone_frequency_hz": 14.9996
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 11.7401,
+      "acceleration_peak_g": 0.159564,
+      "band_velocity_rms_mm_s": 12.63476,
+      "repeat": 1,
+      "tone_frequency_hz": 14.9999
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 11.99035,
+      "acceleration_peak_g": 0.162963,
+      "band_velocity_rms_mm_s": 12.82055,
+      "repeat": 2,
+      "tone_frequency_hz": 14.9997
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 14.38508,
+      "acceleration_peak_g": 0.195502,
+      "band_velocity_rms_mm_s": 15.33359,
+      "repeat": 1,
+      "tone_frequency_hz": 14.9991
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 14.6328,
+      "acceleration_peak_g": 0.198888,
+      "band_velocity_rms_mm_s": 15.42389,
+      "repeat": 2,
+      "tone_frequency_hz": 15.0005
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 17.60746,
+      "acceleration_peak_g": 0.239307,
+      "band_velocity_rms_mm_s": 18.76986,
+      "repeat": 1,
+      "tone_frequency_hz": 14.9998
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 17.49689,
+      "acceleration_peak_g": 0.237806,
+      "band_velocity_rms_mm_s": 18.42714,
+      "repeat": 2,
+      "tone_frequency_hz": 14.9999
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 7.11306,
+      "acceleration_peak_g": 0.128898,
+      "band_velocity_rms_mm_s": 7.60085,
+      "repeat": 1,
+      "tone_frequency_hz": 19.9993
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 7.15696,
+      "acceleration_peak_g": 0.129686,
+      "band_velocity_rms_mm_s": 7.61895,
+      "repeat": 2,
+      "tone_frequency_hz": 19.9982
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 10.74246,
+      "acceleration_peak_g": 0.194671,
+      "band_velocity_rms_mm_s": 11.67982,
+      "repeat": 1,
+      "tone_frequency_hz": 19.9997
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 10.93628,
+      "acceleration_peak_g": 0.198189,
+      "band_velocity_rms_mm_s": 11.83067,
+      "repeat": 2,
+      "tone_frequency_hz": 20.0003
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 14.77412,
+      "acceleration_peak_g": 0.267744,
+      "band_velocity_rms_mm_s": 15.98359,
+      "repeat": 1,
+      "tone_frequency_hz": 20.0007
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 15.02175,
+      "acceleration_peak_g": 0.272224,
+      "band_velocity_rms_mm_s": 16.14905,
+      "repeat": 2,
+      "tone_frequency_hz": 20.0001
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 18.3713,
+      "acceleration_peak_g": 0.332938,
+      "band_velocity_rms_mm_s": 19.81765,
+      "repeat": 1,
+      "tone_frequency_hz": 20.0009
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 18.5151,
+      "acceleration_peak_g": 0.33553,
+      "band_velocity_rms_mm_s": 19.82246,
+      "repeat": 2,
+      "tone_frequency_hz": 20.0001
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 22.35694,
+      "acceleration_peak_g": 0.405143,
+      "band_velocity_rms_mm_s": 24.03814,
+      "repeat": 1,
+      "tone_frequency_hz": 19.9996
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 22.76361,
+      "acceleration_peak_g": 0.412532,
+      "band_velocity_rms_mm_s": 24.18123,
+      "repeat": 2,
+      "tone_frequency_hz": 20.0005
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 25.92368,
+      "acceleration_peak_g": 0.469792,
+      "band_velocity_rms_mm_s": 27.38511,
+      "repeat": 1,
+      "tone_frequency_hz": 20.0002
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 25.98938,
+      "acceleration_peak_g": 0.470994,
+      "band_velocity_rms_mm_s": 27.74662,
+      "repeat": 2,
+      "tone_frequency_hz": 20.0007
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 5.71487,
+      "acceleration_peak_g": 0.129493,
+      "band_velocity_rms_mm_s": 6.154,
+      "repeat": 1,
+      "tone_frequency_hz": 25.0073
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 2.23698,
+      "acceleration_peak_g": 0.050629,
+      "band_velocity_rms_mm_s": 2.51104,
+      "repeat": 2,
+      "tone_frequency_hz": 24.9785
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 4.59313,
+      "acceleration_peak_g": 0.104026,
+      "band_velocity_rms_mm_s": 5.00296,
+      "repeat": 1,
+      "tone_frequency_hz": 24.9954
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 10.22802,
+      "acceleration_peak_g": 0.231751,
+      "band_velocity_rms_mm_s": 11.01786,
+      "repeat": 2,
+      "tone_frequency_hz": 25.0067
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 5.28336,
+      "acceleration_peak_g": 0.11962,
+      "band_velocity_rms_mm_s": 5.7632,
+      "repeat": 1,
+      "tone_frequency_hz": 24.9873
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 8.24511,
+      "acceleration_peak_g": 0.186785,
+      "band_velocity_rms_mm_s": 8.86164,
+      "repeat": 2,
+      "tone_frequency_hz": 25.0019
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 15.61221,
+      "acceleration_peak_g": 0.353741,
+      "band_velocity_rms_mm_s": 16.41681,
+      "repeat": 1,
+      "tone_frequency_hz": 25.0062
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 15.2305,
+      "acceleration_peak_g": 0.345071,
+      "band_velocity_rms_mm_s": 16.30208,
+      "repeat": 2,
+      "tone_frequency_hz": 25.0046
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 19.88678,
+      "acceleration_peak_g": 0.450636,
+      "band_velocity_rms_mm_s": 21.61399,
+      "repeat": 1,
+      "tone_frequency_hz": 25.0085
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 6.43868,
+      "acceleration_peak_g": 0.145793,
+      "band_velocity_rms_mm_s": 7.0054,
+      "repeat": 2,
+      "tone_frequency_hz": 24.99
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 20.94778,
+      "acceleration_peak_g": 0.474614,
+      "band_velocity_rms_mm_s": 22.36332,
+      "repeat": 1,
+      "tone_frequency_hz": 25.0051
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 17.74934,
+      "acceleration_peak_g": 0.402147,
+      "band_velocity_rms_mm_s": 18.92019,
+      "repeat": 2,
+      "tone_frequency_hz": 25.0051
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 2.69662,
+      "acceleration_peak_g": 0.073307,
+      "band_velocity_rms_mm_s": 5.63467,
+      "repeat": 1,
+      "tone_frequency_hz": 30.0021
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 2.70011,
+      "acceleration_peak_g": 0.073398,
+      "band_velocity_rms_mm_s": 5.59967,
+      "repeat": 2,
+      "tone_frequency_hz": 30.0005
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 4.2501,
+      "acceleration_peak_g": 0.115523,
+      "band_velocity_rms_mm_s": 8.5991,
+      "repeat": 1,
+      "tone_frequency_hz": 29.9982
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 4.24242,
+      "acceleration_peak_g": 0.115328,
+      "band_velocity_rms_mm_s": 8.50689,
+      "repeat": 2,
+      "tone_frequency_hz": 30.0018
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 5.84837,
+      "acceleration_peak_g": 0.158966,
+      "band_velocity_rms_mm_s": 11.88084,
+      "repeat": 1,
+      "tone_frequency_hz": 29.9981
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 5.92101,
+      "acceleration_peak_g": 0.160947,
+      "band_velocity_rms_mm_s": 11.37461,
+      "repeat": 2,
+      "tone_frequency_hz": 29.9995
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 7.46616,
+      "acceleration_peak_g": 0.20295,
+      "band_velocity_rms_mm_s": 14.31591,
+      "repeat": 1,
+      "tone_frequency_hz": 29.9998
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 7.62044,
+      "acceleration_peak_g": 0.20715,
+      "band_velocity_rms_mm_s": 14.94462,
+      "repeat": 2,
+      "tone_frequency_hz": 30.0006
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 9.17016,
+      "acceleration_peak_g": 0.249284,
+      "band_velocity_rms_mm_s": 17.54533,
+      "repeat": 1,
+      "tone_frequency_hz": 30.0015
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 9.09814,
+      "acceleration_peak_g": 0.247318,
+      "band_velocity_rms_mm_s": 17.72558,
+      "repeat": 2,
+      "tone_frequency_hz": 30.0005
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 10.60848,
+      "acceleration_peak_g": 0.288358,
+      "band_velocity_rms_mm_s": 19.9589,
+      "repeat": 1,
+      "tone_frequency_hz": 29.9989
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 10.76909,
+      "acceleration_peak_g": 0.292742,
+      "band_velocity_rms_mm_s": 21.00126,
+      "repeat": 2,
+      "tone_frequency_hz": 30.0008
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.59348,
+      "acceleration_peak_g": 0.057754,
+      "band_velocity_rms_mm_s": 2.41136,
+      "repeat": 1,
+      "tone_frequency_hz": 39.9999
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.60877,
+      "acceleration_peak_g": 0.05831,
+      "band_velocity_rms_mm_s": 2.17951,
+      "repeat": 2,
+      "tone_frequency_hz": 40.0011
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 2.51978,
+      "acceleration_peak_g": 0.091328,
+      "band_velocity_rms_mm_s": 3.31838,
+      "repeat": 1,
+      "tone_frequency_hz": 40.0008
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 2.49434,
+      "acceleration_peak_g": 0.090401,
+      "band_velocity_rms_mm_s": 3.31336,
+      "repeat": 2,
+      "tone_frequency_hz": 39.9984
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 3.44162,
+      "acceleration_peak_g": 0.124735,
+      "band_velocity_rms_mm_s": 4.53682,
+      "repeat": 1,
+      "tone_frequency_hz": 39.9992
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 3.44894,
+      "acceleration_peak_g": 0.125002,
+      "band_velocity_rms_mm_s": 4.4718,
+      "repeat": 2,
+      "tone_frequency_hz": 39.9998
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 4.4409,
+      "acceleration_peak_g": 0.160957,
+      "band_velocity_rms_mm_s": 5.7784,
+      "repeat": 1,
+      "tone_frequency_hz": 40.0005
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 4.39845,
+      "acceleration_peak_g": 0.159416,
+      "band_velocity_rms_mm_s": 5.67036,
+      "repeat": 2,
+      "tone_frequency_hz": 39.9998
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 5.36037,
+      "acceleration_peak_g": 0.19428,
+      "band_velocity_rms_mm_s": 7.02331,
+      "repeat": 1,
+      "tone_frequency_hz": 39.9999
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 5.34376,
+      "acceleration_peak_g": 0.193678,
+      "band_velocity_rms_mm_s": 6.81144,
+      "repeat": 2,
+      "tone_frequency_hz": 39.9999
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 6.2432,
+      "acceleration_peak_g": 0.226273,
+      "band_velocity_rms_mm_s": 8.2166,
+      "repeat": 1,
+      "tone_frequency_hz": 39.9991
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 6.40798,
+      "acceleration_peak_g": 0.232252,
+      "band_velocity_rms_mm_s": 8.61353,
+      "repeat": 2,
+      "tone_frequency_hz": 40.0005
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.25436,
+      "acceleration_peak_g": 0.054558,
+      "band_velocity_rms_mm_s": 1.76896,
+      "repeat": 1,
+      "tone_frequency_hz": 48.0019
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.22498,
+      "acceleration_peak_g": 0.053277,
+      "band_velocity_rms_mm_s": 1.8695,
+      "repeat": 2,
+      "tone_frequency_hz": 47.9992
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 1.92151,
+      "acceleration_peak_g": 0.083571,
+      "band_velocity_rms_mm_s": 2.53282,
+      "repeat": 1,
+      "tone_frequency_hz": 47.9998
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 1.9152,
+      "acceleration_peak_g": 0.083296,
+      "band_velocity_rms_mm_s": 2.54623,
+      "repeat": 2,
+      "tone_frequency_hz": 47.9993
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 2.68255,
+      "acceleration_peak_g": 0.116672,
+      "band_velocity_rms_mm_s": 3.38203,
+      "repeat": 1,
+      "tone_frequency_hz": 48.0004
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 2.69917,
+      "acceleration_peak_g": 0.117395,
+      "band_velocity_rms_mm_s": 3.45416,
+      "repeat": 2,
+      "tone_frequency_hz": 48.0004
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 3.41509,
+      "acceleration_peak_g": 0.148527,
+      "band_velocity_rms_mm_s": 4.28092,
+      "repeat": 1,
+      "tone_frequency_hz": 47.9985
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 3.38993,
+      "acceleration_peak_g": 0.147438,
+      "band_velocity_rms_mm_s": 4.44818,
+      "repeat": 2,
+      "tone_frequency_hz": 48.0003
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 4.16622,
+      "acceleration_peak_g": 0.1812,
+      "band_velocity_rms_mm_s": 5.22263,
+      "repeat": 1,
+      "tone_frequency_hz": 48.0001
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 4.13829,
+      "acceleration_peak_g": 0.17999,
+      "band_velocity_rms_mm_s": 5.22885,
+      "repeat": 2,
+      "tone_frequency_hz": 48.0013
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 4.87129,
+      "acceleration_peak_g": 0.211864,
+      "band_velocity_rms_mm_s": 6.13207,
+      "repeat": 1,
+      "tone_frequency_hz": 47.9999
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 4.94713,
+      "acceleration_peak_g": 0.215169,
+      "band_velocity_rms_mm_s": 6.28968,
+      "repeat": 2,
+      "tone_frequency_hz": 48.0012
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.90538,
+      "acceleration_peak_g": 0.041046,
+      "band_velocity_rms_mm_s": 1.25128,
+      "repeat": 1,
+      "tone_frequency_hz": 50.0338
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.33723,
+      "acceleration_peak_g": 0.060563,
+      "band_velocity_rms_mm_s": 1.84812,
+      "repeat": 2,
+      "tone_frequency_hz": 49.9839
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 1.41888,
+      "acceleration_peak_g": 0.064301,
+      "band_velocity_rms_mm_s": 1.9194,
+      "repeat": 1,
+      "tone_frequency_hz": 50.0143
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 1.78411,
+      "acceleration_peak_g": 0.080817,
+      "band_velocity_rms_mm_s": 2.31143,
+      "repeat": 2,
+      "tone_frequency_hz": 49.9927
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 2.9616,
+      "acceleration_peak_g": 0.134143,
+      "band_velocity_rms_mm_s": 3.50969,
+      "repeat": 1,
+      "tone_frequency_hz": 49.9882
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 1.58063,
+      "acceleration_peak_g": 0.071629,
+      "band_velocity_rms_mm_s": 2.0793,
+      "repeat": 2,
+      "tone_frequency_hz": 50.0131
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 3.24451,
+      "acceleration_peak_g": 0.14697,
+      "band_velocity_rms_mm_s": 3.86386,
+      "repeat": 1,
+      "tone_frequency_hz": 49.9927
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 3.92528,
+      "acceleration_peak_g": 0.177742,
+      "band_velocity_rms_mm_s": 4.79407,
+      "repeat": 2,
+      "tone_frequency_hz": 49.9742
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 4.59342,
+      "acceleration_peak_g": 0.208014,
+      "band_velocity_rms_mm_s": 5.59346,
+      "repeat": 1,
+      "tone_frequency_hz": 49.9783
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 4.59019,
+      "acceleration_peak_g": 0.207864,
+      "band_velocity_rms_mm_s": 5.56849,
+      "repeat": 2,
+      "tone_frequency_hz": 49.9776
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 6.15494,
+      "acceleration_peak_g": 0.278721,
+      "band_velocity_rms_mm_s": 7.45338,
+      "repeat": 1,
+      "tone_frequency_hz": 49.9772
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 3.61398,
+      "acceleration_peak_g": 0.163842,
+      "band_velocity_rms_mm_s": 3.83177,
+      "repeat": 2,
+      "tone_frequency_hz": 50.0342
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.12705,
+      "acceleration_peak_g": 0.053104,
+      "band_velocity_rms_mm_s": 1.77234,
+      "repeat": 1,
+      "tone_frequency_hz": 52.0011
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 1.08638,
+      "acceleration_peak_g": 0.051188,
+      "band_velocity_rms_mm_s": 1.6466,
+      "repeat": 2,
+      "tone_frequency_hz": 52.0013
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 1.73154,
+      "acceleration_peak_g": 0.081585,
+      "band_velocity_rms_mm_s": 2.50532,
+      "repeat": 1,
+      "tone_frequency_hz": 51.9998
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 1.76743,
+      "acceleration_peak_g": 0.083275,
+      "band_velocity_rms_mm_s": 2.64625,
+      "repeat": 2,
+      "tone_frequency_hz": 51.9997
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 2.34767,
+      "acceleration_peak_g": 0.110614,
+      "band_velocity_rms_mm_s": 3.2439,
+      "repeat": 1,
+      "tone_frequency_hz": 51.9993
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 2.37557,
+      "acceleration_peak_g": 0.111932,
+      "band_velocity_rms_mm_s": 3.33909,
+      "repeat": 2,
+      "tone_frequency_hz": 52.0011
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 3.07319,
+      "acceleration_peak_g": 0.144797,
+      "band_velocity_rms_mm_s": 4.29345,
+      "repeat": 1,
+      "tone_frequency_hz": 51.9991
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 3.06342,
+      "acceleration_peak_g": 0.144344,
+      "band_velocity_rms_mm_s": 4.37752,
+      "repeat": 2,
+      "tone_frequency_hz": 52.0019
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 3.6825,
+      "acceleration_peak_g": 0.173514,
+      "band_velocity_rms_mm_s": 5.22331,
+      "repeat": 1,
+      "tone_frequency_hz": 52.0017
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 3.71974,
+      "acceleration_peak_g": 0.175265,
+      "band_velocity_rms_mm_s": 5.26196,
+      "repeat": 2,
+      "tone_frequency_hz": 52.0005
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 4.34169,
+      "acceleration_peak_g": 0.20457,
+      "band_velocity_rms_mm_s": 6.19794,
+      "repeat": 1,
+      "tone_frequency_hz": 52.0006
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 4.37166,
+      "acceleration_peak_g": 0.205982,
+      "band_velocity_rms_mm_s": 5.97863,
+      "repeat": 2,
+      "tone_frequency_hz": 52.0005
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.88055,
+      "acceleration_peak_g": 0.047871,
+      "band_velocity_rms_mm_s": 1.76008,
+      "repeat": 1,
+      "tone_frequency_hz": 59.9987
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.89642,
+      "acceleration_peak_g": 0.048735,
+      "band_velocity_rms_mm_s": 1.98874,
+      "repeat": 2,
+      "tone_frequency_hz": 60.0006
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 1.40705,
+      "acceleration_peak_g": 0.076495,
+      "band_velocity_rms_mm_s": 2.72988,
+      "repeat": 1,
+      "tone_frequency_hz": 59.9996
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 1.44621,
+      "acceleration_peak_g": 0.078625,
+      "band_velocity_rms_mm_s": 2.7638,
+      "repeat": 2,
+      "tone_frequency_hz": 60.0005
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 1.97602,
+      "acceleration_peak_g": 0.107428,
+      "band_velocity_rms_mm_s": 4.1262,
+      "repeat": 1,
+      "tone_frequency_hz": 60.0001
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 1.9723,
+      "acceleration_peak_g": 0.107224,
+      "band_velocity_rms_mm_s": 3.71118,
+      "repeat": 2,
+      "tone_frequency_hz": 59.9993
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 2.48452,
+      "acceleration_peak_g": 0.135074,
+      "band_velocity_rms_mm_s": 4.72911,
+      "repeat": 1,
+      "tone_frequency_hz": 60.0003
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 2.51881,
+      "acceleration_peak_g": 0.136937,
+      "band_velocity_rms_mm_s": 4.61296,
+      "repeat": 2,
+      "tone_frequency_hz": 60.0001
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 3.10093,
+      "acceleration_peak_g": 0.168583,
+      "band_velocity_rms_mm_s": 5.68514,
+      "repeat": 1,
+      "tone_frequency_hz": 59.9998
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 3.04001,
+      "acceleration_peak_g": 0.165274,
+      "band_velocity_rms_mm_s": 5.53444,
+      "repeat": 2,
+      "tone_frequency_hz": 60.0007
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 3.61129,
+      "acceleration_peak_g": 0.196329,
+      "band_velocity_rms_mm_s": 6.78244,
+      "repeat": 1,
+      "tone_frequency_hz": 59.9995
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 3.56253,
+      "acceleration_peak_g": 0.193681,
+      "band_velocity_rms_mm_s": 6.66712,
+      "repeat": 2,
+      "tone_frequency_hz": 60.0003
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.63256,
+      "acceleration_peak_g": 0.045852,
+      "band_velocity_rms_mm_s": 4.08556,
+      "repeat": 1,
+      "tone_frequency_hz": 79.9988
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.63682,
+      "acceleration_peak_g": 0.046161,
+      "band_velocity_rms_mm_s": 4.02383,
+      "repeat": 2,
+      "tone_frequency_hz": 79.9993
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.98125,
+      "acceleration_peak_g": 0.071128,
+      "band_velocity_rms_mm_s": 6.44382,
+      "repeat": 1,
+      "tone_frequency_hz": 79.9996
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.99183,
+      "acceleration_peak_g": 0.071894,
+      "band_velocity_rms_mm_s": 6.35908,
+      "repeat": 2,
+      "tone_frequency_hz": 79.9992
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 1.34445,
+      "acceleration_peak_g": 0.097456,
+      "band_velocity_rms_mm_s": 8.68495,
+      "repeat": 1,
+      "tone_frequency_hz": 79.9998
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 1.34903,
+      "acceleration_peak_g": 0.097787,
+      "band_velocity_rms_mm_s": 8.3655,
+      "repeat": 2,
+      "tone_frequency_hz": 79.9991
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 1.71134,
+      "acceleration_peak_g": 0.12405,
+      "band_velocity_rms_mm_s": 10.79914,
+      "repeat": 1,
+      "tone_frequency_hz": 79.9996
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 1.73832,
+      "acceleration_peak_g": 0.126007,
+      "band_velocity_rms_mm_s": 10.60704,
+      "repeat": 2,
+      "tone_frequency_hz": 80.0002
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 2.14998,
+      "acceleration_peak_g": 0.155844,
+      "band_velocity_rms_mm_s": 12.93193,
+      "repeat": 1,
+      "tone_frequency_hz": 79.9988
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 2.08829,
+      "acceleration_peak_g": 0.151374,
+      "band_velocity_rms_mm_s": 12.5624,
+      "repeat": 2,
+      "tone_frequency_hz": 79.9994
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 2.48502,
+      "acceleration_peak_g": 0.180131,
+      "band_velocity_rms_mm_s": 14.59631,
+      "repeat": 1,
+      "tone_frequency_hz": 79.9991
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 2.5029,
+      "acceleration_peak_g": 0.181429,
+      "band_velocity_rms_mm_s": 14.54983,
+      "repeat": 2,
+      "tone_frequency_hz": 79.9998
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.57406,
+      "acceleration_peak_g": 0.052025,
+      "band_velocity_rms_mm_s": 1.36316,
+      "repeat": 1,
+      "tone_frequency_hz": 100.0175
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.60693,
+      "acceleration_peak_g": 0.055011,
+      "band_velocity_rms_mm_s": 1.28539,
+      "repeat": 2,
+      "tone_frequency_hz": 100.0322
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.77207,
+      "acceleration_peak_g": 0.069962,
+      "band_velocity_rms_mm_s": 2.34025,
+      "repeat": 1,
+      "tone_frequency_hz": 100.0072
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.72811,
+      "acceleration_peak_g": 0.065974,
+      "band_velocity_rms_mm_s": 2.13163,
+      "repeat": 2,
+      "tone_frequency_hz": 100.0006
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 1.08102,
+      "acceleration_peak_g": 0.097958,
+      "band_velocity_rms_mm_s": 3.18865,
+      "repeat": 1,
+      "tone_frequency_hz": 100.0072
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 1.02394,
+      "acceleration_peak_g": 0.092765,
+      "band_velocity_rms_mm_s": 1.97406,
+      "repeat": 2,
+      "tone_frequency_hz": 99.9855
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 1.29351,
+      "acceleration_peak_g": 0.117183,
+      "band_velocity_rms_mm_s": 2.44212,
+      "repeat": 1,
+      "tone_frequency_hz": 99.9816
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 1.39849,
+      "acceleration_peak_g": 0.126735,
+      "band_velocity_rms_mm_s": 3.05526,
+      "repeat": 2,
+      "tone_frequency_hz": 100.0146
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 1.66146,
+      "acceleration_peak_g": 0.150559,
+      "band_velocity_rms_mm_s": 4.377,
+      "repeat": 1,
+      "tone_frequency_hz": 100.0098
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 1.55637,
+      "acceleration_peak_g": 0.141026,
+      "band_velocity_rms_mm_s": 4.16655,
+      "repeat": 2,
+      "tone_frequency_hz": 100.0025
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 2.00127,
+      "acceleration_peak_g": 0.181328,
+      "band_velocity_rms_mm_s": 5.24536,
+      "repeat": 1,
+      "tone_frequency_hz": 99.9964
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 1.93222,
+      "acceleration_peak_g": 0.175078,
+      "band_velocity_rms_mm_s": 4.49273,
+      "repeat": 2,
+      "tone_frequency_hz": 100.0004
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.39819,
+      "acceleration_peak_g": 0.043296,
+      "band_velocity_rms_mm_s": 3.78606,
+      "repeat": 1,
+      "tone_frequency_hz": 119.9997
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.39961,
+      "acceleration_peak_g": 0.04345,
+      "band_velocity_rms_mm_s": 3.78203,
+      "repeat": 2,
+      "tone_frequency_hz": 119.9996
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.6339,
+      "acceleration_peak_g": 0.068925,
+      "band_velocity_rms_mm_s": 5.74436,
+      "repeat": 1,
+      "tone_frequency_hz": 120.0
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.63744,
+      "acceleration_peak_g": 0.069311,
+      "band_velocity_rms_mm_s": 5.95176,
+      "repeat": 2,
+      "tone_frequency_hz": 120.0017
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 0.88698,
+      "acceleration_peak_g": 0.096442,
+      "band_velocity_rms_mm_s": 7.95309,
+      "repeat": 1,
+      "tone_frequency_hz": 119.9995
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 0.88175,
+      "acceleration_peak_g": 0.095874,
+      "band_velocity_rms_mm_s": 7.9595,
+      "repeat": 2,
+      "tone_frequency_hz": 120.0002
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 1.13819,
+      "acceleration_peak_g": 0.123757,
+      "band_velocity_rms_mm_s": 10.18898,
+      "repeat": 1,
+      "tone_frequency_hz": 119.9992
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 1.13688,
+      "acceleration_peak_g": 0.123614,
+      "band_velocity_rms_mm_s": 9.90323,
+      "repeat": 2,
+      "tone_frequency_hz": 119.9993
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 1.391,
+      "acceleration_peak_g": 0.151246,
+      "band_velocity_rms_mm_s": 12.26842,
+      "repeat": 1,
+      "tone_frequency_hz": 120.0006
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 1.36544,
+      "acceleration_peak_g": 0.148466,
+      "band_velocity_rms_mm_s": 11.91253,
+      "repeat": 2,
+      "tone_frequency_hz": 119.9996
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 1.6215,
+      "acceleration_peak_g": 0.176308,
+      "band_velocity_rms_mm_s": 13.91329,
+      "repeat": 1,
+      "tone_frequency_hz": 120.0003
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 1.64733,
+      "acceleration_peak_g": 0.179117,
+      "band_velocity_rms_mm_s": 14.08034,
+      "repeat": 2,
+      "tone_frequency_hz": 120.0
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.30985,
+      "acceleration_peak_g": 0.044696,
+      "band_velocity_rms_mm_s": 1.38165,
+      "repeat": 1,
+      "tone_frequency_hz": 159.2007
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.30584,
+      "acceleration_peak_g": 0.044118,
+      "band_velocity_rms_mm_s": 1.25665,
+      "repeat": 2,
+      "tone_frequency_hz": 159.2012
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.48363,
+      "acceleration_peak_g": 0.069764,
+      "band_velocity_rms_mm_s": 1.74066,
+      "repeat": 1,
+      "tone_frequency_hz": 159.2004
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.47994,
+      "acceleration_peak_g": 0.069232,
+      "band_velocity_rms_mm_s": 1.7171,
+      "repeat": 2,
+      "tone_frequency_hz": 159.2005
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 0.67755,
+      "acceleration_peak_g": 0.097738,
+      "band_velocity_rms_mm_s": 2.27705,
+      "repeat": 1,
+      "tone_frequency_hz": 159.2002
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 0.65929,
+      "acceleration_peak_g": 0.095103,
+      "band_velocity_rms_mm_s": 2.37694,
+      "repeat": 2,
+      "tone_frequency_hz": 159.1996
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 0.86319,
+      "acceleration_peak_g": 0.124516,
+      "band_velocity_rms_mm_s": 2.56671,
+      "repeat": 1,
+      "tone_frequency_hz": 159.1999
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 0.84354,
+      "acceleration_peak_g": 0.121681,
+      "band_velocity_rms_mm_s": 2.67693,
+      "repeat": 2,
+      "tone_frequency_hz": 159.2001
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 1.02469,
+      "acceleration_peak_g": 0.147812,
+      "band_velocity_rms_mm_s": 3.17668,
+      "repeat": 1,
+      "tone_frequency_hz": 159.1998
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 1.03839,
+      "acceleration_peak_g": 0.149788,
+      "band_velocity_rms_mm_s": 3.48592,
+      "repeat": 2,
+      "tone_frequency_hz": 159.1998
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 1.21855,
+      "acceleration_peak_g": 0.175776,
+      "band_velocity_rms_mm_s": 3.78282,
+      "repeat": 1,
+      "tone_frequency_hz": 159.1996
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 1.22148,
+      "acceleration_peak_g": 0.176198,
+      "band_velocity_rms_mm_s": 3.71519,
+      "repeat": 2,
+      "tone_frequency_hz": 159.1996
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.25442,
+      "acceleration_peak_g": 0.046109,
+      "band_velocity_rms_mm_s": 1.16217,
+      "repeat": 1,
+      "tone_frequency_hz": 200.0159
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 20.0,
+      "velocity_rms_mm_s": 0.24658,
+      "acceleration_peak_g": 0.044685,
+      "band_velocity_rms_mm_s": 1.13212,
+      "repeat": 2,
+      "tone_frequency_hz": 199.9976
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.39647,
+      "acceleration_peak_g": 0.071847,
+      "band_velocity_rms_mm_s": 1.26461,
+      "repeat": 1,
+      "tone_frequency_hz": 199.9961
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 32.0,
+      "velocity_rms_mm_s": 0.37659,
+      "acceleration_peak_g": 0.068241,
+      "band_velocity_rms_mm_s": 1.3023,
+      "repeat": 2,
+      "tone_frequency_hz": 199.9886
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 0.53879,
+      "acceleration_peak_g": 0.097641,
+      "band_velocity_rms_mm_s": 1.69679,
+      "repeat": 1,
+      "tone_frequency_hz": 200.0049
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 44.0,
+      "velocity_rms_mm_s": 0.53431,
+      "acceleration_peak_g": 0.096824,
+      "band_velocity_rms_mm_s": 1.53863,
+      "repeat": 2,
+      "tone_frequency_hz": 199.9918
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 0.68816,
+      "acceleration_peak_g": 0.124708,
+      "band_velocity_rms_mm_s": 1.8515,
+      "repeat": 1,
+      "tone_frequency_hz": 200.0002
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 56.0,
+      "velocity_rms_mm_s": 0.68446,
+      "acceleration_peak_g": 0.124035,
+      "band_velocity_rms_mm_s": 1.97682,
+      "repeat": 2,
+      "tone_frequency_hz": 199.9972
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 0.82869,
+      "acceleration_peak_g": 0.150177,
+      "band_velocity_rms_mm_s": 2.23712,
+      "repeat": 1,
+      "tone_frequency_hz": 200.0035
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 68.0,
+      "velocity_rms_mm_s": 0.8084,
+      "acceleration_peak_g": 0.146497,
+      "band_velocity_rms_mm_s": 2.33689,
+      "repeat": 2,
+      "tone_frequency_hz": 199.9989
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 0.94909,
+      "acceleration_peak_g": 0.171994,
+      "band_velocity_rms_mm_s": 2.43336,
+      "repeat": 1,
+      "tone_frequency_hz": 199.9997
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitude_pct": 80.0,
+      "velocity_rms_mm_s": 0.93507,
+      "acceleration_peak_g": 0.169453,
+      "band_velocity_rms_mm_s": 2.6904,
+      "repeat": 2,
+      "tone_frequency_hz": 199.9997
+    }
+  ],
+  "fits": [
+    {
+      "frequency_hz": 10.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        1.50602,
+        2.4497,
+        3.51562,
+        4.5104,
+        5.6016,
+        6.58766
+      ],
+      "velocity_range_mm_s": [
+        1.50602,
+        6.58766
+      ],
+      "repeats": 2,
+      "repeatability_pct": 1.923,
+      "repeatability_dof": 6,
+      "interpolation_pct": 2.495,
+      "reference_pct": null,
+      "combined_pct": 3.431,
+      "degrees_of_freedom": 27.0,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.052,
+      "uncertainty_pct": 7.039,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 15.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        4.12482,
+        6.70264,
+        9.23247,
+        11.86522,
+        14.50894,
+        17.55217
+      ],
+      "velocity_range_mm_s": [
+        4.12482,
+        17.55217
+      ],
+      "repeats": 2,
+      "repeatability_pct": 0.987,
+      "repeatability_dof": 6,
+      "interpolation_pct": 1.377,
+      "reference_pct": null,
+      "combined_pct": 1.833,
+      "degrees_of_freedom": 31.6,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.038,
+      "uncertainty_pct": 3.734,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 20.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        7.13501,
+        10.83937,
+        14.89794,
+        18.4432,
+        22.56028,
+        25.95653
+      ],
+      "velocity_range_mm_s": [
+        7.13501,
+        25.95653
+      ],
+      "repeats": 2,
+      "repeatability_pct": 0.925,
+      "repeatability_dof": 6,
+      "interpolation_pct": 1.723,
+      "reference_pct": null,
+      "combined_pct": 2.062,
+      "degrees_of_freedom": 65.9,
+      "coverage_probability": 0.95,
+      "coverage_factor": 1.996,
+      "uncertainty_pct": 4.116,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 25.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        3.97593,
+        7.41058,
+        7.41058,
+        15.42135,
+        15.42135,
+        19.34856
+      ],
+      "velocity_range_mm_s": [
+        3.97593,
+        19.34856
+      ],
+      "repeats": 2,
+      "repeatability_pct": 46.609,
+      "repeatability_dof": 6,
+      "interpolation_pct": 68.769,
+      "reference_pct": null,
+      "combined_pct": 89.374,
+      "degrees_of_freedom": 36.1,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.028,
+      "uncertainty_pct": 181.242,
+      "notes": [
+        "the velocity fell as the setting rose; such points were lifted to their predecessor, and the response there is not to be trusted",
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 30.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        2.69836,
+        4.24626,
+        5.88469,
+        7.5433,
+        9.13415,
+        10.68878
+      ],
+      "velocity_range_mm_s": [
+        2.69836,
+        10.68878
+      ],
+      "repeats": 2,
+      "repeatability_pct": 0.848,
+      "repeatability_dof": 6,
+      "interpolation_pct": 1.066,
+      "reference_pct": null,
+      "combined_pct": 1.489,
+      "degrees_of_freedom": 25.3,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.059,
+      "uncertainty_pct": 3.065,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 40.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        1.60113,
+        2.50706,
+        3.44528,
+        4.41967,
+        5.35206,
+        6.32559
+      ],
+      "velocity_range_mm_s": [
+        1.60113,
+        6.32559
+      ],
+      "repeats": 2,
+      "repeatability_pct": 0.903,
+      "repeatability_dof": 6,
+      "interpolation_pct": 0.644,
+      "reference_pct": null,
+      "combined_pct": 1.28,
+      "degrees_of_freedom": 10.8,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.207,
+      "uncertainty_pct": 2.825,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 48.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        1.23967,
+        1.91836,
+        2.69086,
+        3.40251,
+        4.15226,
+        4.90921
+      ],
+      "velocity_range_mm_s": [
+        1.23967,
+        4.90921
+      ],
+      "repeats": 2,
+      "repeatability_pct": 0.889,
+      "repeatability_dof": 6,
+      "interpolation_pct": 2.445,
+      "reference_pct": null,
+      "combined_pct": 2.677,
+      "degrees_of_freedom": 218.9,
+      "coverage_probability": 0.95,
+      "coverage_factor": 1.971,
+      "uncertainty_pct": 5.276,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 50.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        1.1213,
+        1.60149,
+        2.27111,
+        3.58489,
+        4.5918,
+        4.88446
+      ],
+      "velocity_range_mm_s": [
+        1.1213,
+        4.88446
+      ],
+      "repeats": 2,
+      "repeatability_pct": 27.03,
+      "repeatability_dof": 6,
+      "interpolation_pct": 14.182,
+      "reference_pct": null,
+      "combined_pct": 36.015,
+      "degrees_of_freedom": 8.4,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.287,
+      "uncertainty_pct": 82.364,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 52.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        1.10671,
+        1.74948,
+        2.36162,
+        3.0683,
+        3.70112,
+        4.35668
+      ],
+      "velocity_range_mm_s": [
+        1.10671,
+        4.35668
+      ],
+      "repeats": 2,
+      "repeatability_pct": 1.313,
+      "repeatability_dof": 6,
+      "interpolation_pct": 2.002,
+      "reference_pct": null,
+      "combined_pct": 2.568,
+      "degrees_of_freedom": 39.0,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.023,
+      "uncertainty_pct": 5.194,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 60.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        0.88848,
+        1.42663,
+        1.97416,
+        2.50167,
+        3.07047,
+        3.58691
+      ],
+      "velocity_range_mm_s": [
+        0.88848,
+        3.58691
+      ],
+      "repeats": 2,
+      "repeatability_pct": 1.239,
+      "repeatability_dof": 6,
+      "interpolation_pct": 0.853,
+      "reference_pct": null,
+      "combined_pct": 1.741,
+      "degrees_of_freedom": 10.4,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.217,
+      "uncertainty_pct": 3.859,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 80.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        0.63469,
+        0.98654,
+        1.34674,
+        1.72483,
+        2.11913,
+        2.49396
+      ],
+      "velocity_range_mm_s": [
+        0.63469,
+        2.49396
+      ],
+      "repeats": 2,
+      "repeatability_pct": 1.047,
+      "repeatability_dof": 6,
+      "interpolation_pct": 0.664,
+      "reference_pct": null,
+      "combined_pct": 1.444,
+      "degrees_of_freedom": 9.7,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.239,
+      "uncertainty_pct": 3.233,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 100.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        0.59049,
+        0.75009,
+        1.05248,
+        1.346,
+        1.60892,
+        1.96674
+      ],
+      "velocity_range_mm_s": [
+        0.59049,
+        1.96674
+      ],
+      "repeats": 2,
+      "repeatability_pct": 4.189,
+      "repeatability_dof": 6,
+      "interpolation_pct": 9.519,
+      "reference_pct": null,
+      "combined_pct": 10.813,
+      "degrees_of_freedom": 118.4,
+      "coverage_probability": 0.95,
+      "coverage_factor": 1.98,
+      "uncertainty_pct": 21.413,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 120.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        0.3989,
+        0.63567,
+        0.88437,
+        1.13753,
+        1.37822,
+        1.63441
+      ],
+      "velocity_range_mm_s": [
+        0.3989,
+        1.63441
+      ],
+      "repeats": 2,
+      "repeatability_pct": 0.749,
+      "repeatability_dof": 6,
+      "interpolation_pct": 0.938,
+      "reference_pct": null,
+      "combined_pct": 1.312,
+      "degrees_of_freedom": 25.1,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.06,
+      "uncertainty_pct": 2.703,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 159.2,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        0.30785,
+        0.48179,
+        0.66842,
+        0.85336,
+        1.03154,
+        1.22002
+      ],
+      "velocity_range_mm_s": [
+        0.30785,
+        1.22002
+      ],
+      "repeats": 2,
+      "repeatability_pct": 1.186,
+      "repeatability_dof": 6,
+      "interpolation_pct": 1.317,
+      "reference_pct": null,
+      "combined_pct": 1.961,
+      "degrees_of_freedom": 19.9,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.086,
+      "uncertainty_pct": 4.091,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    },
+    {
+      "frequency_hz": 200.0,
+      "amplitudes_pct": [
+        20.0,
+        32.0,
+        44.0,
+        56.0,
+        68.0,
+        80.0
+      ],
+      "velocities_mm_s": [
+        0.2505,
+        0.38653,
+        0.53655,
+        0.68631,
+        0.81855,
+        0.94208
+      ],
+      "velocity_range_mm_s": [
+        0.2505,
+        0.94208
+      ],
+      "repeats": 2,
+      "repeatability_pct": 1.949,
+      "repeatability_dof": 6,
+      "interpolation_pct": 1.81,
+      "reference_pct": null,
+      "combined_pct": 2.996,
+      "degrees_of_freedom": 14.9,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.133,
+      "uncertainty_pct": 6.389,
+      "notes": [
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
+      ]
+    }
+  ]
+}

@@ -22,7 +22,8 @@
 # amp_max_pct 80 is the ceiling set for this exciter on 2026-12-09. Each start
 # is a finite run of at most on_limit_s, because the board does not stop when
 # its host goes. The mass of 5C314E is not known; when it is, give it as
-# mounted_mass_g so that the calibration records it.
+# mounted_mass_g so that the calibration records it. 5C314E is held on the
+# exciter's table by a strong industrial magnet; mounting records it.
 name: Bench PC shaker, calibration mode (Windows)
 description: >
   The shaker on the PICO2 Test Board's generator channel 2, with Kepler sensor
@@ -46,6 +47,7 @@ instruments:
       settle_s: 2.0
       repeats: 2
       shaker_id: bench-pc-exciter-1
+      mounting: strong industrial magnet between the sensor and the exciter's table
       calibration: calibration/bench_pc_shaker.json
       reference:
         plugin: kepler
