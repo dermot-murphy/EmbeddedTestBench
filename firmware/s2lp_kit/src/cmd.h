@@ -11,6 +11,8 @@
  *                                                 reports them sent; or
  *                           err tx timeout        not reported within 3 s
  *                           err tx fifo error     the radio's TX FIFO failed
+ *                           err shutdown          sdn 1 holds the radio; nothing sent
+ *                           err not ready         the radio is not in READY; nothing sent
  *   rx start [<addr>,...]   ok                    registers read after each frame
  *   rx stop                 (the records still queued, then)
  *                           ok frames=<n> rejects=<n> overflows=<n> deaf_max_us=<n>

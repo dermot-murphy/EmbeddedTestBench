@@ -44,8 +44,6 @@ static void test_a_packet_is_sent_with_its_length(void)
 	const uint8_t payload[] = {0x45U, 0x54U, 0x42U};
 
 	TEST_ASSERT_EQUAL_INT(TX_RESULT_SENT, tx_send(payload, 3U));
-	TEST_ASSERT_EQUAL_HEX8(0x00U, fake_hal_register(S2LP_PCKTLEN1));
-	TEST_ASSERT_EQUAL_HEX8(0x03U, fake_hal_register(S2LP_PCKTLEN1 + 1U));
 	TEST_ASSERT_EQUAL_UINT32(1U, fake_hal_tx_count());
 	TEST_ASSERT_EQUAL_UINT32(3U, fake_hal_sent_length());
 	TEST_ASSERT_EQUAL_HEX8_ARRAY(payload, fake_hal_sent(), 3U);
@@ -67,7 +65,6 @@ static void test_a_full_fifo_is_sent(void)
 		payload[index] = (uint8_t)index;
 	}
 	TEST_ASSERT_EQUAL_INT(TX_RESULT_SENT, tx_send(payload, PROTO_MAX_PAYLOAD));
-	TEST_ASSERT_EQUAL_HEX8(0x80U, fake_hal_register(S2LP_PCKTLEN1 + 1U));
 	TEST_ASSERT_EQUAL_UINT32(PROTO_MAX_PAYLOAD, fake_hal_sent_length());
 	TEST_ASSERT_EQUAL_HEX8_ARRAY(payload, fake_hal_sent(), PROTO_MAX_PAYLOAD);
 }
@@ -129,6 +126,42 @@ static void test_no_bytes_or_too_many_are_not_sent(void)
 	TEST_ASSERT_EQUAL_UINT32(0U, fake_hal_command_count());
 }
 
+/** Set PCKTLEN1/0 as the host's setup would, send with this outcome, check it is back. */
+static void test_tx_length_restored(uint32_t outcome, tx_result_t expected)
+{
+	const uint8_t payload[] = {0x01U, 0x02U, 0x03U};
+
+	fake_hal_reset();
+	fake_hal_set_register(S2LP_PCKTLEN1, 0x00U);
+	fake_hal_set_register(S2LP_PCKTLEN1 + 1U, 0x14U);
+	fake_hal_set_tx_outcome(outcome);
+	TEST_ASSERT_EQUAL_INT(expected, tx_send(payload, 3U));
+	TEST_ASSERT_EQUAL_UINT32(1U, fake_hal_tx_count());
+	TEST_ASSERT_EQUAL_HEX8(0x00U, fake_hal_register(S2LP_PCKTLEN1));
+	TEST_ASSERT_EQUAL_HEX8(0x14U, fake_hal_register(S2LP_PCKTLEN1 + 1U));
+}
+
+static void test_the_packet_length_is_restored_on_every_path(void)
+{
+	test_tx_length_restored(S2LP_IRQ_TX_DATA_SENT, TX_RESULT_SENT);
+	TEST_ASSERT_EQUAL_UINT32(3U, fake_hal_sent_length());   /* sent with 3, not 20 */
+	test_tx_length_restored(0U, TX_RESULT_TIMEOUT);
+	test_tx_length_restored(S2LP_IRQ_TX_FIFO_ERROR, TX_RESULT_FIFO_ERROR);
+}
+
+static void test_nothing_is_touched_unless_the_radio_is_ready(void)
+{
+	const uint8_t payload[] = {0x01U};
+
+	fake_hal_set_register(S2LP_MC_STATE0, 0x67U);    /* RX (0x33), XO on */
+	TEST_ASSERT_EQUAL_INT(TX_RESULT_NOT_READY, tx_send(payload, 1U));
+	fake_hal_set_register(S2LP_MC_STATE0, 0x01U);    /* READY, XO on */
+	fake_hal_set_tx_outcome(0U);
+	TEST_ASSERT_EQUAL_UINT32(0U, fake_hal_command_count());
+	TEST_ASSERT_EQUAL_UINT32(0U, fake_hal_tx_fifo_length());
+	TEST_ASSERT_EQUAL_INT(TX_RESULT_TIMEOUT, tx_send(payload, 1U));
+}
+
 static void test_the_interrupt_routing_is_not_touched(void)
 {
 	const uint8_t payload[] = {0x01U};
@@ -151,6 +184,8 @@ int main(void)
 	RUN_TEST(test_a_timeout_aborts_and_flushes);
 	RUN_TEST(test_a_fifo_error_aborts_and_flushes);
 	RUN_TEST(test_no_bytes_or_too_many_are_not_sent);
+	RUN_TEST(test_the_packet_length_is_restored_on_every_path);
+	RUN_TEST(test_nothing_is_touched_unless_the_radio_is_ready);
 	RUN_TEST(test_the_interrupt_routing_is_not_touched);
 	return UNITY_END();
 }

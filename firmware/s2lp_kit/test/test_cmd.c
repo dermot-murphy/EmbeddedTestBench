@@ -93,11 +93,31 @@ static void test_sdn(void)
 
 static void test_tx_sends_and_answers_ok(void)
 {
+	test_cmd_run("sdn 0");
+	fake_hal_set_register(0x32U, 0x14U);
 	test_cmd_run("tx 455442");
 	TEST_ASSERT_EQUAL_STRING("ok\r\n", fake_hal_output());
 	TEST_ASSERT_EQUAL_UINT32(3U, fake_hal_sent_length());
 	TEST_ASSERT_EQUAL_HEX8(0x42U, fake_hal_sent()[2]);
-	TEST_ASSERT_EQUAL_HEX8(0x03U, fake_hal_register(0x32U));
+	TEST_ASSERT_EQUAL_HEX8(0x14U, fake_hal_register(0x32U));     /* restored */
+}
+
+static void test_tx_in_shutdown_is_answered_at_once(void)
+{
+	test_cmd_run("sdn 1");
+	test_cmd_run("tx 01");
+	TEST_ASSERT_EQUAL_STRING("err shutdown\r\n", fake_hal_output());
+	TEST_ASSERT_EQUAL_UINT32(0U, fake_hal_command_count());
+	TEST_ASSERT_EQUAL_UINT32(0U, fake_hal_tx_count());
+}
+
+static void test_tx_with_the_radio_not_ready_is_refused(void)
+{
+	test_cmd_run("sdn 0");
+	fake_hal_set_register(S2LP_MC_STATE0, 0x67U);    /* RX (0x33), XO on */
+	test_cmd_run("tx 01");
+	TEST_ASSERT_EQUAL_STRING("err not ready\r\n", fake_hal_output());
+	TEST_ASSERT_EQUAL_UINT32(0U, fake_hal_tx_count());
 }
 
 static void test_tx_takes_128_bytes_and_no_more(void)
@@ -105,6 +125,7 @@ static void test_tx_takes_128_bytes_and_no_more(void)
 	char line[PROTO_LINE_MAX + 1U];
 	uint32_t index;
 
+	test_cmd_run("sdn 0");
 	(void)strcpy(line, "tx ");
 	for (index = 0U; index < (2U * PROTO_MAX_PAYLOAD); index++)
 	{
@@ -125,6 +146,7 @@ static void test_tx_takes_128_bytes_and_no_more(void)
 
 static void test_tx_timeout_and_fifo_error_are_answered(void)
 {
+	test_cmd_run("sdn 0");
 	fake_hal_set_tx_outcome(0U);
 	test_cmd_run("tx 01");
 	TEST_ASSERT_EQUAL_STRING("err tx timeout\r\n", fake_hal_output());
@@ -137,6 +159,7 @@ static void test_tx_refused_while_receiving_then_receiving_works(void)
 {
 	const uint8_t payload[] = {0x5CU};
 
+	test_cmd_run("sdn 0");
 	test_cmd_run("tx 01");
 	TEST_ASSERT_EQUAL_STRING("ok\r\n", fake_hal_output());
 	test_cmd_run("rx start");
@@ -252,6 +275,8 @@ int main(void)
 	RUN_TEST(test_cmd_strobes_and_reports_status);
 	RUN_TEST(test_sdn);
 	RUN_TEST(test_tx_sends_and_answers_ok);
+	RUN_TEST(test_tx_in_shutdown_is_answered_at_once);
+	RUN_TEST(test_tx_with_the_radio_not_ready_is_refused);
 	RUN_TEST(test_tx_takes_128_bytes_and_no_more);
 	RUN_TEST(test_tx_timeout_and_fifo_error_are_answered);
 	RUN_TEST(test_tx_refused_while_receiving_then_receiving_works);

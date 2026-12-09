@@ -1,0 +1,115 @@
+{
+  "port": "COM4",
+  "seconds": 180.0,
+  "id": "ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1",
+  "can_transmit": true,
+  "registers_differing": [],
+  "pcktlen_setup": "0014",
+  "raw_tx": [
+    {
+      "bytes": 1,
+      "answer": "ok",
+      "round_trip_ms": 3.2,
+      "PCKTLEN1/0_after": "0014",
+      "after": {
+        "MC_STATE0": "0x01",
+        "state": "READY",
+        "TX_FIFO_STATUS": 0,
+        "GPIO3_CONF": "0xa2",
+        "IRQ_MASK": "00000000"
+      }
+    },
+    {
+      "bytes": 20,
+      "answer": "ok",
+      "round_trip_ms": 8.2,
+      "PCKTLEN1/0_after": "0014",
+      "after": {
+        "MC_STATE0": "0x01",
+        "state": "READY",
+        "TX_FIFO_STATUS": 0,
+        "GPIO3_CONF": "0xa2",
+        "IRQ_MASK": "00000000"
+      }
+    },
+    {
+      "bytes": 128,
+      "answer": "ok",
+      "round_trip_ms": 36.9,
+      "PCKTLEN1/0_after": "0014",
+      "after": {
+        "MC_STATE0": "0x01",
+        "state": "READY",
+        "TX_FIFO_STATUS": 0,
+        "GPIO3_CONF": "0xa2",
+        "IRQ_MASK": "00000000"
+      }
+    }
+  ],
+  "driver_transmit": {
+    "sent": 23
+  },
+  "driver_length_unchanged": true,
+  "pcktlen_after_driver": "0014",
+  "tx_while_receiving": [
+    "err receiving",
+    3.1
+  ],
+  "tx_in_shutdown": {
+    "answer": "err shutdown",
+    "round_trip_ms": 3.0
+  },
+  "driver_in_shutdown": {
+    "error": "the radio is held in shutdown (sdn 1), so nothing was sent. Release it, and set the radio up again, first."
+  },
+  "registers_differing_after_shutdown": [],
+  "cmd_rx": "ok 5201",
+  "state_after_cmd_rx": "RX",
+  "tx_not_ready": [
+    "err not ready",
+    3.0
+  ],
+  "driver_not_ready": {
+    "error": "the radio is not in READY (a command strobe left it in another state), so nothing was sent. Take it back to READY first: from RX or TX with the abort strobe (SABORT)."
+  },
+  "cmd_ready": "ok 5261",
+  "tx_after_ready": [
+    "err not ready",
+    3.1
+  ],
+  "cmd_abort": "ok 5261",
+  "tx_after_abort": [
+    "ok",
+    3.9
+  ],
+  "after": {
+    "MC_STATE0": "0x01",
+    "state": "READY",
+    "TX_FIFO_STATUS": 0,
+    "GPIO3_CONF": "0xa2",
+    "IRQ_MASK": "00000000"
+  },
+  "receive_after_transmit": {
+    "packets": 70,
+    "frames": 26,
+    "rejections": 44,
+    "lost_before_total": 0,
+    "decode_errors": 0,
+    "frame_types": {
+      "TWF": 3,
+      "VERSION": 20,
+      "ALIVE": 3
+    },
+    "sensors": [
+      "5C168B",
+      "5C1805",
+      "5C314E"
+    ]
+  },
+  "kit_counters": {
+    "frames": 26,
+    "rejects": 44,
+    "overflows": 0,
+    "deaf_max_us": 393
+  }
+}

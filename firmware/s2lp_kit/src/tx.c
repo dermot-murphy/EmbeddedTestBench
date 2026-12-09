@@ -61,14 +61,35 @@ static tx_result_t tx_wait(void)
 	return result;
 }
 
+/**
+ * @brief Whether the radio is in READY, from MC_STATE0.
+ */
+static bool tx_radio_ready(void)
+{
+	uint8_t state = 0U;
+
+	s2lp_read(S2LP_MC_STATE0, &state, 1U);
+	return ((uint32_t)state >> S2LP_STATE_SHIFT) == S2LP_STATE_READY;
+}
+
 tx_result_t tx_send(const uint8_t *payload, uint32_t length)
 {
 	tx_result_t result = TX_RESULT_BAD_LENGTH;
 
-	if ((length > 0U) && (length <= PROTO_MAX_PAYLOAD))
+	if ((length == 0U) || (length > PROTO_MAX_PAYLOAD))
 	{
+		/* TX_RESULT_BAD_LENGTH: nothing touched. */
+	}
+	else if (!tx_radio_ready())
+	{
+		result = TX_RESULT_NOT_READY;
+	}
+	else
+	{
+		uint8_t saved_length[2];
 		uint8_t packet_length[2];
 
+		s2lp_read(S2LP_PCKTLEN1, saved_length, 2U);
 		packet_length[0] = (uint8_t)(length >> TX_BYTE_BITS);
 		packet_length[1] = (uint8_t)(length & 0xFFU);
 		s2lp_command(S2LP_CMD_FLUSHTXFIFO);
@@ -79,8 +100,9 @@ tx_result_t tx_send(const uint8_t *payload, uint32_t length)
 		result = tx_wait();
 		if (result == TX_RESULT_SENT)
 		{
-			/* On the kit the radio's TX FIFO count read 1, not 0, after
-			   sends of 20 and 128 bytes (#463, on hardware): flushed, so
+			/* Seen on this kit, cause not found (#463): NELEM_TXFIFO read 1,
+			   not 0, after sends of 20 and 128 bytes. Nothing in this
+			   repository's S2-LP notes (docs/s2lp/) documents it. Flushed, so
 			   the FIFO is left empty whatever the count says. */
 			s2lp_command(S2LP_CMD_FLUSHTXFIFO);
 		}
@@ -88,6 +110,7 @@ tx_result_t tx_send(const uint8_t *payload, uint32_t length)
 		{
 			tx_abort();
 		}
+		s2lp_write(S2LP_PCKTLEN1, saved_length, 2U);
 	}
 	return result;
 }

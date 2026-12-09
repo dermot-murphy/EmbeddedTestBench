@@ -16,8 +16,8 @@ from benchtools.instruments.s2lp import (
     SimulatedS2lp,
 )
 from benchtools.core.errors import TransportTimeoutError
-from benchtools.instruments.s2lp import kit_firmware
-from benchtools.instruments.s2lp.kit_firmware import parse_identity, parse_record
+from benchtools.instruments.s2lp import kit_driver, kit_firmware
+from benchtools.instruments.s2lp.kit_firmware import KitRefusal, parse_identity, parse_record
 
 RSSI, PQI, SQI, AFC = 0xA2, 0x9F, 0xA0, 0x9E
 
@@ -154,6 +154,12 @@ class TestRegistersAndCommands:
         with pytest.raises(ProtocolError, match="receiving"):
             kit.read_register("QI")
 
+    def test_an_err_answer_carries_the_firmware_text(self, kit, board):
+        board.running = True
+        with pytest.raises(KitRefusal) as caught:
+            kit.session.ask("rd 50 1")
+        assert (caught.value.command, caught.value.reason) == ("rd 50 1", "receiving")
+
     def test_st_commands_are_refused_naming_the_firmware(self, kit):
         with pytest.raises(InstrumentError, match="needs ST's CLI firmware.*etb-s2lp-kit"):
             kit.frequency_hz()
@@ -178,7 +184,16 @@ class TestTransmit:
         assert board.transmitted == [b"ETB"]
         assert board.command_log[-1] == "tx 455442"
         assert (packet.direction, packet.data, packet.note) == ("tx", b"ETB", "test")
-        assert kit.read_registers("PCKTLEN1", 2) == [0, 3]
+
+    def test_the_configured_length_is_left_as_it_was(self, kit):
+        # The firmware restores PCKTLEN after the send (F1, review round 1),
+        # so neither the register nor the driver's record of it changes.
+        self._ready(kit)
+        kit.write_registers("PCKTLEN1", [0, 20])
+        kept = kit._payload_length
+        kit.transmit(b"ETB")
+        assert kit.read_registers("PCKTLEN1", 2) == [0, 20]
+        assert kit._payload_length == kept
 
     @pytest.mark.parametrize("size", [1, 20, 128])
     def test_payload_sizes_up_to_the_fifo(self, kit, board, size):
@@ -207,6 +222,60 @@ class TestTransmit:
         with pytest.raises(InstrumentError, match=reason + ".*aborted the radio"):
             kit.transmit(b"x")
         assert board.transmitted == []
+
+    @pytest.mark.parametrize("reason", sorted(kit_driver.TX_REFUSALS))
+    def test_each_refusal_is_mapped_from_the_firmware_text(self, kit, board, reason):
+        self._ready(kit)
+        board._do_tx = lambda _words: "err " + reason
+        with pytest.raises(KitRefusal) as caught:
+            kit.session.transmit(b"x")
+        assert caught.value.reason == reason
+        with pytest.raises(InstrumentError) as raised:
+            kit.transmit(b"x")
+        assert str(raised.value) == kit_driver.TX_REFUSALS[reason]
+
+    def test_shutdown_is_refused_at_once(self, kit, board):
+        self._ready(kit)
+        kit.session.shutdown(True)
+        with pytest.raises(InstrumentError, match="held in shutdown"):
+            kit.transmit(b"x")
+        assert board.transmitted == [] and board.command_log[-1] == "tx 78"
+
+    def test_a_radio_out_of_ready_is_refused(self, kit, board):
+        self._ready(kit)
+        kit.session.command(0x61)
+        with pytest.raises(InstrumentError, match="not in READY"):
+            kit.transmit(b"x")
+        kit.strobe("ready")                     # READY does not leave RX
+        with pytest.raises(InstrumentError, match="SABORT"):
+            kit.transmit(b"x")
+        kit.strobe("abort")
+        kit.transmit(b"x")
+        assert board.transmitted == [b"x"]
+
+    def test_the_wait_is_never_shorter_than_the_firmware_s(self, kit, monkeypatch):
+        self._ready(kit)
+        waits = []
+        ask = kit.session.ask
+        monkeypatch.setattr(kit.session, "ask",
+                            lambda line, timeout=None: waits.append(timeout) or ask(line, timeout))
+        kit.transmit(b"x", timeout=0.01)
+        assert waits[-1] == kit_firmware.TX_TIMEOUT + kit_firmware.TX_MARGIN
+
+    def test_a_late_answer_is_not_taken_for_the_next_command(self, kit, board, monkeypatch):
+        self._ready(kit)
+        monkeypatch.setattr(kit_firmware, "TX_TIMEOUT", 0.05)
+        monkeypatch.setattr(kit_firmware, "TX_MARGIN", 0.05)
+        kit.session.timeout = 0.1
+        board.tx_outcome = "late"
+        with pytest.raises(InstrumentError, match="did not answer.*resynchronises"):
+            kit.transmit(b"x")
+        assert kit.session.resync_needed
+        board.registers[0x32] = 0x2A
+        assert kit.read_register("PCKTLEN0") == 0x2A
+        assert not kit.session.resync_needed
+        assert "ok" in kit.session.unclaimed
+        assert board.command_log[-2:] == ["id", "rd 32 1"]
 
     def test_receiving_refuses_it(self, kit, board):
         self._ready(kit)

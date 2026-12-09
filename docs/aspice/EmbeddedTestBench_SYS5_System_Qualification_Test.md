@@ -40,6 +40,7 @@
 | next | 2026-12-08 | Claude | #457: QS-07 runs once on each firmware ETB-SYS2-047 allows on the S2-LP kit, and each run first checks which firmware the kit reports. On the project's kit firmware, the transmit must be refused by name. §5.1 names `qs07b_kit_firmware.yaml`; §6 records that the kit firmware run has no result. Found by the re-audit of `v0.04.0000` (#380, AUD-v0.04-06). |
 | next | 2026-12-08 | Claude | #457, review round 1 (PR #461): F1 - QS-07: the kit firmware's transmit test cannot pass. It is met by an ERROR naming the firmware, and ends in FAIL if the transmit is reported as sent. |
 | next | 2026-12-09 | Claude | #463: QS-07 - on the project's kit firmware the transmit must now be sent, as on ST's firmware: from V1.01.0000 (line protocol 2) the firmware transmits. The receive after it shows a receive after a transmit works (#179). |
+| next | 2026-12-09 | Claude | #463, review round 1 (pre-push): QS-07 - the transmit test passes on the radio reporting the packet sent, not on its reception; the verdict row notes the kit tests passed on V1.01.0000 outside the campaign, partly verified (reception not shown). |
 
 ---
 
@@ -179,7 +180,8 @@ checking that the kit reports the firmware it was flashed with (#457):
   and that it can transmit. Every step above runs, as on ST's firmware: from
   V1.01.0000 (line protocol 2, #463) the firmware sends single packets. The
   receive comes after the transmit, so it also shows that a receive after a
-  transmit works (#179). Kit firmware V1.00 has no transmit; on it the
+  transmit works (#179). The transmit test passes when the radio reports the
+  packet sent; that a receiver heard it is not part of it. Kit firmware V1.00 has no transmit; on it the
   transmit is refused by name and ends in ERROR, which does not meet this
   criterion.
 
@@ -342,7 +344,7 @@ test; that run is not recorded as a scenario result.
 | QS-04 Scope measurement | **Pass** | Out of scope: the scope is not yet live |
 | QS-05 Evidence sufficiency | Not applicable | Not performed: needs an engineer who was not present |
 | QS-06 Refuse rather than invent | **Pass** | **Pass** |
-| QS-07 Sub-GHz link | **Pass** on ST's firmware. The run on the project's kit firmware (`qs07b_kit_firmware.yaml`, #457) has no recorded result | **Error** on ST's firmware: receive after transmit (#179). The kit firmware run was added after the campaign and has no result (ETB-DEV-004) |
+| QS-07 Sub-GHz link | **Pass** on ST's firmware. The run on the project's kit firmware (`qs07b_kit_firmware.yaml`, #457) has no recorded result. Its five kit tests passed on kit firmware V1.01.0000 on 2026-12-09, outside the campaign (`qualification/2026-12-09/463_kit_tx/`): partly verified, the radio reported the packet sent, and reception of a kit packet is not shown | **Error** on ST's firmware: receive after transmit (#179). The kit firmware run was added after the campaign and has no result (ETB-DEV-004) |
 | QS-08 Build and standards | **Pass** | **Pass** |
 | QS-09 Multimeter | Dry run only | **Fail** (#181) |
 | QS-10 Bench identity | **Pass** | **Pass** |

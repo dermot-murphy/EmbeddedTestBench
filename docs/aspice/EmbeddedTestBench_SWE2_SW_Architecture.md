@@ -68,6 +68,7 @@
 | 0.42 | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
 | 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
 | next | 2026-12-09 | Claude | #463: AD-32 extended - the kit firmware also sends single packets (`tx`, line protocol 2), polled so the receive interrupt is untouched, and the driver's `transmit` uses it; its trace SWE4-UT-S2LPKITFW 33, SWE4-UT-S2LPKITHOST 48 and `463_kit_tx/`. §8.11: `tx.c` and `cmd.c` in the source list, protocol 1 or 2 accepted, the transmit states, and its timing. |
+| next | 2026-12-09 | Claude | #463, review round 1 (pre-push): AD-32 - the send leaves the register setup as it was (packet length restored; refused in shutdown and out of READY); the transmit state diagram and the timing row (the 4 s floor, the resynchronisation on `id`); traces 37 and 58. |
 
 ---
 
@@ -959,9 +960,11 @@ polled from IRQ_STATUS, not taken on nIRQ, so the receive interrupt, the GPIO3
 routing and the interrupt mask are not touched. The driver's `transmit` uses
 it, so a caller of `transmit` does not change either (S2LP-FR-101). A batch
 transmit stays on ST's firmware, and a kit on protocol 1 still refuses
-transmit by name.
+transmit by name. The send leaves the host's register setup as it was: the
+firmware restores the packet length after it, and refuses `tx`, touching
+nothing, with the radio in shutdown or out of READY.
 
-AD-32 → `SWE4-UT-S2LPKITFW` (33), notably `test_a_frame_is_queued_with_time_and_registers_then_rearmed`, `test_the_longest_deaf_time_is_kept` and `test_a_timeout_aborts_and_flushes`; `SWE4-UT-S2LPKITHOST` (48), notably `test_the_kit_firmware_is_found_by_asking`, `test_frames_with_their_registers_and_decode` and `test_a_packet_is_sent_and_recorded`; and the bench runs in `docs/aspice/qualification/2026-11-14/84_kit_firmware/`, `84_kit_driver/` and `2026-12-09/463_kit_tx/`.
+AD-32 → `SWE4-UT-S2LPKITFW` (37), notably `test_a_frame_is_queued_with_time_and_registers_then_rearmed`, `test_the_longest_deaf_time_is_kept` and `test_a_timeout_aborts_and_flushes`; `SWE4-UT-S2LPKITHOST` (58), notably `test_the_kit_firmware_is_found_by_asking`, `test_frames_with_their_registers_and_decode` and `test_a_packet_is_sent_and_recorded`; and the bench runs in `docs/aspice/qualification/2026-11-14/84_kit_firmware/`, `84_kit_driver/` and `2026-12-09/463_kit_tx/`.
 
 ### AD-33 — The dongle reports its dropped lines in the stream
 
@@ -1455,9 +1458,10 @@ send runs inside the command, in the main loop; no state outlives it.
 ```mermaid
 stateDiagram-v2
     [*] --> Ready
-    Ready --> Sending : tx, FLUSHTXFIFO, PCKTLEN, FIFO written, IRQ status cleared, TX
-    Sending --> Ready : IRQ status TX data sent, FLUSHTXFIFO, ok
-    Sending --> Ready : TX FIFO error or 3 s, SABORT, FLUSHTXFIFO, err
+    Ready --> Ready : tx in shutdown (err shutdown) or MC_STATE0 not READY (err not ready), nothing touched
+    Ready --> Sending : tx, PCKTLEN saved, FLUSHTXFIFO, PCKTLEN set, FIFO written, IRQ status cleared, TX
+    Sending --> Ready : IRQ status TX data sent, FLUSHTXFIFO, PCKTLEN restored, ok
+    Sending --> Ready : TX FIFO error or 3 s, SABORT, FLUSHTXFIFO, PCKTLEN restored, err
 ```
 
 | Behaviour | What moves it | Timing that matters |
@@ -1532,7 +1536,7 @@ blocks nor returns a command.
 | DMM: memory and threads | A frame buffer, a residue for echoes, and the decoded readings not yet used (`FrameAssembler`, `_ready`). No threads (AD-26). |
 | S2LP: link | 115 200 baud 8N1 on both firmwares (`constants.DEFAULT_BAUDRATE`; kit firmware `HAL_USART_BRR_115200`). Kit firmware lines end in CR LF. |
 | S2LP: ST firmware timing | Reply timeout 5.0 s (`DEFAULT_TIMEOUT`); line poll 0.05 s (`session.READ_POLL`); stop acknowledgement wait 2.0 s. Deaf time between polled receptions 26-27 ms (#293); register read 14-17 ms (S2LP_Devkit_Notes). |
-| S2LP: kit firmware timing | Board time 1 µs resolution (TIM2 at 1 MHz). A frame's interrupt takes up to 393 µs (`hal_l053.c`); the longest deaf time is reported as `deaf_max_us`. Host probe 1.0 s (`PROBE_TIMEOUT`); stop 5.0 s (`STOP_TIMEOUT`). `tx` polls IRQ_STATUS every 100 µs for at most 3 s (`TX_TIMEOUT_US`); the host waits for its answer at least 4 s (`TX_TIMEOUT` + 1 s). On the Kepler setup a 128-byte `tx` took 36 ms from command to answer (#463). |
+| S2LP: kit firmware timing | Board time 1 µs resolution (TIM2 at 1 MHz). A frame's interrupt takes up to 393 µs (`hal_l053.c`); the longest deaf time is reported as `deaf_max_us`. Host probe 1.0 s (`PROBE_TIMEOUT`); stop 5.0 s (`STOP_TIMEOUT`). `tx` polls IRQ_STATUS every 100 µs for at most 3 s (`TX_TIMEOUT_US`); the host waits for its answer at least 4 s (`TX_TIMEOUT` + `TX_MARGIN`) whatever its caller asks, and after no answer resynchronises on `id` before the next command. On the Kepler setup a 128-byte `tx` took 36 ms from command to answer (#463). |
 | S2LP: buffers | Host: payload at most 255 bytes on ST's CLI (`MAX_PAYLOAD`); radio FIFO 128 (`FIFO_SIZE`); 200 unclaimed lines kept (`UNCLAIMED_LIMIT`). Kit firmware: 16 records (`RING_SIZE`), each up to 128 payload bytes (`PROTO_MAX_PAYLOAD`) and 8 registers; command line 300 characters (`PROTO_LINE_MAX`); UART input 128 bytes (`HAL_RX_SIZE`). The ring is about 2.4 KB (derived) of the board's 8 KB RAM (`stm32l053r8.ld`). |
 | S2LP: overflow | Kit firmware: a frame that finds the ring full is counted in `overflows` and its sequence number is used, so the host reports the gap (`lost_before`). |
 | S2LP: threads | None on the host. The firmware has a main loop and interrupts, with UART at priority 0x00 and radio and timer at 0x40. |

@@ -15,14 +15,36 @@ from __future__ import annotations
 import time
 from typing import Dict, Iterator, List, Optional
 
-from ...core.errors import ConfigurationError, InstrumentError, ProtocolError
+from ...core.errors import ConfigurationError, InstrumentError, TransportTimeoutError
 from ...core.instrument import InstrumentIdentity
 from .constants import MANUFACTURER, MODEL
-from .kit_firmware import KIT_PROTOCOLS, MAX_PAYLOAD, KitRecord, KitSession, probe
+from .kit_firmware import (
+    KIT_PROTOCOLS,
+    MAX_PAYLOAD,
+    KitRecord,
+    KitRefusal,
+    KitSession,
+    probe,
+)
 from .packets import Packet
 from .session import S2lpSession
 
-__all__ = ["KitFirmwareMixin"]
+__all__ = ["KitFirmwareMixin", "TX_REFUSALS"]
+
+#: What the driver says for each of ``tx``'s refusals (#463, S2LP-FR-101).
+TX_REFUSALS = {
+    "tx timeout": "the radio did not report the packet sent within the "
+                  "firmware's 3 s (tx timeout). The kit firmware aborted the "
+                  "radio to READY and flushed its TX FIFO.",
+    "tx fifo error": "the radio reported a TX FIFO error (tx fifo error). The "
+                     "kit firmware aborted the radio to READY and flushed its "
+                     "TX FIFO.",
+    "shutdown": "the radio is held in shutdown (sdn 1), so nothing was sent. "
+                "Release it, and set the radio up again, first.",
+    "not ready": "the radio is not in READY (a command strobe left it in "
+                 "another state), so nothing was sent. Take it back to READY first: "
+                 "from RX or TX with the abort strobe (SABORT).",
+}
 
 #: The register that holds PQI, which reads 0 unless the PQI check is on.
 _PQI_REGISTER = "LINK_QUALIF2"
@@ -130,8 +152,13 @@ class KitFirmwareMixin:
         """Send one packet with the kit firmware's ``tx`` (#463, S2LP-FR-101).
 
         On line protocol 1 the session refuses it, naming the firmware, before
-        anything is sent. The firmware sets PCKTLEN itself and polls the radio,
-        so the interrupt routing (``prepare_traffic``) is not needed.
+        anything is sent. The firmware sets PCKTLEN for the send and restores
+        it, so the packet handler's configured length, and this driver's record
+        of it, are left as they were. It polls the radio, so the interrupt
+        routing (``prepare_traffic``) is not needed. The firmware's refusals
+        are raised as :class:`InstrumentError` with the text of
+        :data:`TX_REFUSALS`; the answer is awaited for at least 4 s whatever
+        *timeout* says (:meth:`KitSession.transmit`).
         """
         if not session.can_transmit:
             session.transmit(payload)           # raises, naming the firmware
@@ -142,15 +169,14 @@ class KitFirmwareMixin:
         self._check_tx_source()
         try:
             session.transmit(payload, timeout=timeout)
-        except ProtocolError as error:
-            reason = str(error).rsplit(": ", 1)[-1]
-            if reason in ("tx timeout", "tx fifo error"):
-                raise InstrumentError(
-                    "the radio did not report the packet sent (%s). The kit "
-                    "firmware aborted the radio to READY and flushed its TX "
-                    "FIFO." % reason) from None
+        except KitRefusal as error:
+            if error.reason in TX_REFUSALS:
+                raise InstrumentError(TX_REFUSALS[error.reason]) from None
             raise
-        self._payload_length = len(payload)     # the firmware set PCKTLEN
+        except TransportTimeoutError as error:
+            raise InstrumentError(
+                "%s. The next command first resynchronises with the firmware "
+                "on 'id'." % error) from None
         return self._record(Packet(direction="tx", data=payload, note=note))
 
     # ------------------------------------------------------------------

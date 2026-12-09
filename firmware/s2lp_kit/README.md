@@ -36,6 +36,8 @@ sdn <0|1>               ok                    1 holds the radio in shutdown
 tx <hex>                ok                    1 .. 128 bytes, sent (protocol 2)
                         err tx timeout        not reported sent within 3 s
                         err tx fifo error     the radio reported a TX FIFO error
+                        err shutdown          sdn 1 holds the radio; nothing sent
+                        err not ready         the radio is not in READY; nothing sent
 rx start [<addr>,...]   ok                    up to 8 registers read after each frame
 rx stop                 (the records still queued, then)
                         ok frames=<n> rejects=<n> overflows=<n> deaf_max_us=<n>
@@ -70,16 +72,20 @@ r <seq> <time_us> <irq status hex>
 data ready, data discarded and FIFO error. Everything else is the host's setup:
 frequency, modulation, packet handler and filters.
 
-`tx` (#463, `src/tx.c`) sends one packet of 1 to 128 bytes, the TX FIFO's size:
+`tx` (#463, `src/tx.c`) sends one packet of 1 to 128 bytes, the TX FIFO's size.
+It answers `err shutdown` at once while `sdn 1` holds the radio, and
+`err not ready` unless MC_STATE0 reads READY (after `cmd 61`, say), in both
+cases touching nothing. Otherwise:
 
-1. it flushes the TX FIFO, sets PCKTLEN1/0 to the payload's length and writes
-   the payload to the FIFO;
+1. it saves PCKTLEN1/0, flushes the TX FIFO, sets PCKTLEN1/0 to the payload's
+   length and writes the payload to the FIFO;
 2. it reads IRQ_STATUS, which clears it, and strobes TX;
 3. it polls IRQ_STATUS every 100 µs until TX data sent (`ok`) or a TX FIFO
    error, for at most 3 s (`err tx timeout`).
 
 After a send the radio is back in READY and its TX FIFO is flushed. After a
-timeout or a FIFO error the radio is aborted to READY and the FIFO flushed. The
+timeout or a FIFO error the radio is aborted to READY and the FIFO flushed.
+Either way PCKTLEN1/0 is then restored, so the host's setup is as it was. The
 send is polled, so it does not touch GPIO3, the interrupt mask or the receive
 interrupt: a receive after a transmit is set up by `rx start` as before.
 Everything else is again the host's setup, and the TX source (PCKTCTRL1) must

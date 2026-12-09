@@ -322,6 +322,11 @@ void hal_radio_shutdown(bool shutdown)
 	m_shutdown = shutdown;
 }
 
+bool hal_radio_in_shutdown(void)
+{
+	return m_shutdown;
+}
+
 void hal_radio_irq_enable(bool enable)
 {
 	m_irq_enabled = enable;

@@ -38,7 +38,7 @@ import re
 import pytest
 
 from benchtools.core.errors import ConnectionFailedError, TransportTimeoutError
-from benchtools.instruments.s2lp import kit_firmware
+from benchtools.instruments.s2lp import kit_driver, kit_firmware
 from benchtools.runner.bench import Bench, load_bench
 from benchtools.runner.cli import main as cli_main
 from benchtools.runner.report import write_json, write_markdown
@@ -166,7 +166,17 @@ class TestTheKitFirmwareProtocolAgrees:
         timeout_us = self._number(_firmware_defines(self.TX_H)["TX_TIMEOUT_US"])
         assert timeout_us == kit_firmware.TX_TIMEOUT * 1e6
         host = pathlib.Path(kit_firmware.__file__).read_text(encoding="utf-8")
-        assert '"tx " + data.hex()' in host and "TX_TIMEOUT + 1.0" in host
+        assert '"tx " + data.hex()' in host and "max(TX_TIMEOUT + TX_MARGIN" in host
+        assert kit_firmware.TX_MARGIN > 0
+
+    def test_the_transmit_refusals(self):
+        """Every refusal the firmware's `tx` answers is one the driver maps
+        (review round 1 of #463, F4 and F5)."""
+        cmd_c = self.CMD_C.read_text(encoding="utf-8")
+        tx_c = cmd_c[cmd_c.index("static void cmd_tx_answer"):
+                     cmd_c.index("static void cmd_counters")]
+        answers = set(re.findall(r'cmd_send_text\("err ([a-z ]+)"\)', tx_c))
+        assert answers - {"bad argument"} == set(kit_driver.TX_REFUSALS)
 
     def test_the_limits(self):
         """Register, payload and line limits are the same on both sides."""

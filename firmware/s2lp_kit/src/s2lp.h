@@ -22,9 +22,14 @@
 #define S2LP_GPIO3_CONF         (0x03U)
 #define S2LP_PCKTLEN1           (0x31U)
 #define S2LP_IRQ_MASK3          (0x50U)
+#define S2LP_MC_STATE0          (0x8EU)
 #define S2LP_RX_FIFO_STATUS     (0x90U)
 #define S2LP_DEVICE_INFO0       (0xF1U)
 #define S2LP_IRQ_STATUS3        (0xFAU)
+
+/** MC_STATE0: the state is bits 7:1; READY is 0. */
+#define S2LP_STATE_SHIFT        (1U)
+#define S2LP_STATE_READY        (0x00U)
 
 /** Command strobes. */
 #define S2LP_CMD_TX             (0x60U)
