@@ -17,6 +17,7 @@ import json
 import pathlib
 import shutil
 import subprocess
+import time
 
 import pytest
 
@@ -82,8 +83,17 @@ teardown:
 
 
 def git(repository, *arguments):
-    return subprocess.run(["git", "-C", str(repository)] + list(arguments), check=True,
-                          capture_output=True, text=True).stdout.strip()
+    """Run git; tried three times, because on Windows a fresh repository's
+    files can be held for a moment by another process (git exited 128 on
+    ``add`` twice in about 50 runs, and never again on retry)."""
+    for attempt in range(3):
+        completed = subprocess.run(["git", "-C", str(repository)] + list(arguments),
+                                   check=False, capture_output=True, text=True)
+        if completed.returncode == 0:
+            return completed.stdout.strip()
+        time.sleep(0.5 * (attempt + 1))
+    raise AssertionError("git %s: exit %d: %s"
+                         % (" ".join(arguments), completed.returncode, completed.stderr))
 
 
 @pytest.fixture
@@ -145,6 +155,20 @@ class TestOnTheSimulatedBench:
         assert run_main([str(kr.BEFORE_SPEC), "--bench", str(BENCH)]) == 0
         assert list((tmp_path / "backup").glob("*/" + kr.BACKUP_MANIFEST))
 
+    def test_another_sensor_at_the_address_stops_it_before_the_backup(self, tmp_path,
+                                                                      monkeypatch):
+        """R1-1 (b): RD ID is checked in setup, so a mismatch is an ERROR that
+        stops the run before any test: no backup, no flash."""
+        copy = kr.spec_copy(kr.BEFORE_SPEC, tmp_path / "spec" / "copy.yaml", {
+            "rd_id": "0x5C168B",
+            "firmware": str(kr.BEFORE_SPEC.parent / "kepler_reference_simulated.hex")})
+        monkeypatch.chdir(tmp_path)
+        assert run_main([str(copy), "--bench", str(BENCH), "--stop-on-error",
+                         "--json", "result.json"]) == 1
+        record = json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))
+        assert "RD ID" in json.dumps(record) or record.get("setup_error")
+        assert not (tmp_path / "backup").exists()
+
     def test_the_whole_run_passes_and_leaves_the_clone_as_it_was(self, tmp_path, run_file,
                                                                  clone, firmware):
         code = kr.main(arguments(tmp_path, run_file, clone))
@@ -152,6 +176,7 @@ class TestOnTheSimulatedBench:
         assert code == 0, json.dumps(summary["steps"], indent=1)
         assert [step["result"] for step in summary["steps"]] == ["PASS"] * 4
         assert summary["simulated"] is True
+        assert summary["probe"]["id"] == kr.SIMULATED_PROBE_ID
         assert summary["firmware"]["sha256"] == kr.file_sha256(firmware)
         assert summary["kepler"]["commit"] == git(clone, "rev-parse", "HEAD")
         assert summary["kepler"]["ref"] == "V99.00.0000"
@@ -166,17 +191,25 @@ class TestOnTheSimulatedBench:
         assert (folder / "2_kepler_01_session" / "report.md").is_file()
 
 
-def fake(results, interrupt_at=None):
+def fake(results, interrupt_at=None, fail_with=None):
     """A stand-in for the children: each step's result by its folder's
-    prefix, the first step writing a backup unless told not to. Records each
-    call as ``(folder name, command)``."""
+    prefix, the probe read answering ``probe_hex`` (the simulator's word by
+    default), the first step writing a backup unless told not to. Records
+    each call as ``(folder name, command)``."""
     calls = []
 
     def runner(command, folder):
         calls.append((folder.name, list(command)))
         folder.mkdir(parents=True, exist_ok=True)
+        if folder.name == "0_probe":
+            if "read" in command:
+                (folder / "probe_id.json").write_text(json.dumps(
+                    {"hex": results.get("probe_hex", "000a1b2c")}), encoding="utf-8")
+            return 0
         if interrupt_at and folder.name.startswith(interrupt_at):
             raise KeyboardInterrupt
+        if fail_with and folder.name.startswith(fail_with[0]):
+            raise fail_with[1]
         if folder.name == "1_before":
             if results.get("backup", True):
                 backup = folder / "backup" / "20261209T000000Z"
@@ -189,7 +222,7 @@ def fake(results, interrupt_at=None):
                           for name in kr.BEFORE_REPLIES]}]}]}
             (folder / "result.json").write_text(json.dumps(record), encoding="utf-8")
         for prefix, code in results.items():
-            if prefix != "backup" and folder.name.startswith(prefix):
+            if prefix not in ("backup", "probe_hex") and folder.name.startswith(prefix):
                 return code
         return 0
 
@@ -198,7 +231,7 @@ def fake(results, interrupt_at=None):
 
 
 def names(runner):
-    return [name for name, _ in runner.calls]
+    return [name for name, _ in runner.calls if name != "0_probe"]
 
 
 class TestOrder:
@@ -216,7 +249,7 @@ class TestOrder:
                                                                         run_file, clone):
         runner = fake({})
         kr.main(arguments(tmp_path, run_file, clone), runner)
-        first = runner.calls[0][1]
+        first = dict(runner.calls)["1_before"]
         assert "--stop-on-error" in first and str(BENCH) in first
         assert "--acknowledge" not in first
 
@@ -260,8 +293,75 @@ class TestOrder:
         summary, _ = the_summary(tmp_path)
         assert "INTERRUPTED" in [step["result"] for step in summary["steps"]]
 
+    def test_an_error_in_the_script_still_restores_and_writes_the_summary(
+            self, tmp_path, run_file, clone):
+        """R1-2."""
+        runner = fake({}, fail_with=("2_kepler_01", RuntimeError("a fault")))
+        assert kr.main(arguments(tmp_path, run_file, clone), runner) == 1
+        assert names(runner)[-1] == "3_restore"
+        summary, _ = the_summary(tmp_path)
+        assert "ERROR: RuntimeError: a fault" in [step["result"] for step in summary["steps"]]
+        assert summary["result"] == "FAIL"
+
+    def test_an_error_in_the_restore_is_recorded(self, tmp_path, run_file, clone):
+        runner = fake({}, fail_with=("3_restore", OSError("gone")))
+        assert kr.main(arguments(tmp_path, run_file, clone), runner) == 1
+        summary, _ = the_summary(tmp_path)
+        assert summary["steps"][-1]["result"] == "ERROR: OSError: gone"
+
     def test_a_failed_restore_fails_the_run(self, tmp_path, run_file, clone):
         assert kr.main(arguments(tmp_path, run_file, clone), fake({"3_restore": 1})) == 1
+
+
+class TestTheProbe:
+    """R1-1 (a): the probe's UICR ID is read before anything else is done."""
+
+    def test_the_id_in_the_uicr_word(self):
+        assert kr.probe_id("005c168b") == "5C168B"   # the word 0x8B165C00
+        assert kr.probe_id("000a1b2c") == "0A1B2C"
+        assert kr.probe_id("ffffffff") is None
+        assert kr.probe_id("005c16") is None
+
+    def test_the_simulated_id_is_the_simulators(self):
+        from benchtools.instruments.jlink import simfirmware  # pylint: disable=import-outside-toplevel
+        assert kr.SIMULATED_PROBE_ID == "%06X" % simfirmware.SIMULATED_DEVICE_ID
+
+    def test_it_is_read_then_left_running(self, tmp_path, run_file, clone):
+        runner = fake({})
+        kr.main(arguments(tmp_path, run_file, clone), runner)
+        read, reset = [command for name, command in runner.calls if name == "0_probe"]
+        assert read[-3:] == ["read", "0x10001080", "4"] and reset[-2:] == ["reset", "--run"]
+        assert runner.calls[2][0] == "1_before"
+
+    def hardware_bench(self, tmp_path):
+        data = yaml.safe_load(BENCH.read_text(encoding="utf-8"))
+        data["instruments"]["probe"]["resource"] = "jlink://"
+        data["instruments"]["probe"]["options"]["gdb_executable"] = "gdb.exe"
+        path = tmp_path / "hardware_bench.yaml"
+        path.write_text(yaml.safe_dump(data), encoding="utf-8")
+        return path
+
+    def test_on_a_real_probe_the_sensor_named_passes(self, tmp_path, run_file, clone):
+        argv = arguments(tmp_path, run_file, clone)
+        argv[argv.index("--bench") + 1] = str(self.hardware_bench(tmp_path))
+        runner = fake({"probe_hex": "005c1712"})
+        assert kr.main(argv, runner) == 0
+        read = runner.calls[0][1]
+        assert read[read.index("-r") + 1] == "jlink://"
+        assert read[read.index("--gdb") + 1] == "gdb.exe"
+
+    @pytest.mark.parametrize("word", ["000a1b2c", "005c168b", "ff5c1712", ""])
+    def test_on_a_real_probe_any_other_word_is_refused(self, tmp_path, run_file, clone, word):
+        argv = arguments(tmp_path, run_file, clone)
+        argv[argv.index("--bench") + 1] = str(self.hardware_bench(tmp_path))
+        runner = fake({"probe_hex": word})
+        assert kr.main(argv, runner) == 2
+        assert names(runner) == []
+
+    def test_on_the_simulator_another_word_is_refused(self, tmp_path, run_file, clone):
+        runner = fake({"probe_hex": "005c1712"})
+        assert kr.main(arguments(tmp_path, run_file, clone), runner) == 2
+        assert names(runner) == []
 
 
 class TestCopies:
@@ -323,6 +423,13 @@ class TestRefusals:
         run_file.write_text(yaml.safe_dump(data))
         self.refused(tmp_path, run_file, clone)
 
+    def test_a_commit_that_is_not_a_full_sha(self, tmp_path, run_file, clone):
+        """R1-3: a prefix of the right commit is refused too."""
+        data = yaml.safe_load(run_file.read_text())
+        data["kepler"]["commit"] = data["kepler"]["commit"][:9]
+        run_file.write_text(yaml.safe_dump(data))
+        self.refused(tmp_path, run_file, clone)
+
     def test_a_sensor_the_subset_is_not_written_for(self, tmp_path, run_file, clone):
         self.refused(tmp_path, run_file, clone, "--sensor-id", "5C168B")
 
@@ -337,6 +444,7 @@ class TestTheRunFile:
     def test_the_checked_in_run_file_loads(self):
         run = kr.load_run(kr.RUN_FILE)
         assert run["kepler"]["unit"] == "5C168B"
+        assert len(run["kepler"]["commit"]) == 40
         assert len(run["firmware"]["sha256"]) == 64
         assert all(item["kind"] in kr.KINDS and item.get("reason")
                    for item in run["kepler"]["subset"])

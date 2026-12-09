@@ -21,6 +21,10 @@
 #      if there is no backup;
 #   4. finds the sensor by its ID, and checks it reports the reference
 #      version and its own ID.
+# Setup checks that the sensor at sensor_address answers RD ID with rd_id,
+# so a wrong address stops the run before anything is backed up or
+# programmed. scripts/kepler_reference.py also reads the probe's UICR ID
+# word before running this specification.
 #
 # The image's SHA-256 is checked by scripts/kepler_reference.py against the
 # run file before this specification is run. The parameters below are those
@@ -60,7 +64,9 @@ parameters:
   sensor_address: "D1:8D:3B:4C:19:96"   # 5C1712, the simulated sensor
   sensor_id: "5C1712"
   rd_id: "0x5C1712"                     # RD ID's value for that sensor
-  firmware: U:/PrivateWork/Sensoteq/Kepler/reference_images/V11.05.0000/KAPPAX_APP_SDK17_PCB_V4X_RELEASE-plus-bl-and-softdevice.hex
+  # A 16-byte stand-in image, beside this file, so that the specification
+  # runs in any checkout; the run file names the real image.
+  firmware: kepler_reference_simulated.hex
   reference_version: "V11.00.0000-95-gc051f3665"   # what the simulated sensor reports
   backup_dir: backup
   id_address: 0x10001080
@@ -79,6 +85,15 @@ setup:
     with: {duration: 5.0}
   - do: dongle.select
     with: {sensor: {param: sensor_address}}
+  # The sensor at that address must be the one named: a setup step that does
+  # not pass stops the run before any test, so before the backup and the
+  # flash. A FAIL in a test would not (#239, review R1-1).
+  - do: dongle.open_link
+  - do: dongle.command
+    with: {request: RD ID, timeout: {param: reply_timeout_s}}
+    expect:
+      - {name: sensor_is_the_one_named, measure: value, equals: {param: rd_id}}
+  - do: dongle.close_link
 
 tests:
   - name: The sensor's version, SHA, ID and configuration are recorded

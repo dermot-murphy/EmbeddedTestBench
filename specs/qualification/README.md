@@ -89,8 +89,9 @@ measured).
 
 | Step | What runs | Where |
 |---|---|---|
-| Refusal checks | The firmware's SHA-256, the clone's commit and that it has no change to a tracked file, every subset file present, the sensor ID against the run file's unit. Any one refuses the run (exit 2) before an instrument is opened | The script |
-| 1 | `kepler_reference.yaml`, with `--stop-on-error`: `RD VERSION`, `RD SHA`, `RD ID`, `RD CONFIG` recorded; the J-Link backup (whole flash and UICR, checked); the reference image programmed and verified with the sensor ID word at `0x10001080` kept; the sensor found by its ID and checked to report the reference version | `1_before/` |
+| Refusal checks | The firmware's SHA-256, the clone's commit (the run file's full 40-character SHA) and that it has no change to a tracked file, every subset file present, the sensor ID against the run file's unit. Any one refuses the run (exit 2) before an instrument is opened | The script |
+| Probe check | `benchtools jlink read 0x10001080 4`, then `reset --run`: the ID word in the probe's UICR must be a valid record of `--sensor-id`, or the run is refused (exit 2) before anything is backed up or programmed. On a simulated probe (`sim://`) the word expected is the simulator's own, `0A1B2C` | `0_probe/` |
+| 1 | `kepler_reference.yaml`, with `--stop-on-error`. Its setup checks that the sensor at `--sensor-address` answers `RD ID` with `--sensor-id`; a setup step that does not pass stops the run before any test, so a wrong address is caught before the backup. Then `RD VERSION`, `RD SHA`, `RD ID`, `RD CONFIG` recorded; the J-Link backup (whole flash and UICR, checked); the reference image programmed and verified with the sensor ID word at `0x10001080` kept; the sensor found by its ID and checked to report the reference version | `1_before/` |
 | 2 | Only if step 1 passed: each item of the run file's subset, in order, from the clone. A failing item does not stop the next | `2_kepler_<nn>_<name>/` |
 | 3 | Whenever step 1 wrote a backup, whatever happened after it: `kepler_reference_restore.yaml` - the restore from that backup (a pre-restore backup of the reference image first, then a chip erase, every region programmed, verified and read back against the backup's SHA-256) and the restore check: the four replies equal those of step 1 | `3_restore/` |
 
@@ -108,8 +109,9 @@ HEX files (they are the sensor's own image; keep them on the bench PC), into
 changes: the firmware (path, SHA-256, the version `RD VERSION` reports), the
 innovateuk-sensor ref and commit, the unit the subset is written for, and the
 subset, each item with its path in the clone and why it is in. The two
-specifications keep the simulated sensor's values, so that they pass on
-`benches/simulated_bench.yaml`; the script writes copies with the run's
+specifications keep the simulated sensor's values, and the first names a
+16-byte stand-in image beside it (`kepler_reference_simulated.hex`), so
+that they pass on `benches/simulated_bench.yaml` in any checkout; the script writes copies with the run's
 values into the run's folder and runs those.
 
 For `v0.05.0000` (owner's decisions of 2026-12-09 on #239): Kepler
@@ -157,8 +159,10 @@ J-Link unit 5C168B:
    BLE address from Kepler's `software/test/bench/bench_units.yaml` and
    `bench_sensors.md` (5C168B: `CE:CD:99:EE:91:C1`). If the probe is on any
    unit other than the run file's `unit`, stop: the subset is written for
-   that unit, and the script refuses another `--sensor-id`. Nothing yet
-   checks the ID against the probe for you (#471).
+   that unit, and the script refuses another `--sensor-id`. The script makes
+   the same read itself before it backs anything up, and refuses the run if
+   the probe's word is not `--sensor-id`; this manual read is so that a
+   wrong probe is found before the run is started.
 2. **The supply.** The J-Link powers its sensor; the GPD-3303D need not be on
    (owner, 2026-12-09). Leave it off: CH2 also feeds 5C1805, 5C1705 and the
    test gateway 5C4EE7, and OT-F-04 needs no gateway answering.
@@ -184,7 +188,7 @@ python scripts/kepler_reference.py --bench benches/bench_pc.yaml --kepler <clone
 Each `benchtools run` shows its warning and asks for `yes` at the terminal:
 the owner answers each one. `--acknowledge` answers them all up front, for an
 unattended run the owner has agreed to. Exit status: 0 every step passed, 1
-one did not, 2 refused before anything was opened.
+one did not, 2 refused before anything was backed up or programmed.
 
 ### If the script itself stops
 

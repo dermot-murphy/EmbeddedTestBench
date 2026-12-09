@@ -21,13 +21,22 @@ instrument is opened the run is refused (exit 2) unless:
   and holds every file of the subset;
 * ``--sensor-id`` is the run file's unit.
 
+Then the probe's sensor is checked, before anything is backed up or
+programmed: ``benchtools jlink read 0x10001080 4`` reads the ID word in its
+UICR, and ``benchtools jlink reset --run`` lets the core run again. The run
+is refused (exit 2) unless the word is a valid record of ``--sensor-id``. On
+a simulated probe (resource ``sim://``) the word is the simulator's own,
+``0A1B2C``, which is what is expected there.
+
 Then each step is a ``benchtools`` command of its own, started with this
 Python, the ``benchtools`` of this checkout first on its path, so that each
 releases the dongle's port and the J-Link when it ends:
 
 1. ``benchtools run`` on a copy of ``specs/qualification/kepler_reference.yaml``
    with the run's values (the sensor, the firmware, its version), with
-   ``--stop-on-error``: the sensor's replies recorded, the backup, the
+   ``--stop-on-error``: setup checks that the sensor at the address answers
+   ``RD ID`` with ``--sensor-id`` (a setup step that does not pass stops the
+   run before any test); the sensor's replies recorded, the backup, the
    reference image programmed with the sensor ID kept, the version checked;
 2. if that passed, each item of the subset from the clone, in order: a
    command document through ``benchtools ble --resource <dongle> script``
@@ -48,7 +57,7 @@ its SHA-256, and each step's result.
 Warnings are not acknowledged unless ``--acknowledge`` is given: each
 ``benchtools run`` asks at the terminal, so the operator confirms each one.
 Exit status: 0 when every step passed, 1 when one did not, 2 when the run was
-refused before the bench was touched.
+refused before anything was backed up or programmed.
 
 Traces to: ETB-SUP8-001 §5.6 (RR11), ETB-SYS5-001 QS-20, issue #239.
 """
@@ -62,6 +71,7 @@ import json
 import os
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
@@ -78,6 +88,14 @@ BACKUP_MANIFEST = "jlink_backup.json"
 #: The replies the first specification records, by measurement name, and the
 #: restore specification's parameter each becomes.
 BEFORE_REPLIES = ("before_version", "before_sha", "before_id", "before_config")
+
+#: The nRF52 UICR word holding the sensor ID: a validity byte (0x00 when
+#: valid) and then the ID's three bytes, most significant first.
+ID_ADDRESS = 0x10001080
+
+#: The ID the simulated probe's UICR holds
+#: (benchtools.instruments.jlink.simfirmware.SIMULATED_DEVICE_ID).
+SIMULATED_PROBE_ID = "0A1B2C"
 
 #: What a benchtools command's exit status means (Bench_Runner_Guide §6.1).
 EXIT_STATUS = {0: "PASS", 1: "FAIL", 2: "ERROR", 3: "REFUSED"}
@@ -117,6 +135,10 @@ def load_run(path: Path) -> Dict[str, Any]:
                 if not (data.get("kepler") or {}).get(key)]
     if missing:
         raise Refused("%s lacks %s" % (path, ", ".join(missing)))
+    commit = str(data["kepler"]["commit"]).strip().lower()
+    if len(commit) != 40 or any(char not in "0123456789abcdef" for char in commit):
+        raise Refused("%s: kepler.commit must be a full 40-character SHA, not %r"
+                      % (path, data["kepler"]["commit"]))
     for index, item in enumerate(data["kepler"]["subset"]):
         if not isinstance(item, dict) or item.get("kind") not in KINDS or not item.get("path"):
             raise Refused("%s: subset item %d needs a kind (%s) and a path"
@@ -165,9 +187,9 @@ def check_kepler(run: Dict[str, Any], clone: Path) -> str:
     kepler = run["kepler"]
     if not clone.is_dir():
         raise Refused("the innovateuk-sensor clone %s does not exist" % clone)
-    head = _git(clone, "rev-parse", "HEAD")
+    head = _git(clone, "rev-parse", "HEAD").lower()
     expected = str(kepler["commit"]).strip().lower()
-    if not head.lower().startswith(expected) and not expected.startswith(head.lower()):
+    if head != expected:
         raise Refused("the clone %s is at %s, not %s (%s); check out the pinned ref"
                       % (clone, head, expected, kepler["ref"]))
     changed = _git(clone, "status", "--porcelain", "--untracked-files=no")
@@ -188,14 +210,66 @@ def check_unit(run: Dict[str, Any], sensor_id: str) -> None:
                       "is on (specs/qualification/README.md)" % (unit, sensor_id))
 
 
+def _instrument(bench: Path, alias: str) -> Dict[str, Any]:
+    data = _yaml().safe_load(Path(bench).read_text(encoding="utf-8")) or {}
+    instrument = (data.get("instruments") or {}).get(alias) or {}
+    if not instrument.get("resource"):
+        raise Refused("the bench file %s has no %s" % (bench, alias))
+    return instrument
+
+
 def dongle_resource(bench: Path) -> str:
     """The dongle's resource in the bench file, for ``benchtools ble``."""
-    data = _yaml().safe_load(Path(bench).read_text(encoding="utf-8")) or {}
-    dongle = (data.get("instruments") or {}).get("dongle") or {}
-    resource = dongle.get("resource")
-    if not resource:
-        raise Refused("the bench file %s has no dongle" % bench)
-    return str(resource)
+    return str(_instrument(bench, "dongle")["resource"])
+
+
+def probe_command(bench: Path) -> List[str]:
+    """``benchtools jlink`` with the bench file's probe: its resource,
+    device, serial number and GDB."""
+    probe = _instrument(bench, "probe")
+    options = probe.get("options") or {}
+    command = [sys.executable, "-m", "benchtools", "jlink", "-r", str(probe["resource"])]
+    for option, key in (("-d", "device"), ("--serial", "serial"), ("--gdb", "gdb_executable")):
+        if options.get(key):
+            command += [option, str(options[key])]
+    return command
+
+
+def probe_id(word_hex: str) -> Optional[str]:
+    """The sensor ID in the UICR word read at :data:`ID_ADDRESS` (its bytes
+    in address order, as hex), or None when the record is not valid."""
+    data = bytes.fromhex(word_hex)
+    if len(data) != 4 or data[0] != 0x00:
+        return None
+    return data[1:].hex().upper()
+
+
+def check_probe(bench: Path, sensor_id: str, folder: Path, runner: Runner) -> Dict[str, Any]:
+    """Read the probe's UICR ID word and let the core run again; refused
+    unless it is a valid record of *sensor_id* (on a simulated probe, of the
+    simulator's ID)."""
+    base = probe_command(bench)
+    simulated = base[base.index("-r") + 1].startswith("sim://")
+    expected = SIMULATED_PROBE_ID if simulated else sensor_id
+    code = runner(base + ["--json", "probe_id.json", "read", "0x%08X" % ID_ADDRESS, "4"], folder)
+    # The read leaves the core halted; a halted sensor does not advertise.
+    reset = runner(base + ["reset", "--run"], folder)
+    record = read_record(folder / "probe_id.json") or {}
+    word = str(record.get("hex", ""))
+    try:
+        found = probe_id(word) if code == 0 else None
+    except ValueError:
+        found = None
+    if found is None:
+        raise Refused("could not read a valid sensor ID from the probe's UICR at 0x%08X "
+                      "(exit %s, read %r); check the J-Link and its sensor"
+                      % (ID_ADDRESS, code, word))
+    if reset != 0:
+        raise Refused("the probe's sensor %s did not reset and run (exit %s)" % (found, reset))
+    if found != expected:
+        raise Refused("the J-Link is on sensor %s, not %s; check which sensor the probe is on "
+                      "(specs/qualification/README.md)" % (found, expected))
+    return {"id": found, "word": word, "simulated": simulated, "folder": str(folder)}
 
 
 # ----------------------------------------------------------------------------
@@ -327,12 +401,14 @@ def execute(args: argparse.Namespace,  # pylint: disable=too-many-locals  # one 
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     folder = Path(args.results).resolve() / stamp
     sensor_id = args.sensor_id.strip().upper()
+    probe = check_probe(bench, sensor_id, folder / "0_probe", runner)
     summary: Dict[str, Any] = {
         "started": stamp,
         "run_folder": str(folder),
         "run_file": str(Path(args.run_file).resolve()),
         "bench": str(bench),
         "sensor": {"id": sensor_id, "address": args.sensor_address},
+        "probe": probe,
         "firmware": {"name": run["firmware"].get("name", ""),
                      "path": str(Path(run["firmware"]["path"])),
                      "sha256": firmware_sha, "version": run["firmware"]["version"]},
@@ -370,8 +446,18 @@ def execute(args: argparse.Namespace,  # pylint: disable=too-many-locals  # one 
     except KeyboardInterrupt:
         summary["steps"].append({"step": "interrupted", "path": "", "folder": "", "exit": None,
                                  "result": "INTERRUPTED"})
+    except Exception as exc:  # pylint: disable=broad-exception-caught  # recorded, restored, reported
+        summary["steps"].append({"step": "stopped by an error", "path": "", "folder": "",
+                                 "exit": None, "result": "ERROR: %s" % _describe(exc)})
+        traceback.print_exc()
     finally:
-        _restore(summary, folder, before_folder, before, bench, args, runner)
+        try:
+            _restore(summary, folder, before_folder, before, bench, args, runner)
+        except Exception as exc:  # pylint: disable=broad-exception-caught  # recorded and reported
+            summary["steps"].append({"step": "restore and restore check", "path": "",
+                                     "folder": "", "exit": None,
+                                     "result": "ERROR: %s" % _describe(exc)})
+            traceback.print_exc()
     summary["benchtools"] = _benchtools_identity(before)
     summary["plugin"] = _plugin(before)
     summary["simulated"] = bool((before or {}).get("simulated", False))
@@ -379,6 +465,10 @@ def execute(args: argparse.Namespace,  # pylint: disable=too-many-locals  # one 
                                       for step in summary["steps"]) else "FAIL"
     write_summary(summary, folder)
     return summary
+
+
+def _describe(exc: BaseException) -> str:
+    return "%s: %s" % (type(exc).__name__, exc)
 
 
 def _restore(  # pylint: disable=too-many-arguments,too-many-positional-arguments  # the run's state
@@ -441,6 +531,9 @@ def summary_markdown(summary: Dict[str, Any]) -> str:
         "| Firmware SHA-256 | %s |" % firmware["sha256"],
         "| Firmware version | %s |" % firmware["version"],
         "| Sensor | %s (%s) |" % (summary["sensor"]["id"], summary["sensor"]["address"]),
+        "| Probe's UICR ID | %s (word %s)%s |" % (
+            summary.get("probe", {}).get("id"), summary.get("probe", {}).get("word"),
+            ", the simulator's" if summary.get("probe", {}).get("simulated") else ""),
         "| Bench | %s%s |" % (summary["bench"], " (simulated)" if summary.get("simulated")
                                else ""),
         "| Backup | %s |" % summary.get("backup", "none"),
@@ -489,7 +582,8 @@ def main(argv: Optional[Sequence[str]] = None, runner: Runner = run_child) -> in
     try:
         summary = execute(args, runner)
     except Refused as exc:
-        print("kepler_reference: refused, nothing was opened: %s" % exc, file=sys.stderr)
+        print("kepler_reference: refused, nothing was backed up or programmed: %s" % exc,
+              file=sys.stderr)
         return 2
     print(summary_markdown(summary))
     print("kepler_reference: %s; summary in %s" % (summary["result"], summary["run_folder"]))

@@ -43,6 +43,7 @@
 | next | 2026-12-09 | Claude | #463, review round 1 (pre-push): QS-07 - the transmit test passes on the radio reporting the packet sent, not on its reception; the verdict row notes the kit tests passed on V1.01.0000 outside the campaign, partly verified (reception not shown). |
 | next | 2026-12-09 | Claude | #246: QS-19 (the shaker: -066) added; §5.1 and §6 list it. Revised the same day for the owner's two-mode design (the shaker holds one sensor): QS-19 calibrates, then sets open loop and reads the reference against the stated uncertainty. |
 | next | 2026-12-09 | Claude | #239: QS-20 (the Kepler reference run, release record RR11 of ETB-SUP8-001 §5.6) added: `scripts/kepler_reference.py` backs the J-Link sensor up, programs the Kepler firmware named for the release, runs a fixed subset of Kepler's automated set, restores the sensor and checks the restore. It qualifies no system requirement of its own. §4.1 selects it for every release from `v0.05.0000` and no hotfix; §5.1 and §6 list it. |
+| next | 2026-12-09 | Claude | #239, review round 1 (PR #474): QS-20 - the probe's UICR ID and the sensor's `RD ID` are checked before anything is backed up or programmed. |
 
 ---
 
@@ -324,7 +325,9 @@ Run `scripts/kepler_reference.py` with the run file
 `specs/qualification/kepler_reference_run.yaml` on the bench's J-Link sensor
 (5C168B since 2026-12-04, #471): the firmware's SHA-256, the
 innovateuk-sensor clone's commit and the sensor checked before anything is
-opened; the sensor's `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG`
+opened; the ID word in the probe's UICR read and checked to be the sensor
+named, and the sensor at the address named checked to answer `RD ID` with
+it, both before anything is backed up or programmed; the sensor's `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG`
 recorded; the J-Link backup; the Kepler firmware named for the release
 programmed with the sensor ID kept, and its version read back; a fixed subset
 of Kepler's automated set run from the clone at the pinned ref; the sensor
