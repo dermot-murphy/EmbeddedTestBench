@@ -1088,6 +1088,46 @@ A pulse runs from the current rising to `threshold` until it falls below
 `release` (the threshold when not given), or while logic input `line` (0 to 7)
 is high.
 
+### 5.7 Useful paths for the shaker
+
+The shaker (driver `shaker`, event name `SHAKER`) is an exciter on one PICO2
+Test Board generator channel, regulated on a reference accelerometer (#246).
+Every public method of its driver is a step; `specs/shaker.yaml` is a worked
+example. Its bench options:
+
+| Option | Meaning | Default |
+|---|---|---|
+| `channel` | the generator channel driving the exciter | 2 |
+| `amp_max_pct` | the highest amplitude any step may set, % of the generator's full scale | 50 |
+| `freq_range_hz` | `[low, high]`, within 10 Hz to 12 kHz | `[10, 200]` |
+| `on_limit_s` | each start is a run of `ceil(f × on_limit_s)` cycles, so a lost host leaves it shaking that long at most | 600 |
+| `settle_s` | wait after a change before measuring | 2 |
+| `tolerance_pct`, `max_iterations` | the loop's tolerance and its most measurements | 5, 8 |
+| `measure` | `tone` (the fundamental) or `band` (2 Hz to half the rate) | `tone` |
+| `calibration` | the calibration file the loop starts from, and `calibrate` saves to; relative to the bench file; need not exist yet | none |
+| `reference` | `{plugin: <name>, ...}`: the plugin providing the reference, and its own options | the simulated reference on `sim://` |
+
+A setting outside the limits is an error, and nothing is sent. The channel is
+stopped when the shaker opens and closes and on any error; put `shaker.off` in
+the specification's `teardown` as well. The specification needs a `warning`.
+
+| Step | `measure` | Value |
+|---|---|---|
+| `shaker.on` (`frequency`, `amplitude`), `shaker.off`, `shaker.set_frequency`, `shaker.set_amplitude` | *(omitted)* | none |
+| `shaker.state` | `on`, `frequency_hz`, `amplitude_pct` | the state |
+| `shaker.measure` (`frequency`) | `velocity_rms_mm_s`, `band_velocity_rms_mm_s` | mm/s RMS, the tone and the band |
+| | `acceleration_peak_g`, `acceleration_rms_g`, `tone_frequency_hz` | g; Hz |
+| `shaker.regulate` (`frequency`, `velocity`; `tolerance_pct`, `max_iterations`, `measure`) | `reached` | `true` when within the tolerance; the shaker is then left on |
+| | `velocity_mm_s`, `error_pct`, `amplitude_pct`, `iterations`, `started_from`, `reason` | the last measurement and why the loop stopped |
+| `shaker.hold` (`duration`; `velocity`, `tolerance_pct`) | `held`, `worst_error_pct`, `minimum_mm_s`, `maximum_mm_s`, `mean_mm_s`, `count` | every measurement within the tolerance; the spread |
+| `shaker.calibrate` (`frequencies`, `amplitudes`, `path`) | `points` | the calibration; saved to `path` or the bench's `calibration` |
+
+The reference on a real bench comes from a device plugin, so the bench loads
+it (`plugins:`) or the run names it (`--plugin`). The Kepler plugin's reference
+holds the dongle, so a specification using it cannot also use the bench's
+`dongle` alias; the bench PC's shaker is therefore its own bench file,
+`benches/bench_pc_shaker.yaml`.
+
 ---
 
 ## 6. Running
@@ -1186,7 +1226,7 @@ The name is allocated in the setup:
 |---|---|---|
 | Specification | `instruments:` entry as a mapping: `pico2: {driver: pico2-test-board, event: TEMP}` | Always |
 | Bench | `event: TEMP` on the instrument | When the specification gives none |
-| Driver default | `PSU`, `BLE`, `JLINK`, `RF`, `SCOPE`, `DMM`, `TEMP` (PICO2 Test Board), `SERIAL` (serial capture), `PSCOPE` (PicoScope), `PPK` (PPK2) | When neither does |
+| Driver default | `PSU`, `BLE`, `JLINK`, `RF`, `SCOPE`, `DMM`, `TEMP` (PICO2 Test Board), `SERIAL` (serial capture), `PSCOPE` (PicoScope), `PPK` (PPK2), `SHAKER` (shaker) | When neither does |
 
 The runner's own records are `TEST`; anything not from an instrument is `BENCH`.
 

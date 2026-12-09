@@ -99,6 +99,7 @@ benchtools/
 │   ├── tek3014b/    Tektronix TDS3014B oscilloscope
 │   ├── picoscope3000/  PicoScope 3000D MSO: 4 analogue + 16 digital, signal generator
 │   ├── ppk2/        Nordic Power Profiler Kit II: current, charge and pulses
+│   ├── shaker/      the shaker: an exciter on a generator channel, regulated on a reference accelerometer
 │   ├── jlink/       SEGGER J-Link debug probe (flash, RTT, breakpoints, timing)
 │   ├── nordic_dongle/  Nordic BLE dongle (scan, UART over BLE, advertising profile)
 │   ├── gpd3303d/    GW Instek GPD-3303D bench power supply
@@ -421,6 +422,32 @@ with Ppk2.connect("ppk2://", voltage_limit=3.3) as ppk:
 
 The protocol, what the bench's kit showed and what is still unconfirmed are in
 the [PPK2 Notes](docs/ppk2/PPK2_Notes.md).
+
+---
+
+## Shaker — a known vibration, regulated on a reference
+
+The shaker is an exciter driven by one channel of the PICO2 Test Board's
+frequency generator (channel 2 on the bench PC), with a reference
+accelerometer on it. The driver regulates it in a closed loop to a velocity RMS
+at a frequency, within a tolerance and a bounded number of steps, starting from
+a saved calibration where there is one. The bench file sets its amplitude and
+frequency limits, and anything outside them is refused; the channel is stopped
+on close and on any error, and every start is a finite run, so a lost host does
+not leave it shaking. The reference comes from a device plugin: the Kepler
+plugin reads a Kepler sensor on the exciter with its screen routine.
+
+```bash
+python -m benchtools shaker --amp-max 80 regulate 10 5.0 --hold 30   # simulated, no hardware
+python -m benchtools shaker calibrate -f 10 20 50 -a 20 40 60 --save cal.json
+python -m benchtools shaker -r COM14 --plugin plugins/kepler \
+    --reference plugin=kepler --reference resource=COM10 \
+    --reference address=E4:69:B9:0F:6B:3C --reference axis=z \
+    --amp-max 80 regulate 10 5.0
+```
+
+`benches/bench_pc_shaker.yaml` is the bench PC's shaker. What the bench
+measured, and what is open, are in the [Shaker Notes](docs/shaker/Shaker_Notes.md).
 
 ---
 
@@ -1063,6 +1090,7 @@ by `scripts/publish_docs.py` and are not edited by hand.
 | [Documentation index](docs/README.md) | Work-product map and identifier prefixes |
 | [VISA Determination Report](docs/tek3014b/VISA_Determination_Report.md) | Whether VISA is required, with evidence and bench confirmation items |
 | [PicoScope 3000D Driver Interface](docs/aspice/EmbeddedTestBench_IF002_PicoScope3000_Driver_Interface.md) | ETB-IF-002: how the bench drives the PicoScope, call by call, and its dependencies |
+| [Shaker Notes](docs/shaker/Shaker_Notes.md) | The shaker: the exciter, the reference interface, the loop and the calibration, what the bench measured, and what is open |
 | [PPK2 Notes](docs/ppk2/PPK2_Notes.md) | The Nordic PPK2's serial protocol, command by command, what the bench's kit showed, and what is unconfirmed |
 | [PicoScope 3000 Notes](docs/picoscope3000/PicoScope3000_Notes.md) | How the PicoScope is reached (ps3000a through ctypes), what was measured on the 3405D, and what is unverified |
 | [J-Link Integration Notes](docs/jlink/JLink_Integration_Notes.md) | Why the GDB Server rather than the DLL, Windows and Docker, timing methods, probe confirmation items |

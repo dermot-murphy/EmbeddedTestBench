@@ -140,6 +140,7 @@
 | 1.104 | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
 | 1.105 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F18, §7.4 listed the 5 dongle CTest binaries of the first issue (131 cases), while CI runs 8. §7.4 now lists the 8 of `firmware/nordic_dongle/test/CMakeLists.txt`, adding `test_firmware_version`, `test_cmd_dfu` and `test_dfu_client`, all passed in `firmware.yml` run 47325489781 (8 of 8), with the cases counted from the `RUN_TEST` calls at `3116450` (197); PC-12 cites that run. |
 | 1.106 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §4.0.1, the per-test record of `v0.04.0000` is kept in `docs/aspice/unit_results/v0.04.0000/`: `pytest-3.12.xml` from `tests.yml` run 47395407280 and the three firmware JUnit files from `firmware.yml` run 47325489781, each listed with its artefact's expiry date (2027-03-04 for `pytest`, 2027-01-03 for the firmware). §4.0.2 gives the expiry dates of the `v0.03.0000` artefacts (2026-12-17 and 2027-02-15) instead of "after 90 days", which was wrong for the firmware artefacts, kept for 30 days; on the owner's decision of 2026-12-07 |
+| next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. |
 
 ---
 
@@ -562,6 +563,11 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-PPKPROTO | `instruments/ppk2/test_protocol.py` | 23 | Pass |
 | SWE4-UT-PPKMEAS | `instruments/ppk2/test_measurement.py` | 15 | Pass |
 | SWE4-UT-PPKCLI | `instruments/ppk2/test_cli.py` | 13 | Pass |
+| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 63 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 120 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 120 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 14 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 120 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 120 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 11 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 120 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 4 | Pass (4 of 4 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 2 | Pass (2 of 2 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass |
@@ -1838,6 +1844,48 @@ The script and its record are in `docs/ppk2/2026-11-14_bench_check/`.
 | PPK-OPEN-03 | The logic inputs driven by a signal: which bit is which input, and their threshold. The DUT power state cannot be read back, so whether it is on is shown only by a current through a load. |
 
 ---
+
+## 13E. Shaker verification results (#246)
+
+### 13E.1 Unit tests
+
+`tests/instruments/shaker` was run on the `feature/246-shaker-driver` branch on
+2026-12-09 (Windows, Python 3.14): 120 passed, none failed or skipped -
+SWE4-UT-SHAKER 63, SWE4-UT-SHAKERVIB 17, SWE4-UT-SHAKERCAL 14,
+SWE4-UT-SHAKERKEP 15 and SWE4-UT-SHAKERCLI 11. They run against the simulated
+board, exciter and reference, and a scripted dongle; none needs hardware. The
+section 5 total is still the `v0.04.0000` run's.
+
+### 13E.2 On the bench PC, 2026-12-09
+
+The PICO2 Test Board on COM14 (firmware V1.00.0000), generator channel 2,
+driving the exciter; Kepler sensor 5C314E (`V11.05.0000-95-G2F34CCD99`) on the
+exciter as the reference, Z axis, through the dongle on COM10. Run through the
+driver's API by `docs/aspice/qualification/2026-12-09/246_shaker/bench_check.py`,
+with `amp_max_pct` 80 and a tolerance of 5 %; the record and the calibration
+are beside it.
+
+| What | Observed | Requirement |
+|---|---|---|
+| Opened and identified | `Shaker on Pico 2/SHT30 V1.00.0000 (9955ed5) channel 2`, with the sensor's identity as the reference | SHAKER-FR-001, -012 |
+| Requests to the sensor | Only `RD` (ID, VERSION, SHA, MODE, SCREEN-SETTINGS, LIVEDATA-SAMP-SCALE, LIVEDATA-Z, SCREEN-VEL-RMS) and `ROUTINE SCREEN START` / `RESULTS`, counted from the BLE logs | SHAKER-FR-012 |
+| Calibration | 20 points, 10 % to 50 % at 10 Hz, 50 Hz and 159.2 Hz, extended to 70 % at 10 Hz and 80 % at 159.2 Hz where the targets needed it; saved | SHAKER-FR-009 |
+| 10 Hz, 5 mm/s | From no calibration: reached in 3 measurements, 5.062 mm/s at 61.4 %. From the calibration: reached in 1, 4.931 mm/s at 60.1 %, and held for 64.5 s, 7 measurements, 4.819 to 4.972 mm/s, worst -3.6 % | SHAKER-FR-007, -008 |
+| 159.2 Hz, 1 mm/s | From the calibration: reached in 1, 1.019 mm/s at 69.2 %; held for 78.5 s within 0.7 % | SHAKER-FR-007, -008 |
+| 159.2 Hz, 5 and 10 mm/s | Stopped at the 80 % limit, 1.16 mm/s, not reached; the shaker switched off | SHAKER-FR-002, -004, -007 |
+| 50 Hz, 2 mm/s | Not reached after 8 measurements: the exciter's response did not repeat (2.743 mm/s at 37.9 %, 1.860 mm/s at 38.0 %); the shaker switched off | SHAKER-FR-007 |
+| Stopped | The channel stopped after each frequency, loop and hold and on closing | SHAKER-FR-004 |
+| The band against the sensor | The driver's band velocity agreed with the sensor's own `RD SCREEN-VEL-RMS`, for example 5.122 and 5.11 mm/s at 10 Hz and 50 % | SHAKER-FR-006 |
+| Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found | - |
+
+### 13E.3 Not yet confirmed on hardware
+
+| ID | Item |
+|---|---|
+| SHAKER-OPEN-01 | The calibration and the loop against an independent reference accelerometer. |
+| SHAKER-OPEN-02 | V10-D's 5 and 10 mm/s at 159.2 Hz: beyond this exciter within 80 % of the generator. |
+| SHAKER-OPEN-03 | `specs/shaker.yaml` run on real instruments, with the engineer's acknowledgement (QS-19). |
+| SHAKER-OPEN-04 | The exciter's unrepeatable response at 50 Hz. |
 
 ## 14. Runner verification results
 

@@ -139,6 +139,7 @@
 | 1.103 | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
 | 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
+| next | 2026-12-09 | Claude | #246: §5.11A, SHAKER - SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI and -KEPLERREF, the shaker regulated on a reference accelerometer; `Registry.hook_of` in CORE-DD-PLUGINS; §4 catalogue (158 units) and §4.1 package structure. |
 
 ---
 
@@ -195,9 +196,10 @@ declared once.
 | 5.9 | SER | `benchtools.instruments.serial_capture` | 5 | SER-DD-CONST, -DRIVER, -CONSOLE, -SIM, -CLI |
 | 5.10 | PSCOPE | `benchtools.instruments.picoscope3000` | 5 | PSCOPE-DD-CONST, -SDK, -SIM, -SCOPE, -CLI |
 | 5.11 | PPK | `benchtools.instruments.ppk2` | 6 | PPK-DD-CONST, -PROTOCOL, -MEASUREMENT, -DRIVER, -SIM, -CLI |
+| 5.11A | SHAKER | `benchtools.instruments.shaker`, `plugins/kepler` (`reference.py`) | 8 | SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI, -KEPLERREF |
 | 5.12 | RUN | `benchtools.runner`, `benchtools/cli.py` | 9 | RUN-DD-SPEC, -LIMITS, -RESOLVE, -BENCH, -RESULTS, -RUNNER, -CONTROL, -REPORT, -CLI |
 | 5.13 | VIEW | `benchtools.viewer`, `plugins/kepler` (panels, series, TWF, diagnostics), `benchtools/analysis/spectrum.py` | 15 | VIEW-DD-STATE, -SERVER, -TRAFFIC, -RADIO, -GRAPHS, -TAGS, -STEPEVENTS, -STATUS, -KEPLER, -SENSOR, -TWF, -DIAG, -REPORT, -STGUI, -PAGE |
-| | **Total** | | **150** | |
+| | **Total** | | **158** | |
 
 Two sections hold two elements each:
 
@@ -235,6 +237,9 @@ benchtools/
 │   │                        cli, constants, scope, sdk, simulator
 │   ├── ppk2/                Nordic Power Profiler Kit II:
 │   │                        cli, constants, measurement, ppk2, protocol, simulator
+│   ├── shaker/              the shaker on a PICO2 Test Board generator channel:
+│   │                        calibration, cli, constants, reference, shaker,
+│   │                        simulator, vibration
 │   ├── jlink/               SEGGER J-Link debug probe: cli, commander, constants,
 │   │                        gdbmi, image, probe, rtt, segger, server, session,
 │   │                        simcommander, simfirmware, simulator, swo, timing
@@ -283,6 +288,7 @@ firmware/
     └── test/            host unit tests
 
 plugins/kepler/          the Kepler device plugin (#238): decoder, tables (S2LP);
+                         reference (SHAKER);
                          panel, view, series, twf, diagnostics, static/ (VIEW);
                          configs/ (an S2-LP register file)
 ```
@@ -478,9 +484,12 @@ TTi 1604, the TDS3014B and the Pico SHT30 read no input file.
 #### CORE-DD-PLUGINS — `plugins.py`
 
 `Plugin`, `Panel`, `Registry`, `REGISTRY`, `load_plugin`, `loaded_plugins`,
-`decoder`, `decode`, `hook`, `resolve_plugin_path`, `plugin_folders`. Device
-code loaded at run time from a folder outside the package (CORE-FR-066 ..
-CORE-FR-070, AD-29, #238).
+`decoder`, `decode`, `hook`, `Registry.hook_of`, `resolve_plugin_path`,
+`plugin_folders`. Device code loaded at run time from a folder outside the
+package (CORE-FR-066 .. CORE-FR-070, AD-29, #238). `hook_of(plugin, name)`
+returns one named plugin's hook, refusing a plugin not loaded or without the
+hook and naming what is there; the shaker finds its reference with it
+(SHAKER-FR-012, AD-35).
 
 Design points:
 
@@ -4283,6 +4292,148 @@ pulse listed; otherwise only the figures) and `--csv` (`time_s`, `current_a`,
 the command line reads no bench file. The result is printed as JSON and also
 written to `--json`. Exit status 0; 1 when the connection fails or the driver
 raises `BenchToolsError` or `ValueError`; 2 for a missing voltage limit.
+
+### 5.11A SHAKER — `benchtools.instruments.shaker`
+
+The shaker (#246): an exciter driven by one channel of the PICO2 Test Board's
+frequency generator, regulated in a closed loop to a velocity RMS measured by a
+reference accelerometer that a device plugin provides (AD-35). The driver
+(SHAKER-DD-DRIVER) owns the board's driver, the limits, the safety and the
+loop; SHAKER-DD-VIBRATION turns a capture into the figures the loop regulates;
+SHAKER-DD-CALIBRATION is the file the loop starts from. The interface note is
+`docs/shaker/Shaker_Notes.md`.
+
+#### SHAKER-DD-CONST — `benchtools/instruments/shaker/constants.py`
+
+`STANDARD_GRAVITY` (9.80665 m/s² per g); the identity (`MANUFACTURER`,
+`MODEL`); the default channel (2) and waveform (`sine`); the defaults and
+ranges of the bench options: `DEFAULT_AMP_MAX_PCT` 50, `DEFAULT_FREQ_RANGE_HZ`
+10 Hz to 200 Hz within `GENERATOR_FREQ_RANGE_HZ` 10 Hz to 12 kHz,
+`DEFAULT_ON_LIMIT_S` 600 within `ON_LIMIT_RANGE_S` 1 s to 3600 s,
+`DEFAULT_SETTLE_S` 2, `DEFAULT_TOLERANCE_PCT` 5, `DEFAULT_MAX_ITERATIONS` 8
+within `MAX_ITERATIONS_LIMIT` 20; the loop's own constants
+(`DEFAULT_START_PCT` 25 % of the limit, `MAX_STEP_RATIO` 2, `MIN_AMPLITUDE_PCT`
+0.5, `NOISE_FLOOR_MM_S` 0.05); the analysis's (`DEFAULT_BAND_LOW_HZ` 2,
+`TONE_SEARCH` ±0.5 %, `TONE_STEPS` 21); the capture settings
+(`CAPTURE_RATES_HZ` 50 to 3200, `MIN_CAPTURE_S` 5, `SAMPLES_RANGE` 1024 to
+16384); and the calibration file's `CALIBRATION_FORMAT`, `CALIBRATION_VERSION`
+(1) and `MEASURES` (`tone`, `band`).
+
+#### SHAKER-DD-REFERENCE — `benchtools/instruments/shaker/reference.py`
+
+The reference interface, as a protocol written in the docstring: `axis`,
+`capture(frequency_hz) -> AccelerationCapture`, `describe() -> dict` and
+`close()`; and `REFERENCE_HOOK`, the plugin hook's name
+(`reference_accelerometer`). `AccelerationCapture` is frozen: the samples in g,
+the rate, the axis, the range and what else the reference reported, with
+`duration_s`. `capture_settings(frequency_hz, rates, min_seconds,
+samples_range)` picks the lowest rate at or above ten samples a cycle and
+200 Hz, and the smallest power-of-two count that holds `min_seconds`, capped
+at the largest; no rate is a `ConfigurationError`. `rms(values)`.
+
+#### SHAKER-DD-VIBRATION — `benchtools/instruments/shaker/vibration.py`
+
+`fit_tone(samples, rate, frequency)` removes the mean and fits `a·sin + b·cos`
+by least squares (a 2×2 normal matrix, `_fit`) at `TONE_STEPS` frequencies
+across ±`TONE_SEARCH` of the frequency given, refines the best by a parabola
+through it and its neighbours, and returns the frequency and the peak
+amplitude; a frequency at or above half the rate, or a capture of under two
+cycles, is a `MeasurementError`. `velocity_rms_of_tone(peak_g, f)` is
+`peak × 9.80665 × 1000 / (2π f) / √2` in mm/s. `band_velocity_rms(samples,
+rate, low, high)` takes the Hann-windowed spectrum of
+`benchtools.analysis.spectrum`, divides each bin by `2π f`, and sums the
+energy with the window's Parseval scale `N / (2 Σw²)`. `analyse(capture,
+frequency, amplitude_pct, band_low_hz)` returns a frozen `Vibration`: the
+frequency, tone frequency, peak and RMS acceleration, tone and band velocity,
+band, axis, rate, count, setting and details, with `value(measure)` and
+`as_dict()`.
+
+#### SHAKER-DD-CALIBRATION — `benchtools/instruments/shaker/calibration.py`
+
+`CalibrationPoint` (frequency, setting, velocity, peak acceleration, band
+velocity) and `Calibration` (points, measure, when, generator, reference,
+source). `amplitude_for(f, v)` reads the setting for a velocity: between the
+points of one frequency piecewise linearly, from (0, 0) below the first, in
+proportion beyond the last, with the velocities first made non-decreasing so a
+noisy point cannot fold the inverse; between two calibrated frequencies the
+two estimates are interpolated on `log f`; outside them `None`.
+`velocity_for` is the forward reading. `save(path)` writes the JSON
+(`format`, `version`, `measure`, `created`, `generator`, `reference`,
+`points`), making the folder; `load` and `from_dict` refuse another format or
+version, an unknown measure, or a point that is not numbers, as a
+`ConfigurationError`.
+
+#### SHAKER-DD-SIMULATOR — `benchtools/instruments/shaker/simulator.py`
+
+`ExciterModel`: `output(amp)` follows the board's measured `amp` bend
+(`_DAC_BEND`, from the PICO2 Test Board manual); `acceleration_g(f, amp)` is
+`gain × drive × r² / hypot(1 − r², r / Q)` with `r = f / f0` and a resonance
+`f0 = 20 Hz × (1 − 0.08 × drive)`, so the gain at one frequency depends on the
+drive. `SimulatedReference(generator, channel, model, seed)` reads, from the
+simulated board, whether the channel runs a sine and its frequency and `amp`,
+and returns a capture at `capture_settings`' rate and count: the tone (with
+the model's clock error), a second harmonic, Gaussian noise and the
+quantisation of a ±16 g 16-bit sensor; only noise when the channel is not
+running.
+
+#### SHAKER-DD-DRIVER — `benchtools/instruments/shaker/shaker.py`
+
+`Shaker(generator, reference, ...)` validates every option (limits, on-limit,
+settle, tolerance, iterations, measure; a `ConfigurationError` naming it) and
+adopts the board driver's transport. `connect` (`@input_paths("calibration")`)
+loads the calibration file if it exists, opens `Pico2TestBoard.connect`, and
+takes `SimulatedReference` on `sim://` or `_open_reference(options)`, which
+calls `REGISTRY.hook_of(plugin, REFERENCE_HOOK)(**options)`; options the hook
+does not take are a `ConfigurationError`, its other failures an
+`InstrumentError`; on any failure what was opened is closed. `_post_open`
+stops the channel. `check_frequency` and `check_amplitude` raise
+`ShakerLimitError` before anything is sent. `on` stops a running channel, then
+writes `wave sine`, `freq`, `amp` and `cycles = ceil(f × on_limit_s)` and runs
+`routine freq start`. `off` aborts the channel. `_safely(action)` aborts the
+channel on any exception and raises it. `measure` waits `settle_s`, captures
+and analyses. `regulate` starts from `calibration.amplitude_for` (same
+measure) or `DEFAULT_START_PCT` of the limit; it measures, stops within the
+tolerance, at the limit, or after `max_iterations`; otherwise the next setting
+is the secant through the last two points (if their slope is positive and the
+velocities above `NOISE_FLOOR_MM_S`) or in proportion, limited to ×2 and ÷2 and
+to [`MIN_AMPLITUDE_PCT`, limit]. Not reached, it stops the channel. `hold`
+measures at least twice for the duration. `calibrate` checks every setting,
+measures each frequency and setting, stops after each frequency and in a
+`finally`, and saves. Each logs its record (`shaker_on`, `shaker_off`,
+`shaker_measurement` with a `reading`, `shaker_regulation`, `shaker_hold`,
+`shaker_calibration`). `_close` stops the channel (an error ignored), closes
+the reference, then the board; `detach` closes without stopping.
+
+#### SHAKER-DD-CLI — `benchtools/instruments/shaker/cli.py`
+
+`benchtools shaker [-r RESOURCE] [--channel N] [--amp-max PCT] [--freq-range
+LOW HIGH] [--on-limit S] [--calibration PATH] [--measure tone|band] [--plugin
+PATH] [--reference KEY=VALUE ...] [--json PATH] [-v]
+{info,on,off,measure,regulate,calibrate}`, `sim://` by default. Reference
+options are typed (`int`, `float`, `true`/`false`, text); a malformed one exits
+2. Every command but `on` stops the shaker in a `finally`; `on` detaches. The
+result is printed as JSON and written to `--json`. Exit status 0; 1 when the
+shaker cannot be opened or the driver raises `BenchToolsError` or
+`ValueError`.
+
+#### SHAKER-DD-KEPLERREF — `plugins/kepler/reference.py`
+
+The Kepler plugin's reference, provided as the hook `reference_accelerometer`
+(`open_reference`). `KeplerScreenReference(dongle, axis, min_seconds,
+reply_timeout, owns_dongle)` sends only requests starting `RD ` or
+`ROUTINE SCREEN ` (`ask` refuses others). `read_identity` reads `RD ID`,
+`VERSION`, `SHA`, `MODE` and `SCREEN-SETTINGS`, and keeps the settings found.
+`capture(f)` records with `ROUTINE SCREEN START <rate> <count>`, the rate and
+count from `capture_settings` over the routine's own rates (50 Hz to 3200 Hz)
+and counts (1024 to 16384), refusing a recording outside 2 s to 60 s, waits with
+`ROUTINE SCREEN RESULTS`, reads `RD LIVEDATA-SAMP-SCALE` (range `8 << index`
+g) and `RD LIVEDATA-<axis>` (244-byte frames of big-endian int16 counts,
+`counts_to_g`), asking once more with a doubled window if short, and adds the
+sensor's own `RD SCREEN-VEL-RMS` to the details. `restore_settings` records
+once with the settings found, so the sensor is left as it was. `close` closes
+the link and the dongle only if it opened them. `open_reference(resource,
+address, axis, dongle, ...)` opens a `NordicDongle` unless given one, and scans,
+selects and links when it owns the dongle or the dongle is not linked.
 
 ### 5.12 RUN — `benchtools.runner`
 

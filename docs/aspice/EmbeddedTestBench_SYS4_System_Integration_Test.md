@@ -41,6 +41,7 @@
 | 0.15 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
 | 0.16 | 2026-12-07 | Claude | #410: §8.2 adds the integration report for `v0.04.0000`: all 24 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004), 17 with evidence from other bench runs and 7 with none, and the elements changed in the release diff. §5 - ETB-SIT-10 cites the #396 check of 2026-11-17. |
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F19, the §8.2 table of what changed by element, read from `git log v0.03.0000..HEAD`, left two issues out of the dongle row. Read again: #368 changed the header lines of `firmware/nordic_dongle/src/cmd_args.c` and `benchtools/instruments/nordic_dongle/script_run.py` (1c020d5), and #427 changed the trace lines of `cdc_acm` and the simulator's default build date (6536a27). Both are added. The other rows agree with the log. No case or conclusion changes. |
+| next | 2026-12-09 | Claude | #246: §5 - ETB-SIT-25 added, the shaker on ETB-SIF-20 and -21 (ETB-SYS2-066); not performed as an integration case, with the #246 bench check as evidence from another run. |
 
 ---
 
@@ -131,6 +132,7 @@ planned in ETB-MAN3-001 §8.1.
 | ETB-SIT-22 | ETB-SIF-17 | The PICO2 Test Board answers its protocol, reports its identity, and its sensor, LEDs and generator do what the commands set | SE-HOST, SE-PICO2 | ETB-SYS2-017 | PICO2 Test Board; 20 min | Not performed as an integration case (ETB-DEV-004) | CON-09: run on a real Pico 2 since 2026-10-03 |
 | ETB-SIT-23 | ETB-SIF-18 | A target's serial output is captured through the adapter, every line recorded, and nothing written to the port | SE-TARGET, SE-SERIAL, SE-HOST | ETB-SYS2-037 | USB serial adapter on a target UART; 15 min | Not performed as an integration case (ETB-DEV-004) | The #247 closing comment (2026-10-29): not tried on hardware, so no bench run exists |
 | ETB-SIT-24 | ETB-SIF-19 | The S2-LP kit on the project's own firmware identifies itself, receives on the interrupt and reports its deaf time | SE-HOST, SE-S2LP | ETB-SYS2-046, -047 | S2-LP kit with the kit firmware; 20 min | Not performed as an integration case (ETB-DEV-004) | The #84 bench run of 2026-11-14 (`docs/aspice/qualification/2026-11-14/84_kit_firmware/`) |
+| ETB-SIT-25 | ETB-SIF-20, ETB-SIF-21 | The PICO2 Test Board's generator channel drives the exciter; the reference on it measures the vibration; the shaker refuses a setting outside the bench's limits, stops the channel on close and on an error, and regulates to a stated velocity RMS within its tolerance | SE-PICO2, SE-SHAKER, SE-TARGET | ETB-SYS2-066 | PICO2 Test Board, exciter, a reference accelerometer; 45 min | Not performed as an integration case (ETB-DEV-004) | The #246 bench check of 2026-12-09, with a Kepler sensor as the reference (`docs/aspice/qualification/2026-12-09/246_shaker/`) |
 
 ### 5.1 Why the Status Column Says What It Says
 
