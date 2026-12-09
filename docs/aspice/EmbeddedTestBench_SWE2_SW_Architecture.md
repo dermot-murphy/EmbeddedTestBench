@@ -67,7 +67,7 @@
 | 0.41 | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
 | 0.42 | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
 | 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
-| next | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SHAKER-ARC-001 restated; AD-36 added (two modes; open loop in use from a calibration with its uncertainty). |
+| next | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SHAKER-ARC-001 restated; AD-36 added (two modes; open loop in use from a calibration with its uncertainty). Review round 1 (pre-push): AD-35 - the reference interface as a versioned `typing.Protocol`, checked on opening, and `traceable` in `describe()`; AD-36 - the uncertainty by Student's t, `max_uncertainty_pct`, mains, traceability, the exciter required. |
 
 ---
 
@@ -1012,8 +1012,14 @@ The only one on the bench is a Kepler sensor, read through the dongle with its
 screen routine; `benchtools` carries no product code (#238). A Kepler sensor
 also reports its own velocity RMS, the figure a Kepler vibration test checks.
 
-**Decision.** The shaker takes a reference by interface: an object with
-`axis`, `capture(frequency_hz)`, `describe()` and `close()`. A device plugin
+**Decision.** The shaker takes a reference by interface, written as the
+`typing.Protocol` `ReferenceAccelerometer` and versioned (`interface_version`,
+now `"1"`): an object with `axis`, `capture(frequency_hz)`, `describe()` and
+`close()`, and optionally `restore_settings()`. The shaker checks a reference
+when it opens it (`check_reference`) and refuses, naming what is wrong, one
+missing a member or of another version, so a plugin written to another version
+fails on opening rather than mid-calibration. `describe()` says whether the
+reference is traceable to a national standard. A device plugin
 provides one through the hook `reference_accelerometer`, which the bench names
 with the plugin's own options (`reference: {plugin: kepler, ...}`); the
 registry finds it with `Registry.hook_of`. The shaker computes the velocity
@@ -1028,11 +1034,12 @@ circular (C5). Regulate the band by default: not taken, because it includes the
 exciter's harmonics and the floor, which the generator does not control (C5).
 
 **Consequences.** Any device plugin can supply a reference; a bench with an
-independent accelerometer needs only a plugin for it. The Kepler reference
+independent accelerometer needs only a plugin for it. A change to the interface
+raises its version, and every reference must declare the version it meets. The Kepler reference
 holds the dongle, so a specification that uses the shaker with it cannot also
 use the bench's `dongle` alias in the same run (ETB-SWE1-001 §22.2).
 
-AD-35 → `SWE4-UT-SHAKER`, notably `test_a_reference_from_a_plugin`, `test_errors_name_what_is_loaded`; `SWE4-UT-SHAKERKEP`, notably `test_only_reads_and_the_screen_routine_are_sent`; `SWE4-UT-SHAKERVIB`, notably `test_noise_adds_to_the_band_not_the_tone`.
+AD-35 → `SWE4-UT-SHAKER`, notably `test_a_reference_from_a_plugin`, `test_errors_name_what_is_loaded`, `test_a_plugin_reference_missing_a_member_is_refused_and_closed`, `test_a_plugin_reference_of_another_version_is_refused`; `SWE4-UT-SHAKERKEP`, notably `test_only_reads_and_the_screen_routine_are_sent`; `SWE4-UT-SHAKERVIB`, notably `test_noise_adds_to_the_band_not_the_tone`.
 
 ### AD-36 — The shaker has a calibration mode and a use mode; in use it is open loop
 
@@ -1047,12 +1054,17 @@ against the generator's `amp` at the frequencies and settings asked, over
 several passes, and saves a calibration (`etb-shaker-calibration` version 2)
 with its date, the generator, channel and exciter, the reference, the mounted
 mass, each frequency's fit and its expanded uncertainty (repeatability between
-passes, interpolation error between settings, and the reference's own when
-known, k = 2). The closed loop stays in this mode as an aid. In the `use` mode
+passes, the largest interpolation error between settings, and the reference's
+own when known; about 95 %, by Student's t for the effective degrees of
+freedom, because two passes give few). The calibration records whether its
+reference is traceable; one made against a product sensor is described as
+calibrated against that sensor. The closed loop stays in this mode as an aid. In the `use` mode
 there is no reference: `set_velocity` reads the setting from the calibration,
 open loop, only at a calibrated frequency and within the velocities measured
-there, and refuses a calibration that is not valid (version, channel, board,
-exciter, measure, age). The result names the calibration (file, SHA-256, date)
+there, at a frequency whose uncertainty is at most `max_uncertainty_pct` and
+not within 2 Hz of a multiple of `mains_hz`, and refuses a calibration that is
+not valid (version, channel, board, exciter or none named, measure, age, a
+future date). The result names the calibration (file, SHA-256, date)
 and its uncertainty, and warns when the mounted mass is unlike the
 calibration's. A device that reports acceleration itself may be named as a
 `check`, read for comparison and never used to correct the setting.
@@ -1072,7 +1084,7 @@ calibration; the shaker refuses what it can detect and warns about the mass.
 The acceptance of #246 ("closed loop ... reaches and holds") reads "calibrated
 open loop" under this design, which is the owner's decision.
 
-AD-36 → `SWE4-UT-SHAKER`, notably `test_open_loop_from_the_calibration`, `test_an_invalid_calibration_is_refused`, `test_the_use_mode_does_not_calibrate_or_regulate`; `SWE4-UT-SHAKERCAL`, notably `test_expanded_uncertainty_with_and_without_the_reference`, `test_refused`.
+AD-36 → `SWE4-UT-SHAKER`, notably `test_open_loop_from_the_calibration`, `test_an_invalid_calibration_is_refused`, `test_the_use_mode_does_not_calibrate_or_regulate`, `test_a_frequency_above_the_uncertainty_limit_is_not_calibrated`, `test_mains_is_refused_in_the_use_mode`, `test_the_setting_says_what_it_was_calibrated_against`; `SWE4-UT-SHAKERCAL`, notably `test_expanded_uncertainty_with_and_without_the_reference`, `test_refused`.
 
 ---
 

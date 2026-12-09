@@ -841,7 +841,7 @@ to a file. `<tool> <sub-command> --help` gives each sub-command's options.
 | `pico2` (PICO2 Test Board; `thermo` before #330, still accepted) | `COM14`, `/dev/ttyACM0`, `sim://` | `info`, `rd`, `wr`, `routine`, `temp`, `status`, `sreset`, `ecureset`, `bootsel`, `flash` | `pico2 -r sim:// temp` → `"temperature_c": 22.5` |
 | `scope` (TDS3014B) | IP address, VISA-style string, `sim://`; `-b` backend | `idn`, `screenshot`, `capture`, `spread`, `period`, `measure` | `scope -r sim:// idn` → `"model": "TDS 3014B"` |
 | `pscope` (PicoScope 3000D MSO) | `pico://`, `pico://<serial>`, `sim://`; `--sdk-path` | `info`, `capture`, `siggen` | `pscope -r sim:// info` → `"variant": "3405DMSO"` |
-| `shaker` (the shaker) | `COM14` (the PICO2 Test Board), `sim://`; `--mode calibration\|use`, `--channel`, `--amp-max`, `--freq-range`, `--on-limit`, `--calibration`, `--max-age`, `--shaker-id`, `--mass`, `--measure`, `--plugin`, `--reference KEY=VALUE`, `--check KEY=VALUE` | `info`, `on`, `off`, `measure`, `status`, `set`, `regulate`, `calibrate` | `shaker --amp-max 80 --mode use --calibration cal.json set 10 5.0` → `"amplitude_pct"`, `"uncertainty_pct"` |
+| `shaker` (the shaker) | `COM14` (the PICO2 Test Board), `sim://`; `--mode calibration\|use`, `--channel`, `--amp-max`, `--freq-range`, `--on-limit`, `--calibration`, `--max-age`, `--shaker-id`, `--mass`, `--max-uncertainty`, `--mains`, `--measure`, `--plugin`, `--reference KEY=VALUE`, `--check KEY=VALUE` | `info`, `on`, `off`, `measure`, `status`, `set`, `regulate`, `calibrate` | `shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json set 10 5.0` → `"amplitude_pct"`, `"uncertainty_pct"` |
 | `ppk2` (Nordic PPK2) | `ppk2://`, `ppk2://<serial>`, `COM5`, `sim://`; `--voltage-limit`, `--no-spike-filter` | `list`, `info`, `measure`, `mode`, `voltage`, `power` | `ppk2 -r sim:// measure --duration 1` → `"samples": 100000` |
 
 Commands that change the instrument or the target: `psu set/on/off`,
@@ -912,7 +912,9 @@ Do not rely on what you remember from an earlier session. Read these:
   reference sensor, only `RD` and `ROUTINE SCREEN` requests; the screen
   routine replaces its last screen result, so restore its settings after.
   In the use mode there is no reference: the velocity is the calibration's,
-  within its stated uncertainty, for a device of the reference's mass.
+  within its stated uncertainty, for a device of the reference's mass, and
+  relative to the reference it was calibrated against (5C314E on the bench
+  PC, not traceable).
 - **No real resource by accident.** Each CLI tool defaults to `sim://`. Name a
   COM port only when you mean to drive that instrument.
 

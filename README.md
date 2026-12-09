@@ -435,7 +435,10 @@ frequency, over several passes, and saves a calibration with its date, what it
 was made with, and its uncertainty. In the **use** mode the device under test
 is on it and there is no reference: the driver sets the amplitude for a
 velocity from the calibration, open loop, refuses what the calibration does not
-cover, and reports which calibration it used and how uncertain the velocity is.
+cover (and frequencies too uncertain, or near mains), and reports which
+calibration it used, what it was calibrated against, and how uncertain the
+velocity is. On the bench PC the reference is Kepler sensor 5C314E, so its
+calibration is against 5C314E, not traceable to a national standard.
 The bench file sets its amplitude and frequency limits, and anything outside
 them is refused; the channel is stopped on close and on any error, and every
 start is a finite run, so a lost host does not leave it shaking. The reference
@@ -444,14 +447,15 @@ exciter with its screen routine.
 
 ```bash
 # simulated, no hardware
-python -m benchtools shaker --amp-max 80 calibrate -f 10 50 -a 20 40 60 80 --save cal.json
-python -m benchtools shaker --amp-max 80 --mode use --calibration cal.json set 10 5.0
+python -m benchtools shaker --amp-max 80 --shaker-id x1 calibrate -f 10 20 -a 20 30 40 50 60 70 80 --save cal.json
+python -m benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json set 10 5.0
 # the bench PC: calibrate with 5C314E on the exciter, then use
 python -m benchtools shaker -r COM14 --plugin plugins/kepler --mode calibration \
     --reference plugin=kepler --reference resource=COM10 \
     --reference address=E4:69:B9:0F:6B:3C --reference axis=z \
-    --amp-max 80 calibrate -f 10 -a 20 30 40 50 60 70 --save cal.json
-python -m benchtools shaker -r COM14 --mode use --calibration cal.json --amp-max 80 set 10 5.0
+    --amp-max 80 --shaker-id bench-pc-exciter-1 calibrate -f 10 -a 20 30 40 50 60 70 --save cal.json
+python -m benchtools shaker -r COM14 --mode use --calibration cal.json --amp-max 80 \
+    --shaker-id bench-pc-exciter-1 set 10 5.0
 ```
 
 `benches/bench_pc_shaker_calibrate.yaml` and `benches/bench_pc_shaker.yaml` are

@@ -140,7 +140,7 @@
 | 1.104 | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
 | 1.105 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F18, §7.4 listed the 5 dongle CTest binaries of the first issue (131 cases), while CI runs 8. §7.4 now lists the 8 of `firmware/nordic_dongle/test/CMakeLists.txt`, adding `test_firmware_version`, `test_cmd_dfu` and `test_dfu_client`, all passed in `firmware.yml` run 47325489781 (8 of 8), with the cases counted from the `RUN_TEST` calls at `3116450` (197); PC-12 cites that run. |
 | 1.106 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §4.0.1, the per-test record of `v0.04.0000` is kept in `docs/aspice/unit_results/v0.04.0000/`: `pytest-3.12.xml` from `tests.yml` run 47395407280 and the three firmware JUnit files from `firmware.yml` run 47325489781, each listed with its artefact's expiry date (2027-03-04 for `pytest`, 2027-01-03 for the firmware). §4.0.2 gives the expiry dates of the `v0.03.0000` artefacts (2026-12-17 and 2027-02-15) instead of "after 90 days", which was wrong for the firmware artefacts, kept for 30 days; on the owner's decision of 2026-12-07 |
-| next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. |
+| next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. Review round 1 (pre-push): §5 and §13E.1 counts (SHAKER 110, SHAKERCAL 69, SHAKERCLI 17; 228 passed); §13E.2 - the uncertainty recomputed (Student's t), the calibration's new SHA-256, against 5C314E, the 48/50/52 Hz mains check; §13E.4 - OPEN-01 and -04. |
 
 ---
 
@@ -563,11 +563,11 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-PPKPROTO | `instruments/ppk2/test_protocol.py` | 23 | Pass |
 | SWE4-UT-PPKMEAS | `instruments/ppk2/test_measurement.py` | 15 | Pass |
 | SWE4-UT-PPKCLI | `instruments/ppk2/test_cli.py` | 13 | Pass |
-| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 95 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 181 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 181 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 40 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 181 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 181 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 14 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 181 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 110 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 69 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 4 | Pass (4 of 4 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 2 | Pass (2 of 2 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass |
@@ -1850,9 +1850,9 @@ The script and its record are in `docs/ppk2/2026-11-14_bench_check/`.
 ### 13E.1 Unit tests
 
 `tests/instruments/shaker` was run on the `feature/246-shaker-driver` branch on
-2026-12-09 (Windows, Python 3.14), after the owner's two-mode design: 181
-passed, none failed or skipped - SWE4-UT-SHAKER 95, SWE4-UT-SHAKERVIB 17,
-SWE4-UT-SHAKERCAL 40, SWE4-UT-SHAKERKEP 15 and SWE4-UT-SHAKERCLI 14. They run against the simulated
+2026-12-09 (Windows, Python 3.14), after the first review (pre-push): 228
+passed, none failed or skipped - SWE4-UT-SHAKER 110, SWE4-UT-SHAKERVIB 17,
+SWE4-UT-SHAKERCAL 69, SWE4-UT-SHAKERKEP 15 and SWE4-UT-SHAKERCLI 17. They run against the simulated
 board, exciter and reference, and a scripted dongle; none needs hardware. The
 section 5 total is still the `v0.04.0000` run's.
 
@@ -1868,14 +1868,15 @@ then as a check only (use mode). Run through the driver's API by
 
 | What | Observed | Requirement |
 |---|---|---|
-| Calibration | 32 measurements: 10 Hz at 20 % to 70 %, 50 Hz at 10 % to 50 %, 159.2 Hz at 40 % to 80 %, two passes; saved to `benches/calibration/bench_pc_shaker.json` (SHA-256 `af6b59b4…`) with the date, board, channel, exciter and reference; mass and reference uncertainty not known, and said so | SHAKER-FR-009 |
-| Uncertainty (k = 2) | 10 Hz 6.1 % (repeatability 2.3 %, interpolation 2.0 %); 159.2 Hz 3.0 %; 50 Hz 67.7 % (the passes disagreed by up to 2.3 times) | SHAKER-FR-009 |
+| Calibration | 32 measurements: 10 Hz at 20 % to 70 %, 50 Hz at 10 % to 50 %, 159.2 Hz at 40 % to 80 %, two passes; saved to `benches/calibration/bench_pc_shaker.json` with the date, board, channel, exciter and reference; mass and reference uncertainty not known, and said so. Against 5C314E, not traceable. First saved with SHA-256 `af6b59b4…`; after the first review recomputed from the stored points, `reference.traceable` false and the mains note added: SHA-256 `27cfd539…`, the evidence copy identical | SHAKER-FR-009 |
+| Uncertainty (95 %, Student's t) | 10 Hz 8.7 % (repeatability 2.3 % with 6 dof, largest interpolation 3.3 %, k = 2.03); 159.2 Hz 3.5 % (k = 2.02); 50 Hz 97 % (k = 2.14; the passes disagreed by up to 2.3 times), not calibrated for use. First stated with k = 2 and an RMS interpolation term: 6.1 %, 3.0 %, 67.7 % | SHAKER-FR-009 |
 | Use mode, valid | `calibration_status`: valid, age 0.01 days | SHAKER-FR-007 |
-| 10 Hz, 5 mm/s, open loop | amp 61.46 %, ±6.1 %; the check read 5.067 mm/s (+1.3 %), and 4.90 to 5.10 mm/s over 64.8 s (worst -2.0 %) | SHAKER-FR-007 |
-| 159.2 Hz, 1 mm/s, open loop | amp 69.02 %, ±3.0 %; the check read 0.995 mm/s (-0.6 %), and within 1.3 % over 78.6 s | SHAKER-FR-007 |
+| 10 Hz, 5 mm/s, open loop | amp 61.46 %, ±6.1 % then (±8.7 % recomputed); the check read 5.067 mm/s (+1.3 %), and 4.90 to 5.10 mm/s over 64.8 s (worst -2.0 %) | SHAKER-FR-007 |
+| 159.2 Hz, 1 mm/s, open loop | amp 69.02 %, ±3.0 % then (±3.5 % recomputed); the check read 0.995 mm/s (-0.6 %), and within 1.3 % over 78.6 s | SHAKER-FR-007 |
 | Refused | 5 mm/s at 159.2 Hz (outside 0.58 to 1.16 mm/s) and 20 Hz (not calibrated), nothing sent | SHAKER-FR-007 |
 | Mass warning | Every setting warned that neither mass is known | SHAKER-FR-007 |
 | Requests to the sensor | Only `RD` and `ROUTINE SCREEN START` / `RESULTS`, counted from the BLE logs | SHAKER-FR-012 |
+| 48, 50 and 52 Hz (after the first review) | Calibration mode, 10 % to 50 %, two passes: repeatability 1.1 % at 48 Hz and 1.3 % at 52 Hz, 38 % at 50 Hz; the scatter is at mains alone. Each frequency noted as within 2 Hz of mains | SHAKER-FR-009 |
 | Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found | - |
 
 ### 13E.3 On the bench PC, 2026-12-09: the closed loop (first design)
@@ -1907,10 +1908,10 @@ are beside it.
 
 | ID | Item |
 |---|---|
-| SHAKER-OPEN-01 | The calibration against an independent reference accelerometer. |
+| SHAKER-OPEN-01 | The calibration against a traceable reference accelerometer (planned); until then, against 5C314E. |
 | SHAKER-OPEN-02 | V10-D's 5 and 10 mm/s at 159.2 Hz: beyond this exciter within 80 % of the generator. |
 | SHAKER-OPEN-03 | `specs/shaker.yaml` run on real instruments, with the engineer's acknowledgement (QS-19). |
-| SHAKER-OPEN-04 | The exciter's unrepeatable response at 50 Hz. |
+| SHAKER-OPEN-04 | The exciter's unrepeatable response at 50 Hz, likely mains beating (48 and 52 Hz repeat); the path of the pick-up. |
 | SHAKER-OPEN-05 | The calibration's hold on a device of another mass or mounting. |
 
 ## 14. Runner verification results

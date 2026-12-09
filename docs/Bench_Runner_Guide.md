@@ -1112,10 +1112,12 @@ options:
 | `calibration` | the calibration file the use mode sets from, and `calibrate` saves to; relative to the bench file; need not exist yet | none |
 | `calibration_max_age_days` | a calibration older than this is not valid; 0 for no limit | 90 |
 | `repeats` | passes `calibrate` makes over its grid | 2 |
-| `shaker_id` | the exciter's identity; a calibration made on another is not valid | none |
+| `shaker_id` | the exciter's identity: required to calibrate and in the use mode; a calibration made on another, or naming none, is not valid | none |
 | `mounted_mass_g` | the mass on the exciter: the reference's when calibrating, the device's in use | not known |
 | `mass_tolerance_pct` | a setting warns when the mounted mass differs from the calibration's by more | 20 |
 | `reference_uncertainty_pct` | the reference's own uncertainty, added to the calibration's | not known, not included |
+| `max_uncertainty_pct` | use mode: a frequency whose expanded uncertainty is above this is not calibrated for use | 10 |
+| `mains_hz` | use mode refuses, and calibrating warns of, a frequency within 2 Hz of a multiple of this; 0 for none | 50 |
 | `reference` | calibration mode: `{plugin: <name>, ...}`, the plugin providing the reference and its own options | the simulated reference on `sim://` |
 | `check` | use mode, optional: the device's own accelerometer, by the same keys, read for comparison only | the simulated accelerometer on `sim://` |
 
@@ -1129,17 +1131,20 @@ the specification's `teardown` as well. The specification needs a `warning`.
 | `shaker.state` | `on`, `frequency_hz`, `amplitude_pct` | the state |
 | `shaker.measure` (`frequency`) | `velocity_rms_mm_s`, `band_velocity_rms_mm_s` | mm/s RMS, the tone and the band |
 | | `acceleration_peak_g`, `acceleration_rms_g`, `tone_frequency_hz` | g; Hz |
-| `shaker.calibration_status` | `valid`, `problems`, `file`, `sha256`, `created`, `age_days`, `frequencies_hz`, `fits` | whether the use mode may set from the calibration, and why not |
-| `shaker.set_velocity` (`frequency`, `velocity`; `verify`) | `amplitude_pct`, `uncertainty_pct` | the setting from the calibration, open loop, and its expanded uncertainty (k = 2), %; the shaker is left on |
-| | `calibration.file`, `calibration.sha256`, `calibration.created`, `warnings` | the calibration used; a mounted mass unlike the calibration's |
+| `shaker.calibration_status` | `valid`, `problems`, `warnings`, `file`, `sha256`, `created`, `age_days`, `calibrated_against`, `traceable`, `frequencies_hz`, `fits` | whether the use mode may set from the calibration, and why not; each fit's `usable` and `reason` |
+| `shaker.set_velocity` (`frequency`, `velocity`; `verify`) | `amplitude_pct`, `uncertainty_pct` | the setting from the calibration, open loop, and its expanded uncertainty (about 95 %, Student's t for the fit's degrees of freedom), %; the shaker is left on |
+| | `calibrated_against`, `traceable` | the reference the calibration was made against; `false` unless it is traceable to a national standard |
+| | `calibration.file`, `calibration.sha256`, `calibration.created`, `warnings` | the calibration used; a mounted mass unlike the calibration's, a board serial that could not be matched |
 | | `checked`, `measured_mm_s`, `error_pct`, `within_uncertainty` | with `verify`: what the check (or, calibrating, the reference) read |
 | `shaker.regulate` (`frequency`, `velocity`; `tolerance_pct`, `max_iterations`, `measure`) | `reached` | calibration mode only: `true` when within the tolerance; the shaker is then left on |
 | | `velocity_mm_s`, `error_pct`, `amplitude_pct`, `iterations`, `started_from`, `reason` | the last measurement and why the loop stopped |
-| `shaker.hold` (`duration`; `velocity`, `tolerance_pct`) | `held`, `worst_error_pct`, `minimum_mm_s`, `maximum_mm_s`, `mean_mm_s`, `count` | every measurement within the tolerance; the spread |
+| `shaker.hold` (`duration`; `velocity`, `tolerance_pct`) | `held`, `worst_error_pct`, `minimum_mm_s`, `maximum_mm_s`, `mean_mm_s`, `count` | calibration mode only: every measurement of the reference within the tolerance; the spread |
 | `shaker.calibrate` (`frequencies`, `amplitudes`, `path`, `repeats`) | `points`, `fits` | calibration mode only: the calibration, its fit and uncertainty at each frequency; saved to `path` or the bench's `calibration` |
 
-A `set_velocity` outside the calibrated frequencies or velocities, or with no
-valid calibration, is an error and nothing is sent. The calibration holds for a
+A `set_velocity` outside the calibrated frequencies or velocities, at a
+frequency whose uncertainty is above `max_uncertainty_pct` or (in the use
+mode) near mains, or with no valid calibration, is an error and nothing is
+sent. The calibration holds for a
 device of the reference's mass and mounting, on the same exciter, channel and
 board: see `docs/shaker/Shaker_Notes.md` §4.
 
