@@ -37,6 +37,7 @@
 | 1.9 | 2026-12-02 | Claude | #380: §7 - the ETB-SYS2-095 row notes that ETB-RTM-001 §20, §21 and §23 to §25 now trace every system requirement; the campaign result is unchanged. §12 - 73 requirements: the nine added since the campaign (-017, -018, -026, -037, -054, -055, -065, -085, -086) have never been qualified (ETB-DEV-004). §12.5 records the selection for `v0.03.0000`: no scenario on hardware, and in simulation the CI runs on the tag. §12.1 - ETB-SYS2-037 has no hardware evidence: #247 was not tried on hardware. |
 | 1.10 | 2026-12-07 | Claude | #410: §13 adds the qualification summary for `v0.04.0000` (ETB-SYS5-001 §4.1): no scenario run on hardware (ETB-DEV-004), the simulated runs, the requirements and elements changed since `v0.03.0000`, and the 73 requirements: 43 qualified and 4 partly qualified by results carried from the 2026-10-04 campaign (ETB-SYS2-047 now partly, its text having changed), 17 not qualified, 9 never assessed; none with a hardware result for the release. Review & Approval is now §14. |
 | 1.11 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F4 - §13.3 says what each figure counts and makes them add up to 73: 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29; the 20 of §12.4 explained. F17 - §13.4 shows ETB-DEV-004 §6 items 4 and 5 met. §13.4 item 5 cites the TDS3014B to the README and §3.3 only, and ETB-SVD-001 §7.1 item 4 for the PPK2 and serial capture only. F19 - §13.2, the dongle row adds #368 (1c020d5) and #427 (6536a27). §3.2 adds the documents §13 cites. |
+| next | 2026-12-09 | Claude | #239: §3.1 - a release's qualification summary is headed ``Qualification Summary for `v<version>` ``, and from `v0.05.0000` holds `Kepler Reference Run`, the release record RR11 of ETB-SUP8-001 §5.6, with what it records; a hotfix makes no RR11. |
 
 ---
 
@@ -48,6 +49,17 @@ This report records the first run of ETB-SYS5-001's qualification scenarios on
 real hardware. For each of the 64 requirements in ETB-SYS2-001 it states
 whether the requirement is **qualified**, and on what evidence. ETB-SYS5-001
 says how qualification is done; this report says what happened when it was.
+
+Each release adds its qualification summary (ETB-SYS5-001 §4.1) as a section
+headed ``Qualification Summary for `v<version>` ``. From `v0.05.0000`, that
+section holds a heading `Kepler Reference Run`: the release record RR11 of
+ETB-SUP8-001 §5.6 (#239). It records Kepler's automated set run on the bench
+against the Kepler firmware named for the release, on sensor 5C1712, backed up
+before and restored after: the firmware and its SHA-256, the innovateuk-sensor
+ref, the plugin ref, the `benchtools` version, the run's folder under
+`docs/aspice/qualification/`, the result, and the restore check.
+`scripts/release_records.py` looks for both headings on the release pull
+request. A hotfix makes no RR11.
 
 ### 3.2 Referenced Documents
 

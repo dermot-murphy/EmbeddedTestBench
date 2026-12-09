@@ -224,8 +224,8 @@ A release is made only when the repository owner says so.
    (see [Document versions](#document-versions)), the Software Version
    Description (ETB-SVD-001) and other release documents, and fixes only. No
    new features.
-   Also make the release records RR1 to RR8 of `ETB-SUP8-001 §5.6` before the
-   pull request into `main` merges:
+   Also make the release records RR1 to RR8 and RR11 of `ETB-SUP8-001 §5.6`
+   before the pull request into `main` merges:
    - RR1: the process QA audit (PQ1 to PQ10) over every pull request merged
      since the previous tag, and the QA summary, asked of the PR Review session
      as the first step on the branch;
@@ -235,14 +235,21 @@ A release is made only when the repository owner says so.
    - RR6: the SVD;
    - RR7: the configuration audit CA2 to CA7 on the branch head, with CA7 read
      back from the live rulesets (CA1 needs the tag);
-   - RR8: the recovery check.
+   - RR8: the recovery check;
+   - RR11, from `v0.05.0000`: the Kepler reference run, Kepler's automated set
+     against the Kepler firmware named for the release on sensor 5C1712,
+     backed up before and restored after (#239). It needs the owner at the
+     bench (`docs/User_Manual.md` §8). Record it in ETB-SYS5-002, under the
+     release's ``Qualification Summary for `v<version>` ``, as
+     `Kepler Reference Run`.
 
    The `Release records` check (`scripts/release_records.py`, #433) runs on
    every pull request into `main`, and is required there (see
-   `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 are filed
-   under the headings `ETB-SUP8-001 §5.6` lists, and, from `v0.04.0000`, the
-   previous release's RR9 and RR10 are in ETB-SUP8-002. Any other pull request
-   passes, except one from a malformed `release/` or `hotfix/` branch name.
+   `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 and, from
+   `v0.05.0000`, RR11 are filed under the headings `ETB-SUP8-001 §5.6` lists,
+   and, from `v0.04.0000`, the previous release's RR9 and RR10 are in
+   ETB-SUP8-002. Any other pull request passes, except one from a malformed
+   `release/` or `hotfix/` branch name.
    Run it locally first:
    `python scripts/release_records.py check --branch release/v<version>`.
    Do not merge the release while it fails.
@@ -260,13 +267,15 @@ A release is made only when the repository owner says so.
    Record both in ETB-SUP8-002 through a pull request into `develop`: the
    export's directory, the counts from `manifest.json` and its hash.
 
-The release ticket lists RR1 to RR10 and closes only when all are recorded.
+The release ticket lists RR1 to RR11 (RR1 to RR10 before `v0.05.0000`) and
+closes only when all are recorded.
 
 A hotfix is the same, except that it is branched from `main` as
 `hotfix/v<version>` and carries only the fix. It makes RR6 to RR10; RR1 to
-RR5 wait for the next release. The `Release records` check on a hotfix pull
-request looks for RR6 to RR8 only: the previous release's RR9 and RR10 went
-to `develop`, not `main`, and the next release confirms them.
+RR5 wait for the next release, and it makes no RR11 (owner's decision of
+2026-12-08, #239). The `Release records` check on a hotfix pull request looks
+for RR6 to RR8 only: the previous release's RR9 and RR10 went to `develop`,
+not `main`, and the next release confirms them.
 
 Merging a pull request deletes its head branch automatically (`ETB-SUP8-001 §5.5`).
 That is wanted for `release/` and `hotfix/` branches. When the head is `main`
