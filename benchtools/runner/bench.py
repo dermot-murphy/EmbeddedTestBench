@@ -20,7 +20,11 @@ Example (YAML)::
 Drivers are named, not imported by the specification, so a test file cannot
 reach arbitrary code. New drivers are added with :func:`register_driver`.
 
-Traces to: RUN-FR-001 .. RUN-FR-005, RUN-FR-007, RUN-FR-008, RUN-FR-037, CORE-FR-069, RUN-DD-BENCH.
+A bench file can state the ``benchtools`` versions it was written for with
+``requires: {benchtools: ">=0.05.0000"}``, as a specification can (#239).
+
+Traces to: RUN-FR-001 .. RUN-FR-005, RUN-FR-007, RUN-FR-008, RUN-FR-037, RUN-FR-071,
+CORE-FR-069, RUN-DD-BENCH.
 """
 
 from __future__ import annotations
@@ -46,6 +50,7 @@ from ..instruments.s2lp import S2lpDevkit
 from ..instruments.serial_capture import SerialCapture
 from ..instruments.tek3014b import Tek3014B
 from ..instruments.tti1604 import Tti1604
+from .spec import required_benchtools
 
 __all__ = [
     "InstrumentConfig",
@@ -176,6 +181,9 @@ class BenchConfig:
     source: str = ""
     #: Device plugin folders the bench loads (``plugins:``, #238), absolute.
     plugins: Tuple[str, ...] = ()
+    #: The benchtools versions the bench file accepts (``requires:``, #239),
+    #: as text; empty when it states none.
+    requires: str = ""
 
     @property
     def directory(self) -> Optional[str]:
@@ -184,9 +192,16 @@ class BenchConfig:
 
     @classmethod
     def from_mapping(cls, data, source: str = "") -> "BenchConfig":
-        """Build a bench from a parsed bench file; *source* is the file's path."""
+        """Build a bench from a parsed bench file; *source* is the file's path.
+
+        :raises ConfigurationError: if the installed benchtools does not satisfy
+            the bench file's ``requires`` (#239).
+        """
         if not isinstance(data, dict):
             raise BenchConfigError("bench configuration must be a mapping")
+        requires = required_benchtools(
+            data.get("requires"), "bench %s" % (source or repr(str(data.get("name", "bench")))),
+            BenchConfigError)
         instruments = data.get("instruments")
         if not instruments:
             raise BenchConfigError("bench configuration lists no instruments")
@@ -213,6 +228,7 @@ class BenchConfig:
             instruments=configs,
             source=source,
             plugins=plugin_folders(data.get("plugins"), directory, source or "bench"),
+            requires=requires,
         )
 
     @classmethod
