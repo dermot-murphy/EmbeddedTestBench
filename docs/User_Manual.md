@@ -1006,9 +1006,12 @@ verified on hardware, are in `docs/jlink/JLink_Integration_Notes.md` §4.10.
    ```
 
    If the restore fails after the erase, the sensor is erased and partly
-   programmed. The error says so, and names the pre-restore backup. Re-run
-   the same `restore --backup` command. If that fails too, stop and tell the
-   owner, with both backups' directories.
+   programmed, and its core is left halted, so it does not advertise. The
+   error says so, and names the pre-restore backup. Re-run the same
+   `restore --backup` command; when it succeeds it resets the sensor so that
+   it runs. If it fails too, stop and tell the owner, with both backups'
+   directories, and reset the sensor once it is recovered (`jlink reset
+   --run`; [§8.2](#82-what-must-never-be-done-on-the-real-bench)).
 
 5. Check that the sensor reports what it did before: `RD VERSION`, `RD SHA`,
    `RD ID` and `RD CONFIG` over BLE, before step 2 and after step 4. A

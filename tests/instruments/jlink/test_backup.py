@@ -320,6 +320,21 @@ class TestRestoreFromABackup:
         assert "erased and partly programmed" in message
         assert "re-run restore --backup %s" % taken.manifest in message
         assert "saved in " in message and BACKUP_MANIFEST in message
+        assert "the core is left halted" in message and "jlink reset --run" in message
+
+    def test_a_host_error_while_programming_is_reported_the_same_way(
+            self, probe, tmp_path, monkeypatch):
+        """Review round 2, N4: not only a BenchToolsError."""
+        taken = probe.backup(str(tmp_path), regions=[("app",) + APP])
+
+        def fails(*_args, **_kwargs):
+            raise OSError("the image could not be read")
+
+        monkeypatch.setattr(type(probe), "flash", fails)
+        with pytest.raises(BenchToolsError, match="erased and partly programmed") as raised:
+            probe.restore(backup=taken.manifest, **ERASE)
+        assert isinstance(raised.value.__cause__, OSError)
+        assert "re-run restore --backup %s" % taken.manifest in str(raised.value)
 
 
 def _activity(probe):

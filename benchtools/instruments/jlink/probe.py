@@ -1068,7 +1068,9 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
                 for path in images:
                     result.flashes.append(self.flash(
                         path, verify=verify, reset=False, timeout=timeout, preserve=outside))
-        except BenchToolsError as exc:
+        except Exception as exc:  # noqa: BLE001  # pylint: disable=broad-exception-caught
+            # Whatever failed - the probe, the host's files - the part is now
+            # erased or partly programmed, and the message must say so.
             raise BenchToolsError(_restore_failed(result, saved, exc)) from exc
         changed = [
             address for address, data in written_back
@@ -2433,4 +2435,6 @@ def _restore_failed(result: RestoreResult, saved: Optional[BackupResult],
              else "restore with the same images")
     where = ("; its state before the restore, kept ranges included, is saved in %s"
              % saved.manifest if saved is not None else "")
-    return "restore failed: %s. The part is %s: re-run %s%s" % (exc, state, again, where)
+    return ("restore failed: %s. The part is %s and the core is left halted: re-run %s%s. "
+            "Once the part is recovered, reset it so that it runs (jlink reset --run); a "
+            "restore that succeeds does so itself" % (exc, state, again, where))

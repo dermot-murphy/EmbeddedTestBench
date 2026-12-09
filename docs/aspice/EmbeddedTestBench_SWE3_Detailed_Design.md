@@ -141,6 +141,7 @@
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
 | next | 2026-12-09 | Claude | #239: JLINK-DD-BACKUP added - a backup's regions, its new directory, its manifest of SHA-256 values and the check of a backup read back from disk. JLINK-DD-PROBE - `backup` reads each region twice, halted from a reset, and ends with a reset that lets the core run; `restore(backup=...)` checks the backup, chip-erases, programmes and reads every region back against its SHA-256. JLINK-DD-SEGGER - both reads of a backup in one Commander run. JLINK-DD-IMAGE - `write_intel_hex`. JLINK-DD-SIM - `load` of an image on disk programmes its bytes, and a flash erase erases UICR too. JLINK-DD-CLI - `backup` and `restore`. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): JLINK-DD-PROBE - `restore(backup=...)` erases by default only from a backup of the whole part (`_erase_for`), backs up the part first (`_save_before_restore`, `backup_first`, `pre_restore`), programmes UICR first after an erase (`_uicr_first`) and reports a failure while programming with how to recover (`_restore_failed`); the halt, not the second read, keeps the firmware from writing during a backup. JLINK-DD-SEGGER - the same. JLINK-DD-BACKUP - `NRF52_WHOLE_PART`, `NRF52_UICR_RANGE`, `not_held`, the manifest's `label`, and `load_backup` refuses overlapping regions and a repeated name. JLINK-DD-SIM - the erase is bounded to flash and the UICR page. JLINK-DD-CLI - `restore --no-backup-first` and `--pre-restore`. |
+| next | 2026-12-09 | Claude | #239, review round 2 (pre-push): JLINK-DD-PROBE - any exception while erasing or programming is reported by `_restore_failed`, chained, and the message says the core is left halted and to reset it once the part is recovered. |
 
 ---
 
@@ -1275,10 +1276,11 @@ Design points:
   (QS-01 and QS-01b chip-erase 5C1712 to go between s140 6.1.0 and 7.2.0) and makes
   the erased bytes the backup's files leave out read erased. `RestoreResult`
   adds `backup`, `erased`, `regions` (`name -> address, size, sha256,
-  matched`) and `pre_restore`. A `BenchToolsError` while erasing or
-  programming is raised again by `_restore_failed`, saying the part is erased
-  (or not) and partly programmed, the restore to re-run and the pre-restore
-  manifest. `restore` with images keeps its #264 behaviour unless
+  matched`) and `pre_restore`. Any exception while erasing or programming -
+  the probe's, or the host's, such as an `OSError` - is raised again as a
+  `BenchToolsError` from it by `_restore_failed`, saying the part is erased
+  (or not) and partly programmed with the core left halted, the restore to
+  re-run, the pre-restore manifest, and to reset the part once recovered. `restore` with images keeps its #264 behaviour unless
   `erase=True`; an erase then saves the kept ranges first, under
   `results/jlink_pre_restore` unless `pre_restore` says otherwise.
 - **`reset` and `flash` halt a running core first** (`_stop_if_running`,
