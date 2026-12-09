@@ -3,9 +3,13 @@
 # The shaker holds one sensor: in use, the device under test is on the exciter
 # and there is no reference. The driver sets the generator's amplitude for a
 # velocity from the calibration, open loop (shaker.set_velocity), and refuses a
-# frequency or velocity the calibration does not cover, a calibration more than
+# frequency or velocity the calibration does not cover, a frequency whose
+# expanded uncertainty is above max_uncertainty_pct (50 Hz on this exciter), a
+# frequency within 2 Hz of a multiple of mains_hz, a calibration more than
 # calibration_max_age_days old, or one made on another channel, board or
-# exciter. The calibration is made with bench_pc_shaker_calibrate.yaml.
+# exciter. The calibration is made with bench_pc_shaker_calibrate.yaml, against
+# Kepler sensor 5C314E: it is not traceable to a national standard, and the
+# velocities it gives are relative to 5C314E.
 #
 # It holds for a device of the reference's mass and mounting: give the device's
 # mass as mounted_mass_g, and a setting warns when it differs from the
@@ -40,3 +44,5 @@ instruments:
       calibration: calibration/bench_pc_shaker.json
       calibration_max_age_days: 90
       mass_tolerance_pct: 20
+      max_uncertainty_pct: 10
+      mains_hz: 50

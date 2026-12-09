@@ -17,7 +17,8 @@
     "kind": "kepler-screen",
     "axis": "z",
     "id": "ACK rd id = 0x5C314E",
-    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99"
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "traceable": false
   },
   "mounted_mass_g": null,
   "reference_uncertainty_pct": null,
@@ -25,6 +26,9 @@
     10.0,
     50.0,
     159.2
+  ],
+  "notes": [
+    "50 Hz is within 2 Hz of 50 Hz (the mains), where the exciter's response may beat with mains pick-up"
   ],
   "points": [
     {
@@ -309,12 +313,17 @@
       ],
       "repeats": 2,
       "repeatability_pct": 2.268,
-      "interpolation_pct": 2.007,
+      "repeatability_dof": 6,
+      "interpolation_pct": 3.286,
       "reference_pct": null,
-      "coverage_factor": 2.0,
-      "uncertainty_pct": 6.058,
+      "combined_pct": 4.303,
+      "degrees_of_freedom": 34.5,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.031,
+      "uncertainty_pct": 8.739,
       "notes": [
-        "the reference's own uncertainty is not known and not included"
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
       ]
     },
     {
@@ -339,12 +348,17 @@
       ],
       "repeats": 2,
       "repeatability_pct": 28.579,
-      "interpolation_pct": 18.179,
+      "repeatability_dof": 5,
+      "interpolation_pct": 28.993,
       "reference_pct": null,
-      "coverage_factor": 2.0,
-      "uncertainty_pct": 67.741,
+      "combined_pct": 45.45,
+      "degrees_of_freedom": 14.2,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.142,
+      "uncertainty_pct": 97.346,
       "notes": [
-        "the reference's own uncertainty is not known and not included"
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
       ]
     },
     {
@@ -369,12 +383,17 @@
       ],
       "repeats": 2,
       "repeatability_pct": 0.848,
-      "interpolation_pct": 1.216,
+      "repeatability_dof": 5,
+      "interpolation_pct": 1.407,
       "reference_pct": null,
-      "coverage_factor": 2.0,
-      "uncertainty_pct": 2.966,
+      "combined_pct": 1.749,
+      "degrees_of_freedom": 40.1,
+      "coverage_probability": 0.95,
+      "coverage_factor": 2.021,
+      "uncertainty_pct": 3.534,
       "notes": [
-        "the reference's own uncertainty is not known and not included"
+        "the reference's own uncertainty is not known and not included",
+        "calibrated against 5C314E, which is not traceable to a national standard"
       ]
     }
   ]

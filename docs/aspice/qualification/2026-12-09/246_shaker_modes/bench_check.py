@@ -21,6 +21,11 @@ Phases (each is an argument; run in this order):
     restore    one recording with the screen settings 5C314E had before the
                first check of the day (400,16384,
                ../246_shaker/results_identify.json)
+    mains      added for review round 1 (M1): is the scatter at 50 Hz mains
+               beating? The calibration mode at 48, 50 and 52 Hz, amp 10 to
+               50 %, two passes, 5C314E as the reference; saved to
+               mains_calibration.json here, not to the bench's calibration
+    mains_restore  the restore phase again, after the mains phase
 
 Every phase switches the generator off at its end, in a finally block.
 Results go to results_<phase>.json beside this script, the BLE session to
@@ -60,6 +65,9 @@ GRID = [(10.0, [20, 30, 40, 50, 60, 70]),
 REPEATS = 2
 USE_TARGETS = [(10.0, 5.0), (159.2, 1.0)]
 REFUSED_TARGETS = [(159.2, 5.0), (20.0, 1.0)]
+MAINS_GRID = [48.0, 50.0, 52.0]
+MAINS_AMPLITUDES = [10, 20, 30, 40, 50]
+MAINS_FILE = os.path.join(HERE, "mains_calibration.json")
 HOLD_S = 60.0
 BENCH_FILE = os.path.join(ROOT, "benches", "calibration", "bench_pc_shaker.json")
 COPY = os.path.join(HERE, "shaker_calibration.json")
@@ -97,6 +105,22 @@ def calibrate(dongle, result):
         loaded = Calibration.load(BENCH_FILE)
         result["calibration"] = {"file": "benches/calibration/bench_pc_shaker.json",
                                  "sha256": loaded.sha256, "created": loaded.created,
+                                 "fits": [fit.as_dict() for fit in loaded.fits]}
+        return shaker
+    except BaseException:
+        shaker.close()
+        raise
+
+
+def mains(dongle, result):
+    shaker = Shaker.connect(GENERATOR, mode="calibration", reference=sensor(dongle),
+                            repeats=REPEATS, **OPTIONS)
+    try:
+        result["sensor"] = dict(shaker.reference.found)
+        calibration = shaker.calibrate(MAINS_GRID, MAINS_AMPLITUDES, path=MAINS_FILE)
+        loaded = Calibration.load(MAINS_FILE)
+        result["calibration"] = {"file": "mains_calibration.json", "sha256": loaded.sha256,
+                                 "created": loaded.created, "notes": calibration.notes,
                                  "fits": [fit.as_dict() for fit in loaded.fits]}
         return shaker
     except BaseException:
@@ -167,7 +191,9 @@ def main(phase):
             shaker = calibrate(dongle, result)
         elif phase == "use":
             shaker = use(dongle, result)
-        elif phase == "restore":
+        elif phase == "mains":
+            shaker = mains(dongle, result)
+        elif phase in ("restore", "mains_restore"):
             restore(dongle, result)
         else:
             raise SystemExit("unknown phase %r" % phase)
@@ -176,7 +202,7 @@ def main(phase):
     finally:
         if shaker is not None:
             shaker.close()               # stops the generator channel
-        if phase != "restore":
+        if phase not in ("restore", "mains_restore"):
             # The board itself, to be sure the channel is off.
             from benchtools.instruments.pico2_test_board import Pico2TestBoard  # pylint: disable=import-outside-toplevel
             board = Pico2TestBoard.connect(GENERATOR)

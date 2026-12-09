@@ -5,14 +5,33 @@ its Python API by `bench_check.py`, not through the runner: `specs/shaker.yaml`
 carries a safety warning, and this check was made by a Claude Code session,
 which does not acknowledge a warning on the owner's behalf.
 
-**Superseded design.** This check exercised the first design, in which the
-shaker regulated in a closed loop on the reference in use. Later the same day
-the owner decided that the shaker holds one sensor, so it is calibrated with the
-reference and then used open loop with the device under test and no reference.
-The driver of this check is that earlier one, and its calibration file
-(`shaker_calibration.json`, version 1) is not read by the present driver. The
-two-mode check is `../246_shaker_modes/`. The measurements here still stand as
-measurements of the exciter.
+**Superseded by `../246_shaker_modes/`; still evidence for `regulate` and
+`hold`, the calibration aids.** This check exercised the first design, in which
+the shaker regulated in a closed loop on the reference in use. Later the same
+day the owner decided that the shaker holds one sensor, so it is calibrated
+with the reference and then used open loop with the device under test and no
+reference; that design's check, the calibration in use and the open loop, is
+`../246_shaker_modes/`. The driver of this check is the earlier one, and its
+calibration file (`shaker_calibration.json`, version 1) is not read by the
+present driver; `bench_check.py` here no longer runs against it.
+
+What this record still verifies, because the code it exercised is unchanged in
+substance (moved to `closed_loop.py`, the calibration mode's aid):
+
+- `regulate` with the reference on the exciter: the secant loop reaching a
+  target within its tolerance (5 mm/s at 10 Hz in 3 measurements from no
+  calibration, in 1 from a calibration; 1 mm/s at 159.2 Hz in 1), stopping at
+  the `amp_max_pct` limit when the target is out of reach (5 and 10 mm/s at
+  159.2 Hz), and giving up after `max_iterations` (2 mm/s at 50 Hz);
+- `hold`: repeated measurements of the reference at one setting (64.5 s within
+  -3.6 % at 10 Hz; 78.5 s within 0.7 % at 159.2 Hz);
+- the channel stopped after each loop, hold and frequency and on closing;
+- the Kepler reference's requests (`RD` and `ROUTINE SCREEN` only), the band
+  velocity against the sensor's own `RD SCREEN-VEL-RMS`, and the restore of
+  its screen settings.
+
+It does not verify the calibration file, its uncertainty, or anything of the
+use mode.
 
 ## What was used
 
