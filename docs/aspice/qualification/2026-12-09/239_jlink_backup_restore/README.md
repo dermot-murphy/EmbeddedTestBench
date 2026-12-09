@@ -23,11 +23,16 @@ J-Link, moved to the PPK2 in source mode and has no J-Link. The move was made
 under Kepler ticket TX-1255 and is recorded in the Kepler repository
 (`innovateuk-sensor`, `software/test/bench/bench_units.yaml`, key
 `jlink_unit`, and `bench_sensors.md`). This repository was not updated at the
-time; #239 updates the backup and restore specification and its documents.
-The other places that still name 5C1712 as the J-Link sensor are listed in the
-pull request for this change, not changed by it.
+time; #239 updates the documents of the backup and restore. The other places
+that still name 5C1712 as the J-Link sensor are tracked by #471.
 
-The runs below therefore used local copies, not committed:
+`specs/kepler_backup_restore.yaml` keeps the parameters of the simulated
+sensor, 5C1712, which is what the simulated bench has. A hardware run reads
+which sensor the probe is on (UICR CUSTOMER[0] at `0x10001080`; `005c168b`
+for 5C168B) and runs a copy with that sensor's parameters. Nothing enforces
+this yet; an enforced guard is #471.
+
+The runs below used local copies, not committed:
 `specs/kepler_backup_restore_5c168b.local.yaml` is
 `specs/kepler_backup_restore.yaml` with `sensor_address` and `sensor_id` set to
 5C168B, and `benches/bench_pc_segger.local.yaml` is `benches/bench_pc.yaml`

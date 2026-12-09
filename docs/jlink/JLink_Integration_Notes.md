@@ -146,7 +146,7 @@ driver is verified against a simulated probe (CON-04).
 | JLINK-OPEN-03 | **SWO/ITM local timestamp scaling** | The tick-to-cycle scaling depends on the trace prescaler configured by the server and the firmware. Implemented from the ARMv7-M architecture reference manual; unconfirmed | Measure a known interval with `CYCLE_COUNTER` and with `SWO_ITM` and compare. Until then, quote SWO figures as provisional (CON-05) |
 | JLINK-OPEN-04 | RTT control-block discovery and flash timing | **Figures recorded 2026-10-04** (ETB-SYS5-002 §9): chip erase 0.6 s; flash and verify 14.7 s for a 1.17 MB HEX (V10 with SoftDevice) and 17.0 s for 1.34 MB (V11 with SoftDevice and bootloader); RTT output within 20 s of reset and run. The driver's 180 s flash timeout covers these | Set tighter timeouts only with more figures |
 | JLINK-OPEN-05 | The `segger` backend on a real probe (#71) | **Closed 2026-11-14** (§4.9). Run on 5C1712 with J-Link OB V8 (S/N 682395790) and Commander V9.42. Every operation the backend offers worked, after one fix: Commander's connect notices had been taken for errors. A DHCSR read does not halt the core. A halt does not survive Commander's exit, so `halt` on this backend always fails, as designed. Erase, UICR write, flash with `--preserve`, `reset --run` and RTT all worked | - |
-| JLINK-OPEN-06 | Backup and restore from a backup on a real probe (#239) | **Closed 2026-12-09** (§4.10). Run on 5C168B, the J-Link sensor since 2026-12-04, with J-Link OB V8 (S/N 682395790) and J-Link software V9.42, on both backends. A backup of the whole flash and UICR, 1,049,360 bytes, took 10.9 s on `gdb` and 9.2 s on `segger`; the restore from it took 33.3 s and 46.8 s. `specs/kepler_backup_restore.yaml` passed 4 of 4 on each, the four replies the same before and after, and an `nrfjprog` read after each restore matched the one taken before byte for byte. Evidence: `docs/aspice/qualification/2026-12-09/239_jlink_backup_restore/` | - |
+| JLINK-OPEN-06 | Backup and restore from a backup on a real probe (#239) | **Closed 2026-12-09** (§4.10). Run on 5C168B, the J-Link sensor since 2026-12-04, with J-Link OB V8 (S/N 682395790) and J-Link software V9.42, on both backends. A backup of the whole flash and UICR, 1,049,360 bytes, took 10.9 s on `gdb` and 9.2 s on `segger`; the restore from it took 33.3 s and 46.8 s. `specs/kepler_backup_restore.yaml`, in a copy with 5C168B's parameters (the file names the simulated 5C1712; an enforced check of the sensor on the probe is #471), passed 4 of 4 on each, the four replies the same before and after, and an `nrfjprog` read after each restore matched the one taken before byte for byte. Evidence: `docs/aspice/qualification/2026-12-09/239_jlink_backup_restore/` | - |
 
 JLINK-OPEN-03 is the one that could change a reported number. The others
 would show up as an outright failure, not a wrong figure.
@@ -566,8 +566,16 @@ each saved, and after the restore each compared with the saved reply
 bench PC, from the checkout, with no other session using the J-Link's sensor,
 COM10 or the probe. The J-Link has been on sensor 5C168B since 2026-12-04
 (5C1712 until then, Kepler TX-1255); the Kepler repository records which unit
-it is on, as `jlink_unit` in `software/test/bench/bench_units.yaml`, and a
-move there is a change to the specification's parameters here:
+it is on, as `jlink_unit` in `software/test/bench/bench_units.yaml`. Read
+which sensor the probe is on first - UICR CUSTOMER[0], a validity byte `00`
+and the sensor ID; `005c168b` for 5C168B - and reset it so that it runs:
+
+```
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> read 0x10001080 4
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> reset --run
+```
+
+Then:
 
 ```
 python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> info
@@ -576,13 +584,17 @@ python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb
 
 Compare the backup with an `nrfjprog --readcode <file> --readuicr` of the same
 sensor taken straight after it (the regions' bytes must agree), and keep both
-before anything is restored. Then:
+before anything is restored. `specs/kepler_backup_restore.yaml` names the
+simulated sensor, 5C1712, so set `sensor_address` and `sensor_id` in a copy
+of it to the sensor the read found, and run the copy:
 
 ```
-python -m benchtools run specs/kepler_backup_restore.yaml --bench benches/bench_pc.yaml
+python -m benchtools run <copy> --bench benches/bench_pc.yaml
 ```
 
-which takes a second backup, restores the sensor from it and checks the four
+Nothing checks that the parameters name the sensor on the probe; if they did
+not, the run would restore one sensor and compare another's replies. An
+enforced guard is #471. The run takes a second backup, restores the sensor from it and checks the four
 replies. Record the backup and restore times, the size of the files, and
 whether the sensor advertised as `KAPPA_5C168B_...` afterwards. The same with
 `--backend segger` covers the other backend.
@@ -600,7 +612,7 @@ local copies with 5C168B's address and ID and `backend: segger`. Evidence:
 | Backup, flash 1 MiB and UICR 784 bytes | 10.9 s | 9.2 s |
 | Restore: erase, UICR 48 bytes, flash 823,200 bytes, verify, read back | 33.3 s | 46.8 s |
 | Of which, writing the flash | about 28.1 s | 28.44 s |
-| `specs/kepler_backup_restore.yaml` | PASS 4/4, 122.08 s | PASS 4/4, 129.53 s |
+| `specs/kepler_backup_restore.yaml`, a copy with 5C168B's parameters | PASS 4/4, 122.08 s | PASS 4/4, 129.53 s |
 
 - The flash backup's file is 2,264,036 bytes of Intel HEX and the UICR's 160
   bytes. Every backup read the same bytes, on both backends: flash SHA-256

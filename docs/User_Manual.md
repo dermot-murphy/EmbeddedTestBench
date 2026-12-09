@@ -993,7 +993,7 @@ The bench has one J-Link, and it is on one sensor: **5C168B**
 TX-1255). Which sensor it is on is recorded in the Kepler repository, as
 `jlink_unit` in `innovateuk-sensor/software/test/bench/bench_units.yaml`.
 Check it there before a session: if it has moved, the sensor in the commands
-below and the parameters of `specs/kepler_backup_restore.yaml` move with it.
+below moves with it.
 
 That sensor's own image is backed up before anything erases or reflashes it,
 and only with the owner at the bench. `benchtools jlink backup` and
@@ -1038,6 +1038,24 @@ them are in `docs/jlink/JLink_Integration_Notes.md` §4.10. Both were run on
    `RD ID` and `RD CONFIG` over BLE, before step 2 and after step 4. A
    specification does all of it in one run and compares the replies; see
    `specs/kepler_backup_restore.yaml` and the Bench Runner Guide §5.2.
+
+   **That specification's parameters name the simulated sensor, 5C1712.**
+   Before a hardware run, read which sensor the probe is on - UICR
+   CUSTOMER[0], a validity byte `00` and then the sensor ID - and reset the
+   sensor so that it runs again:
+
+   ```
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> read 0x10001080 4
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> reset --run
+   ```
+
+   For 5C168B the read gives `"hex": "005c168b"` (the word `0x8B165C00`).
+   Set `sensor_address` and `sensor_id`, in a copy of the specification, to
+   that sensor (for 5C168B, `CE:CD:99:EE:91:C1` and `5C168B`) and run the
+   copy; the run of 2026-12-09 did so. Nothing checks this yet: with
+   parameters that name another sensor, the run would back up, erase and
+   restore the sensor on the probe while comparing a different sensor's BLE
+   replies. An enforced guard is #471.
 
 `specs/qualification/README.md` still describes the same backup with
 `nrfjprog`; either serves.

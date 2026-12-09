@@ -1029,7 +1029,7 @@ powered the sensor. Evidence, with the method and the SHA-256 values:
 | Check | `gdb` backend | `segger` backend |
 |---|---|---|
 | `benchtools jlink backup`, flash 1 MiB and UICR 784 bytes | 10.9 s; agreed byte for byte with an `nrfjprog --readcode --readuicr` taken straight after | - |
-| `specs/kepler_backup_restore.yaml` (5C168B's address and ID) | PASS 4/4, 122.08 s | PASS 4/4, 129.53 s |
+| `specs/kepler_backup_restore.yaml`, a copy with 5C168B's address and ID (the committed file names the simulated 5C1712) | PASS 4/4, 122.08 s | PASS 4/4, 129.53 s |
 | Its backup | 10.9 s | 9.2 s |
 | Its restore: erase, UICR, flash 823,200 bytes, verify, read back | 33.3 s | 46.8 s |
 | Every region read back against the manifest | Matched | Matched |
