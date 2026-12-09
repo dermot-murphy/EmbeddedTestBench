@@ -65,6 +65,7 @@
 | 0.39 | 2026-12-07 | Claude | #410: §5.5 - both required-status-check rules record `do_not_enforce_on_create: true`, found by the configuration audit of `v0.04.0000` (ETB-SUP8-002 §5.1); its effect is not verified. |
 | next | 2026-12-08 | Claude | #454: §6.1 - each firmware's build writes its manifest beside the image, in the same invocation (the PICO2 Test Board and S2-LP kit builds now do too), with the build date from `SOURCE_DATE_EPOCH`. A release keeps the images it names, with their manifests, in `docs/aspice/firmware_images/v<version>/<firmware>/`. §7.1 CA5 checks for the image as well as the manifest, and checks the image's hash. §6.1 names, for each firmware, the file its manifest's `sha256` covers (#462 review F2). |
 | next | 2026-12-09 | Claude | #239: §5.6 - the release record RR11, the Kepler reference run, made on the release branch from `v0.05.0000` and not by a hotfix (owner's decision of 2026-12-08); recorded in ETB-SYS5-002 under the release's qualification summary; `scripts/release_records.py` checks for it. Changed together with CLAUDE.md. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5.6 - RR11 is checked only once `specs/qualification/kepler_reference.yaml` exists, and the RR11 row says what the run does and that the firmware and the innovateuk-sensor ref are its parameters; the ETB-SVD-001 of each release checked reports it as "Kepler reference run", #325's "Kepler regression run" being its precursor; the `Kepler Reference Run` heading may carry a verdict; the decision cited is #239's of 2026-12-08, not #325. |
 
 ---
 
@@ -331,7 +332,7 @@ release branch, before the pull request into `main` is merged:
 | RR6 | ETB-SVD-001 and the other release documents; the `next` revision rows numbered | §6.2 | ETB-SVD-001 |
 | RR7 | Configuration audit CA2 to CA7 against the release branch head, with CA7 read back from the live rulesets; CA1 needs the tag (RR9) | §7.1 | ETB-SUP8-002 |
 | RR8 | Recovery check | §10 | ETB-SUP8-002 |
-| RR11 | Kepler reference run: Kepler's automated set run on the bench against the Kepler firmware named for the release, on sensor 5C1712, which is backed up before and restored after (#239, decided in #325). The record names the firmware and its SHA-256, the innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's folder under `docs/aspice/qualification/`, the result, and the restore check. From `v0.05.0000`; a hotfix does not make it | This section (#239); its place among the qualification scenarios of ETB-SYS5-001 is decided by #239's Kepler reference specification | ETB-SYS5-002, in the release's qualification summary (ETB-SYS5-001 §4.1); ETB-SVD-001 §6 reports it |
+| RR11 | Kepler reference run: the Kepler reference specification `specs/qualification/kepler_reference.yaml` (#239) run on sensor 5C1712. It backs the sensor up, flashes the Kepler firmware named for the release, runs Kepler's automated set from innovateuk-sensor at a pinned ref, restores the sensor and checks the restore. The firmware and the ref are parameters of the run, not fixed in the specification; the image's SHA-256 is checked against its manifest. The record names the firmware and its SHA-256, the innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's folder under `docs/aspice/qualification/`, the result, and the restore check. Required from `v0.05.0000`, once that specification exists; a hotfix does not make it (#239, owner's decision of 2026-12-08). The first such run, assembled by hand, was #325's for `v0.03.0000` | This section (#239); its place among the qualification scenarios of ETB-SYS5-001 is decided with the Kepler reference specification | ETB-SYS5-002, in the release's qualification summary (ETB-SYS5-001 §4.1) |
 
 After the tag exists:
 
@@ -361,24 +362,35 @@ a heading inside the section has exactly the title given:
 | RR6 | ETB-SVD-001 | The text ``Release baseline `v<version>` ``; and no `next` revision row left in any controlled document |
 | RR7, RR8 | ETB-SUP8-002 | ``Baseline `v<version>` ``, holding `Configuration Audit` (RR7) and `Recovery Check` (RR8) |
 | RR9, RR10 | ETB-SUP8-002 | The previous release's ``Baseline `v<version>` ``, holding `Configuration Audit on the Tag` (RR9) and `Export of the GitHub-only Records` (RR10) |
-| RR11 | ETB-SYS5-002 | ``Qualification Summary for `v<version>` ``, holding `Kepler Reference Run` |
+| RR11 | ETB-SYS5-002 | ``Qualification Summary for `v<version>` ``, holding a heading that starts with `Kepler Reference Run` |
 
 RR11 is checked for a release from `v0.05.0000`, the first release made after
-it was added (#239); the output says when it is not checked. The check finds
-the heading only. Whether the section records the run in full, and whether the
-run passed and the sensor was restored, is for the release pull request's
-review.
+it was added (#239), and only once `specs/qualification/kepler_reference.yaml`
+exists: until then the run is not defined. The output says whether RR11 was
+checked, and why not. The `Kepler Reference Run` heading need only start with
+that text, so that it can carry the verdict, for example
+`Kepler Reference Run: **PASS**`. The check finds the headings only. Whether
+the section records the run in full, and whether the run passed and the sensor
+was restored, is for the release pull request's review.
 
-A hotfix makes RR6 to RR10; RR1 to RR5 wait for the next release, and a
-hotfix makes no RR11: the Kepler reference run needs the bench and the owner
-for about half a day, and a hotfix carries only its fix (#239, owner's
-decision of 2026-12-08). A hotfix pull request is checked for RR6 to RR8
-only. A hotfix branches from `main`, and the previous release's RR9 and RR10
-went to `develop`, so they are confirmed by the next release instead. Any other pull request into `main`
-passes, except one from a `release/` or `hotfix/` branch not named
-`release/v<version>` or `hotfix/v<version>`, which fails. The output names
-the previous release checked, or says none was found. The release or hotfix
-is not merged while the check fails.
+From the first release checked for RR11, that release's ETB-SVD-001 §6 reports
+the run under the name "Kepler reference run", citing the RR11 record; this is
+done when the SVD is revised for the release (RR6). The "Kepler regression
+run" row of the SVDs of `v0.03.0000` and `v0.04.0000`, the run of #325 by
+hand, was its precursor; it is not RR11, and those released SVDs are not
+changed.
+
+A hotfix makes RR6 to RR10; RR1 to RR5 wait for the next release. A hotfix
+makes no RR11 (#239, owner's decision of 2026-12-08): the Kepler reference
+run needs the bench and the owner for about half a day, and a hotfix carries
+only its fix. A hotfix pull request is checked for RR6 to RR8 only. A hotfix
+branches from `main`, and the previous release's RR9 and RR10 went to
+`develop`, so they are confirmed by the next release instead.
+
+Any other pull request into `main` passes, except one from a `release/` or
+`hotfix/` branch not named `release/v<version>` or `hotfix/v<version>`, which
+fails. The output names the previous release checked, or says none was found.
+The release or hotfix is not merged while the check fails.
 
 The back-merge keeps `develop` a descendant of every release, so the two
 branches do not diverge. Before gitflow, `main` gained commits that `develop`

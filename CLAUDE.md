@@ -236,17 +236,22 @@ A release is made only when the repository owner says so.
    - RR7: the configuration audit CA2 to CA7 on the branch head, with CA7 read
      back from the live rulesets (CA1 needs the tag);
    - RR8: the recovery check;
-   - RR11, from `v0.05.0000`: the Kepler reference run, Kepler's automated set
-     against the Kepler firmware named for the release on sensor 5C1712,
-     backed up before and restored after (#239). It needs the owner at the
-     bench (`docs/User_Manual.md` §8). Record it in ETB-SYS5-002, under the
-     release's ``Qualification Summary for `v<version>` ``, as
-     `Kepler Reference Run`.
+   - RR11, from `v0.05.0000` once `specs/qualification/kepler_reference.yaml`
+     exists: the Kepler reference run (#239). That specification backs up
+     sensor 5C1712, flashes the Kepler firmware named for the release (a
+     parameter of the run, its SHA-256 checked against its manifest), runs
+     Kepler's automated set at a pinned innovateuk-sensor ref, and restores
+     the sensor. It needs the owner at the bench
+     (`docs/User_Manual.md` §8.2). Record it in ETB-SYS5-002, under the
+     release's ``Qualification Summary for `v<version>` ``, as a heading
+     starting `Kepler Reference Run`, and report it in the SVD's §6 as
+     "Kepler reference run".
 
    The `Release records` check (`scripts/release_records.py`, #433) runs on
    every pull request into `main`, and is required there (see
-   `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 and, from
-   `v0.05.0000`, RR11 are filed under the headings `ETB-SUP8-001 §5.6` lists,
+   `ETB-SUP8-001 §5.5`). On a release it fails until RR1 to RR8 and RR11
+   (from `v0.05.0000`, once the Kepler reference specification exists) are
+   filed under the headings `ETB-SUP8-001 §5.6` lists,
    and, from `v0.04.0000`, the previous release's RR9 and RR10 are in
    ETB-SUP8-002. Any other pull request passes, except one from a malformed
    `release/` or `hotfix/` branch name.

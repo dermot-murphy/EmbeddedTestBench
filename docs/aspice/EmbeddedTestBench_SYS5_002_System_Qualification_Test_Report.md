@@ -38,6 +38,7 @@
 | 1.10 | 2026-12-07 | Claude | #410: §13 adds the qualification summary for `v0.04.0000` (ETB-SYS5-001 §4.1): no scenario run on hardware (ETB-DEV-004), the simulated runs, the requirements and elements changed since `v0.03.0000`, and the 73 requirements: 43 qualified and 4 partly qualified by results carried from the 2026-10-04 campaign (ETB-SYS2-047 now partly, its text having changed), 17 not qualified, 9 never assessed; none with a hardware result for the release. Review & Approval is now §14. |
 | 1.11 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F4 - §13.3 says what each figure counts and makes them add up to 73: 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29; the 20 of §12.4 explained. F17 - §13.4 shows ETB-DEV-004 §6 items 4 and 5 met. §13.4 item 5 cites the TDS3014B to the README and §3.3 only, and ETB-SVD-001 §7.1 item 4 for the PPK2 and serial capture only. F19 - §13.2, the dongle row adds #368 (1c020d5) and #427 (6536a27). §3.2 adds the documents §13 cites. |
 | next | 2026-12-09 | Claude | #239: §3.1 - a release's qualification summary is headed ``Qualification Summary for `v<version>` ``, and from `v0.05.0000` holds `Kepler Reference Run`, the release record RR11 of ETB-SUP8-001 §5.6, with what it records; a hotfix makes no RR11. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §3.1 - the `Kepler Reference Run` heading need only start with that text, and RR11 is the run of `specs/qualification/kepler_reference.yaml`, checked once it exists. §3.2 - ETB-SUP8-001 added. |
 
 ---
 
@@ -52,14 +53,15 @@ says how qualification is done; this report says what happened when it was.
 
 Each release adds its qualification summary (ETB-SYS5-001 §4.1) as a section
 headed ``Qualification Summary for `v<version>` ``. From `v0.05.0000`, that
-section holds a heading `Kepler Reference Run`: the release record RR11 of
-ETB-SUP8-001 §5.6 (#239). It records Kepler's automated set run on the bench
-against the Kepler firmware named for the release, on sensor 5C1712, backed up
-before and restored after: the firmware and its SHA-256, the innovateuk-sensor
-ref, the plugin ref, the `benchtools` version, the run's folder under
-`docs/aspice/qualification/`, the result, and the restore check.
+section holds a heading that starts with `Kepler Reference Run`, so that it
+can carry the verdict (for example `Kepler Reference Run: **PASS**`): the
+release record RR11 of ETB-SUP8-001 §5.6 (#239). It records the run of
+`specs/qualification/kepler_reference.yaml` on sensor 5C1712, backed up before
+and restored after: the Kepler firmware named for the release and its SHA-256,
+the innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's
+folder under `docs/aspice/qualification/`, the result, and the restore check.
 `scripts/release_records.py` looks for both headings on the release pull
-request. A hotfix makes no RR11.
+request, once that specification exists. A hotfix makes no RR11.
 
 ### 3.2 Referenced Documents
 
@@ -73,6 +75,7 @@ request. A hotfix makes no RR11.
 | ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
 | ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
 | `specs/qualification/README.md` | Hardware qualification procedure | — |
 
