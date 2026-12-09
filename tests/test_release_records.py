@@ -1,4 +1,4 @@
-"""Tests for scripts/release_records.py, the release records check (#433).
+"""Tests for scripts/release_records.py, the release records check (#433, #239).
 
 Traces to: ETB-SUP8-001 §5.6.
 """
@@ -49,7 +49,7 @@ Text.
 
 
 #: The parts of a record set that a test can leave out, all present by default.
-PARTS = ("risk", "deviation", "audit", "recovery", "tag_audit", "export")
+PARTS = ("risk", "deviation", "audit", "recovery", "tag_audit", "export", "kepler")
 
 
 def records(version=VERSION, previous=PREVIOUS, drop=(), next_row=False, **leave_out):
@@ -79,8 +79,14 @@ def records(version=VERSION, previous=PREVIOUS, drop=(), next_row=False, **leave
             tag,
             "### 5.1 Configuration Audit\n\nText.\n\n" if has["audit"] else "",
             "### 5.2 Recovery Check\n\nText.\n\n" if has["recovery"] else ""),
+        rr.SYS5_002: (
+            "# Report\n\n## 14. Qualification Summary for %s (#239)\n\n"
+            "### 14.1 Selection for %s\n\nText.\n\n%s"
+            "## 15. Review & Approval\n") % (
+            tag, tag, "### 14.4 Kepler Reference Run\n\nText.\n\n" if has["kepler"] else ""),
         "docs/aspice/EmbeddedTestBench_TEST_001.md": CONTROLLED.format(
             extra="| next | 2026-12-02 | Claude | #1: a change |\n" if next_row else ""),
+        rr.KEPLER_SPEC: "name: Kepler reference run\n",
     }
     for path in drop:
         files.pop(path)
@@ -148,7 +154,7 @@ class TestCheck:
 
     @pytest.mark.parametrize("option,record", [
         ("risk", "RR3"), ("deviation", "RR4"), ("audit", "RR7"), ("recovery", "RR8"),
-        ("tag_audit", "RR9"), ("export", "RR10")])
+        ("tag_audit", "RR9"), ("export", "RR10"), ("kepler", "RR11")])
     def test_each_missing_part_is_reported_by_its_record(self, tmp_path, option, record):
         found = rr.problems(VERSION, root=write(tmp_path, records(**{option: False})), tags=TAGS)
         assert len(found) == 1 and found[0].startswith(record)
@@ -193,7 +199,8 @@ class TestCheck:
         assert rr.problems(VERSION, root=write(tmp_path, files), tags=[]) == []
 
     @pytest.mark.parametrize("path,record", [
-        (rr.SUP1_003, "RR1"), (rr.MAN3_002, "RR2"), (rr.SUP9_001, "RR5"), (rr.SUP8_002, "RR7")])
+        (rr.SUP1_003, "RR1"), (rr.MAN3_002, "RR2"), (rr.SUP9_001, "RR5"), (rr.SUP8_002, "RR7"),
+        (rr.SYS5_002, "RR11")])
     def test_a_heading_for_another_version_is_not_the_record(self, tmp_path, path, record):
         files = records()
         files[path] = files[path].replace("`v%s`" % VERSION, "`v0.05.0001`")
@@ -213,6 +220,85 @@ class TestCheck:
         assert len(found) == 1 and found[0].startswith("RR4")
 
 
+class TestRr11Check:
+    """RR11, the Kepler reference run (#239)."""
+
+    def test_a_missing_qualification_summary_fails_rr11(self, tmp_path):
+        files = records()
+        files[rr.SYS5_002] = "# Report\n\n## 13. Qualification Summary for `v0.04.0000`\n"
+        found = rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS)
+        assert len(found) == 1 and found[0].startswith("RR11")
+
+    def test_a_kepler_run_under_another_release_is_not_the_record(self, tmp_path):
+        files = records(kepler=False)
+        files[rr.SYS5_002] = files[rr.SYS5_002].replace(
+            "## 15. Review", "## 13. Qualification Summary for `v0.04.0000`\n\n"
+            "### 13.5 Kepler Reference Run\n\nText.\n\n## 15. Review")
+        found = rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS)
+        assert len(found) == 1 and found[0].startswith("RR11")
+
+    def test_a_missing_qualification_report_is_reported(self, tmp_path):
+        found = rr.problems(VERSION, root=write(tmp_path, records(drop=(rr.SYS5_002,))),
+                            tags=TAGS)
+        assert found == ["%s: file not found" % rr.SYS5_002]
+
+    def test_a_release_before_v0_05_0000_is_not_checked_for_rr11(self, tmp_path):
+        # The transition: RR11 was added after v0.04.0000 (#239).
+        files = records(version="0.04.0000", previous="0.03.0000", drop=(rr.SYS5_002,))
+        assert rr.problems("0.04.0000", root=write(tmp_path, files),
+                           tags=["v0.02.0002", "v0.03.0000"]) == []
+
+    def test_a_later_release_is_checked_for_rr11(self, tmp_path):
+        files = records(version="0.06.0000", previous=VERSION, kepler=False)
+        found = rr.problems("0.06.0000", root=write(tmp_path, files),
+                            tags=TAGS + ["v" + VERSION])
+        assert len(found) == 1 and found[0].startswith("RR11")
+
+    @pytest.mark.parametrize("version", [VERSION, "0.05.0001", "0.06.0001"])
+    def test_a_hotfix_is_not_checked_for_rr11(self, tmp_path, version):
+        files = records(version=version, drop=(rr.SYS5_002,))
+        assert rr.problems(version, root=write(tmp_path, files), hotfix=True, tags=TAGS) == []
+
+    def test_without_the_kepler_reference_spec_rr11_is_not_checked(self, tmp_path):
+        # The run is not defined until #239's specification exists.
+        files = records(kepler=False, drop=(rr.KEPLER_SPEC, rr.SYS5_002))
+        assert rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS) == []
+
+    def test_a_missing_spec_fails_once_a_release_from_v0_05_0000_is_tagged(self, tmp_path):
+        # The wait for the specification cannot switch RR11 off after it exists.
+        files = records(version="0.06.0000", previous=VERSION, drop=(rr.KEPLER_SPEC,))
+        found = rr.problems("0.06.0000", root=write(tmp_path, files),
+                            tags=TAGS + ["v" + VERSION])
+        assert len(found) == 1 and found[0].startswith("RR11")
+        assert rr.KEPLER_SPEC in found[0] and "v" + VERSION in found[0]
+
+    def test_a_missing_spec_waits_while_only_earlier_releases_are_tagged(self, tmp_path):
+        files = records(version="0.06.0000", previous=PREVIOUS, drop=(rr.KEPLER_SPEC,))
+        assert rr.problems("0.06.0000", root=write(tmp_path, files), tags=TAGS) == []
+
+    def test_without_tags_a_missing_spec_waits(self, tmp_path):
+        # Git unavailable, or a clone without tags: the wait is kept.
+        files = records(drop=(rr.KEPLER_SPEC,))
+        assert rr.rr11_state(VERSION, root=write(tmp_path, files), tags=[]) == "waiting"
+
+    def test_with_the_kepler_reference_spec_rr11_is_checked(self, tmp_path):
+        found = rr.problems(VERSION, root=write(tmp_path, records(kepler=False)), tags=TAGS)
+        assert len(found) == 1 and found[0].startswith("RR11")
+
+    def test_a_kepler_run_heading_with_its_verdict_is_the_record(self, tmp_path):
+        files = records()
+        files[rr.SYS5_002] = files[rr.SYS5_002].replace(
+            "Kepler Reference Run", "Kepler Reference Run: **PASS**")
+        assert rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS) == []
+
+    def test_a_kepler_run_heading_must_start_with_the_name(self, tmp_path):
+        files = records()
+        files[rr.SYS5_002] = files[rr.SYS5_002].replace(
+            "Kepler Reference Run", "Draft Kepler Reference Run")
+        found = rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS)
+        assert len(found) == 1 and found[0].startswith("RR11")
+
+
 class TestPreviousNote:
     def test_it_names_the_previous_release_checked(self):
         assert "v%s; RR9 and RR10 checked" % PREVIOUS in rr.previous_note(VERSION, tags=TAGS)
@@ -225,6 +311,23 @@ class TestPreviousNote:
 
     def test_it_says_a_hotfix_is_not_checked(self):
         assert "hotfix" in rr.previous_note(VERSION, hotfix=True, tags=TAGS)
+
+
+class TestRr11Note:
+    def test_it_says_rr11_is_checked_for_a_release_from_v0_05_0000(self, tmp_path):
+        root = write(tmp_path, records())
+        assert rr.rr11_note(VERSION, root=root) == "Kepler reference run (RR11): checked."
+
+    def test_it_says_rr11_waits_for_the_kepler_reference_spec(self, tmp_path):
+        root = write(tmp_path, records(drop=(rr.KEPLER_SPEC,)))
+        note = rr.rr11_note(VERSION, root=root)
+        assert "not checked" in note and rr.KEPLER_SPEC in note
+
+    def test_it_says_an_earlier_release_is_not_checked(self):
+        assert "not checked before v0.05.0000" in rr.rr11_note("0.04.0000")
+
+    def test_it_says_a_hotfix_is_not_checked(self):
+        assert "not checked for a hotfix" in rr.rr11_note(VERSION, hotfix=True)
 
 
 class TestCommand:
@@ -258,3 +361,47 @@ class TestCommand:
         out = capsys.readouterr().out
         assert "present for release v%s" % VERSION in out
         assert "Previous release: v%s" % PREVIOUS in out
+        assert "Kepler reference run (RR11): checked." in out
+
+    def test_a_release_without_rr11_fails(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(rr, "git_tags", lambda root: TAGS)
+        code = rr.main(["check", "--branch", "release/v" + VERSION,
+                        "--root", str(write(tmp_path, records(kepler=False)))])
+        assert code == 1
+        assert "RR11: ETB-SYS5-002" in capsys.readouterr().out
+
+    def test_a_release_before_the_kepler_spec_passes_with_a_note(self, tmp_path, monkeypatch,
+                                                                 capsys):
+        monkeypatch.setattr(rr, "git_tags", lambda root: TAGS)
+        files = records(kepler=False, drop=(rr.KEPLER_SPEC,))
+        code = rr.main(["check", "--branch", "release/v" + VERSION,
+                        "--root", str(write(tmp_path, files))])
+        assert code == 0
+        assert "does not exist yet" in capsys.readouterr().out
+
+    def test_a_missing_spec_after_v0_05_0000_fails_the_command(self, tmp_path, monkeypatch,
+                                                               capsys):
+        monkeypatch.setattr(rr, "git_tags", lambda root: TAGS + ["v" + VERSION])
+        files = records(version="0.06.0000", previous=VERSION, drop=(rr.KEPLER_SPEC,))
+        code = rr.main(["check", "--branch", "release/v0.06.0000",
+                        "--root", str(write(tmp_path, files))])
+        out = capsys.readouterr().out
+        assert code == 1
+        assert "Kepler reference run (RR11): fails" in out
+
+    def test_no_tags_is_noted_and_does_not_fail(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(rr, "git_tags", lambda root: [])
+        code = rr.main(["check", "--branch", "release/v" + VERSION,
+                        "--root", str(write(tmp_path, records()))])
+        assert code == 0
+        assert "No tags found; RR9/RR10 and the RR11 tag test not applied." in (
+            capsys.readouterr().out)
+
+    def test_a_hotfix_branch_passes_without_rr11(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(rr, "git_tags", lambda root: TAGS)
+        version = "0.05.0001"
+        files = records(version=version, drop=(rr.SYS5_002,))
+        code = rr.main(["check", "--branch", "hotfix/v" + version,
+                        "--root", str(write(tmp_path, files))])
+        assert code == 0
+        assert "not checked for a hotfix" in capsys.readouterr().out
