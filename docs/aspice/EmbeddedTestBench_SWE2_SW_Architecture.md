@@ -67,6 +67,7 @@
 | 0.41 | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
 | 0.42 | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
 | 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
+| next | 2026-12-09 | Claude | #239: §10 - a specification or bench file can state the `benchtools` versions it accepts (`requires`), and every report names the version that made the run. |
 
 ---
 
@@ -1547,8 +1548,8 @@ blocks nor returns a command.
 | Interface | Direction | Description |
 |---|---|---|
 | Ethernet / VXI-11 | bidirectional | ONC-RPC to instruments. |
-| File system | in | Test specifications and bench configurations (JSON or YAML). |
-| File system | out | CSV records, plots, hardcopy images, JSON/markdown/JUnit reports. |
+| File system | in | Test specifications and bench configurations (JSON or YAML). Either can state the `benchtools` versions it accepts (`requires`, RUN-FR-071, #239); a run under any other is refused when the file is loaded. |
+| File system | out | CSV records, plots, hardcopy images, JSON/markdown/JUnit reports, each naming the `benchtools` version that made the run (RUN-FR-072, #239). |
 | Process exit status | out | 0 pass, 1 failure or error, 2 usage — so the runner is usable directly as a CI step. |
 | `pyyaml` | in | Optional; YAML specifications. JSON needs nothing. |
 | `matplotlib` | out | Optional; host-side plots. |

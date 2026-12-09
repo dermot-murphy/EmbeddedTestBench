@@ -139,6 +139,7 @@
 | 1.103 | 2026-12-04 | Claude | #428: JLINK-FR-031 gains `test_monitor_go_is_refused`; JLINK-FR-032 gains the buffered-stop tests of `halt()` (#405 review F3, F4). |
 | 1.104 | 2026-12-04 | Claude | #445: §18 - 537 functional requirements in force, 538 declared, since BLE-FR-005 (#427); CORE-NFR-007 coverage is the `v0.03.0000` figure. §19 - the OPEN-12 row is back inside its table. ETB-SWE4-002 is cited by its ID and current section numbers (§4.0, §4.1, §6, §7.5, §7.6, §12.1), not BENCHTOOLS-SWE4-002 and the old ones. |
 | next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-08 - §19: the OPEN rows put in numeric order, OPEN-01 to OPEN-12; their content is unchanged. |
+| next | 2026-12-09 | Claude | #239: rows for RUN-FR-071 (`requires`, the `benchtools` versions a specification or bench file accepts) and RUN-FR-072 (the `benchtools` version in every record and report); §4 STK-08, §24 ETB-SYS2-001, -070 and -078, and §25 gain them; §18 - 539 functional requirements in force, 540 declared. |
 
 ---
 
@@ -175,7 +176,7 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 | STK-05 — measurements: period, spread of channels going high | SCOPE-FR-053, -060 … -062; ANA-FR-004, -010 … -017, -021; PSCOPE-FR-013, -014 |
 | STK-06 — determine whether VISA must be used | CORE-FR-001, -006; SCOPE-FR-090; BENCHTOOLS-VISA-001 |
 | STK-07 — host further tools sharing common code | CORE-FR-004, -010, -020 … -031, -040, -041; CORE-NFR-008, -009; INST-FR-001 … -003; PSCOPE-FR-001, -002, -014, -016 … -018, -030; PSCOPE-NFR-001. The PicoScope 3000D MSO (#200) has no stakeholder requirement of its own: its analogue capture serves STK-02 to STK-05, and its logic inputs and signal generator are traced here, as further bench tools |
-| STK-08 — overall bench test runner | PSCOPE-FR-019, -020; PPK-FR-010, -012; RUN-FR-001 … -006, -010 … -015, -020 … -023, -030 … -035, -040 … -043, -050 … -053 |
+| STK-08 — overall bench test runner | PSCOPE-FR-019, -020; PPK-FR-010, -012; RUN-FR-001 … -006, -010 … -015, -020 … -023, -030 … -035, -040 … -043, -050 … -053, -071, -072 |
 | STK-09 — J-Link: flash, verify, run/stop, breakpoints, RAM, variables, RTT, timing, call stack | JLINK-FR-001 … -006, -010, -011, -020 … -023, -030 … -036, -040 … -045, -050 … -055, -060 … -067, -090; CORE-FR-009, -012 … -016; JLINK-NFR-001, -004 |
 | STK-10 — use the probe from the test bench | JLINK-FR-080, -081, -053; RUN-FR-001, -010; CORE-FR-012 … -014 |
 | STK-11 — Windows first, Docker eventually | CORE-FR-009; JLINK-FR-003, -004, -005; JLINK-NFR-002, -003 |
@@ -846,6 +847,8 @@ ETB-SWE4-002 §13D and the open items of §19 (OPEN-12).
 | RUN-FR-068 | ARC-001 | RUN-DD-LIMITS | `TextLimit.matches`, `reason` | `SWE4-UT-COMPARE`: `test_matches_is_a_whole_match_with_a_reason`, `test_a_malformed_text_limit_is_a_load_error` |
 | RUN-FR-069 | ARC-001, AD-22 | RUN-DD-SPEC | `Expectation._deferred`, `limit_against` | `SWE4-UT-COMPARE`: `TestBoundsFromSavedValues`, `test_a_loaded_battery_no_higher_than_unloaded_in_a_run`, `test_a_reading_above_the_saved_bound_fails_and_says_by_how_much`, `test_a_saved_bound_that_is_not_finite_is_an_error`, `test_a_malformed_limit_with_a_saved_value_is_still_a_load_error` |
 | RUN-FR-070 | ARC-001, AD-22 | RUN-DD-RUNNER | `_action_compute`, `COMPUTE_OPERATIONS` | `SWE4-UT-COMPARE`: `TestCompute` |
+| RUN-FR-071 | ARC-001 | RUN-DD-SPEC, RUN-DD-BENCH | `VersionRequirement`, `parse_version`, `required_benchtools`, `TestSpec.requires`, `BenchConfig.requires` | `SWE4-UT-SPEC`: `TestVersions`, `TestTheRequiresBlock`, `TestSpecificationRequires`, `TestBenchRequires`, `TestTheRunCommand` |
+| RUN-FR-072 | ARC-001 | RUN-DD-RESULTS, RUN-DD-RUNNER, RUN-DD-REPORT, VIEW-DD-STATE, VIEW-DD-REPORT | `RunRecord.benchtools`, `run_start` `benchtools`, the report's `benchtools` row and JUnit property, the viewer report's Run table | `SWE4-UT-SPEC`: `TestTheVersionIsRecorded` |
 | VIEW-FR-001 | VIEW-ARC-001 | VIEW-DD-SERVER, VIEW-DD-PAGE | `ViewerServer`, `_Handler._static`, `static/*`, `benchtools view` | `TestPage` (4), `TestCommandLine` (2) |
 | VIEW-FR-002 | VIEW-ARC-001 | VIEW-DD-SERVER | `_Handler._host_allowed`, `GUARD_HEADER` | `TestGuards` (4) |
 | VIEW-FR-003 | VIEW-ARC-001 | VIEW-DD-STATE, VIEW-DD-SERVER | `RunState.apply`, `Hub.follow`, `Hub.poll` | `SWE4-UT-VIEWSTATE` (14), `test_attach_to_a_finished_log_shows_the_run` |
@@ -933,7 +936,7 @@ ETB-SWE4-002 §13D and the open items of §19 (OPEN-12).
 
 | Question | Answer |
 |---|---|
-| Requirements with no verifying test | **None.** All 537 functional requirements in force (538 declared; PICO-FR-044 is withdrawn) and 40 non-functional requirements trace to at least one test, or to a recorded inspection where a test is not the appropriate method (CORE-NFR-002, BLE-FR-090, BLE-NFR-002, and part of CORE-NFR-001). The firmware requirements are verified against the artefact the firmware is built from, in CI. The dongle firmware has also been flashed and run on the bench dongle since 2026-10-04: QS-01 over BLE (ETB-SYS5-002 §6.1) and the bench runs in ETB-SWE4-002 §10.5 to §10.8 (CON-07). |
+| Requirements with no verifying test | **None.** All 539 functional requirements in force (540 declared; PICO-FR-044 is withdrawn) and 40 non-functional requirements trace to at least one test, or to a recorded inspection where a test is not the appropriate method (CORE-NFR-002, BLE-FR-090, BLE-NFR-002, and part of CORE-NFR-001). The firmware requirements are verified against the artefact the firmware is built from, in CI. The dongle firmware has also been flashed and run on the bench dongle since 2026-10-04: QS-01 over BLE (ETB-SYS5-002 §6.1) and the bench runs in ETB-SWE4-002 §10.5 to §10.8 (CON-07). |
 | Tests not tracing to a requirement | **None.** Every test file names its requirements in its module docstring. |
 | Source modules with no design unit | **None**, checked mechanically since #368. Every Python module under `benchtools/` and `plugins/`, and every C file under `firmware/`, names a unit declared in ETB-SWE3-001 (`test_every_module_names_a_declared_design_unit`); a package's `__init__.py` and `__main__.py` carry a `Traces to` line but need not name a unit. No file cites an ID of another scheme, such as `SWE3-DD-VXI11` or `SWE1-FR-001` (`test_no_file_cites_a_unit_of_another_scheme`, `test_no_file_cites_an_id_of_a_retired_scheme`). Before #368 the check accepted a `Traces to` line with no unit in it, and did not read the firmware outside the dongle (ETB-SUP1-002, AUD-v0.03-035) |
 | Design units with no source | **None**, checked by `test_every_design_unit_is_cited_by_its_code` since #368: each unit of ETB-SWE3-001 is named by a tracked source, build or page-script file. Before #368, six units were named by no code (AUD-v0.03-035) |
@@ -1229,7 +1232,7 @@ requirements of ETB-SWE1-001 that refine it (#364).
 
 | System requirement | Stakeholder | Elements | Software requirements |
 |---|---|---|---|
-| ETB-SYS2-001 | STK-08 | SE-CORE, SE-RUNNER | CORE-FR-066, CORE-FR-068, CORE-FR-070, JLINK-FR-009, RUN-FR-041, RUN-FR-053, RUN-FR-054, RUN-FR-055, RUN-FR-056, RUN-FR-057, VIEW-FR-007, VIEW-FR-008 |
+| ETB-SYS2-001 | STK-08 | SE-CORE, SE-RUNNER | CORE-FR-066, CORE-FR-068, CORE-FR-070, JLINK-FR-009, RUN-FR-041, RUN-FR-053, RUN-FR-054, RUN-FR-055, RUN-FR-056, RUN-FR-057, RUN-FR-071, RUN-FR-072, VIEW-FR-007, VIEW-FR-008 |
 | ETB-SYS2-002 | STK-10, STK-09 | SE-RUNNER, SE-DRIVERS, SE-PROBE, SE-TARGET | JLINK-FR-053, JLINK-FR-054, JLINK-FR-080, JLINK-FR-081, JLINK-FR-102 |
 | ETB-SYS2-003 | STK-08 | SE-CORE, SE-RUNNER, SE-DRIVERS | CORE-FR-016, CORE-NFR-005, CORE-NFR-006, JLINK-FR-022, JLINK-FR-054, BLE-FR-002, BLE-FR-102, S2LP-FR-015, PICO-FR-043, RUN-FR-031, RUN-FR-043, RUN-FR-063 |
 | ETB-SYS2-004 | STK-08, STK-05 | SE-CORE, SE-RUNNER, SE-DRIVERS, SE-ANALYSIS | CORE-FR-024, CORE-FR-061, CORE-NFR-004, ANA-FR-004, SCOPE-FR-053, SCOPE-FR-061, JLINK-FR-067, BLE-FR-004, BLE-FR-044, BLE-FR-054, BLE-FR-036, PSU-FR-003, PSU-FR-011, PSU-FR-022, S2LP-FR-043, DMM-FR-005, DMM-FR-011, DMM-FR-013, DMM-FR-028, DMM-FR-031, DMM-FR-035, PICO-FR-021, PICO-FR-023, PICO-FR-026, PICO-FR-027, PSCOPE-FR-013, PPK-FR-007 |
@@ -1279,7 +1282,7 @@ requirements of ETB-SWE1-001 that refine it (#364).
 | ETB-SYS2-063 | STK-04, STK-05 | SE-ANALYSIS | ANA-FR-001, ANA-FR-002, ANA-FR-003, ANA-FR-005, ANA-FR-010, ANA-FR-011, ANA-FR-012, ANA-FR-013, ANA-FR-014, ANA-FR-015, ANA-FR-017, ANA-FR-020, SCOPE-FR-062, PSCOPE-FR-015 |
 | ETB-SYS2-064 | STK-05 | SE-ANALYSIS, SE-DRIVERS, SE-CORE | CORE-FR-065, ANA-FR-022, SCOPE-FR-060, JLINK-NFR-004, BLE-FR-041, BLE-FR-053, BLE-NFR-005, PSU-NFR-003, S2LP-NFR-003, DMM-FR-015, VIEW-FR-016, VIEW-FR-018 |
 | ETB-SYS2-065 | STK-02, STK-04, STK-05, STK-07 | SE-PSCOPE, SE-DRIVERS, SE-ANALYSIS, SE-TARGET | PSCOPE-FR-001, PSCOPE-FR-002, PSCOPE-FR-003, PSCOPE-FR-004, PSCOPE-FR-005, PSCOPE-FR-006, PSCOPE-FR-007, PSCOPE-FR-008, PSCOPE-FR-009, PSCOPE-FR-010, PSCOPE-FR-011, PSCOPE-FR-012, PSCOPE-FR-013, PSCOPE-FR-014, PSCOPE-FR-015, PSCOPE-FR-016, PSCOPE-FR-017, PSCOPE-FR-018, PSCOPE-FR-019, PSCOPE-FR-020, PSCOPE-FR-030, PSCOPE-NFR-001 |
-| ETB-SYS2-070 | STK-08 | SE-RUNNER, SE-CORE | CORE-FR-066, CORE-FR-067, CORE-FR-068, CORE-FR-069, PSCOPE-FR-014, RUN-FR-001, RUN-FR-003, RUN-FR-010, RUN-FR-011, RUN-FR-013, RUN-FR-014, RUN-FR-015, RUN-FR-017, RUN-FR-034, RUN-FR-036, RUN-FR-050, RUN-FR-059 |
+| ETB-SYS2-070 | STK-08 | SE-RUNNER, SE-CORE | CORE-FR-066, CORE-FR-067, CORE-FR-068, CORE-FR-069, PSCOPE-FR-014, RUN-FR-001, RUN-FR-003, RUN-FR-010, RUN-FR-011, RUN-FR-013, RUN-FR-014, RUN-FR-015, RUN-FR-017, RUN-FR-034, RUN-FR-036, RUN-FR-050, RUN-FR-059, RUN-FR-071 |
 | ETB-SYS2-071 | STK-08 | SE-RUNNER | BLE-FR-118, RUN-FR-016, RUN-FR-058, RUN-FR-069, RUN-FR-070 |
 | ETB-SYS2-072 | STK-08 | SE-RUNNER | BLE-FR-101, BLE-FR-117, BLE-FR-118, BLE-FR-122, RUN-FR-020, RUN-FR-021, RUN-FR-022, RUN-FR-023, RUN-FR-025, RUN-FR-024, RUN-FR-067, RUN-FR-068, RUN-FR-069 |
 | ETB-SYS2-073 | STK-12 | SE-RUNNER, SE-DRIVERS | BLE-FR-100, BLE-FR-101, BLE-FR-107, BLE-FR-116 |
@@ -1287,7 +1290,7 @@ requirements of ETB-SWE1-001 that refine it (#364).
 | ETB-SYS2-075 | STK-08, STK-12 | SE-RUNNER, SE-DRIVERS | BLE-FR-106, RUN-FR-030, RUN-FR-031, RUN-FR-032, RUN-FR-033, RUN-FR-059, RUN-FR-063 |
 | ETB-SYS2-076 | STK-08, STK-12, STK-17 | SE-RUNNER, SE-DRIVERS | BLE-FR-105, BLE-FR-114, RUN-FR-030, VIEW-FR-004, VIEW-FR-010, VIEW-FR-012, VIEW-FR-048 |
 | ETB-SYS2-077 | STK-12, STK-14 | SE-DRIVERS, SE-DONGLE | BLE-FR-105, BLE-FR-115 |
-| ETB-SYS2-078 | STK-08 | SE-RUNNER, SE-CORE | CORE-FR-070, BLE-FR-108, RUN-FR-012, RUN-FR-023, RUN-FR-040, RUN-FR-042, RUN-FR-050, RUN-FR-052, VIEW-FR-041, VIEW-FR-042 |
+| ETB-SYS2-078 | STK-08 | SE-RUNNER, SE-CORE | CORE-FR-070, BLE-FR-108, RUN-FR-012, RUN-FR-023, RUN-FR-040, RUN-FR-042, RUN-FR-050, RUN-FR-052, RUN-FR-072, VIEW-FR-041, VIEW-FR-042 |
 | ETB-SYS2-079 | STK-08 | SE-RUNNER | BLE-FR-116, RUN-FR-041, RUN-FR-043, RUN-FR-051 |
 | ETB-SYS2-080 | STK-12 | SE-DRIVERS, SE-DONGLE | BLE-FR-101, BLE-FR-102, BLE-FR-109 |
 | ETB-SYS2-081 | STK-12, STK-14 | SE-DRIVERS, SE-DONGLE, SE-RUNNER | BLE-FR-110, BLE-FR-111, RUN-FR-058 |
@@ -1843,6 +1846,8 @@ the stakeholder source is given here.
 | RUN-FR-068 | ETB-SYS2-072 | STK-08 |
 | RUN-FR-069 | ETB-SYS2-071, ETB-SYS2-072 | STK-08 |
 | RUN-FR-070 | ETB-SYS2-071 | STK-08 |
+| RUN-FR-071 | ETB-SYS2-001, ETB-SYS2-070 | STK-08 |
+| RUN-FR-072 | ETB-SYS2-001, ETB-SYS2-078 | STK-08 |
 | VIEW-FR-001 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
 | VIEW-FR-002 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |
 | VIEW-FR-003 | ETB-SYS2-085, ETB-SYS2-084 | STK-23 |

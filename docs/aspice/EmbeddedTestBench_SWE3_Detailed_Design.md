@@ -139,6 +139,7 @@
 | 1.103 | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
 | 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
+| next | 2026-12-09 | Claude | #239: RUN-DD-SPEC - `requires:` (`required_benchtools`, `VersionRequirement`, `parse_version`, `TestSpec.requires`), refused with `ConfigurationError` naming both versions; RUN-DD-BENCH - the same for a bench file (`BenchConfig.requires`); RUN-DD-RESULTS - `RunRecord.benchtools`; RUN-DD-RUNNER - `run_start` names the version; RUN-DD-REPORT - the `benchtools` row and JUnit property; VIEW-DD-STATE and VIEW-DD-REPORT - the run's version in the HTML report's Run table. |
 
 ---
 
@@ -4308,6 +4309,22 @@ An `instruments:` entry is a driver name or a mapping with `driver` and
 `instrument_events`, validating each name and refusing two aliases one name
 (RUN-FR-008).
 
+A `requires:` block (#239, RUN-FR-071) is read by `required_benchtools`, which
+`TestSpec.from_mapping` calls once the parameters are applied and the name is
+known, and `BenchConfig.from_mapping` calls first. It takes only the key
+`benchtools`; anything else, or a block that is not a mapping, raises the
+file's own error, `SpecError` or `BenchConfigError`. `VersionRequirement.parse`
+reads the value: clauses separated by commas, each `==`, `>=` or `<` and a
+version. `parse_version` reads a version, `0.05.0000` or its tag form
+`v0.05.0000`, as a tuple of integers, and `satisfied_by` pads the two tuples
+with zeros to one length and compares them, so `0.10.0000` comes after
+`0.09.0000` and no package such as `packaging` is needed. A version the
+installed `benchtools.__version__` does not satisfy raises
+`ConfigurationError` naming the file, the requirement and the installed
+version, before any instrument is opened; the command line reports it and exits
+2. The requirement is kept, as text, in `TestSpec.requires` and
+`BenchConfig.requires`.
+
 
 #### RUN-DD-LIMITS — `limits.py`
 
@@ -4393,6 +4410,9 @@ requirement and reports the worst outcome of each. `RunRecord.instruments` holds
 what the bench said it was, keyed by alias (RUN-FR-037): a measurement without
 the instrument that made it is not evidence, and for a programmable instrument
 the firmware build decides whether the number means what it appears to mean.
+`RunRecord.benchtools` is the `benchtools` version that made the run, by
+default the installed `__version__`, and `as_dict` writes it as `benchtools`
+(RUN-FR-072, #239).
 Report writers read only these, so a new format needs no change to the engine.
 
 #### RUN-DD-RUNNER — `runner.py`
@@ -4430,7 +4450,9 @@ each test case marked selected or not - then `case_start`/`case_end` per test
 case (a test case not selected has only `case_end`), `step_start`/`step_end`
 per step with `phase` (`PHASE_SETUP`, `PHASE_TEST`, `PHASE_TEARDOWN`), `case`
 and `step` indices, and `run_end` with the verdict, in a `finally`, so a run
-refused before setup still starts and ends in the log. Step records are DEBUG,
+refused before setup still starts and ends in the log. The `run_start` plan
+also names the bench, whether it is simulated, the plugins and the `benchtools`
+version (RUN-FR-072). Step records are DEBUG,
 the rest INFO. `_execute_step` returns the record with the resolved arguments
 and the result, which `run_step` puts in `step_end`.
 
@@ -4496,6 +4518,9 @@ produced them.
 The Instruments table carries each instrument's event-log name, so a line in
 the event log can be traced to the instrument in the report (RUN-FR-008).
 
+The markdown summary has a `benchtools` row and the JUnit properties a
+`benchtools` property, from `RunRecord.benchtools` (RUN-FR-072, #239).
+
 
 #### RUN-DD-CLI — `cli.py` and `benchtools/cli.py`
 
@@ -4514,7 +4539,9 @@ rather than nesting argparse parsers, so each tool keeps its own complete
 
 `RunState.apply(record)` dispatches on the record's `kind` to `_on_<kind>`;
 a record without one changes nothing (VIEW-FR-003). `run_start` resets the
-state and builds the tree from the plan - setup, test cases (PENDING, or NOT
+state, keeps the plan's suite, source, bench, simulation, selection,
+requirements, parameters and `benchtools` version (#239), and builds the tree
+from the plan - setup, test cases (PENDING, or NOT
 SELECTED), teardown - each step described by `describe_step`, which writes the
 instrument alias upper case, the method in words and each argument as `name
 value`, a saved-value reference as `<name>`, or uses the step's description.
@@ -4861,7 +4888,9 @@ event log `save` refuses, and a damaged file reads as empty (VIEW-FR-040).
 change and so refused by a read-only viewer.
 
 `build_report(hub, sensor)` writes one HTML document with its CSS inline and no
-script: when made, from which log, which sensor; the notes, escaped; the run
+script: when made, by which `benchtools`, from which log, which sensor; the
+notes, escaped; the run - with the `benchtools` version that ran it, from its
+`run_start`, or "not recorded" for a log written before #239 (RUN-FR-072) -
 and its test cases; and each panel's sections, from `Hub.panel_reports`
 (#303). A panel gives a section as a title and blocks - a table, charts, one
 chart, a heading, preformatted text or a note - and `_block` draws each. The
