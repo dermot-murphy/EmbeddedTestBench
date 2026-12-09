@@ -17,8 +17,8 @@ useful if they mean something:
 
 Conflating them turns a broken rig into a pile of apparent product defects.
 
-Traces to: RUN-FR-008, RUN-FR-010 .. RUN-FR-037, RUN-FR-069, RUN-FR-070, CORE-FR-070,
-RUN-ARC-001, RUN-DD-RUNNER.
+Traces to: RUN-FR-008, RUN-FR-010 .. RUN-FR-037, RUN-FR-069, RUN-FR-070, RUN-FR-072,
+CORE-FR-070, RUN-ARC-001, RUN-DD-RUNNER.
 """
 
 from __future__ import annotations
@@ -602,6 +602,7 @@ class BenchRunner:
 
         The device plugins the bench and the specification name are loaded
         first, and every plugin loaded is recorded with its git ref (#238).
+        The record and ``run_start`` name the benchtools version (#239).
 
         :raises ConfigurationError: if a plugin cannot be loaded.
         """
@@ -627,7 +628,8 @@ class BenchRunner:
             os.path.dirname(os.path.abspath(spec.source)) if spec.source else None
         )
         plan = self._plan(spec, selection)
-        plan.update(bench=run.bench, simulated=run.simulated, plugins=run.plugins)
+        plan.update(bench=run.bench, simulated=run.simulated, plugins=run.plugins,
+                    benchtools=run.benchtools)
         log_event(_LOG, "run_start", "running %r" % spec.name, plan)
         try:
             self._run_body(spec, selection, run, started)

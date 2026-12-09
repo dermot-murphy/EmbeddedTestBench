@@ -118,7 +118,7 @@ class RunState:  # pylint: disable=too-many-instance-attributes
         self.started = t
         self.plan = {key: data.get(key) for key in (
             "suite", "spec_source", "bench", "simulated", "selection", "requirements",
-            "parameters")}
+            "parameters", "benchtools")}
         self.suite = data.get("suite", "")
         self.setup = _steps(data.get("setup") or [])
         self.teardown = _steps(data.get("teardown") or [])

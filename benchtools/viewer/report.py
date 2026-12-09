@@ -10,13 +10,14 @@ no PDF library is needed). It holds what rf_monitor's export held, and the run:
 
 * when it was made, from which event log, and the sensor it covers;
 * the notes;
-* the run: test specification, bench, verdict, and each test case;
+* the run: test specification, bench, the benchtools version that ran it
+  (#239), verdict, and each test case;
 * each device plugin's sections for the sensor (#303), which its panel gives
   as data - tables, charts drawn here as inline SVG, and text. Kepler's are
   its identification, graphs, waveforms with their spectra, configuration,
   diagnostics and latest frames.
 
-Traces to: VIEW-FR-040 .. VIEW-FR-042, VIEW-DD-REPORT.
+Traces to: VIEW-FR-040 .. VIEW-FR-042, RUN-FR-072, VIEW-DD-REPORT.
 """
 
 from __future__ import annotations
@@ -268,6 +269,9 @@ def build_report(hub: Any, sensor: str = "") -> str:
         ["Test specification", state.get("suite")], ["Source", plan.get("spec_source")],
         ["Bench", "%s%s" % (plan.get("bench") or "", " (simulated)" if plan.get("simulated")
                             else "")],
+        # The version that ran the test, from its run_start; the line above
+        # names the one that made this report, which may differ (#239).
+        ["benchtools", plan.get("benchtools") or "not recorded"],
         ["Verdict", state.get("status")], ["Started", _time(state.get("started"))],
         ["Finished", _time(state.get("finished"))]]))
     parts.append("<h3>Test cases</h3>")

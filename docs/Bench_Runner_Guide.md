@@ -88,6 +88,18 @@ instruments:
 Instruments connect on **first use**, so a suite that only touches the scope does
 not need the PSU powered up.
 
+A bench file can also say which `benchtools` it was written for, with
+`requires`, as a specification can: see
+[§3.1](#requires-the-benchtools-a-file-was-written-for).
+
+```yaml
+name: Lab bench 1
+requires:
+  benchtools: ">=0.05.0000"
+instruments:
+  ...
+```
+
 ---
 
 ## 3. Test specification
@@ -133,6 +145,7 @@ teardown:                    # once, after all tests, whatever the outcome
 | `warning` | no | A hazard, printed before anything is energised; gates the run on real hardware |
 | `requirements` | no | Requirements the suite as a whole addresses |
 | `instruments` | no | Alias to driver name, declaring what kind of instrument each alias must be |
+| `requires` | no | The `benchtools` versions the specification was written for; any other is refused before the run starts. See [below](#requires-the-benchtools-a-file-was-written-for) |
 | `setup` | no | Steps run once before the tests |
 | `tests` | yes | One or more named tests |
 | `teardown` | no | Steps run once after the tests, in a `finally` |
@@ -196,6 +209,37 @@ but bench 'lab2' provides a Tek3014B
 rather than failing four steps later on a method that does not exist. Driver
 aliases are resolved before comparing, so `tds3014b` and `tek3014b` are the same
 answer.
+
+#### `requires`: the benchtools a file was written for
+
+A specification, or a bench file, can name the `benchtools` versions it was
+written and checked against (#239):
+
+```yaml
+requires:
+  benchtools: ">=0.05.0000, <0.06.0000"
+```
+
+The value is one or more clauses separated by commas, each `==`, `>=` or `<`
+and a version; a version satisfies the requirement when it satisfies every
+clause. A version is written as the project writes it, `0.05.0000`, or as its
+tag, `v0.05.0000`. Each part is compared as a number, so `0.10.0000` comes after
+`0.09.0000`, and `0.5` is the same version as `0.05.0000`. `requires` takes no
+key but `benchtools`.
+
+The installed version is checked when the file is loaded, before any bench is
+opened. A run under any other is refused with both versions named, and
+`benchtools run` exits with status 2:
+
+```
+error: specification specs/kepler.yaml requires benchtools >=0.05.0000,
+but the installed benchtools is 0.04.0000
+```
+
+A malformed `requires` - an operator other than the three, a version that is
+not numbers, a key other than `benchtools` - is a specification error, or a
+bench error in a bench file. A file with no `requires` runs under any version.
+`benchtools --version` prints the installed one.
 
 ### 3.2 A test
 
@@ -1357,6 +1401,22 @@ The markdown report carries it beside the verdict:
 and the JSON record carries the same under `instruments`. A measurement without
 the instrument that made it is not evidence; for anything programmable, the
 firmware build decides whether the number means what it appears to mean.
+
+### 8.2 Which benchtools made the run
+
+Every run records the `benchtools` version that ran it (#239), as it records
+the plugins (§6.6): the code that drove the instruments and judged the limits
+is part of the evidence too. It is
+
+- `benchtools` in the JSON record and in the `run_start` record of the event log;
+- a `benchtools` row in the markdown report's summary, and a `benchtools`
+  property in the JUnit XML;
+- a `benchtools` row in the Run table of the viewer's HTML report, read from
+  the run's `run_start`. The line under that report's title names the
+  `benchtools` that made the report, which can differ. A log written before the
+  version was recorded shows `not recorded`.
+
+A reader of an older JSON record, which has no `benchtools` key, is unaffected.
 
 ---
 

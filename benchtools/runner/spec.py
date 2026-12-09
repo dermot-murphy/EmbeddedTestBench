@@ -54,8 +54,15 @@ one anywhere below: an argument, a bound, a tolerance::
               - {name: mean, measure: mean, equals: {from: ble.mean},
                  tolerance: {param: tolerance_c}}
 
+A ``requires`` block names the ``benchtools`` versions the specification was
+written for, and a run under any other is refused before anything is opened
+(#239)::
+
+    requires:
+      benchtools: ">=0.05.0000, <0.06.0000"
+
 Traces to: RUN-FR-008, RUN-FR-010 .. RUN-FR-016, RUN-FR-058, RUN-FR-067 .. RUN-FR-069,
-CORE-FR-069, RUN-DD-SPEC.
+RUN-FR-071, CORE-FR-069, RUN-DD-SPEC.
 """
 
 from __future__ import annotations
@@ -63,9 +70,11 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
+from .. import __version__
 from ..core.errors import ConfigurationError, OptionalDependencyError, SpecError
 from ..core.events import validate_source_name
 from ..core.plugins import plugin_folders
@@ -77,9 +86,12 @@ __all__ = [
     "Step",
     "TestCase",
     "TestSpec",
+    "VersionRequirement",
     "load_spec",
     "load_mapping",
+    "parse_version",
     "render",
+    "required_benchtools",
 ]
 
 #: Keys accepted on an expectation but consumed by the limit, not the expectation.
@@ -532,6 +544,122 @@ def _parse_instruments(declared) -> Tuple[Dict[str, str], Dict[str, str]]:
     return drivers, events
 
 
+#: A benchtools version as the project writes it, ``0.05.0000``, or as its tag,
+#: ``v0.05.0000`` (#239).
+_VERSION_TEXT = re.compile(r"^v?(\d+(?:\.\d+)*)$")
+
+#: A clause of a version requirement: an operator, then a version.
+_CLAUSE = re.compile(r"^(==|>=|<)\s*(\S+)$")
+
+
+def parse_version(text: Any) -> Tuple[int, ...]:
+    """*text*, a benchtools version, as its numbers: ``0.05.0000`` is ``(0, 5, 0)``.
+
+    Each part is compared as a number, so ``0.05.0000`` and ``0.5.0`` are the
+    same version and ``0.10.0000`` is later than ``0.09.0000``.
+
+    :raises ValueError: if *text* is not dot-separated numbers.
+    """
+    match = _VERSION_TEXT.match(str(text).strip())
+    if match is None:
+        raise ValueError("%r is not a version: write it as 0.05.0000" % (text,))
+    return tuple(int(part) for part in match.group(1).split("."))
+
+
+def _ordered(left: Tuple[int, ...], right: Tuple[int, ...]) -> Tuple[Tuple[int, ...], ...]:
+    """*left* and *right* padded with zeros to one length, so they compare part by part."""
+    width = max(len(left), len(right))
+    return tuple(tuple(version) + (0,) * (width - len(version)) for version in (left, right))
+
+
+@dataclass(frozen=True)
+class VersionRequirement:
+    """The benchtools versions a specification or a bench accepts (#239).
+
+    Written as clauses separated by commas, each ``==``, ``>=`` or ``<`` and a
+    version: ``">=0.05.0000, <0.06.0000"``. A version satisfies it when it
+    satisfies every clause. Our own comparison over the project's versions,
+    so that no package is needed to read one.
+
+    :param clauses: Each clause's operator and version, as written.
+    """
+
+    clauses: Tuple[Tuple[str, str], ...]
+
+    @classmethod
+    def parse(cls, text: Any) -> "VersionRequirement":
+        """Read a requirement from its text.
+
+        :raises ValueError: naming the clause, if one is not an operator and a
+            version, or there is no clause.
+        """
+        if not isinstance(text, str):
+            raise ValueError("a version requirement is text, such as \">=0.05.0000\"; got %r"
+                             % (text,))
+        clauses = []
+        for clause in text.split(","):
+            match = _CLAUSE.match(clause.strip())
+            if match is None:
+                raise ValueError("%r is not a version clause: write ==, >= or < and a "
+                                 "version, such as \">=0.05.0000\"" % clause.strip())
+            parse_version(match.group(2))
+            clauses.append((match.group(1), match.group(2)))
+        return cls(tuple(clauses))
+
+    def satisfied_by(self, version: Any) -> bool:
+        """Whether *version* satisfies every clause.
+
+        :raises ValueError: if *version* is not a version.
+        """
+        have = parse_version(version)
+        for operator, wanted in self.clauses:
+            left, right = _ordered(have, parse_version(wanted))
+            if not {"==": left == right, ">=": left >= right, "<": left < right}[operator]:
+                return False
+        return True
+
+    def __str__(self) -> str:
+        return ", ".join(operator + version for operator, version in self.clauses)
+
+
+def required_benchtools(requires: Any, where: str,
+                        error: Callable[[str], Exception] = SpecError,
+                        installed: Optional[str] = None) -> str:
+    """The ``requires`` block of a specification or bench file, checked (#239).
+
+    :param requires: The block as read: ``None`` or a mapping whose one key is
+        ``benchtools``.
+    :param where: The file, for the messages.
+    :param error: The error a malformed block raises: the file's own kind.
+    :param installed: The version to check against; the installed
+        ``benchtools`` when None.
+    :returns: The requirement as text, or ``""`` when the file states none.
+    :raises ConfigurationError: naming both versions, if *installed* does not
+        satisfy the requirement. Nothing has been opened by then.
+    """
+    if requires is None:
+        return ""
+    if not isinstance(requires, dict):
+        raise error("%s: 'requires' must be a mapping, such as {benchtools: \">=0.05.0000\"}; "
+                    "got %s" % (where, type(requires).__name__))
+    unknown = sorted(str(key) for key in requires if key != "benchtools")
+    if unknown:
+        raise error("%s: 'requires' takes only 'benchtools', not %s"
+                    % (where, ", ".join(unknown)))
+    if "benchtools" not in requires:
+        return ""
+    try:
+        requirement = VersionRequirement.parse(requires["benchtools"])
+    except ValueError as exc:
+        raise error("%s: requires benchtools: %s" % (where, exc)) from exc
+    have = __version__ if installed is None else installed
+    if not requirement.satisfied_by(have):
+        raise ConfigurationError(
+            "%s requires benchtools %s, but the installed benchtools is %s"
+            % (where, requirement, have))
+    return str(requirement)
+
+
 @dataclass(frozen=True)
 class TestSpec:  # pylint: disable=too-many-instance-attributes  # one field per spec key
     """A suite of tests, with shared setup and teardown.
@@ -572,10 +700,17 @@ class TestSpec:  # pylint: disable=too-many-instance-attributes  # one field per
     #: Device plugin folders the specification needs (``plugins:``, #238),
     #: absolute: those whose decoders and register files its steps name.
     plugins: Sequence[str] = ()
+    #: The benchtools versions the specification accepts (``requires:``,
+    #: #239), as text; empty when it states none.
+    requires: str = ""
 
     @classmethod
     def from_mapping(cls, data, source: str = "") -> "TestSpec":
-        """Build the suite from a parsed specification; *source* is the file's path."""
+        """Build the suite from a parsed specification; *source* is the file's path.
+
+        :raises ConfigurationError: if the installed benchtools does not satisfy
+            the specification's ``requires`` (#239).
+        """
         data = _require_mapping(data, "specification")
         parameters = data.get("parameters", {}) or {}
         if not isinstance(parameters, dict):
@@ -591,6 +726,10 @@ class TestSpec:  # pylint: disable=too-many-instance-attributes  # one field per
         name = data.get("name")
         if not name:
             raise SpecError("specification has no name")
+        # First, so a specification written for another benchtools is refused
+        # with the versions rather than with whatever this one cannot parse.
+        requires = required_benchtools(data.get("requires"),
+                                       "specification %s" % (source or repr(str(name))))
         tests = _require_sequence(data.get("tests", []), "tests")
         if not tests:
             raise SpecError("specification %r contains no tests" % name)
@@ -622,6 +761,7 @@ class TestSpec:  # pylint: disable=too-many-instance-attributes  # one field per
                 data.get("plugins"),
                 os.path.dirname(os.path.abspath(source)) if source else None,
                 source or str(name)),
+            requires=requires,
         )
 
     @property

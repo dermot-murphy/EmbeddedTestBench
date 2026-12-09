@@ -14,7 +14,8 @@ Three formats, for three audiences:
 Writers only read :mod:`benchtools.runner.results`, so adding a format needs no
 change to the execution engine.
 
-Traces to: RUN-FR-008, RUN-FR-037, RUN-FR-040 .. RUN-FR-043, CORE-FR-070, RUN-DD-REPORT.
+Traces to: RUN-FR-008, RUN-FR-037, RUN-FR-040 .. RUN-FR-043, RUN-FR-072, CORE-FR-070,
+RUN-DD-REPORT.
 """
 
 from __future__ import annotations
@@ -104,6 +105,7 @@ def _markdown_summary(run: RunRecord, out: List[str]) -> None:
     out.append("| Result | **%s** |" % run.status.value)
     out.append("| Bench | %s%s |" % (run.bench, " (simulated)" if run.simulated else ""))
     out.append("| Specification | %s |" % (run.spec_source or "-"))
+    out.append("| benchtools | %s |" % (run.benchtools or "-"))
     if run.parameters:
         out.append("| Parameters | %s |" % ", ".join(
             "%s = %s" % (name, value) for name, value in sorted(run.parameters.items())))
@@ -284,6 +286,7 @@ def write_junit(run: RunRecord, path: str) -> str:
         ("bench", run.bench),
         ("simulated", str(run.simulated).lower()),
         ("specification", run.spec_source or ""),
+        ("benchtools", run.benchtools or ""),
     ) + tuple(("parameter %s" % name, str(value))
               for name, value in sorted(run.parameters.items())) + tuple(
                   ("selected test", name) for name in run.selection) + tuple(
