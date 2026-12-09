@@ -39,7 +39,12 @@ it is good enough. :func:`expectation_for` gives both.
   A calibrated frequency whose own expected deviation is above the bench's
   ``max_uncertainty_pct`` (25, 50 and 100 Hz on the bench PC) is not used to
   predict another: the next frequency out is used instead, so that one
-  unrepeatable frequency does not inflate its neighbours' term;
+  unrepeatable frequency does not inflate its neighbours' term. Nor is it a
+  bracket to interpolate from, except within its own band - 2 Hz either side
+  of it (:data:`~.constants.MAINS_BAND_HZ`), where its own fit is the best
+  there is (49 and 51 Hz keep the 50 Hz fit): further out the frequency is
+  interpolated across it, from the next calibrated frequency either side
+  (22 Hz from 20 and 30 Hz, 95 Hz from 80 and 120 Hz);
 * the *velocity extrapolation* term, for a velocity outside the range measured
   at that frequency: the setting is taken in proportion from the nearest
   measured point, and the term is how far that differs from continuing the
@@ -95,7 +100,7 @@ from .calibration import (
 from .constants import COVERAGE_PROBABILITY, MAINS_BAND_HZ, MIN_AMPLITUDE_PCT
 
 __all__ = ["Expectation", "ShakerLimitError", "expectation_for", "mains_warning", "BASES",
-           "REPRODUCIBILITY_NOTE"]
+           "REPRODUCIBILITY_NOTE", "brackets", "predictors"]
 
 #: How the response at a frequency was found.
 BASES = ("calibrated", "interpolated", "extrapolated")
@@ -330,8 +335,8 @@ def _response(calibration: Calibration, frequency_hz: float,
             "estimate the response elsewhere from" % (frequency_hz, fits[0].frequency_hz))
     frequencies = [fit.frequency_hz for fit in fits]
     if frequencies[0] < frequency_hz < frequencies[-1]:
-        upper = next(index for index, value in enumerate(frequencies) if value > frequency_hz)
-        return _interpolated(fits, upper, frequency_hz, max_uncertainty_pct)
+        lower, upper = brackets(fits, frequency_hz, max_uncertainty_pct)
+        return _interpolated(fits, lower, upper, frequency_hz, max_uncertainty_pct)
     nearest, step = (fits[0], fits[1]) if frequency_hz < frequencies[0] else (fits[-1], fits[-2])
     ratio = abs(math.log(frequency_hz / nearest.frequency_hz)) / abs(
         math.log(step.frequency_hz / nearest.frequency_hz))
@@ -341,6 +346,29 @@ def _response(calibration: Calibration, frequency_hz: float,
                       "across-frequency term (%.1f %%) is its difference from %g Hz, scaled "
                       "by %.2f" % (nearest.frequency_hz, across, step.frequency_hz,
                                    max(1.0, ratio))])
+
+
+def brackets(fits: Sequence[Fit], frequency_hz: float,
+             max_uncertainty_pct: Optional[float] = None) -> Tuple[int, int]:
+    """The indices of the calibrated frequencies to interpolate *frequency_hz* from.
+
+    The nearest either side, passing over one whose own expanded uncertainty
+    is above *max_uncertainty_pct* unless *frequency_hz* is within
+    ``MAINS_BAND_HZ`` (2 Hz) of it, its own band. The first and last
+    calibrated frequencies are always eligible, so that the span is kept.
+    """
+    def eligible(index: int) -> bool:
+        fit = fits[index]
+        return (index in (0, len(fits) - 1) or _usable(fit, max_uncertainty_pct)
+                or abs(fit.frequency_hz - frequency_hz) <= MAINS_BAND_HZ)
+
+    upper = next(index for index, fit in enumerate(fits) if fit.frequency_hz > frequency_hz)
+    lower = upper - 1
+    while not eligible(lower):
+        lower -= 1
+    while not eligible(upper):
+        upper += 1
+    return lower, upper
 
 
 def _passed_over(fits: Sequence[Fit], index: int,
@@ -354,29 +382,35 @@ def _passed_over(fits: Sequence[Fit], index: int,
             if low < fit.frequency_hz < high and fit is not fits[index]}
 
 
-def _interpolated(fits: Sequence[Fit], upper: int, frequency_hz: float,
-                  max_uncertainty_pct: Optional[float] = None) -> _Response:
-    low, high = fits[upper - 1], fits[upper]
-    ends = [value for value in (left_out_error(fits, upper - 1, max_uncertainty_pct),
+def _interpolated(fits: Sequence[Fit], lower: int, upper: int,  # pylint: disable=too-many-arguments
+                  frequency_hz: float, max_uncertainty_pct: Optional[float] = None) -> _Response:
+    low, high = fits[lower], fits[upper]
+    ends = [value for value in (left_out_error(fits, lower, max_uncertainty_pct),
                                 left_out_error(fits, upper, max_uncertainty_pct))
             if value is not None]
     if ends:
         across = max(ends)
-        skipped = sorted(_passed_over(fits, upper - 1, max_uncertainty_pct)
+        skipped = sorted(_passed_over(fits, lower, max_uncertainty_pct)
                          | _passed_over(fits, upper, max_uncertainty_pct))
-        how = ("the larger error of predicting %s from its neighbours, leaving each out%s"
+        how = ("the larger error of predicting %s from their neighbours, leaving each out%s"
                % (" and ".join("%g Hz" % fit.frequency_hz for fit in (low, high)),
                   "" if not skipped else ", not predicting from %s (U above "
                   "max_uncertainty_pct)" % ", ".join("%g Hz" % value for value in skipped)))
     else:
         across = difference(low, high)
         how = "the largest difference between the two fits"
+    across_note = ""
+    if upper - lower > 1:
+        across_note = ("; across %s (U above max_uncertainty_pct, and %g Hz is more than %g Hz "
+                       "from it)" % (", ".join("%g Hz" % fit.frequency_hz
+                                               for fit in fits[lower + 1:upper]),
+                                     frequency_hz, MAINS_BAND_HZ))
     return _Response(between(_curve(low), low.frequency_hz, _curve(high), high.frequency_hz,
                              frequency_hz),
                      "interpolated", [low, high], across,
-                     ["interpolated log-log between %g Hz and %g Hz; the across-frequency "
+                     ["interpolated log-log between %g Hz and %g Hz%s; the across-frequency "
                       "term (%.1f %%) is %s" % (low.frequency_hz, high.frequency_hz,
-                                                across, how)])
+                                                across_note, across, how)])
 
 
 def tone_deviation(calibration: Calibration, frequencies: Sequence[float]) -> Dict[str, Any]:

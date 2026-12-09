@@ -143,7 +143,7 @@
 | next | 2026-12-09 | Claude | #239: §5 row for SWE4-UT-JLINKBACKUP (52, pass); SWE4-UT-JLINKCLI 30 → 35 and SWE4-UT-KEPLERSIM 132 → 136, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). The rest of §5 is not regenerated. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5 - SWE4-UT-JLINKBACKUP 52 → 68, SWE4-UT-JLINKCLI 35 → 37, SWE4-UT-JLINKSIM 32 → 33, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
 | next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5 - SWE4-UT-JLINKBACKUP 68 → 70, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
-| next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. Review round 1 (pre-push): §5 and §13E.1 counts (SHAKER 110, SHAKERCAL 69, SHAKERCLI 17; 228 passed); §13E.2 - the uncertainty recomputed (Student's t), the calibration's new SHA-256, against 5C314E, the 48/50/52 Hz mains check; §13E.4 - OPEN-01 and -04. Owner's approval with changes (2026-12-09), with review round 2: §5 SWE4-UT-SHAKER 117, -SHAKERCAL 81, -SHAKERCLI 18 (248 shaker cases); §13E.2A, the calibration sweep of 15 frequencies, now the bench calibration, with the expected deviation between frequencies. Review round 3 (pre-push): §5 SWE4-UT-SHAKERCAL 85 (252 shaker cases); §13E.2A the 159.2 Hz shift between calibrations and the deviations with unrepeatable frequencies passed over; §13E.4 SHAKER-OPEN-06 and -07. |
+| next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. Review round 1 (pre-push): §5 and §13E.1 counts (SHAKER 110, SHAKERCAL 69, SHAKERCLI 17; 228 passed); §13E.2 - the uncertainty recomputed (Student's t), the calibration's new SHA-256, against 5C314E, the 48/50/52 Hz mains check; §13E.4 - OPEN-01 and -04. Owner's approval with changes (2026-12-09), with review round 2: §5 SWE4-UT-SHAKER 117, -SHAKERCAL 81, -SHAKERCLI 18 (248 shaker cases); §13E.2A, the calibration sweep of 15 frequencies, now the bench calibration, with the expected deviation between frequencies. Review round 3 (pre-push): §5 SWE4-UT-SHAKERCAL 85 (252 shaker cases); §13E.2A the 159.2 Hz shift between calibrations and the deviations with unrepeatable frequencies passed over; §13E.4 SHAKER-OPEN-06 and -07. Review round 4 (pre-push): §5 SWE4-UT-SHAKERCAL 89 (256 shaker cases); §13E.2A the deviations with an unrepeatable frequency not a bracket outside its own band. |
 
 ---
 
@@ -567,11 +567,11 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-PPKPROTO | `instruments/ppk2/test_protocol.py` | 23 | Pass |
 | SWE4-UT-PPKMEAS | `instruments/ppk2/test_measurement.py` | 15 | Pass |
 | SWE4-UT-PPKCLI | `instruments/ppk2/test_cli.py` | 13 | Pass |
-| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 117 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 252 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 252 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 85 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 252 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 252 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 18 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 252 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 117 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 89 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 18 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 256 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 4 | Pass (4 of 4 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 2 | Pass (2 of 2 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass |
@@ -1855,8 +1855,8 @@ The script and its record are in `docs/ppk2/2026-11-14_bench_check/`.
 
 `tests/instruments/shaker` was run on the `feature/246-shaker-driver` branch on
 2026-12-09 (Windows, Python 3.14), after the owner's approval with changes
-and the third review (pre-push): 252 passed, none failed or skipped -
-SWE4-UT-SHAKER 117, SWE4-UT-SHAKERVIB 17, SWE4-UT-SHAKERCAL 85,
+and the fourth review (pre-push): 256 passed, none failed or skipped -
+SWE4-UT-SHAKER 117, SWE4-UT-SHAKERVIB 17, SWE4-UT-SHAKERCAL 89,
 SWE4-UT-SHAKERKEP 15 and SWE4-UT-SHAKERCLI 18. They run against the simulated
 board, exciter and reference, and a scripted dongle; none needs hardware. The
 section 5 total is still the `v0.04.0000` run's.
@@ -1926,6 +1926,7 @@ byte-identical to the copy in the record.
 | 50 Hz, 2 mm/s | Set at 39.1 %, U 82 %, with the warnings that U is above `max_uncertainty_pct` and that 50 Hz is mains | SHAKER-FR-007 |
 | Against the earlier calibration | 5 mm/s at 10 Hz: 61.38 % (61.46 % then); 1 mm/s at 159.2 Hz: 65.9 % (69.0 % then). The 159.2 Hz curve is +4.3 % to +6.9 % higher at the common settings, beyond either U; 10 Hz within 1 %. U is within one mounting and every result says so (SHAKER-OPEN-06) | SHAKER-FR-009 |
 | Review round 3 | With 25, 50 and 100 Hz passed over as predictors: 35 Hz 23.2 % (52.0 % before), 70 Hz 10.5 % (22.2 %), 95 and 105 Hz 39.1 %, 140 Hz 8.5 % (29.0 %), each at 1 mm/s | SHAKER-FR-013 |
+| Review round 4 | Nor as brackets more than 2 Hz away: 22 Hz 155 % (from 20 and 30 Hz; 220 % before), 24 Hz 263 % and 26 Hz 227 % (within 2 Hz of 25 Hz), 49 Hz 85.5 % and 51 Hz 85.3 % (within 2 Hz of 50 Hz), 90, 95 and 105 Hz 10.3 % (from 80 and 120 Hz; 39.1 % before), each at 1 mm/s; at 22 to 26 Hz 1 mm/s is below the velocities measured | SHAKER-FR-013 |
 | Requests to the sensor | Only `RD` (ID, VERSION, SHA, MODE, SCREEN-SETTINGS, LIVEDATA-SAMP-SCALE, LIVEDATA-Z, SCREEN-VEL-RMS) and `ROUTINE SCREEN START` / `RESULTS` (180 each), counted from the BLE logs | SHAKER-FR-012 |
 | Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found; the generator stopped | - |
 

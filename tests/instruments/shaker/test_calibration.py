@@ -28,6 +28,7 @@ from benchtools.instruments.shaker.expectation import (
     forward,
     forward_term,
     inverse,
+    brackets,
     left_out_error,
     predictors,
 )
@@ -410,6 +411,8 @@ class TestExpectation:
         narrow = expect(calibration, 60.0, 6.0, max_uncertainty_pct=10.0)
         assert narrow.components["across_frequency"] < wide.components["across_frequency"]
         assert "not predicting from 20 Hz" in narrow.notes[0]
+        assert "from their neighbours" in narrow.notes[0]
+
 
     def test_the_tone_frequency_deviation(self):
         found = expect(swept(), 20.0, 4.0)
@@ -429,6 +432,29 @@ class TestExpectation:
         calibration.reference = {"id": "ACK rd id = 0x5C314E", "traceable": False}
         found = expect(calibration, 30.0, 3.0)
         assert found.calibrated_against == "5C314E" and found.traceable is False
+
+
+class TestBrackets:
+    """An unrepeatable calibrated frequency is not a bracket outside its own band."""
+
+    def test_an_unrepeatable_frequency_is_not_a_bracket_outside_its_band(self):
+        calibration = scattered()
+        fits = calibration.fits
+        # 30 Hz is more than 2 Hz from 20 Hz: interpolated across it, from 10 and 40 Hz,
+        # exact on the power law.
+        assert brackets(fits, 30.0, 10.0) == (0, 2)
+        found = expect(calibration, 30.0, 6.0, max_uncertainty_pct=10.0)
+        assert found.from_frequencies_hz == [10.0, 40.0]
+        assert found.amplitude_pct == pytest.approx(20.0, abs=0.01)
+        assert "across 20 Hz" in found.notes[0]
+        # Without the threshold, 20 Hz is a bracket as before.
+        assert expect(calibration, 30.0, 6.0).from_frequencies_hz == [20.0, 40.0]
+
+    @pytest.mark.parametrize("frequency, sources", [(21.5, [20.0, 40.0]), (18.0, [10.0, 20.0]),
+                                                    (22.5, [10.0, 40.0])])
+    def test_within_its_own_band_the_unrepeatable_frequency_is_used(self, frequency, sources):
+        found = expect(scattered(), frequency, 4.0, max_uncertainty_pct=10.0)
+        assert found.from_frequencies_hz == sources
 
 
 def scattered() -> Calibration:

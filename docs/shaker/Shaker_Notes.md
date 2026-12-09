@@ -206,8 +206,13 @@ velocity at each setting up to `amp_max_pct`. How the setting is found:
   between their fits). A calibrated frequency whose own U is above
   `max_uncertainty_pct` is not used as a predictor: the next frequency out is
   (on the bench PC 25, 50 and 100 Hz are passed over, so that 35 Hz is 23 %,
-  not 52 %). It is conservative: in use the neighbours are closer than when one
-  is left out;
+  not 52 %). Nor is such a frequency a bracket, except within its own band,
+  **2 Hz either side of it** (`MAINS_BAND_HZ`, the same width as the mains
+  band), where its own fit is the best there is: 49 and 51 Hz keep the 50 Hz
+  fit, 24 and 26 Hz the 25 Hz fit; further out the frequency is interpolated
+  across it, from the next calibrated frequency either side (22 Hz from 20 and
+  30 Hz, 90 to 105 Hz from 80 and 120 Hz), and the note names it. It is
+  conservative: in use the neighbours are closer than when one is left out;
 - **outside the calibrated frequencies** (`extrapolated`, with a warning): the
   nearest frequency's fit, the across-frequency term being its difference to
   the next frequency, scaled by how much further away in log frequency the
@@ -346,19 +351,24 @@ at 20 Hz. Between calibrated frequencies the expected deviation is then:
 | Between | Example | U (95 %) | Across-frequency term |
 |---|---|---|---|
 | 10 and 15 Hz | 12 Hz, 1 mm/s | 34.5 % | 16.3 % |
-| 30 and 40 Hz | 35 Hz, 1 mm/s | 52.0 % | 25.9 % |
-| 40 and 48 Hz | 45 Hz, 1 mm/s | 28.0 % | 13.7 % |
-| 48 and 50 Hz | 49 Hz, 1 mm/s | 85.5 % | 14.7 % |
-| 60 and 80 Hz | 70 Hz, 1 mm/s | 22.2 % | 11.2 % |
-| 80 and 100 Hz | 90 Hz, 1 mm/s | 39.1 % | 16.8 % |
-| 120 and 159.2 Hz | 140 Hz, 1 mm/s | 29.0 % | 14.7 % |
+| 20 and 30 Hz, across 25 Hz | 22 Hz, 1 mm/s | 155 % | 51.5 % |
+| 20 and 25 Hz (within 2 Hz of 25 Hz) | 24 Hz, 1 mm/s | 263 % | 51.5 % |
+| 25 and 30 Hz (within 2 Hz of 25 Hz) | 26 Hz, 1 mm/s | 227 % | 26.9 % |
+| 30 and 40 Hz | 35 Hz, 1 mm/s | 23.2 % | 10.3 % |
+| 40 and 48 Hz | 45 Hz, 1 mm/s | 13.8 % | 5.8 % |
+| 48 and 50 Hz (within 2 Hz of 50 Hz) | 49 Hz, 1 mm/s | 85.5 % | 14.7 % |
+| 50 and 52 Hz (within 2 Hz of 50 Hz) | 51 Hz, 1 mm/s | 85.3 % | 14.7 % |
+| 60 and 80 Hz | 70 Hz, 1 mm/s | 10.5 % | 5.0 % |
+| 80 and 120 Hz, across 100 Hz | 90, 95 and 105 Hz, 1 mm/s | 10.3 % | 5.0 % |
+| 120 and 159.2 Hz | 140 Hz, 1 mm/s | 8.5 % | 3.9 % |
 | 159.2 and 200 Hz | 180 Hz, 1 mm/s | 6.8 % | 1.2 % |
 
-25, 50 and 100 Hz - half, one and two times mains - do not repeat (§5.3), and
-are passed over as predictors of their neighbours' across-frequency term
-(§4): 35 Hz 23.2 %, 70 Hz 10.5 %, 95 and 105 Hz 39.1 % (each at 1 mm/s; at 95
-and 105 Hz the 100 Hz fit's own U dominates). Without that rule 35 Hz was
-52 % and 70 Hz 22 %.
+25, 50 and 100 Hz - half, one and two times mains - do not repeat (§5.3). With
+the threshold of 10 % they are passed over as predictors of their neighbours'
+across-frequency term, and as brackets more than 2 Hz away (§4). Before those
+two rules 35 Hz was 52 %, 70 Hz 22 %, 90 Hz 39 % and 22 Hz 220 %. Where 1 mm/s
+is below the velocities measured (22 to 26 Hz) the velocity-extrapolation term
+adds to U; at 5 mm/s 22 Hz is 101 %.
 
 **Between calibrations.** Against the two-mode check's calibration of the
 morning (§5.1), the sweep's 159.2 Hz curve is +4.3 % to +6.9 % higher at the

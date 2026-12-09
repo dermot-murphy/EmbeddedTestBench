@@ -112,6 +112,13 @@ Findings:
   neighbours. Between calibrated frequencies the expected deviation then
   becomes 35 Hz 23.2 % (was 52.0 %), 70 Hz 10.5 % (22.2 %), 140 Hz 8.5 %
   (29.0 %); 95 and 105 Hz 39.1 %, where the 100 Hz fit's own U dominates.
+- Review round 4: nor is such a frequency a bracket more than 2 Hz from it;
+  the frequency is interpolated across it from the next calibrated frequency
+  either side. At 1 mm/s: 22 Hz 155 % (from 20 and 30 Hz; was 220 %), 24 Hz
+  263 % and 26 Hz 227 % (within 2 Hz of 25 Hz, unchanged), 49 Hz 85.5 % and
+  51 Hz 85.3 % (unchanged), 90, 95 and 105 Hz 10.3 % (from 80 and 120 Hz; was
+  39.1 %). At 22 to 26 Hz 1 mm/s is below the velocities measured, so the
+  velocity-extrapolation term adds to U.
   The table above is the evidence as first computed.
 - V10-D's 10 mm/s at 10 Hz is beyond this exciter at 80 % (6.59 mm/s); its
   5 and 10 mm/s at 159.2 Hz remain beyond it (1.22 mm/s).
