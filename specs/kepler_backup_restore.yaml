@@ -1,0 +1,136 @@
+# J-Link backup and restore of a Kepler sensor, and the restore check (#239).
+#
+# The sensor is read over BLE - RD VERSION, RD SHA, RD ID and RD CONFIG -
+# then backed up through the J-Link (probe.backup: the whole flash and UICR,
+# to Intel HEX files and a manifest with their SHA-256 values), restored from
+# that backup (probe.restore with backup: a chip erase, each file programmed
+# and verified, every region read back against its SHA-256), and read over BLE
+# again. The restore check is the last test: each of the four replies equals
+# the one read before the backup.
+#
+# This is the pattern a specification that reflashes the sensor builds on:
+# back up and read the four replies first, reflash and test, then restore and
+# compare. Here nothing is flashed between the backup and the restore, so the
+# sensor ends as it started; it is the first hardware run of the backup, taken
+# and checked before anything relies on it (#239, risk 1).
+#
+# The backup is written to a new directory, named by the UTC time, under
+# backup_dir, relative to where the run is started. Keep it: it is the
+# sensor's own image.
+#
+# A backup halts the core, which stops the SoftDevice: the BLE link is closed
+# first, and the backup and the restore each end with a reset that lets the
+# core run. The sensor can take up to 45 s to advertise after a reset, so it is
+# found again by a scan before the link is reopened.
+#
+# Against hardware - 5C1712, the only sensor on the bench with a J-Link - with
+# the owner at the bench (docs/User_Manual.md section 8):
+#   python -m benchtools run specs/kepler_backup_restore.yaml --bench benches/bench_pc.yaml
+#
+# On the simulated bench the probe and the dongle each have their own model,
+# so a simulated pass shows that the steps and the checks execute, not that a
+# sensor survives a restore:
+#   python -m benchtools run specs/kepler_backup_restore.yaml --bench benches/simulated_bench.yaml
+
+name: Kepler J-Link backup and restore
+description: >
+  Back the sensor up through the J-Link, restore it from that backup, and
+  check that it reports the same version, SHA, ID and configuration over BLE
+  afterwards as before.
+requirements: [JLINK-FR-026, JLINK-FR-025]
+
+# Change these here, not in the steps below.
+parameters:
+  sensor_address: "D1:8D:3B:4C:19:96"   # 5C1712
+  sensor_id: "5C1712"
+  backup_dir: results/kepler_backup
+  reply_timeout_s: 45.0
+  scan_s: 60.0                          # the sensor can take 45 s to come up
+
+plugins:
+  - ../plugins/kepler
+
+instruments:
+  probe: jlink
+  dongle: ble-dongle
+
+setup:
+  - do: dongle.scan
+    with: {duration: 5.0}
+  - do: dongle.select
+    with: {sensor: {param: sensor_address}}
+
+tests:
+  - name: The sensor's version, SHA, ID and configuration are read before the backup
+    requirement: JLINK-FR-026
+    steps:
+      - do: dongle.open_link
+      - do: dongle.command
+        with: {request: RD VERSION, timeout: {param: reply_timeout_s}}
+        save: before_version
+      - do: dongle.command
+        with: {request: RD SHA, timeout: {param: reply_timeout_s}}
+        save: before_sha
+      - do: dongle.command
+        with: {request: RD ID, timeout: {param: reply_timeout_s}}
+        save: before_id
+      - do: dongle.command
+        with: {request: RD CONFIG, timeout: {param: reply_timeout_s}}
+        save: before_config
+      # The backup halts the core; a link left open would drop under it.
+      - do: dongle.close_link
+
+  - name: The sensor is backed up, and the backup is checked
+    requirement: JLINK-FR-026
+    steps:
+      - do: probe.backup
+        with: {directory: {param: backup_dir}}
+        save: backup
+        expect:
+          - {name: backup_checked, measure: checked, equals: true}
+          - {name: regions_backed_up, measure: regions.length, equals: 2}
+
+  - name: The sensor is restored from the backup, region by region
+    requirement: JLINK-FR-026, JLINK-FR-025
+    steps:
+      # No pre-restore backup: the part has not changed since the backup just
+      # taken, so a second would hold the same bytes. A specification that
+      # reflashes between the two leaves backup_first at its default (true).
+      - do: probe.restore
+        with: {backup: {from: backup.manifest}, backup_first: false}
+        expect:
+          - {name: images_verified, measure: verified, equals: true}
+          - {name: flash_as_backed_up, measure: regions.flash.matched, equals: true}
+          - {name: uicr_as_backed_up, measure: regions.uicr.matched, equals: true}
+
+  - name: After the restore the sensor reports what it did before
+    requirement: JLINK-FR-026
+    steps:
+      - do: dongle.scan
+        with: {duration: {param: scan_s}, name: {param: sensor_id}}
+        save: found
+        expect:
+          - {name: sensor_found, measure: length, equals: 1}
+      - do: dongle.select
+        with: {sensor: {from: found.0.address}}
+      - do: dongle.open_link
+      - do: dongle.command
+        with: {request: RD VERSION, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: version_as_before, measure: value, equals: {from: before_version.value}}
+      - do: dongle.command
+        with: {request: RD SHA, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: sha_as_before, measure: value, equals: {from: before_sha.value}}
+      - do: dongle.command
+        with: {request: RD ID, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: id_as_before, measure: value, equals: {from: before_id.value}}
+      - do: dongle.command
+        with: {request: RD CONFIG, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: config_as_before, measure: value, equals: {from: before_config.value}}
+      - do: dongle.close_link
+
+teardown:
+  - do: dongle.close_link

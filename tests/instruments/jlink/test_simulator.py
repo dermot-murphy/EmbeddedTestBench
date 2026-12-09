@@ -4,7 +4,7 @@ The simulator is test equipment: if it misrepresents a probe, every test above i
 is worthless. Its determinism is what lets timing tests assert exact figures, so
 that determinism is itself pinned down here.
 
-Traces to: JLINK-FR-090, SWE4-UT-JLINKSIM.
+Traces to: JLINK-FR-090, JLINK-FR-026, SWE4-UT-JLINKSIM.
 """
 
 from __future__ import annotations
@@ -190,6 +190,16 @@ class TestMemoryAndSymbols:
         simulator.set_variable("sensor_mv", 4242)
         assert simulator.evaluate("sensor_mv") == "4242"
         assert simulator._read_int(0x20000104, 4) == 4242
+
+    def test_a_chip_erase_takes_flash_and_uicr_only(self, simulator):
+        """#239 review N1: FICR, which no erase touches, and RAM keep theirs."""
+        for address in (0x00027000, 0x000FFFFC, 0x10001080, 0x10001FFC, 0x10000100, 0x20000900):
+            simulator.write_memory(address, b"\x12\x34\x56\x78")
+        simulator.erase_flash()
+        for address in (0x00027000, 0x000FFFFC, 0x10001080, 0x10001FFC):
+            assert simulator.read_memory(address, 4) == b"\xff" * 4
+        for address in (0x10000100, 0x20000900):
+            assert simulator.read_memory(address, 4) == b"\x12\x34\x56\x78"
 
 
 class TestCustomFirmware:
