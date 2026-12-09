@@ -145,7 +145,7 @@ teardown:                    # once, after all tests, whatever the outcome
 | `warning` | no | A hazard, printed before anything is energised; gates the run on real hardware |
 | `requirements` | no | Requirements the suite as a whole addresses |
 | `instruments` | no | Alias to driver name, declaring what kind of instrument each alias must be |
-| `requires` | no | The `benchtools` versions the specification was written for; any other is refused before the run starts. See [below](#requires-the-benchtools-a-file-was-written-for) |
+| `requires` | no | The `benchtools` versions the specification was written for; any other is refused when the file is loaded, before any instrument is opened. See [below](#requires-the-benchtools-a-file-was-written-for) |
 | `setup` | no | Steps run once before the tests |
 | `tests` | yes | One or more named tests |
 | `teardown` | no | Steps run once after the tests, in a `finally` |
@@ -225,11 +225,21 @@ and a version; a version satisfies the requirement when it satisfies every
 clause. A version is written as the project writes it, `0.05.0000`, or as its
 tag, `v0.05.0000`. Each part is compared as a number, so `0.10.0000` comes after
 `0.09.0000`, and `0.5` is the same version as `0.05.0000`. `requires` takes no
-key but `benchtools`.
+key but `benchtools`, and is read as written: a parameter cannot stand for it.
 
-The installed version is checked when the file is loaded, before any bench is
-opened. A run under any other is refused with both versions named, and
-`benchtools run` exits with status 2:
+The version compared is the one in the installed package, which changes only
+when a release is made. A development checkout of `develop` or a feature branch
+reports the last release's number, so `requires` can name only released
+versions: a specification that needs a feature not yet released cannot say so
+with `requires`, and `>=0.05.0000` refuses every development build until
+`v0.05.0000` is made. The report tells such builds apart by the git commit
+recorded beside the version ([§8.2](#82-which-benchtools-made-the-run)).
+
+The installed version is checked when the file is loaded, before any instrument
+is opened, and before anything else in the file is read, so a file written for
+another version is refused with the versions rather than with whatever this one
+cannot parse. A run under any other version is refused with both versions
+named, and `benchtools run` exits with status 2:
 
 ```
 error: specification specs/kepler.yaml requires benchtools >=0.05.0000,
@@ -1404,19 +1414,24 @@ firmware build decides whether the number means what it appears to mean.
 
 ### 8.2 Which benchtools made the run
 
-Every run records the `benchtools` version that ran it (#239), as it records
-the plugins (§6.6): the code that drove the instruments and judged the limits
-is part of the evidence too. It is
+Every run records the `benchtools` that ran it (#239), as it records the
+plugins (§6.6): the code that drove the instruments and judged the limits is
+part of the evidence too. The version number changes only at a release, so a
+development checkout reports the last release's number; the git commit the
+package is at, and whether it had uncommitted changes, are recorded beside it,
+found as a plugin's are. An installed package that is not a git checkout is
+recorded by its version alone. The `requires` the specification and the bench
+file stated are recorded too.
 
-- `benchtools` in the JSON record and in the `run_start` record of the event log;
-- a `benchtools` row in the markdown report's summary, and a `benchtools`
-  property in the JUnit XML;
-- a `benchtools` row in the Run table of the viewer's HTML report, read from
-  the run's `run_start`. The line under that report's title names the
-  `benchtools` that made the report, which can differ. A log written before the
-  version was recorded shows `not recorded`.
+| Where | What |
+|---|---|
+| JSON record | `benchtools` (the version), `benchtools_ref` (the commit, or `null`), `benchtools_dirty`, and `requires` (`specification` and `bench`, those stated) |
+| `run_start` in the event log | the same four keys |
+| Markdown report | a `benchtools` row, such as `0.04.0000 at 3d15c86a1b2c`, `..., with uncommitted changes` or `0.04.0000 (not a git checkout)`, and a `Requires benchtools` row when a file stated one |
+| JUnit XML | a `benchtools` property with the same text, and a `requires benchtools, specification` or `..., bench` property for each stated |
+| Viewer's HTML report | `benchtools` and `Requires benchtools` rows in the Run table, read from the run's `run_start`. The line under the report's title names the `benchtools` that made the report, which can differ. A log written before these were recorded shows `not recorded` and `none stated` |
 
-A reader of an older JSON record, which has no `benchtools` key, is unaffected.
+A reader of an older JSON record, which has none of these keys, is unaffected.
 
 ---
 

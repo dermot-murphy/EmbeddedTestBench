@@ -140,6 +140,7 @@
 | 1.104 | 2026-12-04 | Claude | #445: §18 - 537 functional requirements in force, 538 declared, since BLE-FR-005 (#427); CORE-NFR-007 coverage is the `v0.03.0000` figure. §19 - the OPEN-12 row is back inside its table. ETB-SWE4-002 is cited by its ID and current section numbers (§4.0, §4.1, §6, §7.5, §7.6, §12.1), not BENCHTOOLS-SWE4-002 and the old ones. |
 | next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-08 - §19: the OPEN rows put in numeric order, OPEN-01 to OPEN-12; their content is unchanged. |
 | next | 2026-12-09 | Claude | #239: rows for RUN-FR-071 (`requires`, the `benchtools` versions a specification or bench file accepts) and RUN-FR-072 (the `benchtools` version in every record and report); §4 STK-08, §24 ETB-SYS2-001, -070 and -078, and §25 gain them; §18 - 539 functional requirements in force, 540 declared. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): RUN-FR-072 also traces to CORE-DD-PLUGINS (`source_ref`), `benchtools_source`, `benchtools_text` and `requires_text`, and to `TestTheCommitBesideTheVersion` and `TestTheRequirementIsRecorded`. |
 
 ---
 
@@ -848,7 +849,7 @@ ETB-SWE4-002 §13D and the open items of §19 (OPEN-12).
 | RUN-FR-069 | ARC-001, AD-22 | RUN-DD-SPEC | `Expectation._deferred`, `limit_against` | `SWE4-UT-COMPARE`: `TestBoundsFromSavedValues`, `test_a_loaded_battery_no_higher_than_unloaded_in_a_run`, `test_a_reading_above_the_saved_bound_fails_and_says_by_how_much`, `test_a_saved_bound_that_is_not_finite_is_an_error`, `test_a_malformed_limit_with_a_saved_value_is_still_a_load_error` |
 | RUN-FR-070 | ARC-001, AD-22 | RUN-DD-RUNNER | `_action_compute`, `COMPUTE_OPERATIONS` | `SWE4-UT-COMPARE`: `TestCompute` |
 | RUN-FR-071 | ARC-001 | RUN-DD-SPEC, RUN-DD-BENCH | `VersionRequirement`, `parse_version`, `required_benchtools`, `TestSpec.requires`, `BenchConfig.requires` | `SWE4-UT-SPEC`: `TestVersions`, `TestTheRequiresBlock`, `TestSpecificationRequires`, `TestBenchRequires`, `TestTheRunCommand` |
-| RUN-FR-072 | ARC-001 | RUN-DD-RESULTS, RUN-DD-RUNNER, RUN-DD-REPORT, VIEW-DD-STATE, VIEW-DD-REPORT | `RunRecord.benchtools`, `run_start` `benchtools`, the report's `benchtools` row and JUnit property, the viewer report's Run table | `SWE4-UT-SPEC`: `TestTheVersionIsRecorded` |
+| RUN-FR-072 | ARC-001 | RUN-DD-RESULTS, RUN-DD-RUNNER, RUN-DD-REPORT, CORE-DD-PLUGINS, VIEW-DD-STATE, VIEW-DD-REPORT | `RunRecord.benchtools`, `benchtools_ref`, `benchtools_dirty`, `requires`; `benchtools_source`, `source_ref`; `run_start`; `benchtools_text`, `requires_text`; the viewer report's Run table | `SWE4-UT-SPEC`: `TestTheVersionIsRecorded`, `TestTheCommitBesideTheVersion`, `TestTheRequirementIsRecorded` |
 | VIEW-FR-001 | VIEW-ARC-001 | VIEW-DD-SERVER, VIEW-DD-PAGE | `ViewerServer`, `_Handler._static`, `static/*`, `benchtools view` | `TestPage` (4), `TestCommandLine` (2) |
 | VIEW-FR-002 | VIEW-ARC-001 | VIEW-DD-SERVER | `_Handler._host_allowed`, `GUARD_HEADER` | `TestGuards` (4) |
 | VIEW-FR-003 | VIEW-ARC-001 | VIEW-DD-STATE, VIEW-DD-SERVER | `RunState.apply`, `Hub.follow`, `Hub.poll` | `SWE4-UT-VIEWSTATE` (14), `test_attach_to_a_finished_log_shows_the_run` |

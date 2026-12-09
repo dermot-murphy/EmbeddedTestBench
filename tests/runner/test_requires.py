@@ -9,19 +9,31 @@ Traces to: RUN-FR-071, RUN-FR-072, SWE4-UT-SPEC.
 
 from __future__ import annotations
 
+import html
 import json
 import logging
+import shutil
+import subprocess
 from xml.etree import ElementTree
 
 import pytest
 
 from benchtools import __version__
+from benchtools.core import plugins
 from benchtools.core.errors import BenchConfigError, ConfigurationError, SpecError
 from benchtools.core.events import start_event_log
 from benchtools.runner import BenchConfig, BenchRunner
 from benchtools.runner.bench import load_bench
 from benchtools.runner.cli import main as run_main
-from benchtools.runner.report import format_markdown, write_json, write_junit
+from benchtools.runner import runner as runner_module
+from benchtools.runner.report import (
+    benchtools_text,
+    format_markdown,
+    requires_text,
+    write_json,
+    write_junit,
+)
+from benchtools.runner.runner import benchtools_source
 from benchtools.runner.spec import (
     TestSpec,
     VersionRequirement,
@@ -73,10 +85,17 @@ class TestVersions:
     def test_each_operator(self, requirement, version, met):
         assert VersionRequirement.parse(requirement).satisfied_by(version) is met
 
-    @pytest.mark.parametrize("text", ["0.05.0000", ">0.05.0000", "<=0.05.0000", "~=0.05",
-                                      ">=0.05.0000,", ">=", "", ">=latest"])
+    @pytest.mark.parametrize("text", ["0.05.0000", "~=0.05", ">=0.05.0000,", ">=", "",
+                                      ">=latest"])
     def test_a_malformed_requirement_is_refused(self, text):
         with pytest.raises(ValueError):
+            VersionRequirement.parse(text)
+
+    @pytest.mark.parametrize("text", ["<=0.05.0000", ">0.05.0000", "!=0.05.0000",
+                                      "<>0.05.0000", ">==0.05.0000", "<<0.05.0000"])
+    def test_an_operator_not_offered_is_refused_as_a_clause(self, text):
+        """Not read as ``<`` and a version ``=0.05.0000`` (review of #239, F2)."""
+        with pytest.raises(ValueError, match="write ==, >= or <"):
             VersionRequirement.parse(text)
 
     def test_a_requirement_is_text(self):
@@ -139,10 +158,17 @@ class TestSpecificationRequires:
         with pytest.raises(SpecError, match="not a version clause"):
             TestSpec.from_mapping(dict(SPEC, requires={"benchtools": "newest"}))
 
-    def test_a_parameter_can_state_it(self):
-        spec = TestSpec.from_mapping(dict(SPEC, parameters={"wanted": ALWAYS},
-                                          requires={"benchtools": {"param": "wanted"}}))
-        assert spec.requires == ALWAYS
+    def test_it_is_checked_before_anything_else_is_parsed(self):
+        """A specification for another benchtools is refused with the versions,
+        not with what this one cannot parse (review of #239, F3)."""
+        for broken in ({"parameters": ["not", "a", "mapping"]}, {"name": ""}, {"tests": []}):
+            with pytest.raises(ConfigurationError, match="requires benchtools"):
+                TestSpec.from_mapping(dict(SPEC, requires={"benchtools": NEVER}, **broken))
+
+    def test_it_is_read_as_written_not_from_a_parameter(self):
+        with pytest.raises(SpecError, match="is text"):
+            TestSpec.from_mapping(dict(SPEC, parameters={"wanted": ALWAYS},
+                                       requires={"benchtools": {"param": "wanted"}}))
 
 
 class TestBenchRequires:
@@ -157,6 +183,10 @@ class TestBenchRequires:
             load_bench(str(path))
         message = str(caught.value)
         assert str(path) in message and NEVER in message and __version__ in message
+
+    def test_it_is_checked_before_the_instruments(self):
+        with pytest.raises(ConfigurationError, match="requires benchtools"):
+            BenchConfig.from_mapping({"requires": {"benchtools": NEVER}, "instruments": {}})
 
     def test_a_malformed_requirement_is_a_bench_error(self):
         with pytest.raises(BenchConfigError, match="only 'benchtools'"):
@@ -190,37 +220,68 @@ class TestTheRunCommand:
         capsys.readouterr()
 
 
-@pytest.fixture
-def recorded(tmp_path):
+def _run(tmp_path, spec=None, bench=None):
     """A run, and the event log it wrote."""
     log = tmp_path / "events.jsonl"
     handler = start_event_log(str(log))
+    config = BenchConfig.from_mapping(bench) if bench else BenchConfig.simulated([])
     try:
-        with BenchRunner.from_config(BenchConfig.simulated([]), simulate=True) as runner:
-            record = runner.run(TestSpec.from_mapping(SPEC))
+        with BenchRunner.from_config(config, simulate=True) as runner:
+            record = runner.run(TestSpec.from_mapping(spec or SPEC))
     finally:
         logging.getLogger("benchtools").removeHandler(handler)
         handler.close()
     return record, log
 
 
+@pytest.fixture
+def recorded(tmp_path):
+    """A run of a specification and a bench that both state requires."""
+    return _run(tmp_path, dict(SPEC, requires={"benchtools": ALWAYS}),
+                dict(BENCH, requires={"benchtools": ">=0.01.0000"}))
+
+
+def _run_start(log):
+    [start] = [event for event in map(json.loads, log.read_text().splitlines())
+               if event.get("kind") == "run_start"]
+    return start["data"]
+
+
+def _viewer_report(log):
+    hub = Hub()
+    hub.follow(str(log))
+    hub.poll()
+    return build_report(hub)
+
+
+REQUIRES = {"specification": ALWAYS, "bench": ">=0.01.0000"}
+
+
 class TestTheVersionIsRecorded:
     def test_in_the_record_and_its_json(self, recorded, tmp_path):
         record, _log = recorded
-        assert record.benchtools == __version__
+        ref, dirty = benchtools_source()
+        assert (record.benchtools, record.benchtools_ref, record.benchtools_dirty) == (
+            __version__, ref, dirty)
         path = tmp_path / "run.json"
         write_json(record, str(path))
-        assert json.loads(path.read_text())["benchtools"] == __version__
+        written = json.loads(path.read_text())
+        assert written["benchtools"] == __version__
+        assert (written["benchtools_ref"], written["benchtools_dirty"]) == (ref, dirty)
 
     def test_in_run_start(self, recorded):
-        _record, log = recorded
-        [start] = [event for event in map(json.loads, log.read_text().splitlines())
-                   if event.get("kind") == "run_start"]
-        assert start["data"]["benchtools"] == __version__
+        record, log = recorded
+        plan = _run_start(log)
+        assert plan["benchtools"] == __version__
+        assert (plan["benchtools_ref"], plan["benchtools_dirty"]) == (
+            record.benchtools_ref, record.benchtools_dirty)
 
     def test_in_the_markdown_report(self, recorded):
         record, _log = recorded
-        assert "| benchtools | %s |" % __version__ in format_markdown(record)
+        line = benchtools_text(record.benchtools, record.benchtools_ref,
+                               record.benchtools_dirty)
+        assert line.startswith(__version__ + " ")
+        assert "| benchtools | %s |" % line in format_markdown(record)
 
     def test_in_the_junit_properties(self, recorded, tmp_path):
         record, _log = recorded
@@ -228,20 +289,102 @@ class TestTheVersionIsRecorded:
         write_junit(record, str(path))
         properties = {item.get("name"): item.get("value")
                       for item in ElementTree.parse(str(path)).iter("property")}
-        assert properties["benchtools"] == __version__
+        assert properties["benchtools"] == benchtools_text(
+            record.benchtools, record.benchtools_ref, record.benchtools_dirty)
 
     def test_in_the_viewer_s_html_report(self, recorded):
-        _record, log = recorded
-        hub = Hub()
-        hub.follow(str(log))
-        hub.poll()
-        assert "<td>benchtools</td><td>%s</td>" % __version__ in build_report(hub)
+        record, log = recorded
+        text = benchtools_text(record.benchtools, record.benchtools_ref,
+                               record.benchtools_dirty)
+        assert "<td>benchtools</td><td>%s</td>" % text in _viewer_report(log)
 
     def test_a_log_from_before_it_was_recorded_says_so(self, tmp_path):
         log = tmp_path / "old.jsonl"
         log.write_text(json.dumps({"kind": "run_start", "t": 1.0, "source": "RUN",
                                    "data": {"suite": "old"}}) + "\n")
-        hub = Hub()
-        hub.follow(str(log))
-        hub.poll()
-        assert "<td>benchtools</td><td>not recorded</td>" in build_report(hub)
+        report = _viewer_report(log)
+        assert "<td>benchtools</td><td>not recorded</td>" in report
+        assert "<td>Requires benchtools</td><td>none stated</td>" in report
+
+
+class TestTheCommitBesideTheVersion:
+    """A development checkout reports the last release's number, so the git
+    commit is recorded beside it (review of #239, F1)."""
+
+    def test_this_checkout_is_named_by_its_commit(self):
+        if shutil.which("git") is None:
+            pytest.skip("git is not installed")
+        ref, dirty = benchtools_source()
+        if ref is None:
+            pytest.skip("benchtools is not running from a git checkout here")
+        assert len(ref) == 40 and int(ref, 16) >= 0 and isinstance(dirty, bool)
+
+    def test_the_text_names_the_commit_and_changes(self):
+        ref = "0123456789abcdef0123456789abcdef01234567"
+        assert benchtools_text("0.04.0000", ref, False) == "0.04.0000 at 0123456789ab"
+        assert benchtools_text("0.04.0000", ref, True) == \
+            "0.04.0000 at 0123456789ab, with uncommitted changes"
+
+    def test_an_installed_package_records_the_version_alone(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(runner_module, "benchtools_source", lambda: (None, False))
+        record, log = _run(tmp_path)
+        assert (record.benchtools_ref, record.benchtools_dirty) == (None, False)
+        assert record.as_dict()["benchtools_ref"] is None
+        assert "| benchtools | %s (not a git checkout) |" % __version__ in \
+            format_markdown(record)
+        assert _run_start(log)["benchtools_ref"] is None
+
+    def test_a_folder_outside_git_has_no_commit(self, tmp_path):
+        assert plugins.source_ref(str(tmp_path), "__init__.py") == (None, False)
+
+    def test_a_package_inside_another_repository_is_not_given_its_commit(self, tmp_path):
+        """An installed package under some other checkout's tree, untracked there."""
+        if shutil.which("git") is None:
+            pytest.skip("git is not installed")
+
+        def git(*args):
+            subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t",
+                            "-c", "user.email=t@example.invalid", *args],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        git("init", "-q")
+        (tmp_path / "README").write_text("other project\n")
+        git("add", "README")
+        git("commit", "-q", "-m", "other")
+        package = tmp_path / "venv" / "benchtools"
+        package.mkdir(parents=True)
+        (package / "__init__.py").write_text("")
+        assert plugins.source_ref(str(package), "__init__.py") == (None, False)
+        git("add", "venv")
+        git("commit", "-q", "-m", "tracked")
+        ref, dirty = plugins.source_ref(str(package), "__init__.py")
+        assert ref and not dirty
+
+
+class TestTheRequirementIsRecorded:
+    """What the specification and the bench asked for (review of #239, F4)."""
+
+    def test_in_the_record_and_run_start(self, recorded):
+        record, log = recorded
+        assert record.requires == REQUIRES
+        assert record.as_dict()["requires"] == REQUIRES
+        assert _run_start(log)["requires"] == REQUIRES
+
+    def test_only_what_was_stated(self, tmp_path):
+        record, log = _run(tmp_path)
+        assert record.requires == {} and _run_start(log)["requires"] == {}
+        assert "Requires benchtools" not in format_markdown(record)
+
+    def test_in_the_reports(self, recorded, tmp_path):
+        record, log = recorded
+        text = requires_text(record.requires)
+        assert text == "specification %s, bench >=0.01.0000" % ALWAYS
+        assert "| Requires benchtools | %s |" % text in format_markdown(record)
+        path = tmp_path / "junit.xml"
+        write_junit(record, str(path))
+        properties = {item.get("name"): item.get("value")
+                      for item in ElementTree.parse(str(path)).iter("property")}
+        assert properties["requires benchtools, specification"] == ALWAYS
+        assert properties["requires benchtools, bench"] == ">=0.01.0000"
+        row = "<td>Requires benchtools</td><td>%s</td>" % html.escape(text)
+        assert row in _viewer_report(log)

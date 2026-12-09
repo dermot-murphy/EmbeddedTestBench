@@ -140,6 +140,7 @@
 | 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
 | next | 2026-12-09 | Claude | #239: RUN-DD-SPEC - `requires:` (`required_benchtools`, `VersionRequirement`, `parse_version`, `TestSpec.requires`), refused with `ConfigurationError` naming both versions; RUN-DD-BENCH - the same for a bench file (`BenchConfig.requires`); RUN-DD-RESULTS - `RunRecord.benchtools`; RUN-DD-RUNNER - `run_start` names the version; RUN-DD-REPORT - the `benchtools` row and JUnit property; VIEW-DD-STATE and VIEW-DD-REPORT - the run's version in the HTML report's Run table. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): RUN-DD-SPEC - `requires` checked first and read as written, `<=`, `>`, `!=` refused; RUN-DD-RESULTS, -RUNNER, -REPORT - the commit and changes of a `benchtools` checkout (`benchtools_source`, `benchtools_text`) and the stated `requires` (`requires_text`); CORE-DD-PLUGINS - `source_ref`; VIEW-DD-STATE and VIEW-DD-REPORT - both in the Run table. |
 
 ---
 
@@ -525,6 +526,10 @@ Design points:
 - **Provenance.** Each plugin records `git rev-parse HEAD` of its folder and
   whether `git status --porcelain` shows changes; `describe` gives name, path,
   ref and dirty for reports. A folder outside git has ref `None`.
+  `source_ref(path, tracked)` gives the same pair for any folder, and is how
+  the runner records the commit of the `benchtools` package itself
+  (RUN-FR-072, #239); with `tracked`, a file git must track there, a folder
+  that only sits inside another repository's tree gets `None`.
 - **Deprecated Kepler names.** `ensure_legacy_kepler` loads the checkout's
   `plugins/kepler` (`LEGACY_KEPLER`) with a warning when no `kepler` plugin
   is loaded, for `kepler_samples`, `kepler_frame` and the old register file
@@ -4310,12 +4315,15 @@ An `instruments:` entry is a driver name or a mapping with `driver` and
 (RUN-FR-008).
 
 A `requires:` block (#239, RUN-FR-071) is read by `required_benchtools`, which
-`TestSpec.from_mapping` calls once the parameters are applied and the name is
-known, and `BenchConfig.from_mapping` calls first. It takes only the key
+`TestSpec.from_mapping` and `BenchConfig.from_mapping` call first, once the
+document is known to be a mapping and before anything else in it is parsed, so
+a file written for another `benchtools` is refused with the versions. It is
+read as written, before the parameters are applied. It takes only the key
 `benchtools`; anything else, or a block that is not a mapping, raises the
 file's own error, `SpecError` or `BenchConfigError`. `VersionRequirement.parse`
 reads the value: clauses separated by commas, each `==`, `>=` or `<` and a
-version. `parse_version` reads a version, `0.05.0000` or its tag form
+version; a look-ahead in `_CLAUSE` refuses `<=`, `>`, `!=` and the like as
+malformed clauses rather than reading `<` and a version `=0.05.0000`. `parse_version` reads a version, `0.05.0000` or its tag form
 `v0.05.0000`, as a tuple of integers, and `satisfied_by` pads the two tuples
 with zeros to one length and compares them, so `0.10.0000` comes after
 `0.09.0000` and no package such as `packaging` is needed. A version the
@@ -4411,8 +4419,11 @@ what the bench said it was, keyed by alias (RUN-FR-037): a measurement without
 the instrument that made it is not evidence, and for a programmable instrument
 the firmware build decides whether the number means what it appears to mean.
 `RunRecord.benchtools` is the `benchtools` version that made the run, by
-default the installed `__version__`, and `as_dict` writes it as `benchtools`
-(RUN-FR-072, #239).
+default the installed `__version__`; `benchtools_ref` and `benchtools_dirty`
+are the git commit of the package and whether it had changes (None and False
+for an installed package that is not a checkout); `requires` maps
+`specification` and `bench` to the requirement each stated. `as_dict` writes
+all four (RUN-FR-072, #239).
 Report writers read only these, so a new format needs no change to the engine.
 
 #### RUN-DD-RUNNER — `runner.py`
@@ -4451,8 +4462,13 @@ case (a test case not selected has only `case_end`), `step_start`/`step_end`
 per step with `phase` (`PHASE_SETUP`, `PHASE_TEST`, `PHASE_TEARDOWN`), `case`
 and `step` indices, and `run_end` with the verdict, in a `finally`, so a run
 refused before setup still starts and ends in the log. The `run_start` plan
-also names the bench, whether it is simulated, the plugins and the `benchtools`
-version (RUN-FR-072). Step records are DEBUG,
+also names the bench, whether it is simulated, the plugins, the `benchtools`
+version, commit and changes, and the `requires` stated (RUN-FR-072).
+`benchtools_source` finds the commit with `plugins.source_ref` on the package's
+folder, and only when git tracks its `__init__.py` there, so a package
+installed inside another repository's tree is not given that repository's
+commit: a development checkout reports the last release's version number, and
+the commit is what tells one build from another. Step records are DEBUG,
 the rest INFO. `_execute_step` returns the record with the resolved arguments
 and the result, which `run_step` puts in `step_end`.
 
@@ -4519,7 +4535,10 @@ The Instruments table carries each instrument's event-log name, so a line in
 the event log can be traced to the instrument in the report (RUN-FR-008).
 
 The markdown summary has a `benchtools` row and the JUnit properties a
-`benchtools` property, from `RunRecord.benchtools` (RUN-FR-072, #239).
+`benchtools` property, written by `benchtools_text` - the version, then the
+commit's first 12 characters and any uncommitted changes, or "not a git
+checkout" - and a `Requires benchtools` row and a `requires benchtools, <file>`
+property for each stated, written by `requires_text` (RUN-FR-072, #239).
 
 
 #### RUN-DD-CLI — `cli.py` and `benchtools/cli.py`
@@ -4540,7 +4559,8 @@ rather than nesting argparse parsers, so each tool keeps its own complete
 `RunState.apply(record)` dispatches on the record's `kind` to `_on_<kind>`;
 a record without one changes nothing (VIEW-FR-003). `run_start` resets the
 state, keeps the plan's suite, source, bench, simulation, selection,
-requirements, parameters and `benchtools` version (#239), and builds the tree
+requirements, parameters, and the `benchtools` version, commit, changes and
+`requires` (#239), and builds the tree
 from the plan - setup, test cases (PENDING, or NOT
 SELECTED), teardown - each step described by `describe_step`, which writes the
 instrument alias upper case, the method in words and each argument as `name
@@ -4889,9 +4909,10 @@ change and so refused by a read-only viewer.
 
 `build_report(hub, sensor)` writes one HTML document with its CSS inline and no
 script: when made, by which `benchtools`, from which log, which sensor; the
-notes, escaped; the run - with the `benchtools` version that ran it, from its
-`run_start`, or "not recorded" for a log written before #239 (RUN-FR-072) -
-and its test cases; and each panel's sections, from `Hub.panel_reports`
+notes, escaped; the run - with the `benchtools` that ran it and the
+`requires` stated, from its `run_start`, written by RUN-DD-REPORT's
+`benchtools_text` and `requires_text`, or "not recorded" and "none stated" for
+a log written before #239 (RUN-FR-072) - and its test cases; and each panel's sections, from `Hub.panel_reports`
 (#303). A panel gives a section as a title and blocks - a table, charts, one
 chart, a heading, preformatted text or a note - and `_block` draws each. The
 sensor named is the first panel's choice, and when it differs from the one

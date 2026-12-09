@@ -548,8 +548,10 @@ def _parse_instruments(declared) -> Tuple[Dict[str, str], Dict[str, str]]:
 #: ``v0.05.0000`` (#239).
 _VERSION_TEXT = re.compile(r"^v?(\d+(?:\.\d+)*)$")
 
-#: A clause of a version requirement: an operator, then a version.
-_CLAUSE = re.compile(r"^(==|>=|<)\s*(\S+)$")
+#: A clause of a version requirement: an operator, then a version. The
+#: look-ahead refuses ``<=``, ``<>`` and the like as clauses, rather than read
+#: ``<`` and a version ``=0.05.0000``.
+_CLAUSE = re.compile(r"^(==|>=|<)(?![=<>!])\s*(\S+)$")
 
 
 def parse_version(text: Any) -> Tuple[int, ...]:
@@ -712,6 +714,12 @@ class TestSpec:  # pylint: disable=too-many-instance-attributes  # one field per
             the specification's ``requires`` (#239).
         """
         data = _require_mapping(data, "specification")
+        # First, so a specification written for another benchtools is refused
+        # with the versions rather than with whatever this one cannot parse. It
+        # is read as written: a parameter cannot stand for it.
+        requires = required_benchtools(
+            data.get("requires"),
+            "specification %s" % (source or repr(str(data.get("name") or ""))))
         parameters = data.get("parameters", {}) or {}
         if not isinstance(parameters, dict):
             raise SpecError(
@@ -726,10 +734,6 @@ class TestSpec:  # pylint: disable=too-many-instance-attributes  # one field per
         name = data.get("name")
         if not name:
             raise SpecError("specification has no name")
-        # First, so a specification written for another benchtools is refused
-        # with the versions rather than with whatever this one cannot parse.
-        requires = required_benchtools(data.get("requires"),
-                                       "specification %s" % (source or repr(str(name))))
         tests = _require_sequence(data.get("tests", []), "tests")
         if not tests:
             raise SpecError("specification %r contains no tests" % name)

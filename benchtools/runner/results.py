@@ -162,7 +162,15 @@ class RunRecord:  # pylint: disable=too-many-instance-attributes  # the run's ev
     plugins: List[Dict[str, Any]] = field(default_factory=list)
     #: The benchtools version that made the run (#239): the code that drove
     #: the instruments and judged the limits, recorded as the plugins are.
+    #: A development checkout reports the last release's number, so the git
+    #: commit it is at, and whether it had changes, are recorded beside it;
+    #: None and False for an installed package that is not a checkout.
     benchtools: str = __version__
+    benchtools_ref: Optional[str] = None
+    benchtools_dirty: bool = False
+    #: The benchtools versions the specification and the bench file accept,
+    #: by ``specification`` and ``bench``; only those that state one.
+    requires: Dict[str, str] = field(default_factory=dict)
 
     # ------------------------------------------------------------------
     def count(self, status: Status) -> int:
@@ -233,6 +241,9 @@ class RunRecord:  # pylint: disable=too-many-instance-attributes  # the run's ev
             "suite": self.suite,
             "bench": self.bench,
             "benchtools": self.benchtools,
+            "benchtools_ref": self.benchtools_ref,
+            "benchtools_dirty": self.benchtools_dirty,
+            "requires": dict(self.requires),
             "spec_source": self.spec_source,
             "parameters": dict(self.parameters),
             "selection": list(self.selection),

@@ -30,6 +30,7 @@ import os
 from typing import Any, Dict, List, Optional
 
 from .. import __version__
+from ..runner.report import benchtools_text, requires_text
 
 __all__ = ["NotesStore", "svg_chart", "build_report"]
 
@@ -271,7 +272,10 @@ def build_report(hub: Any, sensor: str = "") -> str:
                             else "")],
         # The version that ran the test, from its run_start; the line above
         # names the one that made this report, which may differ (#239).
-        ["benchtools", plan.get("benchtools") or "not recorded"],
+        ["benchtools", benchtools_text(plan.get("benchtools"), plan.get("benchtools_ref"),
+                                       bool(plan.get("benchtools_dirty")))
+         if plan.get("benchtools") else "not recorded"],
+        ["Requires benchtools", requires_text(plan.get("requires") or {}) or "none stated"],
         ["Verdict", state.get("status")], ["Started", _time(state.get("started"))],
         ["Finished", _time(state.get("finished"))]]))
     parts.append("<h3>Test cases</h3>")

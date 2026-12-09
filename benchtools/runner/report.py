@@ -23,11 +23,12 @@ from __future__ import annotations
 import json
 import os
 from xml.etree import ElementTree
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Optional, Union
 
 from .results import CaseRecord, RunRecord, Status
 
-__all__ = ["write_json", "write_markdown", "write_junit", "format_markdown", "summary_line"]
+__all__ = ["write_json", "write_markdown", "write_junit", "format_markdown", "summary_line",
+           "benchtools_text", "requires_text"]
 
 #: Marker shown against each outcome in the markdown report.
 _MARKS = {
@@ -96,6 +97,27 @@ def plugin_text(plugin: Dict[str, Any]) -> str:
     return "%s at %s (%s)" % (plugin.get("name", "?"), ref, plugin.get("path", "?"))
 
 
+def benchtools_text(version: Optional[str], ref: Optional[str], dirty: bool) -> str:
+    """The benchtools that made a run, in one line: its version, then the git
+    commit it was at (marked if it had changes), or that it is not a checkout.
+
+    A development checkout reports the last release's version number, so the
+    commit is what tells it from that release (#239).
+    """
+    if ref:
+        where = "at %s%s" % (ref[:12], ", with uncommitted changes" if dirty else "")
+    else:
+        where = "(not a git checkout)"
+    return "%s %s" % (version or "?", where)
+
+
+def requires_text(requires: Dict[str, str]) -> str:
+    """The ``requires`` a run's specification and bench stated, in one line;
+    empty when neither stated one (#239)."""
+    return ", ".join("%s %s" % (where, requires[where])
+                     for where in ("specification", "bench") if requires.get(where))
+
+
 def _markdown_summary(run: RunRecord, out: List[str]) -> None:
     """Append the report title, the summary table and the simulation notice."""
     out.append("# Bench test report: %s" % run.suite)
@@ -105,7 +127,10 @@ def _markdown_summary(run: RunRecord, out: List[str]) -> None:
     out.append("| Result | **%s** |" % run.status.value)
     out.append("| Bench | %s%s |" % (run.bench, " (simulated)" if run.simulated else ""))
     out.append("| Specification | %s |" % (run.spec_source or "-"))
-    out.append("| benchtools | %s |" % (run.benchtools or "-"))
+    out.append("| benchtools | %s |" % benchtools_text(
+        run.benchtools, run.benchtools_ref, run.benchtools_dirty))
+    if run.requires:
+        out.append("| Requires benchtools | %s |" % requires_text(run.requires))
     if run.parameters:
         out.append("| Parameters | %s |" % ", ".join(
             "%s = %s" % (name, value) for name, value in sorted(run.parameters.items())))
@@ -286,9 +311,12 @@ def write_junit(run: RunRecord, path: str) -> str:
         ("bench", run.bench),
         ("simulated", str(run.simulated).lower()),
         ("specification", run.spec_source or ""),
-        ("benchtools", run.benchtools or ""),
-    ) + tuple(("parameter %s" % name, str(value))
-              for name, value in sorted(run.parameters.items())) + tuple(
+        ("benchtools", benchtools_text(run.benchtools, run.benchtools_ref,
+                                       run.benchtools_dirty)),
+    ) + tuple(("requires benchtools, %s" % where, value)
+              for where, value in sorted(run.requires.items())) + tuple(
+                  ("parameter %s" % name, str(value))
+                  for name, value in sorted(run.parameters.items())) + tuple(
                   ("selected test", name) for name in run.selection) + tuple(
                   ("plugin", plugin_text(plugin)) for plugin in run.plugins):
         ElementTree.SubElement(properties, "property", {"name": name, "value": value})
