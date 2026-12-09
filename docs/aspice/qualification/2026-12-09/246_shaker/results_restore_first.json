@@ -1,0 +1,17 @@
+{
+  "phase": "restore",
+  "started": "2026-12-09T14:04:03",
+  "sensor": {
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "sha": "ACK rd sha = 2F34CCD99",
+    "mode": "ACK rd mode = NORMAL",
+    "screen-settings": "ACK rd screen-settings = 1600,8192"
+  },
+  "shaker": "Shaker on Pico 2/SHT30 V1.00.0000 (9955ed5) channel 2; reference axis=z, id=ACK rd id = 0x5C314E, kind=kepler-screen, version=ACK rd version = V11.05.0000-95-G2F34CCD99",
+  "restored": [
+    1600,
+    8192
+  ],
+  "after": "ACK rd screen-settings = 1600,8192"
+}
