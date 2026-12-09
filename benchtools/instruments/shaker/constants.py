@@ -155,14 +155,14 @@ T95_TABLE: Tuple[Tuple[float, float], ...] = (
     (40, 2.021), (60, 2.000), (120, 1.980))
 T95_INFINITE = 1.960
 
-#: The largest expanded uncertainty, in percent, a frequency may have and still
-#: be set from in the use mode, when the bench names no other. A fit above it
-#: is not calibrated for use.
+#: The expected deviation (expanded uncertainty), in percent, above which a
+#: setting warns, when the bench names no other. Nothing is refused for it
+#: (the owner's decision, 2026-12-09).
 DEFAULT_MAX_UNCERTAINTY_PCT = 10.0
 
 #: The mains frequency, in hertz, when the bench names no other (UK: 50 Hz);
 #: 0 for none. A drive within :data:`MAINS_BAND_HZ` of a multiple of it may beat
-#: with mains pick-up: refused in the use mode, warned of in the calibration mode.
+#: with mains pick-up and not repeat: a setting there warns; nothing is refused.
 DEFAULT_MAINS_HZ = 50.0
 MAINS_BAND_HZ = 2.0
 

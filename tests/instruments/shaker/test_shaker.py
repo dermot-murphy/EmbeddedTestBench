@@ -17,13 +17,13 @@ from benchtools.core.plugins import REGISTRY, Plugin
 from benchtools.instruments.shaker import (
     REFERENCE_HOOK,
     Calibration,
-    CalibrationRangeError,
     ExciterModel,
     ReferenceAccelerometer,
     Shaker,
     ShakerLimitError,
     SimulatedReference,
     check_reference,
+    expectation_for,
 )
 from benchtools.instruments.shaker import shaker as module
 
@@ -530,9 +530,11 @@ class TestSetVelocity:
             setting = shaker.set_velocity(10, 5.0)
             assert setting.mode == "use" and shaker.state["on"] is True
             assert shaker.state["amplitude_pct"] == setting.amplitude_pct
-            expected, fit = shaker.calibration.setting_for(10, 5.0)
-            assert setting.amplitude_pct == pytest.approx(expected, abs=1e-3)
+            expected = expectation_for(shaker.calibration, 10, 5.0, amp_max_pct=80)
+            fit = shaker.calibration.fit(10)
+            assert setting.amplitude_pct == pytest.approx(expected.amplitude_pct, abs=1e-3)
             assert setting.uncertainty_pct == pytest.approx(fit.uncertainty_pct, abs=1e-3)
+            assert setting.basis == "calibrated" and setting.coverage_factor > 1.9
             assert not setting.checked and setting.measured_mm_s is None
 
     def test_the_result_names_the_calibration(self, calibration_file):
@@ -570,17 +572,31 @@ class TestSetVelocity:
             shaker.close()
 
     @pytest.mark.parametrize("frequency, velocity, message", [
-        (20, 2.0, "not a calibrated frequency"),
-        (10, 100.0, "outside the calibrated"),
-        (10, 0.01, "outside the calibrated"),
+        (10, 100.0, "beyond the bench's amp_max_pct"),
+        (10, 0.001, "least setting"),
     ])
-    def test_outside_the_calibration_nothing_is_sent(self, calibration_file, frequency,
-                                                     velocity, message):
+    def test_what_the_bench_cannot_reach_sends_nothing(self, calibration_file, frequency,
+                                                        velocity, message):
         with using(calibration_file) as shaker:
             sent = len(board(shaker).command_log)
-            with pytest.raises(CalibrationRangeError, match=message):
+            with pytest.raises(ShakerLimitError, match=message):
                 shaker.set_velocity(frequency, velocity)
             assert len(board(shaker).command_log) == sent and shaker.state["on"] is False
+
+    def test_a_frequency_not_calibrated_is_interpolated(self, calibration_file):
+        with using(calibration_file) as shaker:
+            setting = shaker.set_velocity(20, 2.0, verify=True)
+        assert setting.basis == "interpolated" and setting.from_frequencies_hz == [10.0, 50.0]
+        assert shaker.state["on"] is False and setting.amplitude_pct > 0
+        assert setting.uncertainty_pct > 0
+
+    def test_a_velocity_beyond_those_measured_is_extrapolated_with_a_warning(
+            self, calibration_file):
+        with using(calibration_file, amp_max_pct=100) as shaker:
+            top = shaker.calibration.fit(10).velocity_range_mm_s[1]
+            setting = shaker.set_velocity(10, top * 1.1)
+        assert setting.amplitude_pct > 80
+        assert any("extrapolated in proportion" in item for item in setting.warnings)
 
     def test_beyond_the_bench_limit_is_refused(self, calibration_file):
         with using(calibration_file, amp_max_pct=50) as shaker:
@@ -611,7 +627,7 @@ class TestSetVelocity:
     def test_a_status_when_valid(self, calibration_file):
         with using(calibration_file) as shaker:
             status = shaker.calibration_status()
-        assert status["valid"] and status["problems"] == []
+        assert status["valid"] and not status["problems"]
         assert status["frequencies_hz"] == [10.0, 50.0] and status["age_days"] < 1
         assert all(fit["uncertainty_pct"] > 0 for fit in status["fits"])
 
@@ -706,25 +722,31 @@ class TestReviewRoundOne:
         assert status["calibrated_against"] == "simulated" and status["traceable"] is False
         assert any("not traceable" in note for note in setting.uncertainty_notes)
 
-    def test_a_frequency_above_the_uncertainty_limit_is_not_calibrated(self, calibration_file):
+    def test_a_deviation_above_the_limit_is_a_warning(self, calibration_file, caplog):
         with using(calibration_file, max_uncertainty_pct=0.01) as shaker:
             status = shaker.calibration_status()
-            sent = len(board(shaker).command_log)
-            with pytest.raises(CalibrationRangeError, match="U = .* above"):
-                shaker.set_velocity(10, 5.0)
-            assert len(board(shaker).command_log) == sent
-        assert status["valid"] and not any(fit["usable"] for fit in status["fits"])
-        assert "max_uncertainty_pct" in status["fits"][0]["reason"]
+            with caplog.at_level(logging.WARNING):
+                setting = shaker.set_velocity(10, 5.0)
+        assert shaker.state["on"] is False and setting.amplitude_pct > 0
+        assert any("max_uncertainty_pct" in item for item in setting.warnings)
+        assert any(record.levelno == logging.WARNING and "max_uncertainty_pct"
+                   in record.getMessage() for record in caplog.records)
+        assert status["valid"] and not any(fit["within_max_uncertainty"]
+                                           for fit in status["fits"])
+        assert "max_uncertainty_pct" in status["fits"][0]["warning"]
 
-    def test_mains_is_refused_in_the_use_mode(self, calibration_file):
-        with using(calibration_file) as shaker:
+    def test_50_hz_is_set_with_both_warnings(self, calibration_file, caplog):
+        with using(calibration_file, max_uncertainty_pct=0.01) as shaker:
             status = shaker.calibration_status()
-            sent = len(board(shaker).command_log)
-            with pytest.raises(ShakerLimitError, match="mains"):
-                shaker.set_velocity(50, 2.0)
-            assert len(board(shaker).command_log) == sent and shaker.state["on"] is False
+            with caplog.at_level(logging.WARNING):
+                setting = shaker.set_velocity(50, 2.0)
+        assert setting.frequency_hz == 50 and setting.amplitude_pct > 0
+        for words in ("mains", "max_uncertainty_pct"):
+            assert any(words in item for item in setting.warnings), words
+            assert any(record.levelno == logging.WARNING and words in record.getMessage()
+                       for record in caplog.records), words
         at_50 = [fit for fit in status["fits"] if fit["frequency_hz"] == 50.0][0]
-        assert not at_50["usable"] and "mains" in at_50["reason"]
+        assert "mains" in at_50["warning"]
 
     def test_mains_is_a_warning_in_the_calibration_mode(self, calibration_file):
         calibration = Calibration.load(calibration_file)
@@ -735,7 +757,8 @@ class TestReviewRoundOne:
 
     def test_mains_can_be_switched_off(self, calibration_file):
         with using(calibration_file, mains_hz=0) as shaker:
-            assert shaker.set_velocity(50, 2.0).frequency_hz == 50
+            setting = shaker.set_velocity(50, 2.0)
+        assert not any("mains" in item for item in setting.warnings)
 
     def test_a_negative_mains_is_refused(self):
         with pytest.raises(ConfigurationError, match="mains_hz"):
@@ -773,3 +796,56 @@ class TestReviewRoundOne:
         reference = FailingReference()
         assert isinstance(reference, ReferenceAccelerometer)
         assert check_reference(reference) is reference
+
+
+class TestExpect:
+    """The expected setting and deviation, without moving anything (SHAKER-FR-013)."""
+
+    def test_nothing_is_sent(self, calibration_file):
+        with using(calibration_file) as shaker:
+            sent = len(board(shaker).command_log)
+            found = shaker.expect(15, 2.0)
+            assert len(board(shaker).command_log) == sent and shaker.state["on"] is False
+        assert found.basis == "interpolated" and found.amplitude_pct > 0
+        assert found.uncertainty_pct > 0 and found.coverage_probability == 0.95
+        assert found.calibration["sha256"] and found.calibrated_against == "simulated"
+        assert found.traceable is False
+        assert found.tone_frequency_deviation["measured"]
+
+    def test_the_same_as_the_setting(self, calibration_file):
+        with using(calibration_file) as shaker:
+            found = shaker.expect(30, 2.0)
+            setting = shaker.set_velocity(30, 2.0)
+        assert setting.amplitude_pct == pytest.approx(found.amplitude_pct, abs=1e-3)
+        assert setting.uncertainty_pct == found.uncertainty_pct
+
+    def test_without_a_velocity_each_setting(self, calibration_file):
+        with using(calibration_file) as shaker:
+            found = shaker.expect(10)
+        assert found.amplitude_pct is None and found.table
+        assert found.table[-1]["amplitude_pct"] == 80
+        assert found.max_velocity_mm_s == found.table[-1]["velocity_mm_s"]
+
+    def test_logged(self, calibration_file, caplog):
+        with using(calibration_file) as shaker:
+            with caplog.at_level(logging.INFO):
+                shaker.expect(10, 2.0)
+        assert any("shaker expects" in record.getMessage() for record in caplog.records)
+
+    def test_refused_outside_the_bench_or_with_no_valid_calibration(self, calibration_file,
+                                                                     tmp_path):
+        with using(calibration_file) as shaker:
+            with pytest.raises(ShakerLimitError):
+                shaker.expect(500, 2.0)
+        with using(str(tmp_path / "none.json")) as shaker:
+            with pytest.raises(ConfigurationError, match="no valid shaker calibration"):
+                shaker.expect(10, 2.0)
+
+    def test_the_calibration_records_the_mounting_and_tone_frequency(self, tmp_path):
+        path = str(tmp_path / "c.json")
+        with connect(mounting="magnet") as shaker:
+            shaker.calibrate([10], [20, 40], path=path, repeats=1)
+            status = shaker.calibration_status()
+        calibration = Calibration.load(path)
+        assert calibration.mounting == "magnet" and status["mounting"] == "magnet"
+        assert all(point.tone_frequency_hz for point in calibration.points)

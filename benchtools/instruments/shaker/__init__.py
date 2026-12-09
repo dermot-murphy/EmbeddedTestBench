@@ -6,12 +6,13 @@ accelerometer from a device plugin is on it, and the driver measures velocity
 against the generator's amplitude and saves a calibration with its
 uncertainty; the closed loop is a calibration aid. In the use mode the device
 under test is on it and there is no reference: the driver sets the amplitude
-for a velocity from the calibration, open loop. A calibration is relative to
+for a velocity from the calibration, open loop, at any frequency within the
+bench's limits, with its expected deviation (``expect``). A calibration is relative to
 its reference; one made against a product sensor is not traceable, and says
 so. On ``sim://`` the exciter and
 the accelerometer are simulated.
 
-Traces to: SHAKER-FR-001 .. SHAKER-FR-012, SHAKER-NFR-001, SHAKER-ARC-001.
+Traces to: SHAKER-FR-001 .. SHAKER-FR-013, SHAKER-NFR-001, SHAKER-ARC-001.
 """
 
 from .calibration import Calibration, CalibrationPoint, CalibrationRangeError, Fit
@@ -23,6 +24,7 @@ from .reference import (
     capture_settings,
     check_reference,
 )
+from .expectation import Expectation, expectation_for
 from .shaker import Hold, Regulation, Setting, Shaker, ShakerLimitError
 from .simulator import ExciterModel, SimulatedReference
 from .vibration import Vibration, analyse, band_velocity_rms, fit_tone, velocity_rms_of_tone
@@ -33,6 +35,8 @@ __all__ = [
     "Regulation",
     "Hold",
     "Setting",
+    "Expectation",
+    "expectation_for",
     "Calibration",
     "CalibrationPoint",
     "CalibrationRangeError",

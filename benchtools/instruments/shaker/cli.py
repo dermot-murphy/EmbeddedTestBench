@@ -11,8 +11,12 @@ holds one sensor, so it has two modes:
 * ``--mode use``: the device under test is on the exciter, with no reference.
   ``set`` sets a velocity from ``--calibration``, open loop; ``--check`` names
   the device's own accelerometer, if a plugin provides it, for ``set --verify``.
-  ``--shaker-id`` is required, and ``set`` refuses a frequency whose
-  uncertainty is above ``--max-uncertainty`` or that is near ``--mains``.
+  ``--shaker-id`` is required. Every frequency within ``--freq-range`` is
+  accepted: between calibrated frequencies the response is interpolated, and
+  an expected deviation above ``--max-uncertainty``, or a frequency near
+  ``--mains``, is a warning in the result.
+* ``expect``, in either mode: the setting for a velocity and its expected
+  deviation, or with no velocity the velocity at each setting; nothing moves.
 
 Examples::
 
@@ -20,6 +24,8 @@ Examples::
     benchtools shaker --amp-max 80 --shaker-id x1 calibrate -f 10 -a 20 40 60 80 --save cal.json
     benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json status
     benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json set 10 5.0
+    benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json expect 15 5.0
+    benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json expect 15
     benchtools shaker --amp-max 80 regulate 10 5.0
     benchtools shaker -r COM14 on 10 30
     benchtools shaker -r COM14 off
@@ -28,7 +34,7 @@ Examples::
 mounted on it first. ``on`` leaves it running until ``off`` or ``--on-limit``
 seconds; the other commands stop it before they exit.
 
-Traces to: SHAKER-FR-011, SHAKER-DD-CLI.
+Traces to: SHAKER-FR-011, SHAKER-FR-013, SHAKER-DD-CLI.
 """
 
 from __future__ import annotations
@@ -104,10 +110,13 @@ def build_parser() -> argparse.ArgumentParser:
                         help="the exciter's identity (required to calibrate and in the use "
                              "mode)")
     parser.add_argument("--max-uncertainty", type=float, metavar="PCT",
-                        help="use mode: largest expanded uncertainty set from (default 10)")
+                        help="warn when the expected deviation is above this (default 10)")
     parser.add_argument("--mains", type=float, metavar="HZ",
-                        help="mains frequency; use mode refuses within 2 Hz of a multiple "
-                             "(default 50; 0 for none)")
+                        help="mains frequency; warn within 2 Hz of a multiple (default 50; "
+                             "0 for none)")
+    parser.add_argument("--mounting", default="",
+                        help="calibration mode: how the reference is mounted, recorded in "
+                             "the calibration")
     parser.add_argument("--mass", type=float, metavar="GRAMS",
                         help="mass of what is mounted on the exciter")
     parser.add_argument("--measure", choices=("tone", "band"), default="tone",
@@ -131,6 +140,11 @@ def build_parser() -> argparse.ArgumentParser:
     measure.add_argument("frequency", type=float)
     measure.add_argument("amplitude", type=float)
     commands.add_parser("status", help="say whether the calibration is valid")
+    expect = commands.add_parser("expect", help="the setting and expected deviation for a "
+                                                "velocity; nothing moves")
+    expect.add_argument("frequency", type=float)
+    expect.add_argument("velocity", type=float, nargs="?",
+                        help="target, mm/s RMS; without it, the velocity at each setting")
     setting = commands.add_parser("set", help="set a velocity from the calibration, open "
                                               "loop; hold, then stop")
     setting.add_argument("frequency", type=float)
@@ -164,6 +178,8 @@ def _run(shaker: Shaker, args: argparse.Namespace) -> Dict[str, Any]:  # pylint:
         return shaker.off()
     if args.command == "status":
         return shaker.calibration_status()
+    if args.command == "expect":
+        return shaker.expect(args.frequency, args.velocity).as_dict()
     try:
         if args.command == "set":
             result = shaker.set_velocity(args.frequency, args.velocity, args.verify).as_dict()
@@ -200,7 +216,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         for folder in args.plugin:
             load_plugin(folder)
-        options: Dict[str, Any] = {"shaker_id": args.shaker_id}
+        options: Dict[str, Any] = {"shaker_id": args.shaker_id, "mounting": args.mounting}
         if args.max_age is not None:
             options["calibration_max_age_days"] = args.max_age
         if args.mass is not None:

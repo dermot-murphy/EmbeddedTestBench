@@ -38,12 +38,14 @@ traceable to a national standard (a product sensor, as on the bench PC on
 one: the file records ``reference.traceable`` and :attr:`Calibration.against`
 names the reference.
 
-In the use mode the setting for a velocity comes from :meth:`Calibration.setting_for`:
-only at a calibrated frequency, only within the velocities measured there,
-since the exciter resonates and its response between frequencies or beyond the
-measured range is not known, and only where the expanded uncertainty is within
-the bench's ``max_uncertainty_pct``. :meth:`Calibration.amplitude_for` is looser: it is
-where the calibration mode's loop starts, and the loop decides.
+In the use mode the setting for a velocity, and its expected deviation, come
+from :func:`~.expectation.expectation_for`: at a calibrated frequency from its
+fit, and at any other within the bench's limits interpolated log-log between
+the calibrated frequencies either side (extrapolated beyond them), with an
+across-frequency term in the deviation measured on the calibration by leaving
+each frequency out, because the exciter's response is far from smooth in
+frequency. :meth:`Calibration.amplitude_for` is looser: it is where the
+calibration mode's loop starts, and the loop decides.
 
 What invalidates a calibration (:meth:`Calibration.problems`): another format
 version, another generator channel or board, no exciter named or another one,
@@ -60,12 +62,18 @@ A calibration is saved as JSON (:data:`~.constants.CALIBRATION_FORMAT`, version
      "generator": {"model": ..., "serial": ..., "channel": 2},
      "shaker": {"id": ...}, "reference": {..., "traceable": false},
      "mounted_mass_g": ..., "reference_uncertainty_pct": null,
+     "mounting": "strong industrial magnet ...",
      "points": [{"frequency_hz": 10.0, "amplitude_pct": 50.0,
-                 "velocity_rms_mm_s": 4.1, "repeat": 1, ...}, ...],
+                 "velocity_rms_mm_s": 4.1, "repeat": 1,
+                 "tone_frequency_hz": 10.002, ...}, ...],
      "notes": [...], "fits": [...]}
 
 ``fits`` is written for the reader; on loading it is derived again from the
 points. :attr:`Calibration.sha256` is the hash of the file's bytes.
+
+``mounting`` (how the reference was held on the exciter) and each point's
+``tone_frequency_hz`` (the tone's frequency fitted to the reference's samples)
+are optional: a calibration without them loads, and says they are not known.
 
 Traces to: SHAKER-FR-007, SHAKER-FR-009, SHAKER-DD-CALIBRATION.
 """
@@ -119,14 +127,19 @@ class CalibrationPoint:
     acceleration_peak_g: float = 0.0
     band_velocity_rms_mm_s: float = 0.0
     repeat: int = 1
+    tone_frequency_hz: Optional[float] = None
 
-    def as_dict(self) -> Dict[str, float]:
+    def as_dict(self) -> Dict[str, Any]:
         """The point as a JSON-ready dictionary."""
-        return {"frequency_hz": self.frequency_hz, "amplitude_pct": self.amplitude_pct,
-                "velocity_rms_mm_s": self.velocity_rms_mm_s,
-                "acceleration_peak_g": self.acceleration_peak_g,
-                "band_velocity_rms_mm_s": self.band_velocity_rms_mm_s,
-                "repeat": self.repeat}
+        found: Dict[str, Any] = {
+            "frequency_hz": self.frequency_hz, "amplitude_pct": self.amplitude_pct,
+            "velocity_rms_mm_s": self.velocity_rms_mm_s,
+            "acceleration_peak_g": self.acceleration_peak_g,
+            "band_velocity_rms_mm_s": self.band_velocity_rms_mm_s,
+            "repeat": self.repeat}
+        if self.tone_frequency_hz is not None:
+            found["tone_frequency_hz"] = self.tone_frequency_hz
+        return found
 
 
 def coverage_factor(degrees_of_freedom: Optional[float]) -> float:
@@ -246,6 +259,7 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
     reference_uncertainty_pct: Optional[float] = None
     repeats: int = 1
     notes: List[str] = field(default_factory=list)
+    mounting: str = ""
     source: str = ""
     sha256: str = ""
 
@@ -356,41 +370,6 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
         return [fit for fit in (self.fit(frequency) for frequency in self.frequencies)
                 if fit is not None]
 
-    @staticmethod
-    def unusable(fit: Fit, max_uncertainty_pct: Optional[float]) -> str:
-        """Why *fit* is not calibrated for use; empty when it is."""
-        if max_uncertainty_pct is not None and fit.uncertainty_pct > max_uncertainty_pct:
-            return ("its expanded uncertainty U = %.1f %% is above the bench's "
-                    "max_uncertainty_pct of %g %%" % (fit.uncertainty_pct, max_uncertainty_pct))
-        return ""
-
-    def setting_for(self, frequency_hz: float, velocity_mm_s: float,
-                    max_uncertainty_pct: Optional[float] = None) -> Tuple[float, Fit]:
-        """The ``amp`` setting for *velocity_mm_s* at *frequency_hz*, and the fit.
-
-        The use mode's open loop. Only at a calibrated frequency whose
-        expanded uncertainty is at most *max_uncertainty_pct* (no limit when
-        None), and only within the velocities measured there.
-
-        :raises CalibrationRangeError: for any other frequency or velocity.
-        """
-        fit = self.fit(frequency_hz)
-        if fit is None:
-            raise CalibrationRangeError(
-                "%g Hz is not a calibrated frequency; the calibration has %s Hz"
-                % (frequency_hz, ", ".join("%g" % item for item in self.frequencies) or "none"))
-        reason = self.unusable(fit, max_uncertainty_pct)
-        if reason:
-            raise CalibrationRangeError("%g Hz is not calibrated for use: %s"
-                                        % (fit.frequency_hz, reason))
-        amplitude = fit.amplitude_for(velocity_mm_s)
-        if amplitude is None:
-            low, high = fit.velocity_range_mm_s
-            raise CalibrationRangeError(
-                "%g mm/s at %g Hz is outside the calibrated %.3g mm/s to %.3g mm/s"
-                % (velocity_mm_s, fit.frequency_hz, low, high))
-        return amplitude, fit
-
     # ------------------------------------------------------------------
     # The loop's estimate (calibration mode)
     # ------------------------------------------------------------------
@@ -494,6 +473,7 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
                 "generator": self.generator, "shaker": self.shaker,
                 "reference": self.reference, "mounted_mass_g": self.mounted_mass_g,
                 "reference_uncertainty_pct": self.reference_uncertainty_pct,
+                "mounting": self.mounting or None,
                 "frequencies_hz": self.frequencies,
                 "notes": list(self.notes),
                 "points": [point.as_dict() for point in
@@ -539,7 +519,9 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
                     velocity_rms_mm_s=float(item["velocity_rms_mm_s"]),
                     acceleration_peak_g=float(item.get("acceleration_peak_g", 0.0)),
                     band_velocity_rms_mm_s=float(item.get("band_velocity_rms_mm_s", 0.0)),
-                    repeat=int(item.get("repeat", 1))))
+                    repeat=int(item.get("repeat", 1)),
+                    tone_frequency_hz=_optional(item.get("tone_frequency_hz"), where,
+                                                "tone_frequency_hz")))
             except (KeyError, TypeError, ValueError) as exc:
                 raise ConfigurationError("%s has a point that is not numbers: %r"
                                          % (where, item)) from exc
@@ -552,7 +534,8 @@ class Calibration:  # pylint: disable=too-many-instance-attributes
                    reference_uncertainty_pct=_optional(data.get("reference_uncertainty_pct"),
                                                        where, "reference_uncertainty_pct"),
                    repeats=int(data.get("repeats") or 1),
-                   notes=[str(item) for item in data.get("notes") or []], source=source)
+                   notes=[str(item) for item in data.get("notes") or []],
+                   mounting=str(data.get("mounting") or ""), source=source)
 
     @classmethod
     def load(cls, path: str) -> "Calibration":

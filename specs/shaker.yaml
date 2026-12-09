@@ -6,9 +6,10 @@
 # the velocity Kepler's release test plan uses (KEP-STP-BT-003 V10-D-01 to
 # V10-D-07: 5 mm/s RMS at 10 Hz) from it, open loop, as a project would with
 # its device under test mounted, and reads the reference to check that the
-# velocity is within the calibration's stated uncertainty. It then switches the
-# shaker off. See docs/Bench_Runner_Guide.md section 5.7 and
-# docs/shaker/Shaker_Notes.md.
+# velocity is within the calibration's stated uncertainty. It asks what is
+# expected at 15 Hz, between the calibrated frequencies, without moving
+# anything. It then switches the shaker off. See docs/Bench_Runner_Guide.md
+# section 5.7 and docs/shaker/Shaker_Notes.md.
 #
 # On the simulated bench the exciter and the reference are simulated:
 #   python -m benchtools run specs/shaker.yaml --bench benches/simulated_bench.yaml
@@ -21,9 +22,9 @@ name: Shaker calibration and open loop
 description: >
   The shaker is calibrated at 10 Hz and 20 Hz with the reference on it; the
   calibration is valid; 5 mm/s RMS at 10 Hz is set from it open loop and the
-  reference reads within the calibration's uncertainty; the shaker is switched
-  off.
-requirements: [SHAKER-FR-005, SHAKER-FR-007, SHAKER-FR-009]
+  reference reads within the calibration's uncertainty; the setting and
+  expected deviation at 15 Hz are interpolated; the shaker is switched off.
+requirements: [SHAKER-FR-005, SHAKER-FR-007, SHAKER-FR-009, SHAKER-FR-013]
 
 warning: |
   This specification drives the shaker on the PICO2 Test Board's generator
@@ -76,6 +77,25 @@ tests:
             unit: mm/s
             nominal: {param: velocity}
             tolerance: 0.5
+
+  - name: The setting and expected deviation at 15 Hz are interpolated
+    requirement: SHAKER-FR-013
+    steps:
+      - do: shaker.off
+      - do: shaker.expect
+        with: {frequency: 15, velocity: {param: velocity}}
+        expect:
+          - name: interpolated
+            measure: basis
+            equals: interpolated
+          - name: coverage
+            measure: coverage_probability
+            equals: 0.95
+      - do: shaker.state
+        expect:
+          - name: nothing_moved
+            measure: "on"
+            equals: false
 
 teardown:
   - do: shaker.off

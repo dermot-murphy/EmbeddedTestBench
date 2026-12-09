@@ -1,6 +1,6 @@
 """``benchtools shaker``, the bench driver and the example specification.
 
-Traces to: SHAKER-FR-011, SHAKER-FR-012, SWE4-UT-SHAKERCLI.
+Traces to: SHAKER-FR-011, SHAKER-FR-012, SHAKER-FR-013, SWE4-UT-SHAKERCLI.
 """
 
 from __future__ import annotations
@@ -71,14 +71,14 @@ class TestCommandLine:
         assert payload["calibrated_against"] == "simulated" and payload["traceable"] is False
         assert abs(payload["error_pct"]) < 10.0
 
-    def test_set_outside_the_calibration_is_an_error(self, capsys, tmp_path):
+    def test_set_beyond_what_the_bench_reaches_is_an_error(self, capsys, tmp_path):
         path = str(tmp_path / "cal.json")
         run(capsys, "--amp-max", "80", "--shaker-id", "x1", "calibrate", "-f", "10", "-a",
             "20", "40", "--save", path)
         capsys.readouterr()
         status = cli.main(["--amp-max", "80", "--mode", "use", "--calibration", path,
-                           "--shaker-id", "x1", "set", "20", "1"])
-        assert status == 1 and "not a calibrated frequency" in capsys.readouterr().err
+                           "--shaker-id", "x1", "set", "10", "100"])
+        assert status == 1 and "amp_max_pct" in capsys.readouterr().err
 
     def test_set_with_no_calibration_is_an_error(self, capsys):
         status = cli.main(["--mode", "use", "--shaker-id", "x1", "set", "10", "1"])
@@ -90,12 +90,28 @@ class TestCommandLine:
             "-a", *GRID, "--save", path)
         use = ["--amp-max", "80", "--mode", "use", "--calibration", path, "--shaker-id", "x1"]
         capsys.readouterr()
-        assert cli.main(use + ["--max-uncertainty", "0.01", "set", "10", "3"]) == 1
-        assert "not calibrated for use" in capsys.readouterr().err
-        assert cli.main(use + ["set", "50", "2"]) == 1
-        assert "mains" in capsys.readouterr().err
+        status, payload = run(capsys, *use, "--max-uncertainty", "0.01", "set", "10", "3")
+        assert status == 0 and any("max_uncertainty_pct" in item
+                                   for item in payload["warnings"])
+        status, payload = run(capsys, *use, "set", "50", "2")
+        assert status == 0 and any("mains" in item for item in payload["warnings"])
         status, payload = run(capsys, *use, "--mains", "0", "set", "50", "2")
-        assert status == 0 and payload["frequency_hz"] == 50
+        assert status == 0 and not any("mains" in item for item in payload["warnings"])
+
+    def test_expect(self, capsys, tmp_path):
+        path = str(tmp_path / "cal.json")
+        run(capsys, "--amp-max", "80", "--shaker-id", "x1", "--mounting", "magnet",
+            "calibrate", "-f", "10", "50", "-a", *GRID, "--save", path)
+        use = ["--amp-max", "80", "--mode", "use", "--calibration", path, "--shaker-id", "x1"]
+        status, payload = run(capsys, *use, "expect", "20", "2")
+        assert status == 0 and payload["basis"] == "interpolated"
+        assert payload["amplitude_pct"] > 0 and payload["uncertainty_pct"] > 0
+        assert payload["coverage_probability"] == 0.95 and payload["coverage_factor"] > 1.9
+        assert payload["calibration"]["mounting"] == "magnet"
+        assert payload["tone_frequency_deviation"]["measured"]
+        status, payload = run(capsys, *use, "expect", "10")
+        assert status == 0 and payload["amplitude_pct"] is None
+        assert [row["amplitude_pct"] for row in payload["table"]][-1] == 80
 
     def test_the_use_mode_needs_the_exciter_named(self, capsys):
         status = cli.main(["--mode", "use", "status"])
@@ -157,4 +173,4 @@ class TestBench:
             assert bench.get("shaker").state["on"] is False
         finally:
             bench.close()
-        assert [case.status for case in record.cases] == [Status.PASS] * 2
+        assert [case.status for case in record.cases] == [Status.PASS] * 3

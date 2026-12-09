@@ -1,7 +1,7 @@
 """The shaker calibration: estimates, the fit and its uncertainty, validity,
-the file, and refusals.
+the file, refusals, and the expectation at any frequency.
 
-Traces to: SHAKER-FR-007, SHAKER-FR-009, SWE4-UT-SHAKERCAL.
+Traces to: SHAKER-FR-007, SHAKER-FR-009, SHAKER-FR-013, SWE4-UT-SHAKERCAL.
 """
 
 from __future__ import annotations
@@ -20,6 +20,13 @@ from benchtools.instruments.shaker.calibration import (
     coverage_factor,
     mains_harmonic,
     reference_name,
+)
+from benchtools.instruments.shaker.expectation import (
+    ShakerLimitError,
+    expectation_for,
+    forward,
+    inverse,
+    left_out_error,
 )
 
 
@@ -102,6 +109,21 @@ class TestFile:
         assert loaded.generator["serial"] == "AB" and loaded.shaker == {"id": "exciter-1"}
         assert loaded.mounted_mass_g == 42.0 and loaded.reference_uncertainty_pct == 3.0
         assert loaded.repeats == 2 and len(loaded.points) == len(original.points)
+
+    def test_the_mounting_and_the_tone_frequency_are_kept(self, tmp_path):
+        path = str(tmp_path / "c.json")
+        original = swept()
+        original.mounting = "magnet"
+        original.save(path)
+        loaded = Calibration.load(path)
+        assert loaded.mounting == "magnet"
+        assert loaded.points[0].tone_frequency_hz == pytest.approx(10.01)
+        without = repeated()
+        without.save(path)
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        assert data["mounting"] is None and "tone_frequency_hz" not in data["points"][0]
+        assert Calibration.load(path).mounting == ""
 
     @pytest.mark.parametrize("data, message", [
         ({"format": "other"}, "not a shaker calibration"),
@@ -251,33 +273,140 @@ class TestHelpers:
         assert reference_name(reference) == name
 
 
-class TestSettingFor:
-    def test_inside_the_range(self):
-        amplitude, fit = repeated().setting_for(10.0, 2.6)
-        assert amplitude == pytest.approx(50.0) and fit.frequency_hz == 10.0
+def swept(gains=((10.0, 1.0), (20.0, 2.0), (40.0, 4.0), (80.0, 8.0))) -> Calibration:
+    """One pass at each frequency, velocity = gain * amp / 10, settings 20, 40, 60 %."""
+    calibration = Calibration(created="2026-12-09T12:00:00Z")
+    for frequency, gain in gains:
+        for amplitude in (20, 40, 60):
+            calibration.add(CalibrationPoint(frequency, amplitude, gain * amplitude / 10.0,
+                                             tone_frequency_hz=frequency * 1.001))
+    return calibration
+
+
+def expect(calibration, frequency, velocity=None, **options):
+    options.setdefault("amp_max_pct", 80.0)
+    return expectation_for(calibration, frequency, velocity, **options)
+
+
+class TestExpectation:
+    def test_at_a_calibrated_frequency_it_is_the_fit(self):
+        found = expect(repeated(), 10.0, 2.6)
+        fit = repeated().fit(10.0)
+        assert found.amplitude_pct == pytest.approx(50.0) and found.basis == "calibrated"
+        assert found.from_frequencies_hz == [10.0]
+        assert found.uncertainty_pct == pytest.approx(fit.uncertainty_pct, abs=1e-3)
+        assert found.coverage_factor == pytest.approx(fit.coverage_factor, abs=1e-3)
+        assert found.components["across_frequency"] == 0
+        assert not found.velocity_extrapolated and not found.warnings
 
     def test_the_ends_of_the_range(self):
-        calibration = repeated()
-        assert calibration.setting_for(10.0, 1.0)[0] == pytest.approx(20.0)
-        assert calibration.setting_for(10.0, 3.0)[0] == pytest.approx(60.0)
+        assert expect(repeated(), 10.0, 1.0).amplitude_pct == pytest.approx(20.0)
+        assert expect(repeated(), 10.0, 3.0).amplitude_pct == pytest.approx(60.0)
 
-    @pytest.mark.parametrize("frequency, velocity, message", [
-        (20.0, 2.0, "not a calibrated frequency.*10 Hz"),
-        (10.0, 0.5, "outside the calibrated"),
-        (10.0, 3.5, "outside the calibrated"),
-    ])
-    def test_refused(self, frequency, velocity, message):
-        with pytest.raises(CalibrationRangeError, match=message):
-            repeated().setting_for(frequency, velocity)
+    def test_a_velocity_beyond_those_measured_is_extrapolated_with_a_warning(self):
+        found = expect(repeated(), 10.0, 3.5)
+        # In proportion from 3.0 mm/s at 60 %: 70 %. The last segment's slope
+        # (0.04 mm/s per %) would give 72.5 %: 3.57 % apart.
+        assert found.amplitude_pct == pytest.approx(70.0) and found.velocity_extrapolated
+        assert found.components["velocity_extrapolation"] == pytest.approx(3.571, abs=1e-3)
+        assert found.uncertainty_pct > expect(repeated(), 10.0, 2.6).uncertainty_pct
+        assert any("extrapolated in proportion" in warning for warning in found.warnings)
 
-    def test_an_uncertainty_above_the_limit_is_not_calibrated(self):
+    def test_below_those_measured_too(self):
+        found = expect(repeated(), 10.0, 0.5)
+        assert found.amplitude_pct == pytest.approx(10.0) and found.velocity_extrapolated
+
+    def test_only_what_the_amplitude_limit_cannot_reach_is_refused(self):
+        with pytest.raises(ShakerLimitError, match="beyond the bench's amp_max_pct of 65"):
+            expect(repeated(), 10.0, 3.5, amp_max_pct=65.0)
+        with pytest.raises(ShakerLimitError, match="least setting"):
+            expect(repeated(), 10.0, 0.01)
+        assert issubclass(ShakerLimitError, ConfigurationError)
+
+    def test_between_frequencies_log_log(self):
+        # Gain doubles with each doubling of frequency: log-log is exact, so
+        # at the geometric mean of 20 and 40 Hz the gain is 2.828.
+        found = expect(swept(), math.sqrt(800.0), 2.828427)
+        assert found.basis == "interpolated" and found.from_frequencies_hz == [20.0, 40.0]
+        assert found.amplitude_pct == pytest.approx(10.0, abs=1e-3)
+        assert found.components["across_frequency"] == pytest.approx(0.0, abs=1e-6)
+
+    def test_an_uneven_response_widens_the_deviation_between_frequencies(self):
+        # 20 Hz is 3 where 10 and 40 Hz predict 2: leaving it out errs by 33 %.
+        gains = ((10.0, 1.0), (20.0, 3.0), (40.0, 4.0), (80.0, 8.0))
+        assert left_out_error(swept(gains).fits, 1) == pytest.approx(100.0 / 3)
+        found = expect(swept(gains), 15.0, 2.0)
+        assert found.components["across_frequency"] == pytest.approx(100.0 / 3, abs=1e-3)
+        assert found.uncertainty_pct == pytest.approx(1.96 * 100.0 / 3, abs=0.01)
+        assert "leaving each out" in found.notes[0]
+
+    def test_two_frequencies_use_their_difference(self):
+        found = expect(swept(((10.0, 1.0), (20.0, 2.0))), 14.0, 1.0)
+        # 200 * |1 - 2| / 3 = 66.7 %.
+        assert found.components["across_frequency"] == pytest.approx(66.667, abs=1e-3)
+
+    def test_beyond_the_calibrated_frequencies_it_extrapolates_and_warns(self):
+        found = expect(swept(), 100.0, 4.0)
+        assert found.basis == "extrapolated" and found.from_frequencies_hz == [80.0]
+        assert found.amplitude_pct == pytest.approx(5.0)
+        assert found.components["across_frequency"] == pytest.approx(66.667, abs=1e-3)
+        assert any("outside the calibrated 10 Hz to 80 Hz" in item for item in found.warnings)
+
+    def test_one_frequency_cannot_be_extrapolated(self):
+        with pytest.raises(CalibrationRangeError, match="only 10 Hz"):
+            expect(repeated(), 20.0, 1.0)
+        with pytest.raises(CalibrationRangeError, match="no frequency"):
+            expect(Calibration(), 20.0, 1.0)
+
+    def test_a_high_deviation_and_mains_are_warnings_not_refusals(self):
+        found = expect(swept(((48.0, 1.0), (52.0, 3.0))), 50.0, 1.0,
+                       max_uncertainty_pct=10.0, mains_hz=50.0)
+        assert found.amplitude_pct is not None
+        assert any("above the bench's max_uncertainty_pct of 10" in item
+                   for item in found.warnings)
+        assert any("mains" in item for item in found.warnings)
+
+    def test_no_velocity_lists_each_setting(self):
+        found = expect(swept(), 20.0, amp_max_pct=70.0)
+        assert found.amplitude_pct is None
+        assert [row["amplitude_pct"] for row in found.table] == [20, 40, 60, 70]
+        assert found.table[-1]["velocity_mm_s"] == pytest.approx(14.0)
+        assert not found.table[-1]["measured_range"]
+        assert found.max_velocity_mm_s == pytest.approx(14.0)
+
+    def test_the_tone_frequency_deviation(self):
+        found = expect(swept(), 20.0, 4.0)
+        assert found.tone_frequency_deviation["measured"]
+        assert found.tone_frequency_deviation["mean_pct"] == pytest.approx(0.1)
+        assert "sample-clock" in found.tone_frequency_deviation["note"]
+        assert not expect(repeated(), 10.0, 2.0).tone_frequency_deviation["measured"]
+
+    def test_the_degrees_of_freedom_follow_the_fit(self):
         fit = repeated().fit(10.0)
-        with pytest.raises(CalibrationRangeError, match="not calibrated for use.*U = "):
-            repeated().setting_for(10.0, 2.0, max_uncertainty_pct=fit.uncertainty_pct / 2)
-        assert repeated().setting_for(10.0, 2.0, max_uncertainty_pct=fit.uncertainty_pct)
+        found = expect(repeated(), 10.0, 3.5)
+        assert fit.degrees_of_freedom < found.degrees_of_freedom
+        assert found.coverage_factor <= round(fit.coverage_factor, 3)
 
-    def test_a_range_error_is_a_configuration_error(self):
-        assert issubclass(CalibrationRangeError, ConfigurationError)
+    def test_says_what_it_was_calibrated_against(self):
+        calibration = swept()
+        calibration.reference = {"id": "ACK rd id = 0x5C314E", "traceable": False}
+        found = expect(calibration, 30.0, 3.0)
+        assert found.calibrated_against == "5C314E" and found.traceable is False
+
+
+class TestCurves:
+    def test_forward_in_proportion_beyond_the_ends(self):
+        curve = [(20.0, 1.0), (40.0, 3.0)]
+        assert forward(curve, 30.0) == pytest.approx(2.0)
+        assert forward(curve, 10.0) == pytest.approx(0.5)
+        assert forward(curve, 80.0) == pytest.approx(6.0)
+
+    def test_inverse_with_no_positive_slope_has_no_extrapolation_term(self):
+        assert inverse([(20.0, 1.0), (40.0, 1.0)], 2.0) == (pytest.approx(80.0), None)
+
+    def test_inverse_of_nothing_is_refused(self):
+        with pytest.raises(CalibrationRangeError, match="no velocity above 0"):
+            inverse([(20.0, 0.0), (40.0, 0.0)], 1.0)
 
 
 NOW = datetime.datetime(2026, 12, 10, 12, 0, tzinfo=datetime.timezone.utc)
