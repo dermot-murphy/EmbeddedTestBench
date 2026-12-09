@@ -902,7 +902,10 @@ Do not rely on what you remember from an earlier session. Read these:
   switch the supply on.
 - **Never pass `--acknowledge` for someone else.** It states that a person has
   acted on the warning. If the owner has not said so, do not pass it.
-- **J-Link**: back up flash and UICR before any erase or flash; reset the
+- **J-Link**: back up flash and UICR before any erase or flash
+  ([§8.7](#87-backing-up-and-restoring-5c1712)); `restore --backup` backs up
+  the part's present state itself before it erases, unless
+  `--no-backup-first` is given; reset the
   sensor after any run that attaches the probe; use `rtt` (never attaches)
   while a BLE link is open.
 - **Sensor commands**: `RD EOL START` crashes the sensor; `wr mode`,
@@ -982,6 +985,54 @@ Read `CLAUDE.md` itself. In short:
 Five defects are open from the 2026-10-04 campaign. They are listed with their
 workarounds in [§9.1](#91-known-problems-177-to-181). Check their state before
 working around them: `gh issue view 177` and so on.
+
+### 8.7 Backing up and restoring 5C1712
+
+5C1712 is the only sensor on the bench with a J-Link, so its own image is
+backed up before anything erases or reflashes it, and only with the owner at
+the bench. `benchtools jlink backup` and `restore --backup` (#239) do it
+through the bench's probe; the facts behind them, and what is not yet
+verified on hardware, are in `docs/jlink/JLink_Integration_Notes.md` §4.10.
+
+1. Check that no other session uses 5C1712, the J-Link or COM10.
+2. Back up the flash and UICR. The backup goes into a new directory, named by
+   the UTC time, under the one given; the JSON printed names it:
+
+   ```
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> backup backups\5C1712
+   ```
+
+   The probe halts the sensor while it reads, which stops its radio; the
+   command ends with a reset that lets it run again. Keep the backup's
+   directory, and a second copy away from the session's scratch area.
+3. Do the work that reflashes the sensor.
+4. Restore it. The files are checked against the manifest first. The part's
+   present state is then backed up beside the backup (a new directory,
+   labelled `pre-restore` in its manifest; `--no-backup-first` skips it), and
+   the part is chip-erased, programmed (UICR first), verified and read back
+   region by region. The erase is the default only for a backup of the whole
+   flash and UICR, which is what step 2 takes; for a backup of less, the
+   restore refuses until `--erase` or `--no-erase` is given:
+
+   ```
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> restore --backup backups\5C1712\<UTC time>
+   ```
+
+   If the restore fails after the erase, the sensor is erased and partly
+   programmed, and its core is left halted, so it does not advertise. The
+   error says so, and names the pre-restore backup. Re-run the same
+   `restore --backup` command; when it succeeds it resets the sensor so that
+   it runs. If it fails too, stop and tell the owner, with both backups'
+   directories, and reset the sensor once it is recovered (`jlink reset
+   --run`; [§8.2](#82-what-must-never-be-done-on-the-real-bench)).
+
+5. Check that the sensor reports what it did before: `RD VERSION`, `RD SHA`,
+   `RD ID` and `RD CONFIG` over BLE, before step 2 and after step 4. A
+   specification does all of it in one run and compares the replies; see
+   `specs/kepler_backup_restore.yaml` and the Bench Runner Guide §5.2.
+
+`specs/qualification/README.md` still describes the same backup with
+`nrfjprog`; either serves.
 
 ---
 

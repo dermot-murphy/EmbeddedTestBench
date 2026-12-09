@@ -139,6 +139,14 @@
 | 1.103 | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
 | 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
+| next | 2026-12-09 | Claude | #239: RUN-DD-SPEC - `requires:` (`required_benchtools`, `VersionRequirement`, `parse_version`, `TestSpec.requires`), refused with `ConfigurationError` naming both versions; RUN-DD-BENCH - the same for a bench file (`BenchConfig.requires`); RUN-DD-RESULTS - `RunRecord.benchtools`; RUN-DD-RUNNER - `run_start` names the version; RUN-DD-REPORT - the `benchtools` row and JUnit property; VIEW-DD-STATE and VIEW-DD-REPORT - the run's version in the HTML report's Run table. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): RUN-DD-SPEC - `requires` checked first and read as written, `<=`, `>`, `!=` refused; RUN-DD-RESULTS, -RUNNER, -REPORT - the commit and changes of a `benchtools` checkout (`benchtools_source`, `benchtools_text`) and the stated `requires` (`requires_text`); CORE-DD-PLUGINS - `source_ref`; VIEW-DD-STATE and VIEW-DD-REPORT - both in the Run table. |
+| next | 2026-12-09 | Claude | #239, review round 2 (pre-push): RUN-DD-REPORT - the changes `benchtools_text` reports are the package folder's; RUN-DD-SPEC - an unnamed specification is "(unnamed)" in the refusal. |
+| next | 2026-12-09 | Claude | #239: JLINK-DD-BACKUP added - a backup's regions, its new directory, its manifest of SHA-256 values and the check of a backup read back from disk. JLINK-DD-PROBE - `backup` reads each region twice, halted from a reset, and ends with a reset that lets the core run; `restore(backup=...)` checks the backup, chip-erases, programmes and reads every region back against its SHA-256. JLINK-DD-SEGGER - both reads of a backup in one Commander run. JLINK-DD-IMAGE - `write_intel_hex`. JLINK-DD-SIM - `load` of an image on disk programmes its bytes, and a flash erase erases UICR too. JLINK-DD-CLI - `backup` and `restore`. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): JLINK-DD-PROBE - `restore(backup=...)` erases by default only from a backup of the whole part (`_erase_for`), backs up the part first (`_save_before_restore`, `backup_first`, `pre_restore`), programmes UICR first after an erase (`_uicr_first`) and reports a failure while programming with how to recover (`_restore_failed`); the halt, not the second read, keeps the firmware from writing during a backup. JLINK-DD-SEGGER - the same. JLINK-DD-BACKUP - `NRF52_WHOLE_PART`, `NRF52_UICR_RANGE`, `not_held`, the manifest's `label`, and `load_backup` refuses overlapping regions and a repeated name. JLINK-DD-SIM - the erase is bounded to flash and the UICR page. JLINK-DD-CLI - `restore --no-backup-first` and `--pre-restore`. |
+| next | 2026-12-09 | Claude | #239, review round 2 (pre-push): JLINK-DD-PROBE - any exception while erasing or programming is reported by `_restore_failed`, chained, and the message says the core is left halted and to reset it once the part is recovered. |
+| next | 2026-12-09 | Claude | #463: S2LP-DD-KITFW - `src/tx.c` (`tx_send`, polled from IRQ_STATUS, 3 s limit, the TX FIFO flushed after) and `tx` in `src/cmd.c`, why the send is polled, and the fake board's TX FIFO. S2LP-DD-KITHOST - line protocols 1 and 2, `KitSession.transmit`, `can_transmit` and `_transmit_kit`; `SimulatedKitFirmware` answers `tx`; only `transmit_batch`, `receive` and `capture` stay refused. |
+| next | 2026-12-09 | Claude | #463, review round 1 (pre-push): S2LP-DD-KITFW - `tx_send` sends only from READY and restores PCKTLEN1/0 on every path, `tx` answers `err shutdown` at once (`hal_radio_in_shutdown`) and `cmd_tx_answer` switches over the result. S2LP-DD-KITHOST - the 4 s floor, the resynchronisation on `id`, `KitRefusal` and `TX_REFUSALS`, the configured length left as it was, and the simulator's `late`, shutdown and not-ready answers. |
 | next | 2026-12-09 | Claude | #246: §5.11A, SHAKER - SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI and -KEPLERREF, the shaker regulated on a reference accelerometer; `Registry.hook_of` in CORE-DD-PLUGINS; §4 catalogue (158 units) and §4.1 package structure. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5.11A restated: the two modes, the calibration's fit, uncertainty and validity (SHAKER-DD-CALIBRATION), `set_velocity` and `calibration_status` (SHAKER-DD-DRIVER), the CLI's `status` and `set`. Review round 1 (pre-push): SHAKER-DD-CONST - Student's t table, `max_uncertainty_pct`, mains, the interface version; SHAKER-DD-REFERENCE - the `ReferenceAccelerometer` protocol and `check_reference`; SHAKER-DD-CALIBRATION - the uncertainty by Welch-Satterthwaite and Student's t, the largest interpolation error, `unusable`, mains, traceability, notes, the exciter and a future date refused, `warnings`; SHAKER-DD-DRIVER - `closed_loop.py` (the closed loop as a mixin), the reference checked on opening, the channel stopped on opening without `initialise`, mains, `verify` refused before sending, `hold` refused in use; SHAKER-DD-CLI - `--max-uncertainty`, `--mains`. Owner's approval with changes (2026-12-09): SHAKER-DD-CALIBRATION covers `expectation.py` (every frequency, log-log interpolation, the across-frequency and velocity-extrapolation terms - conservative Type B terms at infinite dof beside Welch-Satterthwaite - and the tone frequency deviation), `mounting` and `tone_frequency_hz`; SHAKER-DD-DRIVER covers `open_loop.py`, warnings in place of refusals, `expect`; SHAKER-DD-CLI `expect` and `--mounting`; `setting_for` and `unusable` removed. Review round 3 (pre-push): `expectation.py` - `predictors` passes over a fit whose U is above `max_uncertainty_pct`; `_table` and `forward_term` give each row beyond the measured settings its extrapolation term; `REPRODUCIBILITY_NOTE`; the over-ceiling warning gives the scatter. |
 
 ---
@@ -187,7 +195,7 @@ declared once.
 | 5.2 | ANA | `benchtools.analysis` | 5 | ANA-DD-WAVEFORM, -MEASURE, -PLOT, -SAMPLES, -FRAMES |
 | 5.3 | INST | `benchtools.instruments` (`generic.py`) | 1 | INST-DD-GENERIC |
 | 5.3 | SCOPE | `benchtools.instruments.tek3014b` | 4 | SCOPE-DD-CONST, -SCOPE, -SIM, -CLI |
-| 5.4 | JLINK | `benchtools.instruments.jlink` | 14 | JLINK-DD-GDBMI, -SESSION, -SERVER, -RTT, -SWO, -TIMING, -CONST, -SIM, -PROBE, -SEGGER, -COMMANDER, -SIMCOMMANDER, -IMAGE, -CLI |
+| 5.4 | JLINK | `benchtools.instruments.jlink` | 15 | JLINK-DD-GDBMI, -SESSION, -SERVER, -RTT, -SWO, -TIMING, -CONST, -SIM, -PROBE, -SEGGER, -COMMANDER, -SIMCOMMANDER, -IMAGE, -BACKUP, -CLI |
 | 5.5 | BLE | `benchtools.instruments.nordic_dongle`, `benchtools.simulated`, `firmware/nordic_dongle` | 27 | BLE-DD-PROTOCOL, -SESSION, -PROFILE, -SCRIPT, -SCRIPTRUN, -LATENCY, -CONST, -DONGLE, -FIRMWARE, -VERSION, -BOOTLOADER, -SIM, -SIMWORLD, -KEPLERSIM, -DFUHOST, -DFUSIM, -CLI, -TEST, -CDC, -TIMESTAMP, -SCANNER, -NUS, -CMD, -DFU, -CMDARGS, -MAIN, -BUILD |
 | 5.6 | S2LP | `benchtools.instruments.s2lp`, `firmware/s2lp_kit`, `plugins/kepler` (`decoder.py`, `tables.py`) | 16 | S2LP-DD-CONST, -REGS, -CONFIG, -PROTOCOL, -SESSION, -PACKETS, -S2LP, -TRAFFIC, -MEASURES, -EEPROM, -PREAMBLE, -KEPLER, -SIM, -CLI, -KITFW, -KITHOST |
 | 5.7 | PSU | `benchtools.instruments.gpd3303d` | 4 | PSU-DD-CONST, -PSU, -SIM, -CLI |
@@ -533,6 +541,10 @@ Design points:
 - **Provenance.** Each plugin records `git rev-parse HEAD` of its folder and
   whether `git status --porcelain` shows changes; `describe` gives name, path,
   ref and dirty for reports. A folder outside git has ref `None`.
+  `source_ref(path, tracked)` gives the same pair for any folder, and is how
+  the runner records the commit of the `benchtools` package itself
+  (RUN-FR-072, #239); with `tracked`, a file git must track there, a folder
+  that only sits inside another repository's tree gets `None`.
 - **Deprecated Kepler names.** `ensure_legacy_kepler` loads the checkout's
   `plugins/kepler` (`LEGACY_KEPLER`) with a warning when no `kepler` plugin
   is loaded, for `kepler_samples`, `kepler_frame` and the old register file
@@ -1156,6 +1168,16 @@ traffic, ITM events and sections; `SimulatedJLink` answers the MI dialogue.
   not the cache, so a read after `monitor reset` is stale until flushed, as on
   a real probe. Before this, a driver that never flushed read correct
   registers here (D-49).
+- **An image on disk is programmed** (#239). `load "<file>"` naming a file
+  that exists writes its ranges (`read_image`) into memory, reports them as
+  `.sec1`, `.sec2`, ... as GDB names an Intel HEX file's sections, and keeps
+  them in `loaded_images`; `compare-sections` with that file as the exec file
+  compares memory with it. A path that does not exist, or a file holding no
+  data, loads the firmware's sections, as before. `erase_flash` - `monitor
+  flash erase`, and the simulated Commander's `erase` - erases every byte the
+  model holds in the flash (below `0x100000`) and the UICR page (`0x10001000`
+  to `0x10001FFF`), as a chip erase did on 5C1712; FICR and RAM keep their
+  contents.
 
 #### JLINK-DD-PROBE — `jlink/probe.py`
 
@@ -1236,6 +1258,49 @@ Design points:
   raises if any differs, before leaving the core running (`run=True`) or
   halted. `RestoreResult` carries every `FlashResult`, the ranges as read
   before, and `unchanged`, so a specification can assert on it.
+- **`backup(directory, regions=None)` reads the target into a backup that
+  `restore` puts back** (#239, JLINK-DD-BACKUP). It resets with the core
+  halted, reads every region twice (`_read_twice`; on `gdb` the core stays
+  halted between the reads), writes each as Intel HEX, and requires the two
+  reads to agree and the file to read back as the bytes. The halt is what
+  keeps the firmware from writing its data pages during the read; the second
+  read catches a fault in the transfer or the read, not a firmware write; only then is the
+  manifest written, so a backup that failed cannot be restored by mistake. The
+  default regions are the nRF52840's whole flash and its UICR: a reference
+  image can bring another SoftDevice and bootloader, and the sensor is
+  restored only when those come back. Halting stops a SoftDevice's radio
+  (JLink_Integration_Notes §4.2), so the step ends, in a `finally`, with the
+  reset that lets the core run (`run=True`), whether or not it succeeded.
+- **`restore(backup=...)` takes a backup instead of images.** The manifest
+  and its files are checked (`load_backup`) before anything is sent to the
+  part. `_erase_for` decides the erase: as asked, else on only when the
+  backup holds the whole part (`NRF52_WHOLE_PART`, the flash and UICR); from
+  a backup of less an unstated erase is refused with a `ConfigurationError`
+  naming what it would lose (`not_held`), since that would be gone for good.
+  `_save_before_restore` then takes a pre-restore backup with `backup(...,
+  label="pre-restore")` under `pre_restore` (by default the directory
+  holding the backup's own): the whole part before an erase, the backup's
+  regions otherwise, and every kept range the backup does not hold; with
+  `backup_first=False`, an erase still saves those kept ranges, which would
+  otherwise exist only in memory. Then the part is reset, the kept ranges
+  read, the chip erased (UICR too), each region's file flashed without
+  `preserve` and verified - the UICR region first (`_uicr_first`), so the
+  page that carries the part's configuration is in place before the rest - the kept ranges the backup does
+  not hold written back (`covered`), and every region read back and its
+  SHA-256 compared with the manifest's (`_check_regions`). A range the backup
+  holds - by default UICR - is restored from the backup, not written back: the
+  erase has taken it, and writing back the pre-restore bytes over the
+  programmed ones would fail. The erase also covers the SoftDevice caveat
+  (QS-01 and QS-01b chip-erase 5C1712 to go between s140 6.1.0 and 7.2.0) and makes
+  the erased bytes the backup's files leave out read erased. `RestoreResult`
+  adds `backup`, `erased`, `regions` (`name -> address, size, sha256,
+  matched`) and `pre_restore`. Any exception while erasing or programming -
+  the probe's, or the host's, such as an `OSError` - is raised again as a
+  `BenchToolsError` from it by `_restore_failed`, saying the part is erased
+  (or not) and partly programmed with the core left halted, the restore to
+  re-run, the pre-restore manifest, and to reset the part once recovered. `restore` with images keeps its #264 behaviour unless
+  `erase=True`; an erase then saves the kept ranges first, under
+  `results/jlink_pre_restore` unless `pre_restore` says otherwise.
 - **`reset` and `flash` halt a running core first** (`_stop_if_running`,
   #259). GDB refuses every `monitor` command while the target runs ("Cannot
   execute this command while the target is running"), so after
@@ -1352,6 +1417,13 @@ runs instead of GDB/MI commands. `JLinkProbe.connect(backend="segger")` calls
   and `_install_refusals` replaces each with one raising
   `UnsupportedOperationError` (a `ConfigurationError`) that names the
   operation and the backend, before anything is sent. `session` refuses too.
+- **Backup** (#239): `_read_twice` reads every region twice in one Commander
+  run - `r`, `h`, then `savebin` of each region, then of each again - since
+  ending a run let a halted core go on 5C1712 (§4.3 of the notes) and the
+  firmware could change its data pages between two runs. Inside the run the
+  halt keeps the firmware from writing; the second pass catches transfer and
+  read faults only. `backup` and `restore(backup=...)` are otherwise the base
+  class's.
 - Results carry `backend` (JLINK-FR-009): `FlashResult`, `VerifyResult` and
   `RestoreResult` have the field, `as_dict` reports it, and `JLinkProbe.backend`
   is `"gdb"`, `SeggerJLinkProbe.backend` `"segger"`.
@@ -1418,10 +1490,47 @@ record's length and checksum checked, and the bytes merged into contiguous
 `ImageRange`s. ELF: 32-bit little-endian only, the `PT_LOAD` segments with
 file bytes, at their physical address. A raw binary is refused, as on `gdb`.
 
+`write_intel_hex(address, data)` writes the other way, for a backup (#239):
+extended linear address (04) and data (00) records of 16 bytes, none crossing
+a 64 KiB boundary, and an end-of-file record. A record whose bytes all read
+`ERASED` (`0xFF`) is left out by default, so a mostly empty 1 MB flash makes a
+small file; what is left out reads erased only on an erased part, which is why
+a backup is restored after a chip erase.
+
+#### JLINK-DD-BACKUP — `jlink/backup.py`
+
+A backup on disk (#239). `backup_regions` turns the `regions` argument into
+checked `(name, address, size)` entries - `(address, size)`, `(name, address,
+size)`, a mapping or `NAME=ADDRESS:SIZE`, numbers as `0x` strings allowed -
+and refuses an empty or overlapping region, a repeated name, or a name that
+cannot be part of a file name; `None` gives `NRF52_BACKUP_REGIONS`, the whole
+1 MB flash (`NRF52_FLASH`) and UICR (`0x10001000`, `0x310`, as `NRF52_UICR`).
+`NRF52_WHOLE_PART` is what a chip erase takes, the same two ranges, and
+`NRF52_UICR_RANGE` the UICR page; `not_held` gives the parts of ranges no
+region of a backup holds.
+`new_backup_directory` makes a new directory named by the UTC time
+(`20261209T101500Z`, then `-2`, `-3` in the same second) and never reuses one,
+so no backup is written over another. `BackupResult` holds the directory, a
+`BackupRegion` per region (name, address, size, file, the SHA-256 of the
+region's bytes and of the file), the backend, the time, the `benchtools`
+version and a `label` (`pre-restore` for the backup `restore` takes first); `manifest` is the path `restore(backup=...)` takes, and
+`write_manifest` writes `jlink_backup.json` (`format:
+benchtools-jlink-backup`, `version: 1`). `load_backup` reads a manifest, or
+the directory holding one, and refuses a manifest of another format, regions
+that overlap or repeat a name (through `backup_regions`), a file named
+outside the directory, a missing file, a file whose SHA-256 differs
+from the manifest's, and a file whose bytes - the erased ones it leaves out
+filled in by `region_bytes` - differ from the region's SHA-256. `covered`
+splits `restore`'s kept ranges into those a backup holds and the rest.
+
 #### JLINK-DD-CLI — `jlink/cli.py`
 
-Sub-commands `info`, `flash`, `verify`, `erase`, `reset`, `run`, `halt`, `read`,
-`write`, `var`, `stack`, `rtt`, `time`, emitting JSON (AD-15). `halt`, `reset`
+Sub-commands `info`, `flash`, `backup`, `restore`, `verify`, `erase`, `reset`,
+`run`, `halt`, `read`, `write`, `var`, `stack`, `rtt`, `time`, emitting JSON
+(AD-15). `backup DIRECTORY [--region [NAME=]ADDRESS:SIZE]...` and `restore
+[IMAGE...] [--backup PATH] [--keep ADDRESS:SIZE]... [--erase|--no-erase]
+[--no-backup-first] [--pre-restore DIRECTORY]` (#239); `restore` with both images and `--backup`, or with neither, is a usage
+error, and both leave the core running unless `--halt`. `halt`, `reset`
 without `--run`, and `run --until` set `leave_halted`, since a halted core is their
 purpose; every other sub-command leaves the target running (JLINK-FR-006). `--backend
 {gdb,segger}` (default `gdb`), `--commander` and `--rtt-logger` choose the
@@ -2944,7 +3053,8 @@ board. Its commands, records and wiring are in `firmware/s2lp_kit/README.md`.
 | `src/s2lp.c` | SPI transactions: header 0x00 write, 0x01 read, 0x80 command; the two status bytes kept; the 32-bit interrupt status read, which clears it |
 | `src/ring.c` | 16 records between the interrupt (producer) and the main loop (consumer), lock-free; a record that will not fit still takes a sequence number and counts an overflow |
 | `src/rx.c` | `rx_start`: abort, READY, nIRQ on GPIO3, mask data ready, discarded and FIFO error, clear the status, arm. `rx_on_irq`: time, status; a frame takes the FIFO count, the payload and the host's registers; a discard or FIFO error a rejection; then flush and RX at once, and the deaf time kept |
-| `src/cmd.c` | Line parsing and answers; while receiving only `rx`, `stat` and `id` are taken; `cmd_format_record` writes a record as its line |
+| `src/tx.c` | `tx_send` (#463): 1 to 128 bytes; nothing touched unless MC_STATE0 reads READY (`TX_RESULT_NOT_READY`); PCKTLEN1/0 saved, the TX FIFO flushed, PCKTLEN1/0 set to the length, the payload written to the FIFO, IRQ_STATUS read to clear it, TX strobed; then IRQ_STATUS polled every 100 µs (`TX_POLL_US`) until TX data sent, a TX FIFO error or 3 s (`TX_TIMEOUT_US`). Sent: the TX FIFO flushed again. Otherwise SABORT, flush, and the status cleared. Then PCKTLEN1/0 restored, on every path. GPIO3, the interrupt mask and the EXTI interrupt are not touched |
+| `src/cmd.c` | Line parsing and answers; while receiving only `rx`, `stat` and `id` are taken; `tx <hex>` answers `err shutdown` at once while `hal_radio_in_shutdown()`, else `ok`, `err tx timeout`, `err tx fifo error` or `err not ready` from `tx_send` (`cmd_tx_answer`, a switch with `err bad argument` as its default); `cmd_format_record` writes a record as its line |
 | `src/main.c` | Releases SDN, then loops: one queued record out, one byte of host input in |
 
 The interrupt handler takes nIRQ again while the line is still low, up to four
@@ -2972,10 +3082,24 @@ interrupt touches the radio. The queue's indices are `volatile` and there is no
 link-time optimisation; one would need a compiler barrier in `ring_commit`. The firmware does not set PM_CONF3 before the RX strobe,
 as ST's library macros do; ST's CLI does not either.
 
+**Transmit** (#463). `tx` is refused while receiving, so it never shares the
+radio with the interrupt. It is polled rather than taken on nIRQ, because nIRQ
+is routed and masked for reception only, and reception's handler reads, and so
+clears, the interrupt status. IRQ_STATUS reports TX data sent with the mask at
+0: on the kit, after `tx`, IRQ_MASK read `00000000` and the send still ended
+on it. The TX FIFO is flushed after a send because NELEM_TXFIFO read 1, not 0,
+after sends of 20 and 128 bytes. The send blocks the main loop for its length,
+36 ms for 128 bytes on the Kepler setup, and at most 3 s; host input is queued
+by the UART interrupt meanwhile.
+
 The host tests (`firmware/s2lp_kit/test`) build everything but the board and
 startup files against `test/support/fake_hal.c`, which models the S2-LP's SPI
-protocol: a register file, a FIFO, an interrupt status cleared on reading, a
-log of command strobes, and one microsecond per SPI byte.
+protocol: a register file, an RX FIFO, a TX FIFO that FIFO writes fill and the
+TX strobe sends (PCKTLEN bytes of it, raising TX data sent or what the test
+sets instead), an interrupt status cleared on reading, a log of command
+strobes, and one microsecond per SPI byte. `hal_radio_in_shutdown` reads the SDN pin's output
+register on the board and the fake's flag in the tests; MC_STATE0 reads 0, READY,
+unless a test sets it.
 
 #### S2LP-DD-KITHOST — `kit_firmware.py`, `kit_driver.py`
 
@@ -2987,17 +3111,19 @@ talks to either firmware; what differs on the kit firmware is here.
 | `probe(session)` | Sends `id` and reads lines for up to 1 s. `ok etb-s2lp-kit ...` is the kit firmware's identity; ST's command interpreter answers `no such command`, and its prompt is drained. Nothing else is sent. |
 | `KitSession` | A `S2lpSession` (the raw log, line reading, `commands_sent`) with the kit protocol: `ask` (one line out, the answer after `ok`; `err` raises `ProtocolError`; records that arrive first are kept), `read` and `write` in transfers of up to 128, `command`, `shutdown`, `stat`, `rx_start`, `rx_stop` (the records still queued and the counters, kept as `last_counters`), `next_record`. Every write keeps the transport's receive buffer, so records on their way are not dropped. ST's `send`, `execute` and `read_reply` raise `InstrumentError` naming the firmware, so an ST-only method of the driver says why it cannot run. |
 | `parse_identity`, `parse_record`, `KitRecord` | The `id` answer and the `f`/`r` record lines. A line that does not parse is not a record. |
-| `KitFirmwareMixin._choose_session` | Run by `_open` after the session starts. `firmware="st"` skips the probe; `"kit"` makes a board that does not answer as the kit firmware an error; `"auto"` (the default) follows the answer. On the kit firmware the session becomes a `KitSession` that takes over the open log (`S2lpSession.adopt_log`), the line protocol version must be 1, and a board left receiving (`stat` running) is stopped. |
+| `KitFirmwareMixin._choose_session` | Run by `_open` after the session starts. `firmware="st"` skips the probe; `"kit"` makes a board that does not answer as the kit firmware an error; `"auto"` (the default) follows the answer. On the kit firmware the session becomes a `KitSession` that takes over the open log (`S2lpSession.adopt_log`), the line protocol version must be 1 or 2 (`KIT_PROTOCOLS`), and a board left receiving (`stat` running) is stopped. |
 | `_read_kit_identity` | DEVICE_INFO1/0 through `rd`: part 0x03 or an error; the firmware's name and version as the identity's firmware. No crystal, library version or EEPROM: they are ST's firmware's. |
 | `_shutdown`, and the kit branches of `read_registers`, `write_registers`, `strobe` | `sdn`, `rd`, `wr`, `cmd` in place of ST's commands. |
 | `_stream_kit`, `_stop_kit`, `_kit_packet` | `stream` on the kit firmware, whatever the mode: the PQI check on if PQI is read (`_enable_pqi`), `rx start` with the registers' addresses, then one packet per record until the count, the time or `until`. Each packet has `extra["seq"]`, the board time unwrapped by the session's `BoardClock`, the registers by name and what `_interpret_registers` makes of them, and the decode; a rejection has `error` and `extra["irq_status"]` set to the interrupt status. A sequence number beyond the one expected sets `extra["lost_before"]` and is noted in the log. `rx start` is sent inside the stream's `try`, so a start the board refuses is still followed by `rx stop`, which an idle board answers. On every exit `rx stop` is sent, its counters kept (`kit_counters`), QI put back, and the records it returned yielded while the count allows, the rest set aside (`_put_aside`) with the command count taken after QI is restored. A stop the board does not answer is raised; the board is then still receiving and refuses register writes, so QI is left on, which the log says, and `KitSession.receiving` stays set so `stop()` tries again. Records lost after the last one sent appear in no gap, only in `overflows`; the difference is noted in the log. |
-| `SimulatedKitFirmware` | The protocol answered in process, for the tests: a register file at reset values, frames and rejections queued and sent one per poll while receiving, a queued record marked dropped taking a sequence number unsent, and what is still queued sent before `rx stop`'s answer. |
+| `KitSession.transmit`, `can_transmit`; `KitFirmwareMixin.can_transmit`; `KitFirmwareMixin._transmit_kit` | `transmit` on the kit firmware (#463, S2LP-FR-101). `can_transmit` is true from line protocol 2 (`TX_PROTOCOL`), and always on ST's firmware. On protocol 1 `transmit` raises `InstrumentError` naming the firmware and saying it cannot transmit, before anything is sent. Otherwise: more than 128 bytes is a `ConfigurationError`; the TX source must be the FIFO (`_check_tx_source`); `tx <hex>` is sent and its answer awaited for at least `TX_TIMEOUT` + `TX_MARGIN` (4 s), whatever the caller passes. If even that runs out, `KitSession.resync_needed` is set and the next `ask` first sends `id` and sets aside every line before its answer (`_resync`), so a late `tx` answer is never read as another command's. An `err` answer is a `KitRefusal` (a `ProtocolError`) carrying the firmware's text in `reason`; the driver maps `tx timeout`, `tx fifo error`, `shutdown` and `not ready` to an `InstrumentError` with the text of `TX_REFUSALS`, and a timeout to one saying the next command resynchronises. The firmware restores PCKTLEN, so `_payload_length` is not changed, unlike on ST's firmware; the packet is recorded as there. `prepare_traffic` is not run: the firmware does not wait on nIRQ. |
+| `SimulatedKitFirmware` | The protocol answered in process, for the tests: a register file at reset values, frames and rejections queued and sent one per poll while receiving, a queued record marked dropped taking a sequence number unsent, and what is still queued sent before `rx stop`'s answer. `tx` records the payload (`transmitted`) and leaves PCKTLEN, or answers as `tx_outcome` says (`late`: no answer until the next command, ahead of that one's); in shutdown it answers `err shutdown`, and after `cmd 61` `err not ready`; with `protocol=1` it answers `err unknown command`, as V1.00 does. |
 
 `stream` checks the mode, then on the kit firmware takes this path before the
 batch-mode refusal of registers: per-frame registers cost the kit nothing, so
-they are allowed in either mode, at most eight. `transmit`, `receive`,
+they are allowed in either mode, at most eight. `transmit_batch`, `receive`,
 `capture` and ST's radio calls are refused on the kit firmware through
-`KitSession.execute`.
+`KitSession.execute` and `send`; `transmit` is refused there only on line
+protocol 1.
 
 ---
 
@@ -4588,6 +4714,26 @@ An `instruments:` entry is a driver name or a mapping with `driver` and
 `instrument_events`, validating each name and refusing two aliases one name
 (RUN-FR-008).
 
+A `requires:` block (#239, RUN-FR-071) is read by `required_benchtools`, which
+`TestSpec.from_mapping` and `BenchConfig.from_mapping` call first, once the
+document is known to be a mapping and before anything else in it is parsed, so
+a file written for another `benchtools` is refused with the versions. The file
+is named by its path, else by its name, else "(unnamed)". It is
+read as written, before the parameters are applied. It takes only the key
+`benchtools`; anything else, or a block that is not a mapping, raises the
+file's own error, `SpecError` or `BenchConfigError`. `VersionRequirement.parse`
+reads the value: clauses separated by commas, each `==`, `>=` or `<` and a
+version; a look-ahead in `_CLAUSE` refuses `<=`, `>`, `!=` and the like as
+malformed clauses rather than reading `<` and a version `=0.05.0000`. `parse_version` reads a version, `0.05.0000` or its tag form
+`v0.05.0000`, as a tuple of integers, and `satisfied_by` pads the two tuples
+with zeros to one length and compares them, so `0.10.0000` comes after
+`0.09.0000` and no package such as `packaging` is needed. A version the
+installed `benchtools.__version__` does not satisfy raises
+`ConfigurationError` naming the file, the requirement and the installed
+version, before any instrument is opened; the command line reports it and exits
+2. The requirement is kept, as text, in `TestSpec.requires` and
+`BenchConfig.requires`.
+
 
 #### RUN-DD-LIMITS — `limits.py`
 
@@ -4673,6 +4819,12 @@ requirement and reports the worst outcome of each. `RunRecord.instruments` holds
 what the bench said it was, keyed by alias (RUN-FR-037): a measurement without
 the instrument that made it is not evidence, and for a programmable instrument
 the firmware build decides whether the number means what it appears to mean.
+`RunRecord.benchtools` is the `benchtools` version that made the run, by
+default the installed `__version__`; `benchtools_ref` and `benchtools_dirty`
+are the git commit of the package and whether it had changes (None and False
+for an installed package that is not a checkout); `requires` maps
+`specification` and `bench` to the requirement each stated. `as_dict` writes
+all four (RUN-FR-072, #239).
 Report writers read only these, so a new format needs no change to the engine.
 
 #### RUN-DD-RUNNER — `runner.py`
@@ -4710,7 +4862,14 @@ each test case marked selected or not - then `case_start`/`case_end` per test
 case (a test case not selected has only `case_end`), `step_start`/`step_end`
 per step with `phase` (`PHASE_SETUP`, `PHASE_TEST`, `PHASE_TEARDOWN`), `case`
 and `step` indices, and `run_end` with the verdict, in a `finally`, so a run
-refused before setup still starts and ends in the log. Step records are DEBUG,
+refused before setup still starts and ends in the log. The `run_start` plan
+also names the bench, whether it is simulated, the plugins, the `benchtools`
+version, commit and changes, and the `requires` stated (RUN-FR-072).
+`benchtools_source` finds the commit with `plugins.source_ref` on the package's
+folder, and only when git tracks its `__init__.py` there, so a package
+installed inside another repository's tree is not given that repository's
+commit: a development checkout reports the last release's version number, and
+the commit is what tells one build from another. Step records are DEBUG,
 the rest INFO. `_execute_step` returns the record with the resolved arguments
 and the result, which `run_step` puts in `step_end`.
 
@@ -4776,6 +4935,13 @@ produced them.
 The Instruments table carries each instrument's event-log name, so a line in
 the event log can be traced to the instrument in the report (RUN-FR-008).
 
+The markdown summary has a `benchtools` row and the JUnit properties a
+`benchtools` property, written by `benchtools_text` - the version, then the
+commit's first 12 characters and "with uncommitted changes to benchtools" when
+the package folder has any (changes elsewhere in the checkout are not
+counted), or "not a git checkout" - and a `Requires benchtools` row and a `requires benchtools, <file>`
+property for each stated, written by `requires_text` (RUN-FR-072, #239).
+
 
 #### RUN-DD-CLI — `cli.py` and `benchtools/cli.py`
 
@@ -4794,7 +4960,10 @@ rather than nesting argparse parsers, so each tool keeps its own complete
 
 `RunState.apply(record)` dispatches on the record's `kind` to `_on_<kind>`;
 a record without one changes nothing (VIEW-FR-003). `run_start` resets the
-state and builds the tree from the plan - setup, test cases (PENDING, or NOT
+state, keeps the plan's suite, source, bench, simulation, selection,
+requirements, parameters, and the `benchtools` version, commit, changes and
+`requires` (#239), and builds the tree
+from the plan - setup, test cases (PENDING, or NOT
 SELECTED), teardown - each step described by `describe_step`, which writes the
 instrument alias upper case, the method in words and each argument as `name
 value`, a saved-value reference as `<name>`, or uses the step's description.
@@ -5141,8 +5310,11 @@ event log `save` refuses, and a damaged file reads as empty (VIEW-FR-040).
 change and so refused by a read-only viewer.
 
 `build_report(hub, sensor)` writes one HTML document with its CSS inline and no
-script: when made, from which log, which sensor; the notes, escaped; the run
-and its test cases; and each panel's sections, from `Hub.panel_reports`
+script: when made, by which `benchtools`, from which log, which sensor; the
+notes, escaped; the run - with the `benchtools` that ran it and the
+`requires` stated, from its `run_start`, written by RUN-DD-REPORT's
+`benchtools_text` and `requires_text`, or "not recorded" and "none stated" for
+a log written before #239 (RUN-FR-072) - and its test cases; and each panel's sections, from `Hub.panel_reports`
 (#303). A panel gives a section as a title and blocks - a table, charts, one
 chart, a heading, preformatted text or a note - and `_block` draws each. The
 sensor named is the first panel's choice, and when it differs from the one

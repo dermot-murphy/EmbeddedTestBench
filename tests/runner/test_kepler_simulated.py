@@ -19,6 +19,7 @@ import re
 
 import pytest
 
+from benchtools.instruments.jlink import JLinkProbe
 from benchtools.runner.bench import Bench, load_bench
 from benchtools.runner.results import Status
 from benchtools.runner.runner import BenchRunner
@@ -465,3 +466,43 @@ def test_a_frame_is_timed_from_the_link_closing(tmp_path):
     assert not record.setup_error and not failed, (record.setup_error, failed, [
         (s.action, [m.as_dict() for m in s.measurements]) for _, s in steps(record)])
     assert measurement(record, "version_after_close").value >= 0
+
+
+class TestBackupAndRestore:
+    """``kepler_backup_restore.yaml``: the J-Link backup, the restore from it,
+    and the restore check over BLE (#239). The backup is written under the
+    directory the run starts in, so each test starts in its own."""
+
+    SPEC = "kepler_backup_restore.yaml"
+
+    def test_every_step_passes(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        record = run(self.SPEC, tmp_path)
+        assert not record.setup_error, record.setup_error
+        failed = ["%s: %s %s %s" % (case.name, step.action, step.status, step.error)
+                  for case, step in steps(record) if step.status is not Status.PASS]
+        assert not failed, "\n".join(failed)
+        backups = list((tmp_path / "results" / "kepler_backup").iterdir())
+        assert len(backups) == 1 and (backups[0] / "jlink_backup.json").is_file()
+
+    @pytest.mark.parametrize("attribute, value, check", [
+        ("version", "V11.00.0000-96-g0000000", "version_as_before"),
+        ("sha", "0000000", "sha_as_before"),
+        ("config", "FACTORY", "config_as_before"),
+    ])
+    def test_a_sensor_that_comes_back_different_is_noticed(
+            self, tmp_path, monkeypatch, attribute, value, check):
+        """The restore check fails when the sensor reports something else
+        after the restore than it did before the backup."""
+        monkeypatch.chdir(tmp_path)
+        original = JLinkProbe.restore
+
+        def restore_changing_the_sensor(self, *args, **kwargs):
+            result = original(self, *args, **kwargs)
+            setattr(kepler_sensor(), attribute, value)
+            return result
+
+        monkeypatch.setattr(JLinkProbe, "restore", restore_changing_the_sensor)
+        record = run(self.SPEC, tmp_path)
+        assert measurement(record, check).status is Status.FAIL
+        assert measurement(record, "id_as_before").status is Status.PASS

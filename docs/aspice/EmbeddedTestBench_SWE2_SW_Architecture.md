@@ -67,6 +67,11 @@
 | 0.41 | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
 | 0.42 | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
 | 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
+| next | 2026-12-09 | Claude | #239: §10 - a specification or bench file can state the `benchtools` versions it accepts (`requires`), and every report names the version that made the run. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §10 - the reports also name the git commit of a `benchtools` checkout and the `requires` stated. |
+| next | 2026-12-09 | Claude | #239: the J-Link `backup` step's timeout, 180.0 s as flash and restore. |
+| next | 2026-12-09 | Claude | #463: AD-32 extended - the kit firmware also sends single packets (`tx`, line protocol 2), polled so the receive interrupt is untouched, and the driver's `transmit` uses it; its trace SWE4-UT-S2LPKITFW 33, SWE4-UT-S2LPKITHOST 48 and `463_kit_tx/`. §8.11: `tx.c` and `cmd.c` in the source list, protocol 1 or 2 accepted, the transmit states, and its timing. |
+| next | 2026-12-09 | Claude | #463, review round 1 (pre-push): AD-32 - the send leaves the register setup as it was (packet length restored; refused in shutdown and out of READY); the transmit state diagram and the timing row (the 4 s floor, the resynchronisation on `id`); traces 37 and 58. |
 | next | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SHAKER-ARC-001 restated; AD-36 added (two modes; open loop in use from a calibration with its uncertainty). Review round 1 (pre-push): AD-35 - the reference interface as a versioned `typing.Protocol`, checked on opening, and `traceable` in `describe()`; AD-36 - the uncertainty by Student's t, `max_uncertainty_pct`, mains, traceability, the exciter required. Owner's approval with changes (2026-12-09): AD-36 - every frequency within the bench's limits accepted, interpolated log-log between calibrated frequencies and extrapolated beyond, with an across-frequency term in the expected deviation; the uncertainty ceiling and mains are warnings; `expect`. |
 
 ---
@@ -956,7 +961,17 @@ way to set it up. The host driver is `S2lpDevkit` itself: it asks which
 firmware the board runs on connecting and changes session, so a caller of
 `stream` does not change (S2LP-FR-098 .. S2LP-FR-100).
 
-AD-32 → `SWE4-UT-S2LPKITFW` (21), notably `test_a_frame_is_queued_with_time_and_registers_then_rearmed` and `test_the_longest_deaf_time_is_kept`; `SWE4-UT-S2LPKITHOST` (35), notably `test_the_kit_firmware_is_found_by_asking` and `test_frames_with_their_registers_and_decode`; and the bench runs in `docs/aspice/qualification/2026-11-14/84_kit_firmware/` and `84_kit_driver/`.
+**Extended by #463.** From line protocol 2 (firmware V1.01.0000) the kit
+firmware also sends single packets of up to 128 bytes (`tx`). The send is
+polled from IRQ_STATUS, not taken on nIRQ, so the receive interrupt, the GPIO3
+routing and the interrupt mask are not touched. The driver's `transmit` uses
+it, so a caller of `transmit` does not change either (S2LP-FR-101). A batch
+transmit stays on ST's firmware, and a kit on protocol 1 still refuses
+transmit by name. The send leaves the host's register setup as it was: the
+firmware restores the packet length after it, and refuses `tx`, touching
+nothing, with the radio in shutdown or out of READY.
+
+AD-32 → `SWE4-UT-S2LPKITFW` (37), notably `test_a_frame_is_queued_with_time_and_registers_then_rearmed`, `test_the_longest_deaf_time_is_kept` and `test_a_timeout_aborts_and_flushes`; `SWE4-UT-S2LPKITHOST` (58), notably `test_the_kit_firmware_is_found_by_asking`, `test_frames_with_their_registers_and_decode` and `test_a_packet_is_sent_and_recorded`; and the bench runs in `docs/aspice/qualification/2026-11-14/84_kit_firmware/`, `84_kit_driver/` and `2026-12-09/463_kit_tx/`.
 
 ### AD-33 — The dongle reports its dropped lines in the stream
 
@@ -1395,7 +1410,7 @@ stateDiagram-v2
 | Behaviour | What moves it | Timing that matters |
 |---|---|---|
 | Server start | `GdbServer.start()` | Port polled every 0.1 s, up to `start_timeout` 15.0 s; each poll has a 0.5 s socket timeout. Stop: `terminate`, wait 5.0 s, `kill`, wait 5.0 s. |
-| MI command | `GdbMiSession.execute()` drains async records, sends, reads to the result with its token | Default 20.0 s. Attach 30.0 s; flash and restore 180.0 s; erase 120.0 s; halt and step 10.0 s; `wait_for_halt` 30.0 s. |
+| MI command | `GdbMiSession.execute()` drains async records, sends, reads to the result with its token | Default 20.0 s. Attach 30.0 s; flash, restore and backup 180.0 s; erase 120.0 s; halt and step 10.0 s; `wait_for_halt` 30.0 s. |
 | Memory | `read_memory`, `write_memory` | Chunked at `max_transfer_bytes` 0x10000 (64 kB). |
 | RTT | `RttClient.start()` and `stop()`; `_running` holds the state | A background thread polls every `_POLL_INTERVAL` 0.01 s. Join on stop 1.0 s. History is bounded at 10 000 lines. |
 | SWO | `SwoStream` open, poll, close; no thread | Polled every 5 ms; `collect` default 10.0 s. |
@@ -1496,7 +1511,7 @@ stateDiagram-v2
 
 ### 8.11 S2LP-ARC-001, S2-LP kit (ST firmware and kit firmware)
 
-Source: `instruments/s2lp/s2lp.py`, `kit_driver.py`, `kit_firmware.py`, `session.py`, `traffic.py`; `firmware/s2lp_kit/src/rx.c`, `ring.c`, `main.c`, `hal_l053.c`.
+Source: `instruments/s2lp/s2lp.py`, `kit_driver.py`, `kit_firmware.py`, `session.py`, `traffic.py`; `firmware/s2lp_kit/src/rx.c`, `tx.c`, `cmd.c`, `ring.c`, `main.c`, `hal_l053.c`.
 
 **Which firmware the board runs.** `S2lpDevkit._session` holds the session. It
 starts as an `S2lpSession`. `_choose_session` replaces it with a `KitSession`
@@ -1507,9 +1522,9 @@ stateDiagram-v2
     [*] --> StSession
     StSession --> Probing : connect, firmware auto or kit
     StSession --> [*] : firmware st, no probe
-    Probing --> KitSession : ok etb-s2lp-kit, protocol 1
+    Probing --> KitSession : ok etb-s2lp-kit, protocol 1 or 2
     Probing --> StSession : no answer within PROBE_TIMEOUT, firmware auto
-    Probing --> Refused : no answer and firmware kit, or protocol not 1
+    Probing --> Refused : no answer and firmware kit, or protocol not 1 or 2
 ```
 
 **ST firmware, polled receive** (`_stream_polled`). There is no state variable;
@@ -1535,8 +1550,20 @@ stateDiagram-v2
     Armed --> Idle : rx stop, SABORT, FLUSHRXFIFO, queue sent, counters sent
 ```
 
-While the radio is receiving, `rd`, `wr`, `cmd` and `sdn` answer
+While the radio is receiving, `rd`, `wr`, `cmd`, `sdn` and `tx` answer
 `err receiving`. `id`, `stat` and `rx` are still taken.
+
+**Kit firmware, transmit** (`tx_send` in `tx.c`, line protocol 2, #463). The
+send runs inside the command, in the main loop; no state outlives it.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Ready
+    Ready --> Ready : tx in shutdown (err shutdown) or MC_STATE0 not READY (err not ready), nothing touched
+    Ready --> Sending : tx, PCKTLEN saved, FLUSHTXFIFO, PCKTLEN set, FIFO written, IRQ status cleared, TX
+    Sending --> Ready : IRQ status TX data sent, FLUSHTXFIFO, PCKTLEN restored, ok
+    Sending --> Ready : TX FIFO error or 3 s, SABORT, FLUSHTXFIFO, PCKTLEN restored, err
+```
 
 | Behaviour | What moves it | Timing that matters |
 |---|---|---|
@@ -1610,7 +1637,7 @@ blocks nor returns a command.
 | DMM: memory and threads | A frame buffer, a residue for echoes, and the decoded readings not yet used (`FrameAssembler`, `_ready`). No threads (AD-26). |
 | S2LP: link | 115 200 baud 8N1 on both firmwares (`constants.DEFAULT_BAUDRATE`; kit firmware `HAL_USART_BRR_115200`). Kit firmware lines end in CR LF. |
 | S2LP: ST firmware timing | Reply timeout 5.0 s (`DEFAULT_TIMEOUT`); line poll 0.05 s (`session.READ_POLL`); stop acknowledgement wait 2.0 s. Deaf time between polled receptions 26-27 ms (#293); register read 14-17 ms (S2LP_Devkit_Notes). |
-| S2LP: kit firmware timing | Board time 1 µs resolution (TIM2 at 1 MHz). A frame's interrupt takes up to 393 µs (`hal_l053.c`); the longest deaf time is reported as `deaf_max_us`. Host probe 1.0 s (`PROBE_TIMEOUT`); stop 5.0 s (`STOP_TIMEOUT`). |
+| S2LP: kit firmware timing | Board time 1 µs resolution (TIM2 at 1 MHz). A frame's interrupt takes up to 393 µs (`hal_l053.c`); the longest deaf time is reported as `deaf_max_us`. Host probe 1.0 s (`PROBE_TIMEOUT`); stop 5.0 s (`STOP_TIMEOUT`). `tx` polls IRQ_STATUS every 100 µs for at most 3 s (`TX_TIMEOUT_US`); the host waits for its answer at least 4 s (`TX_TIMEOUT` + `TX_MARGIN`) whatever its caller asks, and after no answer resynchronises on `id` before the next command. On the Kepler setup a 128-byte `tx` took 36 ms from command to answer (#463). |
 | S2LP: buffers | Host: payload at most 255 bytes on ST's CLI (`MAX_PAYLOAD`); radio FIFO 128 (`FIFO_SIZE`); 200 unclaimed lines kept (`UNCLAIMED_LIMIT`). Kit firmware: 16 records (`RING_SIZE`), each up to 128 payload bytes (`PROTO_MAX_PAYLOAD`) and 8 registers; command line 300 characters (`PROTO_LINE_MAX`); UART input 128 bytes (`HAL_RX_SIZE`). The ring is about 2.4 KB (derived) of the board's 8 KB RAM (`stm32l053r8.ld`). |
 | S2LP: overflow | Kit firmware: a frame that finds the ring full is counted in `overflows` and its sequence number is used, so the host reports the gap (`lost_before`). |
 | S2LP: threads | None on the host. The firmware has a main loop and interrupts, with UART at priority 0x00 and radio and timer at 0x40. |
@@ -1648,8 +1675,8 @@ blocks nor returns a command.
 | Interface | Direction | Description |
 |---|---|---|
 | Ethernet / VXI-11 | bidirectional | ONC-RPC to instruments. |
-| File system | in | Test specifications and bench configurations (JSON or YAML). |
-| File system | out | CSV records, plots, hardcopy images, JSON/markdown/JUnit reports. |
+| File system | in | Test specifications and bench configurations (JSON or YAML). Either can state the `benchtools` versions it accepts (`requires`, RUN-FR-071, #239); a run under any other is refused when the file is loaded. |
+| File system | out | CSV records, plots, hardcopy images, JSON/markdown/JUnit reports, each naming the `benchtools` version that made the run, the git commit it is at when it is a checkout, and the `requires` stated (RUN-FR-072, #239). |
 | Process exit status | out | 0 pass, 1 failure or error, 2 usage — so the runner is usable directly as a CI step. |
 | `pyyaml` | in | Optional; YAML specifications. JSON needs nothing. |
 | `matplotlib` | out | Optional; host-side plots. |

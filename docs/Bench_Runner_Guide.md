@@ -88,6 +88,18 @@ instruments:
 Instruments connect on **first use**, so a suite that only touches the scope does
 not need the PSU powered up.
 
+A bench file can also say which `benchtools` it was written for, with
+`requires`, as a specification can: see
+[§3.1](#requires-the-benchtools-a-file-was-written-for).
+
+```yaml
+name: Lab bench 1
+requires:
+  benchtools: ">=0.05.0000"
+instruments:
+  ...
+```
+
 ---
 
 ## 3. Test specification
@@ -133,6 +145,7 @@ teardown:                    # once, after all tests, whatever the outcome
 | `warning` | no | A hazard, printed before anything is energised; gates the run on real hardware |
 | `requirements` | no | Requirements the suite as a whole addresses |
 | `instruments` | no | Alias to driver name, declaring what kind of instrument each alias must be |
+| `requires` | no | The `benchtools` versions the specification was written for; any other is refused when the file is loaded, before any instrument is opened. See [below](#requires-the-benchtools-a-file-was-written-for) |
 | `setup` | no | Steps run once before the tests |
 | `tests` | yes | One or more named tests |
 | `teardown` | no | Steps run once after the tests, in a `finally` |
@@ -196,6 +209,47 @@ but bench 'lab2' provides a Tek3014B
 rather than failing four steps later on a method that does not exist. Driver
 aliases are resolved before comparing, so `tds3014b` and `tek3014b` are the same
 answer.
+
+#### `requires`: the benchtools a file was written for
+
+A specification, or a bench file, can name the `benchtools` versions it was
+written and checked against (#239):
+
+```yaml
+requires:
+  benchtools: ">=0.05.0000, <0.06.0000"
+```
+
+The value is one or more clauses separated by commas, each `==`, `>=` or `<`
+and a version; a version satisfies the requirement when it satisfies every
+clause. A version is written as the project writes it, `0.05.0000`, or as its
+tag, `v0.05.0000`. Each part is compared as a number, so `0.10.0000` comes after
+`0.09.0000`, and `0.5` is the same version as `0.05.0000`. `requires` takes no
+key but `benchtools`, and is read as written: a parameter cannot stand for it.
+
+The version compared is the one in the installed package, which changes only
+when a release is made. A development checkout of `develop` or a feature branch
+reports the last release's number, so `requires` can name only released
+versions: a specification that needs a feature not yet released cannot say so
+with `requires`, and `>=0.05.0000` refuses every development build until
+`v0.05.0000` is made. The report tells such builds apart by the git commit
+recorded beside the version ([§8.2](#82-which-benchtools-made-the-run)).
+
+The installed version is checked when the file is loaded, before any instrument
+is opened, and before anything else in the file is read, so a file written for
+another version is refused with the versions rather than with whatever this one
+cannot parse. A run under any other version is refused with both versions
+named, and `benchtools run` exits with status 2:
+
+```
+error: specification specs/kepler.yaml requires benchtools >=0.05.0000,
+but the installed benchtools is 0.04.0000
+```
+
+A malformed `requires` - an operator other than the three, a version that is
+not numbers, a key other than `benchtools` - is a specification error, or a
+bench error in a bench file. A file with no `requires` runs under any version.
+`benchtools --version` prints the installed one.
 
 ### 3.2 A test
 
@@ -847,7 +901,8 @@ wins.
 | `rtt_samples` | `SampleSet` | `count`, `minimum`, `maximum`, `mean`, `spread` (§3.8) |
 | `measure_time_between` | `TimingResult` | `microseconds`, `milliseconds`, `cycles`, `spread`, `standard_deviation`, `minimum`, `maximum`, `count`, `is_trustworthy`, `halts_target`, `resolution_seconds` |
 | `flash` | `FlashResult` | `bytes_written`, `verify.matched`, `seconds`, `sections` |
-| `restore` | `RestoreResult` | `unchanged`, `verified`, `bytes_written`, `seconds`, `kept` |
+| `restore` | `RestoreResult` | `unchanged`, `verified`, `bytes_written`, `seconds`, `kept`; from a backup also `erased`, `backup`, `regions.<name>.matched`, `regions.<name>.sha256`, `pre_restore` |
+| `backup` | `BackupResult` | `manifest` (what `restore` takes), `directory`, `checked`, `bytes_read`, `regions.length`, `files`, `seconds` |
 | `verify` | `VerifyResult` | `matched`, `mismatched`, `sections` |
 | `call_stack` | `[StackFrame]` | `0.function`, `0.line`, `0.file` — and the list itself for a depth limit |
 | `wait_for_halt`, `halt` | `HaltInfo` | `reason`, `line`, `file`, `function`, `address`, `breakpoint_number` |
@@ -894,6 +949,49 @@ teardown:
 
 Each image path is found as any input file is (§6.2). The core is left running;
 `run: false` leaves it halted.
+
+`probe.backup` reads the target into a backup that `probe.restore` puts back
+(#239): by default the nRF52840's whole flash and its UICR, each region read
+twice with the core halted, written as an Intel HEX file, with a manifest of
+their SHA-256 values (`jlink_backup.json`). `directory` is where the backup's
+own directory is made, named by the UTC time, so a run never writes over an
+earlier backup; like other outputs it is relative to where the run starts.
+`regions` names others, as `[name, address, size]` or `name=address:size`.
+`probe.restore` with `backup:` checks the files against the manifest before it
+touches the part, backs up the part as it is now (`pre_restore` is that
+backup's manifest; `backup_first: false` skips it), chip-erases the part,
+programmes and verifies each file, UICR's first, and reads every region back
+against its SHA-256. The erase is the default only for a backup of the whole
+flash and UICR; from a backup of less, give `erase: true` or `erase: false`. The halt stops a SoftDevice's radio, so
+close a BLE link first; both steps end with a reset that lets the core run.
+
+The **restore check** is built from existing steps: save the replies that
+identify the firmware before the backup, and compare each with its reply after
+the restore. `specs/kepler_backup_restore.yaml` is the worked example, for a
+Kepler sensor's `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG`:
+
+```yaml
+- do: dongle.command
+  with: {request: RD VERSION, timeout: 45.0}
+  save: before_version                  # before the backup
+# ... dongle.close_link, then:
+- do: probe.backup
+  with: {directory: results/kepler_backup}
+  save: backup
+  expect:
+    - {name: backup_checked, measure: checked, equals: true}
+# ... reflash, test ...
+- do: probe.restore
+  with: {backup: {from: backup.manifest}}
+  expect:
+    - {name: flash_as_backed_up, measure: regions.flash.matched, equals: true}
+    - {name: uicr_as_backed_up, measure: regions.uicr.matched, equals: true}
+# ... dongle.scan for the sensor, dongle.open_link, then:
+- do: dongle.command
+  with: {request: RD VERSION, timeout: 45.0}
+  expect:
+    - {name: version_as_before, measure: value, equals: {from: before_version.value}}
+```
 
 A limit on a figure whose method cannot resolve it is not a test, so the runner
 gives you the means to say so in the specification rather than in a comment.
@@ -1431,6 +1529,29 @@ The markdown report carries it beside the verdict:
 and the JSON record carries the same under `instruments`. A measurement without
 the instrument that made it is not evidence; for anything programmable, the
 firmware build decides whether the number means what it appears to mean.
+
+### 8.2 Which benchtools made the run
+
+Every run records the `benchtools` that ran it (#239), as it records the
+plugins (§6.6): the code that drove the instruments and judged the limits is
+part of the evidence too. The version number changes only at a release, so a
+development checkout reports the last release's number; the git commit the
+package is at, and whether it had uncommitted changes, are recorded beside it,
+found as a plugin's are. Both describe the `benchtools` package folder, not the
+whole checkout: a change to a test, a document or a specification does not mark
+the run as made with uncommitted changes. An installed package that is not a git checkout is
+recorded by its version alone. The `requires` the specification and the bench
+file stated are recorded too.
+
+| Where | What |
+|---|---|
+| JSON record | `benchtools` (the version), `benchtools_ref` (the commit, or `null`), `benchtools_dirty`, and `requires` (`specification` and `bench`, those stated) |
+| `run_start` in the event log | the same four keys |
+| Markdown report | a `benchtools` row, such as `0.04.0000 at 3d15c86a1b2c`, `..., with uncommitted changes to benchtools` or `0.04.0000 (not a git checkout)`, and a `Requires benchtools` row when a file stated one |
+| JUnit XML | a `benchtools` property with the same text, and a `requires benchtools, specification` or `..., bench` property for each stated |
+| Viewer's HTML report | `benchtools` and `Requires benchtools` rows in the Run table, read from the run's `run_start`. The line under the report's title names the `benchtools` that made the report, which can differ. A log written before these were recorded shows `not recorded` and `none stated` |
+
+A reader of an older JSON record, which has none of these keys, is unaffected.
 
 ---
 

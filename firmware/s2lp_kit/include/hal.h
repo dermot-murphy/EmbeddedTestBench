@@ -26,6 +26,9 @@ uint8_t hal_spi_transfer(uint8_t byte);
 /** Drive the S2-LP's SDN pin: true holds the radio in shutdown. */
 void hal_radio_shutdown(bool shutdown);
 
+/** Whether the S2-LP's SDN pin holds the radio in shutdown. */
+bool hal_radio_in_shutdown(void);
+
 /** Allow or stop the interrupt from the radio's nIRQ pin (S2-LP GPIO3). */
 void hal_radio_irq_enable(bool enable);
 

@@ -1,0 +1,93 @@
+# QS-07b without the sensor: its first five tests, on the S2-LP kit alone (#463).
+#
+# The kit-only part of specs/qualification/qs07b_kit_firmware.yaml, as it
+# stands on feature/463-kit-firmware-tx: the firmware identified, the register
+# tests and the transmit test. The last test of QS-07b needs the BLE dongle and
+# sensor 5C1712, which this session did not use, so it and the dongle are left
+# out. This is not the QS-07b run ETB-SYS5-002 records.
+#
+#   python -m benchtools run docs/aspice/qualification/2026-12-09/463_kit_tx/qs07b_kit_only.yaml --bench benches/bench_pc.yaml
+#
+name: QS-07b kit-only subset (#463, hardware)
+description: >
+  Identify the kit's firmware as the project's own, programme and read back the
+  S2-LP's registers, and transmit a packet. No sensor, no dongle.
+requirements: [ETB-SYS2-046, ETB-SYS2-047, ETB-SYS2-084]
+
+parameters:
+  # The name and version the kit firmware gives to `id` (firmware/s2lp_kit,
+  # include/firmware_version.h). Change it with the firmware's version.
+  kit_firmware: etb-s2lp-kit V1.01.0000
+  receive_setup: plugin:kepler/s2lp_kepler_433_rx.regs
+
+# The Kepler decoder and register file come from its plugin (#238).
+plugins:
+  - ../../../../../plugins/kepler
+
+instruments:
+  s2lp: s2lp
+
+tests:
+  - name: The kit reports that it runs the project's kit firmware, and which version
+    requirement: ETB-SYS2-047
+    steps:
+      - do: s2lp.kit_firmware
+        expect:
+          - {name: runs_kit_firmware, equals: true}
+      - do: s2lp.identify
+        expect:
+          - {name: firmware_reported, measure: firmware, equals: {param: kit_firmware}}
+
+  - name: A register file is programmed and every register it names reads back
+    requirement: ETB-SYS2-046
+    steps:
+      - do: s2lp.apply_configuration
+        with: {source: {param: receive_setup}, reset: defaults, verify: true}
+        expect:
+          - {name: registers_checked, measure: checked, minimum: 20}
+          - {name: registers_mismatched, measure: mismatches.length, equals: 0}
+
+  - name: Every register can be read
+    requirement: ETB-SYS2-046
+    steps:
+      - do: s2lp.read_all_registers
+        expect:
+          - {name: registers_read, measure: length, minimum: 100}
+
+  - name: A register is written and reads back, then is restored
+    requirement: ETB-SYS2-046
+    steps:
+      - do: s2lp.read_register
+        with: {which: SYNC0}
+        save: sync0
+        expect:
+          - {name: sync0_before, format: "0x{:02X}", minimum: 0, maximum: 255}
+      - do: s2lp.write_register
+        with: {which: SYNC0, value: 0x5A}
+      - do: s2lp.read_register
+        with: {which: SYNC0}
+        expect:
+          - {name: sync0_written, format: "0x{:02X}", equals: 0x5A}
+      - do: s2lp.write_register
+        with: {which: SYNC0, value: {from: sync0}}
+      - do: s2lp.read_register
+        with: {which: SYNC0}
+        expect:
+          - {name: sync0_restored, format: "0x{:02X}", equals: {from: sync0}}
+
+  - name: A packet is transmitted on the kit firmware and recorded
+    requirement: ETB-SYS2-047
+    steps:
+      # The kit firmware's `tx` (S2LP-FR-101, #463): the board answers once the
+      # radio reports the packet sent, or answers `err`, which ends the test
+      # in ERROR. There is one S2-LP kit on the bench, so the packet has no
+      # second receiver here: the transmission is shown to complete and to be
+      # logged, not to arrive, as in QS-07.
+      - do: s2lp.can_transmit
+        expect:
+          - {name: kit_firmware_can_transmit, equals: true}
+      - do: s2lp.transmit
+        with: {data: "ETB-SYS5-002 QS-07b", note: "qualification transmit"}
+        expect:
+          - {name: bytes_sent, measure: length, equals: 19}
+          - {name: firmware_error_code, measure: error, equals: 0}

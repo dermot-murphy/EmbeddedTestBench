@@ -38,6 +38,7 @@
 | 0.12 | 2026-11-17 | Claude | #365, review round 1 (PR #393): §8.2 - abort from Paused, and restart refused during setup; §8.3 - the paths for an operator abort, a setup failure and a refused control request. |
 | 0.13 | 2026-11-17 | Claude | #364: §7 allocates ETB-SYS2-018, -026, -037, -054, -055, -065, -080 to -086, which had no element, and points to the per-requirement allocation in ETB-RTM-001. |
 | 0.14 | 2026-12-02 | Claude | #380: §6 - the ETB-SIF-15 row moved into number order. §6.1 - SE-DMM, SE-PICO2 and SE-SERIAL added to the containerisation. §7 - the allocation restated requirement by requirement, the same as ETB-RTM-001 §24, which disagreed with it for many requirements (for example -002, -048 to -050, -077, -092, -093); a test now checks that the two agree. ETB-SYS2-002 is also allocated to SE-TARGET. |
+| next | 2026-12-09 | Claude | #463: §6, ETB-SIF-19 - the kit line protocol is at version 2, which adds single-packet transmit (`tx`); the host speaks versions 1 and 2. |
 | next | 2026-12-09 | Claude | #246: §5.1 adds SE-SHAKER, the exciter and its reference accelerometer; §6 adds ETB-SIF-20 (generator channel to exciter) and ETB-SIF-21 (exciter to target); §6.1 notes it; §7 allocates ETB-SYS2-066. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SE-SHAKER and ETB-SIF-21 say the exciter holds the reference or the target, not both. |
 
 ---
@@ -156,7 +157,7 @@ reply, before it uses either command set.
 | ETB-SIF-16 | SE-HOST ↔ SE-DMM | RS-232, through a USB serial adapter | The 1604's display-frame stream out; single key codes in | DTR on and RTS off power the meter's optical link; the first frame after opening is blank. Read as a stream, not by query (ETB-SWE2-001 AD-26) |
 | ETB-SIF-17 | SE-HOST ↔ SE-PICO2 | USB serial (CDC ACM) | Embedded Test Bench's own line protocol, `RD`/`WR`/`ROUTINE` commands | Specified in `docs/pico2_test_board/PICO2_Test_Board_User_Manual.md` |
 | ETB-SIF-18 | SE-TARGET ↔ SE-SERIAL ↔ SE-HOST | UART, then USB serial | The target's own text output | Listened to only; nothing is written to the port (ETB-SYS2-037) |
-| ETB-SIF-19 | SE-HOST ↔ SE-S2LP, own firmware | USB serial | Embedded Test Bench's kit line protocol (`firmware/s2lp_kit/README.md`) | Used in place of ETB-SIF-06 when the kit runs the project's firmware (#84) |
+| ETB-SIF-19 | SE-HOST ↔ SE-S2LP, own firmware | USB serial | Embedded Test Bench's kit line protocol (`firmware/s2lp_kit/README.md`), version 2: registers, strobes, shutdown, receiving and single-packet transmit (`tx`, #463); version 1 has no transmit. The firmware reports its version to `id`, and the host speaks both | Used in place of ETB-SIF-06 when the kit runs the project's firmware (#84) |
 | ETB-SIF-20 | SE-PICO2 → SE-SHAKER | Wires | A sine from one generator channel (channel 2 on the bench PC), 10 Hz to 12 kHz, 0 % to 100 % of full scale | The only control the bench has of the exciter. The board does not stop when the host goes away, so the driver starts finite runs (ETB-SYS2-066) |
 | ETB-SIF-21 | SE-SHAKER ↔ SE-TARGET | Mechanical mounting | Vibration | In use the target is on the exciter alone and its vibration is the calibration's; while calibrating the reference is in its place (on the bench PC, itself a Kepler sensor) |
 
