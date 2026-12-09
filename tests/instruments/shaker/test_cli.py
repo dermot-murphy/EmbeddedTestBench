@@ -1,0 +1,106 @@
+"""``benchtools shaker``, the bench driver and the example specification.
+
+Traces to: SHAKER-FR-011, SHAKER-FR-012, SWE4-UT-SHAKERCLI.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+
+import pytest
+
+from benchtools.instruments.shaker import Shaker, cli
+from benchtools.runner.bench import BenchConfig, registered_drivers
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+
+
+def run(capsys, *argv):
+    """The exit status and the JSON printed."""
+    status = cli.main(list(argv))
+    out = capsys.readouterr().out
+    return status, (json.loads(out) if out.strip() else None)
+
+
+class TestCommandLine:
+    def test_info(self, capsys):
+        status, payload = run(capsys, "info")
+        assert status == 0 and "Shaker" in payload["identity"]
+        assert payload["limits"]["amp_max_pct"] == 50.0
+
+    def test_regulate_and_hold(self, capsys, tmp_path):
+        out = str(tmp_path / "result.json")
+        status, payload = run(capsys, "--amp-max", "80", "--json", out, "regulate", "10", "5",
+                              "--hold", "0.01")
+        assert status == 0 and payload["regulation"]["reached"]
+        assert payload["hold"]["held"]
+        with open(out, encoding="utf-8") as handle:
+            assert json.load(handle)["regulation"]["reached"]
+
+    def test_measure(self, capsys):
+        status, payload = run(capsys, "measure", "20", "30")
+        assert status == 0 and payload["velocity_rms_mm_s"] > 1.0
+
+    def test_calibrate_and_save(self, capsys, tmp_path):
+        path = str(tmp_path / "cal.json")
+        status, payload = run(capsys, "calibrate", "-f", "10", "-a", "20", "40",
+                              "--save", path)
+        assert status == 0 and len(payload["points"]) == 2
+        status, payload = run(capsys, "--amp-max", "80", "--calibration", path,
+                              "regulate", "10", "4")
+        assert status == 0 and payload["regulation"]["started_from"] == "calibration"
+
+    def test_on_and_off(self, capsys):
+        status, payload = run(capsys, "on", "10", "20")
+        assert status == 0 and payload["on"] is True
+        status, payload = run(capsys, "off")
+        assert status == 0 and payload["on"] is False
+
+    def test_a_setting_beyond_the_limit_is_an_error(self, capsys):
+        assert cli.main(["on", "10", "60"]) == 1
+        assert "outside" in capsys.readouterr().err
+
+    def test_a_bad_reference_option(self, capsys):
+        assert cli.main(["--reference", "plugin", "info"]) == 2
+        assert "key=value" in capsys.readouterr().err
+
+    def test_a_reference_plugin_not_loaded(self, capsys):
+        assert cli.main(["-r", "COM_NONE", "--reference", "plugin=absent", "info"]) == 1
+        assert "could not connect" in capsys.readouterr().err
+
+    def test_reference_options_are_typed(self):
+        options = cli._options(["plugin=kepler", "address=E4:69", "scan_s=20.5",  # pylint: disable=protected-access
+                                "count=3"])
+        assert options == {"plugin": "kepler", "address": "E4:69", "scan_s": 20.5, "count": 3}
+
+
+class TestBench:
+    def test_registered(self):
+        assert "shaker" in registered_drivers()
+        config = BenchConfig.from_mapping({"instruments": {"shaker": {
+            "driver": "shaker", "resource": "sim://",
+            "options": {"amp_max_pct": 60, "freq_range_hz": [10, 100]}}}})
+        from benchtools.runner.bench import Bench  # pylint: disable=import-outside-toplevel
+        with Bench(config) as bench:
+            shaker = bench.get("shaker")
+            assert isinstance(shaker, Shaker) and shaker.limits["amp_max_pct"] == 60
+            assert shaker.event_source == "SHAKER"
+
+    def test_the_example_specification_passes_on_the_simulated_bench(self):
+        pytest.importorskip("yaml", reason="pyyaml is not installed (it is an optional extra)")
+        # pylint: disable=import-outside-toplevel
+        from benchtools.runner.bench import Bench, load_bench
+        from benchtools.runner.results import Status
+        from benchtools.runner.runner import BenchRunner
+        from benchtools.runner.spec import load_spec
+
+        spec = load_spec(str(ROOT / "specs" / "shaker.yaml"))
+        assert spec.warning
+        bench = Bench(load_bench(str(ROOT / "benches" / "simulated_bench.yaml")))
+        try:
+            record = BenchRunner(bench).run(spec)
+            assert bench.get("shaker").state["on"] is False
+        finally:
+            bench.close()
+        assert [case.status for case in record.cases] == [Status.PASS] * 2

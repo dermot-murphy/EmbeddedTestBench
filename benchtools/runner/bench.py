@@ -44,6 +44,7 @@ from ..instruments.picoscope3000 import PicoScope3000
 from ..instruments.ppk2 import Ppk2
 from ..instruments.s2lp import S2lpDevkit
 from ..instruments.serial_capture import SerialCapture
+from ..instruments.shaker import Shaker
 from ..instruments.tek3014b import Tek3014B
 from ..instruments.tti1604 import Tti1604
 
@@ -96,6 +97,7 @@ register_driver("serial-capture", SerialCapture)
 register_driver("picoscope3000", PicoScope3000)
 register_driver("picoscope", PicoScope3000)
 register_driver("ppk2", Ppk2)
+register_driver("shaker", Shaker)
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,82 @@
+# The shaker (#246): an exciter on the PICO2 Test Board's generator channel 2,
+# regulated in a closed loop on a reference accelerometer.
+#
+# The specification measures a calibration, regulates the shaker to the
+# velocities Kepler's release test plan uses (KEP-STP-BT-003 V10-D-01 to
+# V10-D-07: 5 mm/s RMS at 10 Hz) and checks that it holds there, then switches
+# it off. See docs/Bench_Runner_Guide.md section 5.7 and docs/shaker/Shaker_Notes.md.
+#
+# On the simulated bench the exciter and the reference are simulated:
+#   python -m benchtools run specs/shaker.yaml --bench benches/simulated_bench.yaml
+#
+# On the bench PC the reference is Kepler unit 5C314E, through the dongle; the
+# bench file names it (benches/bench_pc.yaml). The calibration is written to
+# the bench's calibration file.
+
+name: Shaker closed loop
+description: >
+  The shaker is calibrated at 10 Hz and 20 Hz, reaches 5 mm/s RMS at 10 Hz on
+  the reference within 5 % and holds it, and is switched off.
+requirements: [SHAKER-FR-005, SHAKER-FR-007, SHAKER-FR-008]
+
+warning: |
+  This specification drives the shaker on the PICO2 Test Board's generator
+  channel 2, up to the bench's amplitude limit.
+  Check that whatever is mounted on the exciter is fixed down, and that
+  nothing else is touching it, before running it.
+
+parameters:
+  frequency: 10
+  velocity: 5.0
+  tolerance: 5.0
+
+instruments:
+  shaker: shaker
+
+tests:
+  - name: A calibration is measured
+    requirement: SHAKER-FR-008
+    steps:
+      - do: shaker.calibrate
+        with: {frequencies: [10, 20], amplitudes: [20, 40, 60]}
+        save: calibration
+      - do: shaker.state
+        expect:
+          - name: off_after_calibration
+            measure: "on"
+            equals: false
+
+  - name: The loop reaches 5 mm/s RMS at 10 Hz
+    requirement: SHAKER-FR-007
+    steps:
+      - do: shaker.regulate
+        with:
+          frequency: {param: frequency}
+          velocity: {param: velocity}
+          tolerance_pct: {param: tolerance}
+        expect:
+          - name: reached
+            measure: reached
+            equals: true
+          - name: velocity
+            measure: velocity_mm_s
+            unit: mm/s
+            nominal: {param: velocity}
+            tolerance: 0.25
+          - name: started_from_the_calibration
+            measure: started_from
+            equals: calibration
+      - do: shaker.hold
+        with: {duration: 0}
+        expect:
+          - name: held
+            measure: held
+            equals: true
+          - name: worst_error
+            measure: worst_error_pct
+            unit: "%"
+            min: -5.0
+            max: 5.0
+
+teardown:
+  - do: shaker.off

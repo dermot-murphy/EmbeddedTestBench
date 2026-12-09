@@ -22,13 +22,16 @@ given:
   tabs on the RF page (see :class:`Panel`);
 * **field names** that sample actions accept for a decoded field;
 * **hooks**: named functions the bench calls for what only the device knows,
-  such as a frame's one-line summary.
+  such as a frame's one-line summary, or ``reference_accelerometer``: a
+  factory that takes a bench file's options and returns the reference
+  accelerometer the shaker regulates against (#246), found by the plugin's
+  name with :meth:`Registry.hook_of`.
 
 Every report names each plugin loaded, its folder and its git ref
 (:meth:`Plugin.describe`), so a result can be traced to the product code that
 read it.
 
-Traces to: CORE-FR-066 .. CORE-FR-070, CORE-DD-PLUGINS.
+Traces to: CORE-FR-066 .. CORE-FR-070, SHAKER-FR-012, CORE-DD-PLUGINS.
 """
 
 from __future__ import annotations
@@ -348,6 +351,23 @@ class Registry:
             if name in plugin.hooks:
                 return plugin.hooks[name]
         return default
+
+    def hook_of(self, plugin: str, name: str) -> Callable[..., Any]:
+        """Plugin *plugin*'s hook called *name*, for a bench file that names
+        the plugin, such as the shaker's reference accelerometer (#246).
+
+        :raises ConfigurationError: if that plugin is not loaded, or does not
+            provide the hook; the message names what is loaded.
+        """
+        found = self.plugins.get(plugin)
+        if found is None:
+            raise ConfigurationError(
+                "plugin %r is not loaded (bench file plugins:, or --plugin); loaded: %s"
+                % (plugin, ", ".join(sorted(self.plugins)) or "none"))
+        if name not in found.hooks:
+            raise ConfigurationError("plugin %s provides no %r; its hooks are %s"
+                                     % (plugin, name, ", ".join(sorted(found.hooks)) or "none"))
+        return found.hooks[name]
 
     def panels(self) -> List[Tuple[Plugin, Panel]]:
         """Every viewer panel, with the plugin that provides it."""
