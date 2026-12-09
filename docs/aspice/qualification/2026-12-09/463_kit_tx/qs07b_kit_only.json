@@ -1,0 +1,281 @@
+{
+  "suite": "QS-07b kit-only subset (#463, hardware)",
+  "bench": "Bench PC (Windows)",
+  "spec_source": "docs/aspice/qualification/2026-12-09/463_kit_tx/qs07b_kit_only.yaml",
+  "parameters": {
+    "kit_firmware": "etb-s2lp-kit V1.01.0000",
+    "receive_setup": "plugin:kepler/s2lp_kepler_433_rx.regs"
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "PASS",
+  "started": "2026-12-09T13:45:49+00:00",
+  "finished": "2026-12-09T13:45:49+00:00",
+  "duration_s": 0.313548,
+  "totals": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "s2lp": {
+      "driver": "S2lpDevkit",
+      "resource": "COM4",
+      "event": "RF",
+      "manufacturer": "STMicroelectronics",
+      "model": "STEVAL-FKI433V2",
+      "serial_number": "",
+      "firmware": "etb-s2lp-kit V1.01.0000",
+      "identity": "STMicroelectronics,STEVAL-FKI433V2,S2-LP 0xC1,etb-s2lp-kit V1.01.0000,protocol 2"
+    }
+  },
+  "plugins": [
+    {
+      "name": "kepler",
+      "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\agent-a38e69cf71e3d0476\\plugins\\kepler",
+      "ref": "3d15c86903b9db40de0e5d3aab6ba97d4d04458a",
+      "dirty": false
+    }
+  ],
+  "requirements": [
+    "ETB-SYS2-046",
+    "ETB-SYS2-047",
+    "ETB-SYS2-084"
+  ],
+  "requirements_verified": {
+    "ETB-SYS2-046": "PASS",
+    "ETB-SYS2-047": "PASS"
+  },
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "The kit reports that it runs the project's kit firmware, and which version",
+      "status": "PASS",
+      "requirement": "ETB-SYS2-047",
+      "duration_s": 0.084149,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "s2lp.kit_firmware",
+          "status": "PASS",
+          "duration_s": 0.083339,
+          "error": "",
+          "measurements": [
+            {
+              "name": "runs_kit_firmware",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "s2lp.identify",
+          "status": "PASS",
+          "duration_s": 0.000206,
+          "error": "",
+          "measurements": [
+            {
+              "name": "firmware_reported",
+              "value": "etb-s2lp-kit V1.01.0000",
+              "unit": "",
+              "limit": "= \"etb-s2lp-kit V1.01.0000\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A register file is programmed and every register it names reads back",
+      "status": "PASS",
+      "requirement": "ETB-SYS2-046",
+      "duration_s": 0.141913,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "s2lp.apply_configuration",
+          "status": "PASS",
+          "duration_s": 0.141613,
+          "error": "",
+          "measurements": [
+            {
+              "name": "registers_checked",
+              "value": 28.0,
+              "unit": "",
+              "limit": ">= 20",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "registers_mismatched",
+              "value": 0.0,
+              "unit": "",
+              "limit": "= 0",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Every register can be read",
+      "status": "PASS",
+      "requirement": "ETB-SYS2-046",
+      "duration_s": 0.059879,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "s2lp.read_all_registers",
+          "status": "PASS",
+          "duration_s": 0.059579,
+          "error": "",
+          "measurements": [
+            {
+              "name": "registers_read",
+              "value": 123.0,
+              "unit": "",
+              "limit": ">= 100",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A register is written and reads back, then is restored",
+      "status": "PASS",
+      "requirement": "ETB-SYS2-046",
+      "duration_s": 0.014769,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "s2lp.read_register",
+          "status": "PASS",
+          "duration_s": 0.00255,
+          "error": "",
+          "measurements": [
+            {
+              "name": "sync0_before",
+              "value": "0x4E",
+              "unit": "",
+              "limit": ">= 0x00, <= 0xFF",
+              "status": "PASS",
+              "reason": "",
+              "raw_value": 78.0
+            }
+          ]
+        },
+        {
+          "action": "s2lp.write_register",
+          "status": "PASS",
+          "duration_s": 0.002651,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "s2lp.read_register",
+          "status": "PASS",
+          "duration_s": 0.002878,
+          "error": "",
+          "measurements": [
+            {
+              "name": "sync0_written",
+              "value": "0x5A",
+              "unit": "",
+              "limit": "= 0x5A",
+              "status": "PASS",
+              "reason": "",
+              "raw_value": 90.0
+            }
+          ]
+        },
+        {
+          "action": "s2lp.write_register",
+          "status": "PASS",
+          "duration_s": 0.002666,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "s2lp.read_register",
+          "status": "PASS",
+          "duration_s": 0.002896,
+          "error": "",
+          "measurements": [
+            {
+              "name": "sync0_restored",
+              "value": "0x4E",
+              "unit": "",
+              "limit": "= 0x4E",
+              "status": "PASS",
+              "reason": "",
+              "raw_value": 78.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A packet is transmitted on the kit firmware and recorded",
+      "status": "PASS",
+      "requirement": "ETB-SYS2-047",
+      "duration_s": 0.011079,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "s2lp.can_transmit",
+          "status": "PASS",
+          "duration_s": 0.00011,
+          "error": "",
+          "measurements": [
+            {
+              "name": "kit_firmware_can_transmit",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "s2lp.transmit",
+          "status": "PASS",
+          "duration_s": 0.010482,
+          "error": "",
+          "measurements": [
+            {
+              "name": "bytes_sent",
+              "value": 19.0,
+              "unit": "",
+              "limit": "= 19",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "firmware_error_code",
+              "value": 0.0,
+              "unit": "",
+              "limit": "= 0",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
