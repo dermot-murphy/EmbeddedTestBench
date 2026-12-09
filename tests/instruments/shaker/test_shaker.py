@@ -1,10 +1,12 @@
-"""The shaker driver against the simulated generator, exciter and reference.
+"""The shaker driver against the simulated generator, exciter and accelerometer.
 
-Traces to: SHAKER-FR-001 .. SHAKER-FR-010, SHAKER-FR-012, SWE4-UT-SHAKER.
+Traces to: SHAKER-FR-001 .. SHAKER-FR-010, SHAKER-FR-012,
+SWE4-UT-SHAKER.
 """
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
 
@@ -15,6 +17,7 @@ from benchtools.core.plugins import REGISTRY, Plugin
 from benchtools.instruments.shaker import (
     REFERENCE_HOOK,
     Calibration,
+    CalibrationRangeError,
     ExciterModel,
     Shaker,
     ShakerLimitError,
@@ -293,7 +296,7 @@ class TestRegulate:
     def test_a_calibration_starts_the_loop_close(self, shaker, tmp_path):
         path = str(tmp_path / "shaker.json")
         calibration = shaker.calibrate([10, 20], [20, 40, 60, 80], path=path)
-        assert len(calibration.points) == 8 and shaker.state["on"] is False
+        assert len(calibration.points) == 16 and shaker.state["on"] is False
         assert Calibration.load(path).frequencies == [10.0, 20.0]
         result = shaker.regulate(10, 5.0)
         assert result.started_from == "calibration"
@@ -436,3 +439,204 @@ class TestSimulatedReference:  # pylint: disable=too-few-public-methods
         capture = reference.capture(20)
         assert capture.rate_hz == 200 and len(capture.samples) == 1024
         assert max(capture.samples) > 0.5 * ExciterModel().acceleration_g(20, 40)
+
+
+class TestModes:
+    def test_the_mode_follows_the_reference(self):
+        generator = connect().generator
+        assert Shaker(generator, None).mode == "use"
+        assert Shaker(generator, SimulatedReference(generator, 2)).mode == "calibration"
+        generator.close()
+
+    def test_sim_is_calibration_unless_use_is_asked(self):
+        with connect() as calibrating:
+            assert calibrating.mode == "calibration" and calibrating.reference is not None
+            assert "calibration mode; reference" in calibrating.identify().raw
+        with connect(mode="use") as using:
+            assert using.mode == "use" and using.reference is None and using.check is not None
+            assert "use mode; check" in using.identify().raw
+
+    @pytest.mark.parametrize("options, message", [
+        ({"mode": "test"}, "mode must be"),
+        ({"repeats": 0}, "repeats"),
+        ({"mounted_mass_g": -1}, "mounted_mass_g"),
+        ({"colour": "red"}, "no option colour"),
+    ])
+    def test_refused(self, options, message):
+        with pytest.raises(ConfigurationError, match=message):
+            connect(**options)
+
+    def test_use_mode_refuses_a_reference(self):
+        generator = connect().generator
+        with pytest.raises(ConfigurationError, match="check"):
+            Shaker(generator, SimulatedReference(generator, 2), mode="use")
+        with pytest.raises(ConfigurationError, match="reference"):
+            Shaker(generator, None, mode="calibration", check=object())
+        generator.close()
+
+    def test_hardware_calibration_needs_a_reference(self):
+        with pytest.raises(ConfigurationError, match="needs a 'reference'"):
+            Shaker.connect("COM99", mode="calibration")
+
+    def test_hardware_use_refuses_a_reference(self):
+        with pytest.raises(ConfigurationError, match="'check'"):
+            Shaker.connect("COM99", mode="use", reference={"plugin": "kepler"})
+
+    def test_the_use_mode_does_not_calibrate_or_regulate(self):
+        with connect(mode="use") as shaker:
+            with pytest.raises(ConfigurationError, match="use mode"):
+                shaker.calibrate([10], [20, 40])
+            with pytest.raises(ConfigurationError, match="use mode"):
+                shaker.regulate(10, 1.0)
+
+    def test_the_use_mode_with_no_check_does_not_measure(self):
+        generator = connect().generator
+        shaker = Shaker(generator, None, amp_max_pct=80, settle_s=0)
+        shaker.initialise()
+        try:
+            with pytest.raises(ConfigurationError, match="no 'check'"):
+                shaker.measure(10)
+        finally:
+            shaker.close()
+
+
+@pytest.fixture(name="calibration_file")
+def fixture_calibration_file(tmp_path):
+    """A calibration at 10 Hz and 50 Hz on the simulated exciter, mass 40 g."""
+    path = str(tmp_path / "shaker.json")
+    with connect(shaker_id="sim-1", mounted_mass_g=40.0, calibration=path) as shaker:
+        shaker.calibrate([10, 50], [20, 40, 60, 80])
+    return path
+
+
+def using(path, **options):
+    options.setdefault("shaker_id", "sim-1")
+    options.setdefault("mounted_mass_g", 40.0)
+    return connect(mode="use", calibration=path, **options)
+
+
+class TestSetVelocity:
+    def test_open_loop_from_the_calibration(self, calibration_file):
+        with using(calibration_file) as shaker:
+            setting = shaker.set_velocity(10, 5.0)
+            assert setting.mode == "use" and shaker.state["on"] is True
+            assert shaker.state["amplitude_pct"] == setting.amplitude_pct
+            expected, fit = shaker.calibration.setting_for(10, 5.0)
+            assert setting.amplitude_pct == pytest.approx(expected, abs=1e-3)
+            assert setting.uncertainty_pct == pytest.approx(fit.uncertainty_pct, abs=1e-3)
+            assert not setting.checked and setting.measured_mm_s is None
+
+    def test_the_result_names_the_calibration(self, calibration_file):
+        with open(calibration_file, "rb") as handle:
+            digest = hashlib.sha256(handle.read()).hexdigest()
+        with using(calibration_file) as shaker:
+            setting = shaker.set_velocity(10, 5.0)
+        assert setting.calibration["file"] == calibration_file
+        assert setting.calibration["sha256"] == digest and setting.calibration["created"]
+        assert setting.calibration["mounted_mass_g"] == 40.0
+        assert setting.calibration["shaker"] == {"id": "sim-1"}
+        assert setting.calibration["reference"]["kind"] == "simulated"
+        assert any("not known" in note for note in setting.uncertainty_notes)
+
+    def test_verified_by_the_check_within_the_uncertainty(self, calibration_file):
+        with using(calibration_file) as shaker:
+            setting = shaker.set_velocity(10, 5.0, verify=True)
+        assert setting.checked and setting.checked_by == "check"
+        assert setting.within_uncertainty, setting.as_dict()
+
+    def test_verified_by_the_reference_in_the_calibration_mode(self, calibration_file):
+        with connect(calibration=calibration_file, shaker_id="sim-1") as shaker:
+            setting = shaker.set_velocity(50, 2.0, verify=True)
+        assert setting.mode == "calibration" and setting.checked_by == "reference"
+
+    def test_verify_needs_something_to_read(self, calibration_file):
+        generator = connect().generator
+        shaker = Shaker(generator, None, amp_max_pct=80, settle_s=0,
+                        calibration=Calibration.load(calibration_file))
+        shaker.initialise()
+        try:
+            with pytest.raises(ConfigurationError, match="neither"):
+                shaker.set_velocity(10, 5.0, verify=True)
+        finally:
+            shaker.close()
+
+    @pytest.mark.parametrize("frequency, velocity, message", [
+        (20, 2.0, "not a calibrated frequency"),
+        (10, 100.0, "outside the calibrated"),
+        (10, 0.01, "outside the calibrated"),
+    ])
+    def test_outside_the_calibration_nothing_is_sent(self, calibration_file, frequency,
+                                                     velocity, message):
+        with using(calibration_file) as shaker:
+            sent = len(board(shaker).command_log)
+            with pytest.raises(CalibrationRangeError, match=message):
+                shaker.set_velocity(frequency, velocity)
+            assert len(board(shaker).command_log) == sent and shaker.state["on"] is False
+
+    def test_beyond_the_bench_limit_is_refused(self, calibration_file):
+        with using(calibration_file, amp_max_pct=50) as shaker:
+            top = shaker.calibration.fit(10).velocity_range_mm_s[1]
+            with pytest.raises(ShakerLimitError):
+                shaker.set_velocity(10, top)
+
+    def test_no_calibration_is_refused(self, tmp_path):
+        with using(str(tmp_path / "none.json")) as shaker:
+            status = shaker.calibration_status()
+            assert not status["valid"] and "does not exist yet" in status["problems"][0]
+            with pytest.raises(ConfigurationError, match="no valid shaker calibration"):
+                shaker.set_velocity(10, 1.0)
+
+    @pytest.mark.parametrize("options, message", [
+        ({"shaker_id": "sim-2"}, "shaker 'sim-1'"),
+        ({"channel": 1}, "channel 2, not 1"),
+        ({"measure": "band"}, "measured the tone"),
+        ({"calibration_max_age_days": 1e-9}, "days old"),
+    ])
+    def test_an_invalid_calibration_is_refused(self, calibration_file, options, message):
+        with using(calibration_file, **options) as shaker:
+            status = shaker.calibration_status()
+            assert not status["valid"] and message in "; ".join(status["problems"])
+            with pytest.raises(ConfigurationError, match="no valid shaker calibration"):
+                shaker.set_velocity(10, 1.0)
+
+    def test_a_status_when_valid(self, calibration_file):
+        with using(calibration_file) as shaker:
+            status = shaker.calibration_status()
+        assert status["valid"] and status["problems"] == []
+        assert status["frequencies_hz"] == [10.0, 50.0] and status["age_days"] < 1
+        assert all(fit["uncertainty_pct"] > 0 for fit in status["fits"])
+
+    @pytest.mark.parametrize("mass, warned", [(44.0, False), (60.0, True), (None, True)])
+    def test_a_mass_unlike_the_calibration_warns(self, calibration_file, mass, warned):
+        with using(calibration_file, mounted_mass_g=mass) as shaker:
+            setting = shaker.set_velocity(10, 3.0)
+        assert bool(setting.warnings) is warned
+
+    def test_the_setting_is_logged(self, calibration_file, caplog):
+        with using(calibration_file) as shaker:
+            with caplog.at_level(logging.INFO):
+                shaker.set_velocity(10, 3.0)
+        assert any("open loop" in record.getMessage() for record in caplog.records)
+
+    def test_the_calibration_records_what_it_was_made_with(self, calibration_file):
+        calibration = Calibration.load(calibration_file)
+        assert calibration.shaker == {"id": "sim-1"} and calibration.mounted_mass_g == 40.0
+        assert calibration.generator["channel"] == 2 and calibration.repeats == 2
+        assert calibration.created.endswith("Z")
+        assert len(calibration.points) == 16
+
+    def test_the_reference_may_state_its_mass_and_uncertainty(self, tmp_path):
+        class Stated(SimulatedReference):
+            def describe(self):
+                return dict(super().describe(), mass_g=30.0, uncertainty_pct=4.0)
+
+        generator = connect().generator
+        shaker = Shaker(generator, Stated(generator, 2), amp_max_pct=80, settle_s=0)
+        shaker.initialise()
+        try:
+            calibration = shaker.calibrate([10], [20, 40], path=str(tmp_path / "c.json"),
+                                           repeats=1)
+        finally:
+            shaker.close()
+        assert calibration.mounted_mass_g == 30.0
+        assert calibration.reference_uncertainty_pct == 4.0

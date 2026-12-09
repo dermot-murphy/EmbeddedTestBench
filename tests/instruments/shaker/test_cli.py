@@ -45,11 +45,36 @@ class TestCommandLine:
     def test_calibrate_and_save(self, capsys, tmp_path):
         path = str(tmp_path / "cal.json")
         status, payload = run(capsys, "calibrate", "-f", "10", "-a", "20", "40",
-                              "--save", path)
+                              "--save", path, "--repeats", "1")
         assert status == 0 and len(payload["points"]) == 2
         status, payload = run(capsys, "--amp-max", "80", "--calibration", path,
                               "regulate", "10", "4")
         assert status == 0 and payload["regulation"]["started_from"] == "calibration"
+
+    def test_calibrate_then_set_in_the_use_mode(self, capsys, tmp_path):
+        path = str(tmp_path / "cal.json")
+        status, _ = run(capsys, "--amp-max", "80", "--shaker-id", "x1", "--mass", "40",
+                        "calibrate", "-f", "10", "-a", "20", "40", "60", "80", "--save", path)
+        assert status == 0
+        use = ("--amp-max", "80", "--mode", "use", "--calibration", path, "--shaker-id", "x1")
+        status, payload = run(capsys, *use, "status")
+        assert status == 0 and payload["valid"] and payload["frequencies_hz"] == [10.0]
+        status, payload = run(capsys, *use, "--mass", "41", "set", "10", "5", "--verify")
+        assert status == 0 and payload["mode"] == "use" and payload["checked_by"] == "check"
+        assert payload["calibration"]["sha256"] and payload["warnings"] == []
+        assert abs(payload["error_pct"]) < 10.0
+
+    def test_set_outside_the_calibration_is_an_error(self, capsys, tmp_path):
+        path = str(tmp_path / "cal.json")
+        run(capsys, "--amp-max", "80", "calibrate", "-f", "10", "-a", "20", "40", "--save", path)
+        capsys.readouterr()
+        status = cli.main(["--amp-max", "80", "--mode", "use", "--calibration", path,
+                           "set", "20", "1"])
+        assert status == 1 and "not a calibrated frequency" in capsys.readouterr().err
+
+    def test_set_with_no_calibration_is_an_error(self, capsys):
+        status = cli.main(["--mode", "use", "set", "10", "1"])
+        assert status == 1 and "no valid shaker calibration" in capsys.readouterr().err
 
     def test_on_and_off(self, capsys):
         status, payload = run(capsys, "on", "10", "20")

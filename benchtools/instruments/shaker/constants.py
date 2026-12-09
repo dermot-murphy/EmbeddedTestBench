@@ -35,6 +35,12 @@ __all__ = [
     "CALIBRATION_FORMAT",
     "CALIBRATION_VERSION",
     "MEASURES",
+    "MODES",
+    "DEFAULT_REPEATS",
+    "MAX_REPEATS",
+    "COVERAGE_FACTOR",
+    "DEFAULT_CALIBRATION_MAX_AGE_DAYS",
+    "DEFAULT_MASS_TOLERANCE_PCT",
 ]
 
 #: Standard gravity, m/s^2 per g.
@@ -103,10 +109,32 @@ CAPTURE_RATES_HZ: Tuple[int, ...] = (50, 100, 200, 400, 800, 1600, 3200)
 MIN_CAPTURE_S = 5.0
 SAMPLES_RANGE: Tuple[int, int] = (1024, 16384)
 
-#: A calibration file's ``format`` and ``version``.
+#: A calibration file's ``format`` and ``version``. Version 1 files (before
+#: the two modes) carry no uncertainty and are refused: recalibrate.
 CALIBRATION_FORMAT = "etb-shaker-calibration"
-CALIBRATION_VERSION = 1
+CALIBRATION_VERSION = 2
 
 #: What the loop can regulate: the tone at the drive frequency, or the
 #: broadband velocity.
 MEASURES = ("tone", "band")
+
+#: The shaker's two modes. ``calibration``: a reference accelerometer is on the
+#: exciter and the driver measures with it. ``use``: the device under test is on
+#: the exciter, there is no reference, and the driver sets the amplitude for a
+#: velocity from a calibration, open loop.
+MODES = ("calibration", "use")
+
+#: Times a calibration measures its whole grid, so that the scatter between
+#: passes gives the repeatability; and the most allowed.
+DEFAULT_REPEATS = 2
+MAX_REPEATS = 10
+
+#: The coverage factor of the uncertainty a calibration states (about 95 %).
+COVERAGE_FACTOR = 2.0
+
+#: Days a calibration is valid for when the bench names no other.
+DEFAULT_CALIBRATION_MAX_AGE_DAYS = 90.0
+
+#: How far the mounted mass may differ from the calibration's, in percent of
+#: the calibration's, before a setting warns that the calibration may not hold.
+DEFAULT_MASS_TOLERANCE_PCT = 20.0

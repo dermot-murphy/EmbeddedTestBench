@@ -1,20 +1,29 @@
 """Command line for the shaker: ``benchtools shaker``.
 
-Runs against the simulated exciter and reference (``--resource sim://``, the
-default). On hardware, ``-r`` is the frequency generator's port and the
-reference comes from a device plugin, named with ``--plugin`` and
-``--reference plugin=<name>`` and its options as ``key=value``.
+Runs against the simulated exciter and accelerometer (``--resource sim://``,
+the default). On hardware, ``-r`` is the frequency generator's port. The shaker
+holds one sensor, so it has two modes:
+
+* ``--mode calibration``: the reference is on the exciter, from a device plugin
+  named with ``--plugin`` and ``--reference plugin=<name>`` and its options as
+  ``key=value``. ``calibrate`` measures and saves; ``regulate`` is the
+  calibration aid.
+* ``--mode use``: the device under test is on the exciter, with no reference.
+  ``set`` sets a velocity from ``--calibration``, open loop; ``--check`` names
+  the device's own accelerometer, if a plugin provides it, for ``set --verify``.
 
 Examples::
 
     benchtools shaker info
+    benchtools shaker --amp-max 80 calibrate -f 10 159.2 -a 20 40 60 80 --save cal.json
+    benchtools shaker --amp-max 80 --mode use --calibration cal.json status
+    benchtools shaker --amp-max 80 --mode use --calibration cal.json set 10 5.0
     benchtools shaker --amp-max 80 regulate 10 5.0
-    benchtools shaker --amp-max 80 calibrate -f 10 50 -a 10 20 30 40 50 --save cal.json
     benchtools shaker -r COM14 on 10 30
     benchtools shaker -r COM14 off
 
-``on``, ``regulate`` and ``calibrate`` move the exciter. Check what is mounted
-on it first. ``on`` leaves it running until ``off`` or ``--on-limit``
+``on``, ``set``, ``regulate`` and ``calibrate`` move the exciter. Check what is
+mounted on it first. ``on`` leaves it running until ``off`` or ``--on-limit``
 seconds; the other commands stop it before they exit.
 
 Traces to: SHAKER-FR-011, SHAKER-DD-CLI.
@@ -54,7 +63,7 @@ def _options(pairs: List[str]) -> Dict[str, Any]:
     for pair in pairs:
         key, separator, value = pair.partition("=")
         if not separator or not key:
-            raise ValueError("--reference takes key=value, not %r" % pair)
+            raise ValueError("--reference and --check take key=value, not %r" % pair)
         try:
             found[key] = float(value) if "." in value else int(value)
         except ValueError:
@@ -66,10 +75,10 @@ def build_parser() -> argparse.ArgumentParser:
     """The argument parser."""
     parser = argparse.ArgumentParser(
         prog="benchtools shaker",
-        description="Drive the shaker: an exciter on a frequency generator, regulated "
-                    "on a reference accelerometer.",
-        epilog="Use --resource sim:// (the default) for the simulated exciter. on, regulate "
-               "and calibrate move the exciter.")
+        description="Drive the shaker: an exciter on a frequency generator, calibrated on "
+                    "a reference accelerometer and then set open loop.",
+        epilog="Use --resource sim:// (the default) for the simulated exciter. on, set, "
+               "regulate and calibrate move the exciter.")
     parser.add_argument("-r", "--resource", default="sim://",
                         help="the generator (PICO2 Test Board) port, or sim:// (default)")
     parser.add_argument("--channel", type=int, default=DEFAULT_CHANNEL,
@@ -82,13 +91,24 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--on-limit", type=float, default=DEFAULT_ON_LIMIT_S,
                         help="seconds a start runs before it stops by itself (default %g)"
                              % DEFAULT_ON_LIMIT_S)
-    parser.add_argument("--calibration", metavar="PATH", help="calibration file to start from")
+    parser.add_argument("--mode", choices=("calibration", "use"),
+                        help="calibration (reference on the exciter) or use (device under "
+                             "test on it); default: calibration with --reference or on sim://")
+    parser.add_argument("--calibration", metavar="PATH",
+                        help="calibration file: set from it, or calibrate into it")
+    parser.add_argument("--max-age", type=float, metavar="DAYS",
+                        help="days a calibration is valid (default 90; 0 for no limit)")
+    parser.add_argument("--shaker-id", default="", help="the exciter's identity")
+    parser.add_argument("--mass", type=float, metavar="GRAMS",
+                        help="mass of what is mounted on the exciter")
     parser.add_argument("--measure", choices=("tone", "band"), default="tone",
                         help="regulate the tone at the frequency (default) or the band")
     parser.add_argument("--plugin", action="append", default=[], metavar="PATH",
                         help="load the device plugin in this folder (repeatable)")
     parser.add_argument("--reference", action="append", default=[], metavar="KEY=VALUE",
                         help="reference option, plugin=<name> first (repeatable)")
+    parser.add_argument("--check", action="append", default=[], metavar="KEY=VALUE",
+                        help="use mode: the device's own accelerometer, plugin=<name> first")
     parser.add_argument("--json", metavar="PATH", help="also write the result to PATH")
     parser.add_argument("-v", "--verbose", action="count", default=0)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -101,7 +121,17 @@ def build_parser() -> argparse.ArgumentParser:
     measure = commands.add_parser("measure", help="start, measure the reference, stop")
     measure.add_argument("frequency", type=float)
     measure.add_argument("amplitude", type=float)
-    regulate = commands.add_parser("regulate", help="regulate to a velocity, then stop")
+    commands.add_parser("status", help="say whether the calibration is valid")
+    setting = commands.add_parser("set", help="set a velocity from the calibration, open "
+                                              "loop; hold, then stop")
+    setting.add_argument("frequency", type=float)
+    setting.add_argument("velocity", type=float, help="target, mm/s RMS")
+    setting.add_argument("--verify", action="store_true",
+                         help="read the reference or the check once set")
+    setting.add_argument("--hold", type=float, default=0.0,
+                         help="seconds to leave it on before stopping")
+    regulate = commands.add_parser("regulate", help="calibration mode: regulate to a "
+                                                    "velocity on the reference, then stop")
     regulate.add_argument("frequency", type=float)
     regulate.add_argument("velocity", type=float, help="target, mm/s RMS")
     regulate.add_argument("--tolerance", type=float, help="percent of the target")
@@ -111,18 +141,26 @@ def build_parser() -> argparse.ArgumentParser:
     calibrate = commands.add_parser("calibrate", help="measure velocity against amp")
     calibrate.add_argument("-f", "--frequencies", type=float, nargs="+", required=True)
     calibrate.add_argument("-a", "--amplitudes", type=float, nargs="+", required=True)
+    calibrate.add_argument("--repeats", type=int, help="passes over the grid (default 2)")
     calibrate.add_argument("--save", metavar="PATH", help="write the calibration to PATH")
     return parser
 
 
-def _run(shaker: Shaker, args: argparse.Namespace) -> Dict[str, Any]:
+def _run(shaker: Shaker, args: argparse.Namespace) -> Dict[str, Any]:  # pylint: disable=too-many-return-statements  # one per command
     if args.command == "info":
         return {"identity": shaker.identity(), "limits": shaker.limits, "state": shaker.state}
     if args.command == "on":
         return shaker.on(args.frequency, args.amplitude)
     if args.command == "off":
         return shaker.off()
+    if args.command == "status":
+        return shaker.calibration_status()
     try:
+        if args.command == "set":
+            result = shaker.set_velocity(args.frequency, args.velocity, args.verify).as_dict()
+            if args.hold > 0:
+                time.sleep(args.hold)
+            return result
         if args.command == "measure":
             shaker.on(args.frequency, args.amplitude)
             time.sleep(shaker.settle_s)
@@ -133,7 +171,8 @@ def _run(shaker: Shaker, args: argparse.Namespace) -> Dict[str, Any]:
             if args.hold > 0 and result["regulation"]["reached"]:
                 result["hold"] = shaker.hold(args.hold).as_dict()
             return result
-        return shaker.calibrate(args.frequencies, args.amplitudes, args.save).as_dict()
+        return shaker.calibrate(args.frequencies, args.amplitudes, args.save,
+                                args.repeats).as_dict()
     finally:
         shaker.off()
 
@@ -145,16 +184,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         format="%(levelname)-8s %(name)s: %(message)s")
     try:
         reference = _options(args.reference) if args.reference else None
+        check = _options(args.check) if args.check else None
     except ValueError as exc:
         print("error: %s" % exc, file=sys.stderr)
         return _EXIT_USAGE
     try:
         for folder in args.plugin:
             load_plugin(folder)
-        shaker = Shaker.connect(args.resource, channel=args.channel, amp_max_pct=args.amp_max,
-                                freq_range_hz=args.freq_range, on_limit_s=args.on_limit,
-                                calibration=args.calibration, measure=args.measure,
-                                reference=reference)
+        options: Dict[str, Any] = {"shaker_id": args.shaker_id}
+        if args.max_age is not None:
+            options["calibration_max_age_days"] = args.max_age
+        if args.mass is not None:
+            options["mounted_mass_g"] = args.mass
+        shaker = Shaker.connect(args.resource, mode=args.mode, channel=args.channel,
+                                amp_max_pct=args.amp_max, freq_range_hz=args.freq_range,
+                                on_limit_s=args.on_limit, calibration=args.calibration,
+                                measure=args.measure, reference=reference, check=check,
+                                **options)
     except BenchToolsError as exc:
         print("error: could not connect to %s: %s" % (args.resource, exc), file=sys.stderr)
         return _EXIT_ERROR
