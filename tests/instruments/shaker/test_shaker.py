@@ -811,6 +811,7 @@ class TestExpect:
         assert found.calibration["sha256"] and found.calibrated_against == "simulated"
         assert found.traceable is False
         assert found.tone_frequency_deviation["measured"]
+        assert any("excludes the reproducibility" in note for note in found.notes)
 
     def test_the_same_as_the_setting(self, calibration_file):
         with using(calibration_file) as shaker:
@@ -818,6 +819,7 @@ class TestExpect:
             setting = shaker.set_velocity(30, 2.0)
         assert setting.amplitude_pct == pytest.approx(found.amplitude_pct, abs=1e-3)
         assert setting.uncertainty_pct == found.uncertainty_pct
+        assert any("excludes the reproducibility" in note for note in setting.uncertainty_notes)
 
     def test_without_a_velocity_each_setting(self, calibration_file):
         with using(calibration_file) as shaker:

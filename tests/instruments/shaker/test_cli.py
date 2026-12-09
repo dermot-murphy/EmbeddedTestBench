@@ -109,6 +109,7 @@ class TestCommandLine:
         assert payload["coverage_probability"] == 0.95 and payload["coverage_factor"] > 1.9
         assert payload["calibration"]["mounting"] == "magnet"
         assert payload["tone_frequency_deviation"]["measured"]
+        assert any("excludes the reproducibility" in note for note in payload["notes"])
         status, payload = run(capsys, *use, "expect", "10")
         assert status == 0 and payload["amplitude_pct"] is None
         assert [row["amplitude_pct"] for row in payload["table"]][-1] == 80

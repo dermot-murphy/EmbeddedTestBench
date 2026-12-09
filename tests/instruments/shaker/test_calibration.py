@@ -22,11 +22,14 @@ from benchtools.instruments.shaker.calibration import (
     reference_name,
 )
 from benchtools.instruments.shaker.expectation import (
+    REPRODUCIBILITY_NOTE,
     ShakerLimitError,
     expectation_for,
     forward,
+    forward_term,
     inverse,
     left_out_error,
+    predictors,
 )
 
 
@@ -374,6 +377,40 @@ class TestExpectation:
         assert not found.table[-1]["measured_range"]
         assert found.max_velocity_mm_s == pytest.approx(14.0)
 
+    def test_a_row_beyond_the_settings_measured_carries_its_extrapolation(self):
+        found = expect(repeated(), 10.0, amp_max_pct=80.0)
+        inside, beyond = found.table[-2], found.table[-1]
+        # In proportion 4.0 mm/s at 80 %; the last slope (0.04 mm/s per %) gives 3.8.
+        assert beyond["amplitude_pct"] == 80 and not beyond["measured_range"]
+        assert beyond["velocity_extrapolation_pct"] == pytest.approx(5.0)
+        assert inside["velocity_extrapolation_pct"] == 0
+        assert beyond["uncertainty_pct"] > inside["uncertainty_pct"] == found.uncertainty_pct
+        assert forward_term([(20.0, 1.0), (40.0, 2.0)], 30.0) == 0.0
+
+    def test_every_expectation_says_what_its_deviation_leaves_out(self):
+        assert REPRODUCIBILITY_NOTE in expect(repeated(), 10.0, 2.0).notes
+        assert REPRODUCIBILITY_NOTE in expect(swept(), 30.0, 3.0).notes
+        assert "excludes the reproducibility between calibrations" in REPRODUCIBILITY_NOTE
+
+    def test_the_over_ceiling_warning_gives_the_scatter(self):
+        found = expect(scattered(), 20.0, 2.0, max_uncertainty_pct=10.0)
+        assert any("pass-to-pass scatter" in item and "at 20 Hz" in item
+                   for item in found.warnings)
+
+    def test_an_unrepeatable_frequency_does_not_predict_its_neighbours(self):
+        calibration = scattered()
+        fits = calibration.fits
+        assert fits[1].uncertainty_pct > 10.0 >= fits[2].uncertainty_pct
+        # 40 Hz predicted from 20 and 80 Hz is far off (20 Hz scatters); from
+        # 10 and 80 Hz, passing over 20 Hz, it is exact on the power law.
+        assert left_out_error(fits, 2) > 10.0
+        assert left_out_error(fits, 2, 10.0) == pytest.approx(0.0, abs=1e-6)
+        assert predictors(fits, 2, 10.0)[0].frequency_hz == 10.0
+        wide = expect(calibration, 60.0, 6.0)
+        narrow = expect(calibration, 60.0, 6.0, max_uncertainty_pct=10.0)
+        assert narrow.components["across_frequency"] < wide.components["across_frequency"]
+        assert "not predicting from 20 Hz" in narrow.notes[0]
+
     def test_the_tone_frequency_deviation(self):
         found = expect(swept(), 20.0, 4.0)
         assert found.tone_frequency_deviation["measured"]
@@ -392,6 +429,22 @@ class TestExpectation:
         calibration.reference = {"id": "ACK rd id = 0x5C314E", "traceable": False}
         found = expect(calibration, 30.0, 3.0)
         assert found.calibrated_against == "5C314E" and found.traceable is False
+
+
+def scattered() -> Calibration:
+    """Two passes at 10, 20, 40, 80 and 160 Hz, gain = f / 10 (a power law); 20 Hz
+    scatters by +-40 % between passes and its mean is 1.5 times the law."""
+    calibration = Calibration(created="2026-12-09T12:00:00Z", repeats=2)
+    for frequency in (10.0, 20.0, 40.0, 80.0, 160.0):
+        gain = frequency / 10.0
+        for repeat in (1, 2):
+            spread = (1.5 + (0.6 if repeat == 1 else -0.6)) if frequency == 20.0 else (
+                1.0 + (0.001 if repeat == 1 else -0.001))
+            for amplitude in (20, 40, 60):
+                calibration.add(CalibrationPoint(frequency, amplitude,
+                                                 gain * amplitude / 10.0 * spread,
+                                                 repeat=repeat))
+    return calibration
 
 
 class TestCurves:

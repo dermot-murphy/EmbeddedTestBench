@@ -141,8 +141,9 @@ class OpenLoopMixin:
         reasons = []
         if fit.uncertainty_pct > self.max_uncertainty_pct:
             reasons.append("its expected deviation U = %.1f %% is above the bench's "
-                           "max_uncertainty_pct of %g %%" % (fit.uncertainty_pct,
-                                                             self.max_uncertainty_pct))
+                           "max_uncertainty_pct of %g %% (pass-to-pass scatter %.1f %%)" % (
+                               fit.uncertainty_pct, self.max_uncertainty_pct,
+                               fit.repeatability_pct))
         mains = self._mains(fit.frequency_hz)
         if mains:
             reasons.append(mains)
