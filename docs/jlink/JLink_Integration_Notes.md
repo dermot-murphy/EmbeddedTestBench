@@ -146,8 +146,9 @@ driver is verified against a simulated probe (CON-04).
 | JLINK-OPEN-03 | **SWO/ITM local timestamp scaling** | The tick-to-cycle scaling depends on the trace prescaler configured by the server and the firmware. Implemented from the ARMv7-M architecture reference manual; unconfirmed | Measure a known interval with `CYCLE_COUNTER` and with `SWO_ITM` and compare. Until then, quote SWO figures as provisional (CON-05) |
 | JLINK-OPEN-04 | RTT control-block discovery and flash timing | **Figures recorded 2026-10-04** (ETB-SYS5-002 §9): chip erase 0.6 s; flash and verify 14.7 s for a 1.17 MB HEX (V10 with SoftDevice) and 17.0 s for 1.34 MB (V11 with SoftDevice and bootloader); RTT output within 20 s of reset and run. The driver's 180 s flash timeout covers these | Set tighter timeouts only with more figures |
 | JLINK-OPEN-05 | The `segger` backend on a real probe (#71) | **Closed 2026-11-14** (§4.9). Run on 5C1712 with J-Link OB V8 (S/N 682395790) and Commander V9.42. Every operation the backend offers worked, after one fix: Commander's connect notices had been taken for errors. A DHCSR read does not halt the core. A halt does not survive Commander's exit, so `halt` on this backend always fails, as designed. Erase, UICR write, flash with `--preserve`, `reset --run` and RTT all worked | - |
+| JLINK-OPEN-06 | Backup and restore from a backup on a real probe (#239) | Implemented and verified against the simulated probe on both backends (§4.10). Not yet run on 5C1712: how long a full 1 MB backup and restore take, and whether the backup restores the sensor exactly | The hardware check in §4.10, with the owner at the bench |
 
-JLINK-OPEN-03 is the one that could change a reported number. The other three
+JLINK-OPEN-03 is the one that could change a reported number. The others
 would show up as an outright failure, not a wrong figure.
 
 ### 4.1 First run on hardware (issue #69)
@@ -488,6 +489,79 @@ the core is halted, Commander exits, the core runs again, and the DHCSR read
 that follows says so. The driver raises rather than report a halted core that
 is running. A core that has to stay halted - to read it at rest, to keep it
 off the air - needs `backend: gdb`. `reset` without `--run` only logs it.
+
+### 4.10 Backup, and restoring from a backup (issue #239)
+
+**Not yet run on hardware.** What follows is the design, and the facts from
+earlier sessions it rests on.
+
+**What is read.** `probe.backup(directory)` reads, by default, the nRF52840's
+whole 1 MB of flash from `0x00000000` and its UICR registers (`0x10001000`,
+`0x310` bytes, the range `restore` keeps). On a Kepler sensor the flash holds
+the MBR and SoftDevice from 0, the application after it, the application's
+data pages, the bootloader at `0x000F8000` (UICR `0x10001014`) and the MBR
+parameter page at `0x000FE000` (UICR `0x10001018`), as read on 5C1712
+(§4.9), with the bootloader settings page after it in Nordic's SDK layout
+(not read on 5C1712). The whole flash is read, not
+the application alone, because the reference image a qualification flashes
+can bring another SoftDevice and bootloader with it: V10.01.2000 has s140
+6.1.0 and no bootloader, V11 has s140 7.2.0 and bootloader V1.01.0000. A
+full-flash read of 5C1712 has been taken before, with `nrfjprog --readcode`,
+and restored (§4.8); the part has no APPROTECT.
+
+**How.** The core is reset and held halted, and every region is read twice:
+on `gdb` with the core halted between the reads, on `segger` in one Commander
+run (`r`, `h`, then `savebin` of each region twice), because ending a run let
+a halted core go (§4.3). Each region goes to an Intel HEX file that leaves
+out 16-byte records reading all `0xFF`, and a manifest, `jlink_backup.json`,
+records each region's address, size and file, the SHA-256 of its bytes and of
+the file, the backend and the `benchtools` version. Reads that differ, or a
+file that does not read back as the bytes, raise and leave no manifest. Each
+backup goes into a new directory named by the UTC time; none is written over.
+
+**Halting a SoftDevice.** The halt stops the radio: a BLE link drops and the
+sensor stops advertising (§4.2). The step ends with `reset(halt=False)` in a
+`finally`, so the sensor runs again even when the backup fails, and a
+specification closes its BLE link before the step and scans for the sensor
+afterwards (up to 45 s to come up).
+
+**Restoring.** `probe.restore(backup=<manifest or directory>)` checks every
+file against the manifest before anything is sent to the part, then
+chip-erases it, programmes and verifies each file, and reads every region
+back against its SHA-256. The erase is the SoftDevice caveat: going between
+s140 6.1.0 and 7.2.0 on 5C1712 is done from a chip erase (QS-01 and QS-01b
+erase for it, `specs/qualification/qs01_bringup.yaml`), and it makes
+the records a backup's file leaves out read erased. The erase takes UICR too
+(§4.1, §4.9), so UICR is restored from the backup and checked against it,
+not written back from what it held before the restore. A kept range outside
+the backup is written back as `restore` always did.
+
+**The restore check** is a specification pattern, not a driver feature:
+`RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG` over BLE before the backup,
+each saved, and after the restore each compared with the saved reply
+(`specs/kepler_backup_restore.yaml`).
+
+**Hardware check (JLINK-OPEN-06), with the owner at the bench.** On the
+bench PC, from the checkout, with no other session using 5C1712, COM10 or
+the probe:
+
+```
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> info
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> backup backups\5C1712
+```
+
+Compare the backup with an `nrfjprog --readcode <file> --readuicr` of the same
+sensor taken straight after it (the regions' bytes must agree), and keep both
+before anything is restored. Then:
+
+```
+python -m benchtools run specs/kepler_backup_restore.yaml --bench benches/bench_pc.yaml
+```
+
+which takes a second backup, restores the sensor from it and checks the four
+replies. Record the backup and restore times, the size of the files, and
+whether the sensor advertised as `KAPPA_5C1712_...` afterwards. The same with
+`--backend segger` covers the other backend.
 
 ## 5. What this driver does not do
 

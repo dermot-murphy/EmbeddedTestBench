@@ -139,6 +139,7 @@
 | 1.103 | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
 | 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
+| next | 2026-12-09 | Claude | #239: JLINK-DD-BACKUP added - a backup's regions, its new directory, its manifest of SHA-256 values and the check of a backup read back from disk. JLINK-DD-PROBE - `backup` reads each region twice, halted from a reset, and ends with a reset that lets the core run; `restore(backup=...)` checks the backup, chip-erases, programmes and reads every region back against its SHA-256. JLINK-DD-SEGGER - both reads of a backup in one Commander run. JLINK-DD-IMAGE - `write_intel_hex`. JLINK-DD-SIM - `load` of an image on disk programmes its bytes, and a flash erase erases UICR too. JLINK-DD-CLI - `backup` and `restore`. |
 
 ---
 
@@ -186,7 +187,7 @@ declared once.
 | 5.2 | ANA | `benchtools.analysis` | 5 | ANA-DD-WAVEFORM, -MEASURE, -PLOT, -SAMPLES, -FRAMES |
 | 5.3 | INST | `benchtools.instruments` (`generic.py`) | 1 | INST-DD-GENERIC |
 | 5.3 | SCOPE | `benchtools.instruments.tek3014b` | 4 | SCOPE-DD-CONST, -SCOPE, -SIM, -CLI |
-| 5.4 | JLINK | `benchtools.instruments.jlink` | 14 | JLINK-DD-GDBMI, -SESSION, -SERVER, -RTT, -SWO, -TIMING, -CONST, -SIM, -PROBE, -SEGGER, -COMMANDER, -SIMCOMMANDER, -IMAGE, -CLI |
+| 5.4 | JLINK | `benchtools.instruments.jlink` | 15 | JLINK-DD-GDBMI, -SESSION, -SERVER, -RTT, -SWO, -TIMING, -CONST, -SIM, -PROBE, -SEGGER, -COMMANDER, -SIMCOMMANDER, -IMAGE, -BACKUP, -CLI |
 | 5.5 | BLE | `benchtools.instruments.nordic_dongle`, `benchtools.simulated`, `firmware/nordic_dongle` | 27 | BLE-DD-PROTOCOL, -SESSION, -PROFILE, -SCRIPT, -SCRIPTRUN, -LATENCY, -CONST, -DONGLE, -FIRMWARE, -VERSION, -BOOTLOADER, -SIM, -SIMWORLD, -KEPLERSIM, -DFUHOST, -DFUSIM, -CLI, -TEST, -CDC, -TIMESTAMP, -SCANNER, -NUS, -CMD, -DFU, -CMDARGS, -MAIN, -BUILD |
 | 5.6 | S2LP | `benchtools.instruments.s2lp`, `firmware/s2lp_kit`, `plugins/kepler` (`decoder.py`, `tables.py`) | 16 | S2LP-DD-CONST, -REGS, -CONFIG, -PROTOCOL, -SESSION, -PACKETS, -S2LP, -TRAFFIC, -MEASURES, -EEPROM, -PREAMBLE, -KEPLER, -SIM, -CLI, -KITFW, -KITHOST |
 | 5.7 | PSU | `benchtools.instruments.gpd3303d` | 4 | PSU-DD-CONST, -PSU, -SIM, -CLI |
@@ -1147,6 +1148,15 @@ traffic, ITM events and sections; `SimulatedJLink` answers the MI dialogue.
   not the cache, so a read after `monitor reset` is stale until flushed, as on
   a real probe. Before this, a driver that never flushed read correct
   registers here (D-49).
+- **An image on disk is programmed** (#239). `load "<file>"` naming a file
+  that exists writes its ranges (`read_image`) into memory, reports them as
+  `.sec1`, `.sec2`, ... as GDB names an Intel HEX file's sections, and keeps
+  them in `loaded_images`; `compare-sections` with that file as the exec file
+  compares memory with it. A path that does not exist, or a file holding no
+  data, loads the firmware's
+  sections, as before. `erase_flash` - `monitor flash erase`, and the
+  simulated Commander's `erase` - erases every byte below RAM the model holds,
+  UICR included, as a chip erase did on 5C1712.
 
 #### JLINK-DD-PROBE — `jlink/probe.py`
 
@@ -1227,6 +1237,31 @@ Design points:
   raises if any differs, before leaving the core running (`run=True`) or
   halted. `RestoreResult` carries every `FlashResult`, the ranges as read
   before, and `unchanged`, so a specification can assert on it.
+- **`backup(directory, regions=None)` reads the target into a backup that
+  `restore` puts back** (#239, JLINK-DD-BACKUP). It resets with the core
+  halted, reads every region twice (`_read_twice`; on `gdb` the core stays
+  halted between the reads), writes each as Intel HEX, and requires the two
+  reads to agree and the file to read back as the bytes; only then is the
+  manifest written, so a backup that failed cannot be restored by mistake. The
+  default regions are the nRF52840's whole flash and its UICR: a reference
+  image can bring another SoftDevice and bootloader, and the sensor is
+  restored only when those come back. Halting stops a SoftDevice's radio
+  (JLink_Integration_Notes §4.2), so the step ends, in a `finally`, with the
+  reset that lets the core run (`run=True`), whether or not it succeeded.
+- **`restore(backup=...)` takes a backup instead of images.** The manifest
+  and its files are checked (`load_backup`) before anything is sent to the
+  part. Then, with `erase` on by default for a backup, the part is reset,
+  the kept ranges read, the chip erased (UICR too), each region's file
+  flashed without `preserve` and verified, the kept ranges the backup does
+  not hold written back (`covered`), and every region read back and its
+  SHA-256 compared with the manifest's (`_check_regions`). A range the backup
+  holds - by default UICR - is restored from the backup, not written back: the
+  erase has taken it, and writing back the pre-restore bytes over the
+  programmed ones would fail. The erase also covers the SoftDevice caveat
+  (QS-01 and QS-01b chip-erase 5C1712 to go between s140 6.1.0 and 7.2.0) and makes
+  the erased bytes the backup's files leave out read erased. `RestoreResult`
+  adds `backup`, `erased` and `regions` (`name -> address, size, sha256,
+  matched`). `restore` with images keeps its #264 behaviour unless `erase=True`.
 - **`reset` and `flash` halt a running core first** (`_stop_if_running`,
   #259). GDB refuses every `monitor` command while the target runs ("Cannot
   execute this command while the target is running"), so after
@@ -1343,6 +1378,11 @@ runs instead of GDB/MI commands. `JLinkProbe.connect(backend="segger")` calls
   and `_install_refusals` replaces each with one raising
   `UnsupportedOperationError` (a `ConfigurationError`) that names the
   operation and the backend, before anything is sent. `session` refuses too.
+- **Backup** (#239): `_read_twice` reads every region twice in one Commander
+  run - `r`, `h`, then `savebin` of each region, then of each again - since
+  ending a run let a halted core go on 5C1712 (§4.3 of the notes) and the
+  firmware could change its data pages between two runs. `backup` and
+  `restore(backup=...)` are otherwise the base class's.
 - Results carry `backend` (JLINK-FR-009): `FlashResult`, `VerifyResult` and
   `RestoreResult` have the field, `as_dict` reports it, and `JLinkProbe.backend`
   is `"gdb"`, `SeggerJLinkProbe.backend` `"segger"`.
@@ -1409,10 +1449,43 @@ record's length and checksum checked, and the bytes merged into contiguous
 `ImageRange`s. ELF: 32-bit little-endian only, the `PT_LOAD` segments with
 file bytes, at their physical address. A raw binary is refused, as on `gdb`.
 
+`write_intel_hex(address, data)` writes the other way, for a backup (#239):
+extended linear address (04) and data (00) records of 16 bytes, none crossing
+a 64 KiB boundary, and an end-of-file record. A record whose bytes all read
+`ERASED` (`0xFF`) is left out by default, so a mostly empty 1 MB flash makes a
+small file; what is left out reads erased only on an erased part, which is why
+a backup is restored after a chip erase.
+
+#### JLINK-DD-BACKUP — `jlink/backup.py`
+
+A backup on disk (#239). `backup_regions` turns the `regions` argument into
+checked `(name, address, size)` entries - `(address, size)`, `(name, address,
+size)`, a mapping or `NAME=ADDRESS:SIZE`, numbers as `0x` strings allowed -
+and refuses an empty or overlapping region, a repeated name, or a name that
+cannot be part of a file name; `None` gives `NRF52_BACKUP_REGIONS`, the whole
+1 MB flash (`NRF52_FLASH`) and UICR (`0x10001000`, `0x310`, as `NRF52_UICR`).
+`new_backup_directory` makes a new directory named by the UTC time
+(`20261209T101500Z`, then `-2`, `-3` in the same second) and never reuses one,
+so no backup is written over another. `BackupResult` holds the directory, a
+`BackupRegion` per region (name, address, size, file, the SHA-256 of the
+region's bytes and of the file), the backend, the time and the `benchtools`
+version; `manifest` is the path `restore(backup=...)` takes, and
+`write_manifest` writes `jlink_backup.json` (`format:
+benchtools-jlink-backup`, `version: 1`). `load_backup` reads a manifest, or
+the directory holding one, and refuses a manifest of another format, a file
+named outside the directory, a missing file, a file whose SHA-256 differs
+from the manifest's, and a file whose bytes - the erased ones it leaves out
+filled in by `region_bytes` - differ from the region's SHA-256. `covered`
+splits `restore`'s kept ranges into those a backup holds and the rest.
+
 #### JLINK-DD-CLI — `jlink/cli.py`
 
-Sub-commands `info`, `flash`, `verify`, `erase`, `reset`, `run`, `halt`, `read`,
-`write`, `var`, `stack`, `rtt`, `time`, emitting JSON (AD-15). `halt`, `reset`
+Sub-commands `info`, `flash`, `backup`, `restore`, `verify`, `erase`, `reset`,
+`run`, `halt`, `read`, `write`, `var`, `stack`, `rtt`, `time`, emitting JSON
+(AD-15). `backup DIRECTORY [--region [NAME=]ADDRESS:SIZE]...` and `restore
+[IMAGE...] [--backup PATH] [--keep ADDRESS:SIZE]... [--erase|--no-erase]`
+(#239); `restore` with both images and `--backup`, or with neither, is a usage
+error, and both leave the core running unless `--halt`. `halt`, `reset`
 without `--run`, and `run --until` set `leave_halted`, since a halted core is their
 purpose; every other sub-command leaves the target running (JLINK-FR-006). `--backend
 {gdb,segger}` (default `gdb`), `--commander` and `--rtt-logger` choose the

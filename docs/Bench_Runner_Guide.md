@@ -847,7 +847,8 @@ wins.
 | `rtt_samples` | `SampleSet` | `count`, `minimum`, `maximum`, `mean`, `spread` (§3.8) |
 | `measure_time_between` | `TimingResult` | `microseconds`, `milliseconds`, `cycles`, `spread`, `standard_deviation`, `minimum`, `maximum`, `count`, `is_trustworthy`, `halts_target`, `resolution_seconds` |
 | `flash` | `FlashResult` | `bytes_written`, `verify.matched`, `seconds`, `sections` |
-| `restore` | `RestoreResult` | `unchanged`, `verified`, `bytes_written`, `seconds`, `kept` |
+| `restore` | `RestoreResult` | `unchanged`, `verified`, `bytes_written`, `seconds`, `kept`; from a backup also `erased`, `backup`, `regions.<name>.matched`, `regions.<name>.sha256` |
+| `backup` | `BackupResult` | `manifest` (what `restore` takes), `directory`, `checked`, `bytes_read`, `regions.length`, `files`, `seconds` |
 | `verify` | `VerifyResult` | `matched`, `mismatched`, `sections` |
 | `call_stack` | `[StackFrame]` | `0.function`, `0.line`, `0.file` — and the list itself for a depth limit |
 | `wait_for_halt`, `halt` | `HaltInfo` | `reason`, `line`, `file`, `function`, `address`, `breakpoint_number` |
@@ -894,6 +895,46 @@ teardown:
 
 Each image path is found as any input file is (§6.2). The core is left running;
 `run: false` leaves it halted.
+
+`probe.backup` reads the target into a backup that `probe.restore` puts back
+(#239): by default the nRF52840's whole flash and its UICR, each region read
+twice with the core halted, written as an Intel HEX file, with a manifest of
+their SHA-256 values (`jlink_backup.json`). `directory` is where the backup's
+own directory is made, named by the UTC time, so a run never writes over an
+earlier backup; like other outputs it is relative to where the run starts.
+`regions` names others, as `[name, address, size]` or `name=address:size`.
+`probe.restore` with `backup:` checks the files against the manifest before it
+touches the part, chip-erases it, programmes and verifies each file, and reads
+every region back against its SHA-256. The halt stops a SoftDevice's radio, so
+close a BLE link first; both steps end with a reset that lets the core run.
+
+The **restore check** is built from existing steps: save the replies that
+identify the firmware before the backup, and compare each with its reply after
+the restore. `specs/kepler_backup_restore.yaml` is the worked example, for a
+Kepler sensor's `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG`:
+
+```yaml
+- do: dongle.command
+  with: {request: RD VERSION, timeout: 45.0}
+  save: before_version                  # before the backup
+# ... dongle.close_link, then:
+- do: probe.backup
+  with: {directory: results/kepler_backup}
+  save: backup
+  expect:
+    - {name: backup_checked, measure: checked, equals: true}
+# ... reflash, test ...
+- do: probe.restore
+  with: {backup: {from: backup.manifest}}
+  expect:
+    - {name: flash_as_backed_up, measure: regions.flash.matched, equals: true}
+    - {name: uicr_as_backed_up, measure: regions.uicr.matched, equals: true}
+# ... dongle.scan for the sensor, dongle.open_link, then:
+- do: dongle.command
+  with: {request: RD VERSION, timeout: 45.0}
+  expect:
+    - {name: version_as_before, measure: value, equals: {from: before_version.value}}
+```
 
 A limit on a figure whose method cannot resolve it is not a test, so the runner
 gives you the means to say so in the specification rather than in a comment.
