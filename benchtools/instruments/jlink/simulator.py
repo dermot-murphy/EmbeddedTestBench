@@ -17,18 +17,29 @@ What is deliberately *not* modelled: instruction semantics. Nothing here
 executes code. The model answers debugger questions consistently; it is not an
 emulator, and a test that needs real instruction behaviour needs real hardware.
 
+An image that exists on disk is programmed for real (#239): ``load "<file>"``
+writes the file's ranges into the model's memory, reports them as GDB names an
+Intel HEX file's sections (``.sec1``, ``.sec2``, ...), and
+``compare-sections`` then compares the memory with the file. An image that
+does not exist, or holds no data - the default firmware's, or a path or a
+placeholder a test makes up - is loaded as the firmware's sections, as it
+always was.
+
 Traces to: JLINK-FR-090, JLINK-DD-SIM, BLE-DD-SIMWORLD.
 """
 
 from __future__ import annotations
 
 import logging
+import os
 import shlex
 import time
 from collections import defaultdict, deque
 from typing import Any, Callable, Deque, Dict, List, Optional, Tuple
 
+from ...core.errors import ConfigurationError
 from .constants import DEMCR, DWT_CTRL, DWT_CYCCNT
+from .image import ImageRange, read_image
 from .simfirmware import (  # noqa: F401  pylint: disable=unused-import  # re-exported (#349)
     DEFAULT_FIRMWARE,
     DEVICE_ID_ADDRESS,
@@ -102,6 +113,9 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
         self.connected = False
         self.symbols_loaded = False
         self.flashed = False
+        #: Images on disk that ``load`` programmed, by path: what
+        #: ``compare-sections`` compares with when one is the exec file.
+        self.loaded_images: Dict[str, List[ImageRange]] = {}
         self.rtt_started = False
         self.rtt_out: Deque[str] = deque()
         self.rtt_in: List[str] = []
@@ -740,6 +754,9 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
         if lower == "load" or lower.startswith("load "):
             if not self.connected:
                 return self._error(token, "The load command requires a target.")
+            on_disk = self._load_file(text[len("load"):].strip().strip('"'))
+            if on_disk is not None:
+                return self._stream(on_disk) + self._ok(token)
             total = 0
             for name, (address, size) in self.firmware.sections.items():
                 output.append("Loading section %s, size 0x%x lma 0x%08x" % (name, size, address))
@@ -751,8 +768,8 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
             return self._stream(output) + self._ok(token)
 
         if lower.startswith("compare-sections"):
-            if not self.flashed and not self.flash_matches:
-                pass
+            if self.firmware.path in self.loaded_images:
+                return self._stream(self._compare_file(self.firmware.path)) + self._ok(token)
             for name, (address, size) in self.firmware.sections.items():
                 verdict = "matched" if self.flash_matches else "MIS-MATCHED"
                 output.append(
@@ -796,17 +813,66 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
     def _stream(self, lines: List[str]) -> List[str]:
         return ['~"%s\\n"' % self._quote(line) for line in lines]
 
-    def _erase_flash(self) -> None:
-        """Make flash read erased: the image's flash sections, and the vector
+    def _load_file(self, path: str) -> Optional[List[str]]:
+        """Programme an image that exists on disk into memory, and return
+        GDB's report of it; ``None`` for a path that is not a file."""
+        if not path or not os.path.isfile(path):
+            return None
+        try:
+            ranges = read_image(path)
+        except ConfigurationError:
+            return None
+        if not ranges:
+            return None      # a placeholder holding no data: the firmware's sections, as before
+        output: List[str] = []
+        for number, item in enumerate(ranges, start=1):
+            data = bytearray(item.data)
+            if not self.flash_matches and data:
+                data[0] ^= 0xFF      # a programming fault compare-sections must catch
+            self.write_memory(item.address, bytes(data))
+            output.append("Loading section .sec%d, size 0x%x lma 0x%08x"
+                          % (number, len(item.data), item.address))
+        output.append("Start address 0x00000000, load size %d"
+                      % sum(len(item.data) for item in ranges))
+        output.append("Transfer rate: 120 KB/sec, 4096 bytes/write.")
+        self.loaded_images[path] = ranges
+        self.flashed = True
+        return output
+
+    def _compare_file(self, path: str) -> List[str]:
+        """``compare-sections`` against an image that was loaded from disk."""
+        output: List[str] = []
+        mismatched = False
+        for number, item in enumerate(self.loaded_images[path], start=1):
+            matched = self.read_memory(item.address, len(item.data)) == item.data
+            mismatched = mismatched or not matched
+            output.append("Section .sec%d, range 0x%08x -- 0x%08x: %s"
+                          % (number, item.address, item.end,
+                             "matched" if matched else "MIS-MATCHED"))
+        if mismatched:
+            output.append("warning: One or more sections of the target image does "
+                          "not match the loaded file")
+        return output
+
+    def erase_flash(self) -> None:
+        """Make flash read erased: the image's flash sections, the vector
         table at address 0, which the default part aliases to flash as an STM32
-        does at boot. RAM sections keep their contents."""
+        does at boot, and every byte the model holds in the nRF52840's flash
+        (below ``0x100000``) and its UICR page (``0x10001000`` to
+        ``0x10001FFF``), since a chip erase on 5C1712 erased UICR too
+        (JLink_Integration_Notes §4.1, §4.9). FICR, which no erase touches,
+        and RAM keep their contents."""
         for address, size in self.firmware.sections.values():
             if address < 0x20000000:
                 for offset in range(size):
                     self.memory[address + offset] = 0xFF
+        for address in [key for key in self.memory if _erased_by_chip_erase(key)]:
+            self.memory[address] = 0xFF
         for offset in range(4):
             self.memory[offset] = 0xFF
         self.flashed = False
+
+    _erase_flash = erase_flash
 
     # One branch per J-Link GDB Server monitor command the simulator models.
     def _monitor(  # pylint: disable=too-many-return-statements
@@ -841,7 +907,7 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
             self.halted = False
             return self._ok(token)
         if lower == "flash erase":
-            self._erase_flash()
+            self.erase_flash()
             return self._stream(["Erasing flash (may take a while)...",
                                  "Flash erase: O.K."]) + self._ok(token)
         if lower.startswith("semihosting"):
@@ -861,3 +927,9 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
                 self.rtt_started = False
                 return self._ok(token)
         return self._stream(["Executed: %s" % command]) + self._ok(token)
+
+
+def _erased_by_chip_erase(address: int) -> bool:
+    """Whether a chip erase of the nRF52840 takes the byte at *address*: its
+    flash and its UICR page, not FICR (#239, review N1)."""
+    return address < 0x100000 or 0x10001000 <= address < 0x10002000

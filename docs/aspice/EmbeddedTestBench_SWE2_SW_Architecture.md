@@ -69,6 +69,7 @@
 | 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
 | next | 2026-12-09 | Claude | #239: §10 - a specification or bench file can state the `benchtools` versions it accepts (`requires`), and every report names the version that made the run. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §10 - the reports also name the git commit of a `benchtools` checkout and the `requires` stated. |
+| next | 2026-12-09 | Claude | #239: the J-Link `backup` step's timeout, 180.0 s as flash and restore. |
 | next | 2026-12-09 | Claude | #463: AD-32 extended - the kit firmware also sends single packets (`tx`, line protocol 2), polled so the receive interrupt is untouched, and the driver's `transmit` uses it; its trace SWE4-UT-S2LPKITFW 33, SWE4-UT-S2LPKITHOST 48 and `463_kit_tx/`. §8.11: `tx.c` and `cmd.c` in the source list, protocol 1 or 2 accepted, the transmit states, and its timing. |
 | next | 2026-12-09 | Claude | #463, review round 1 (pre-push): AD-32 - the send leaves the register setup as it was (packet length restored; refused in shutdown and out of READY); the transmit state diagram and the timing row (the 4 s floor, the resynchronisation on `id`); traces 37 and 58. |
 
@@ -1311,7 +1312,7 @@ stateDiagram-v2
 | Behaviour | What moves it | Timing that matters |
 |---|---|---|
 | Server start | `GdbServer.start()` | Port polled every 0.1 s, up to `start_timeout` 15.0 s; each poll has a 0.5 s socket timeout. Stop: `terminate`, wait 5.0 s, `kill`, wait 5.0 s. |
-| MI command | `GdbMiSession.execute()` drains async records, sends, reads to the result with its token | Default 20.0 s. Attach 30.0 s; flash and restore 180.0 s; erase 120.0 s; halt and step 10.0 s; `wait_for_halt` 30.0 s. |
+| MI command | `GdbMiSession.execute()` drains async records, sends, reads to the result with its token | Default 20.0 s. Attach 30.0 s; flash, restore and backup 180.0 s; erase 120.0 s; halt and step 10.0 s; `wait_for_halt` 30.0 s. |
 | Memory | `read_memory`, `write_memory` | Chunked at `max_transfer_bytes` 0x10000 (64 kB). |
 | RTT | `RttClient.start()` and `stop()`; `_running` holds the state | A background thread polls every `_POLL_INTERVAL` 0.01 s. Join on stop 1.0 s. History is bounded at 10 000 lines. |
 | SWO | `SwoStream` open, poll, close; no thread | Polled every 5 ms; `collect` default 10.0 s. |

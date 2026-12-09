@@ -202,13 +202,9 @@ class SimulatedCommander(JLinkCommander):
         out.append("'erase': Performing implicit reset & halt of MCU.")
         out.append("Erasing device...")
         if self.erase_works:
-            # As the simulated GDB Server's "monitor flash erase": the flash
-            # sections, and the vector table the default part aliases at 0.
-            for address, size in self.simulator.firmware.sections.values():
-                if address < _RAM_START:
-                    self.simulator.write_memory(address, b"\xff" * size)
-            self.simulator.write_memory(0, b"\xff" * 4)
-            self.simulator.flashed = False
+            # As the simulated GDB Server's "monitor flash erase": flash, the
+            # vector table the default part aliases at 0, and UICR.
+            self.simulator.erase_flash()
         out.append("Erasing done.")
         self.simulator.halted = True
         return True
