@@ -442,7 +442,7 @@ From `benches/bench_pc.yaml` and ETB-SYS5-002 §4.1:
 | `dmm` | TTi 1604 multimeter | COM13 (FTDI FT232) | `A9LQ0R81A` |
 | `pico2` | PICO2 Test Board (driver `pico2-test-board`): a Raspberry Pi Pico 2, `firmware/pico2_test_board` V1.00.0000, with the SHT30-D temperature sensor, three LEDs and a frequency generator on an Adafruit UDA1334A DAC (DIN GP6, BCLK GP7, WSEL GP8, VIN on VBUS); event-log name `TEMP`. Before #330: alias `temp`, the Pico 2 SHT30 Temperature Sensor, V1.02.0000 | COM14 | `AC5483CD0798FB0B` |
 | `s2lp` | NUCLEO-L053R8 + STEVAL-FKI433V2, ST's CLI firmware | COM4 (ST-LINK VCP) | `066CFF515055657867182645` |
-| `probe` | J-Link OB-SAM3U128-V2-NordicSem, S/N 682395790, on Kepler sensor **5C1712** | `jlink://` (USB) | — |
+| `probe` | J-Link OB-SAM3U128-V2-NordicSem, S/N 682395790, on Kepler sensor **5C168B** (5C1712 until 2026-12-04, Kepler TX-1255; see [§8.7](#87-backing-up-and-restoring-the-j-link-sensor)) | `jlink://` (USB) | — |
 | `rtt` | The same J-Link, RTT only, never halting the target | `jlink://127.0.0.1:2341` | — |
 
 There is **no oscilloscope** on this bench. A specification that needs `scope`
@@ -511,7 +511,10 @@ From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
 `specs/qualification/README.md` and ETB-SYS5-002:
 
 - **5C1712 is the only sensor approved for destructive tests** and
-  configuration changes.
+  configuration changes. It no longer has the J-Link (5C168B has, since
+  2026-12-04); which sensor is approved now is the owner's decision in #471.
+  The erase and restore of 5C168B on 2026-12-09 (§8.7) was made on the
+  owner's instruction for that run, quoted on #239.
 - **Back up the sensor before any erase or flash** (code flash and UICR, with
   `nrfjprog --readcode ... --readuicr`). A chip erase also erases UICR, and with
   it the sensor ID. `jlink flash --preserve 0x10001080:4` keeps the ID across a
@@ -903,7 +906,7 @@ Do not rely on what you remember from an earlier session. Read these:
 - **Never pass `--acknowledge` for someone else.** It states that a person has
   acted on the warning. If the owner has not said so, do not pass it.
 - **J-Link**: back up flash and UICR before any erase or flash
-  ([§8.7](#87-backing-up-and-restoring-5c1712)); `restore --backup` backs up
+  ([§8.7](#87-backing-up-and-restoring-the-j-link-sensor)); `restore --backup` backs up
   the part's present state itself before it erases, unless
   `--no-backup-first` is given; reset the
   sensor after any run that attaches the probe; use `rtt` (never attaches)
@@ -986,20 +989,28 @@ Five defects are open from the 2026-10-04 campaign. They are listed with their
 workarounds in [§9.1](#91-known-problems-177-to-181). Check their state before
 working around them: `gh issue view 177` and so on.
 
-### 8.7 Backing up and restoring 5C1712
+### 8.7 Backing up and restoring the J-Link sensor
 
-5C1712 is the only sensor on the bench with a J-Link, so its own image is
-backed up before anything erases or reflashes it, and only with the owner at
-the bench. `benchtools jlink backup` and `restore --backup` (#239) do it
-through the bench's probe; the facts behind them, and what is not yet
-verified on hardware, are in `docs/jlink/JLink_Integration_Notes.md` §4.10.
+The bench has one J-Link, and it is on one sensor: **5C168B**
+(`CE:CD:99:EE:91:C1`) since 2026-12-04, and 5C1712 before that (Kepler
+TX-1255). Which sensor it is on is recorded in the Kepler repository, as
+`jlink_unit` in `innovateuk-sensor/software/test/bench/bench_units.yaml`.
+Check it there before a session: if it has moved, the sensor in the commands
+below moves with it.
 
-1. Check that no other session uses 5C1712, the J-Link or COM10.
+That sensor's own image is backed up before anything erases or reflashes it,
+and only with the owner at the bench. `benchtools jlink backup` and
+`restore --backup` (#239) do it through the bench's probe; the facts behind
+them are in `docs/jlink/JLink_Integration_Notes.md` §4.10. Both were run on
+5C168B on 2026-12-09, on both backends (JLINK-OPEN-06): a backup took about
+10 s and a restore 33 s on `gdb` and 47 s on `segger`.
+
+1. Check that no other session uses the sensor, the J-Link or COM10.
 2. Back up the flash and UICR. The backup goes into a new directory, named by
    the UTC time, under the one given; the JSON printed names it:
 
    ```
-   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> backup backups\5C1712
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> backup backups\5C168B
    ```
 
    The probe halts the sensor while it reads, which stops its radio; the
@@ -1015,7 +1026,7 @@ verified on hardware, are in `docs/jlink/JLink_Integration_Notes.md` §4.10.
    restore refuses until `--erase` or `--no-erase` is given:
 
    ```
-   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> restore --backup backups\5C1712\<UTC time>
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> restore --backup backups\5C168B\<UTC time>
    ```
 
    If the restore fails after the erase, the sensor is erased and partly
@@ -1030,6 +1041,24 @@ verified on hardware, are in `docs/jlink/JLink_Integration_Notes.md` §4.10.
    `RD ID` and `RD CONFIG` over BLE, before step 2 and after step 4. A
    specification does all of it in one run and compares the replies; see
    `specs/kepler_backup_restore.yaml` and the Bench Runner Guide §5.2.
+
+   **That specification's parameters name the simulated sensor, 5C1712.**
+   Before a hardware run, read which sensor the probe is on - UICR
+   CUSTOMER[0], a validity byte `00` and then the sensor ID - and reset the
+   sensor so that it runs again:
+
+   ```
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> read 0x10001080 4
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> reset --run
+   ```
+
+   For 5C168B the read gives `"hex": "005c168b"` (the word `0x8B165C00`).
+   Set `sensor_address` and `sensor_id`, in a copy of the specification, to
+   that sensor (for 5C168B, `CE:CD:99:EE:91:C1` and `5C168B`) and run the
+   copy; the run of 2026-12-09 did so. Nothing checks this yet: with
+   parameters that name another sensor, the run would back up, erase and
+   restore the sensor on the probe while comparing a different sensor's BLE
+   replies. An enforced guard is #471.
 
 `specs/qualification/README.md` still describes the same backup with
 `nrfjprog`; either serves.

@@ -144,6 +144,7 @@
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5 - SWE4-UT-JLINKBACKUP 52 → 68, SWE4-UT-JLINKCLI 35 → 37, SWE4-UT-JLINKSIM 32 → 33, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
 | next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5 - SWE4-UT-JLINKBACKUP 68 → 70, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
 | next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. Review round 1 (pre-push): §5 and §13E.1 counts (SHAKER 110, SHAKERCAL 69, SHAKERCLI 17; 228 passed); §13E.2 - the uncertainty recomputed (Student's t), the calibration's new SHA-256, against 5C314E, the 48/50/52 Hz mains check; §13E.4 - OPEN-01 and -04. Owner's approval with changes (2026-12-09), with review round 2: §5 SWE4-UT-SHAKER 117, -SHAKERCAL 81, -SHAKERCLI 18 (248 shaker cases); §13E.2A, the calibration sweep of 15 frequencies, now the bench calibration, with the expected deviation between frequencies. Review round 3 (pre-push): §5 SWE4-UT-SHAKERCAL 85 (252 shaker cases); §13E.2A the 159.2 Hz shift between calibrations and the deviations with unrepeatable frequencies passed over; §13E.4 SHAKER-OPEN-06 and -07. Review round 4 (pre-push): §5 SWE4-UT-SHAKERCAL 89 (256 shaker cases); §13E.2A the deviations with an unrepeatable frequency not a bracket outside its own band. |
+| next | 2026-12-09 | Claude | #239: §9.5 added - the J-Link backup and the restore from it on the bench, sensor 5C168B, both backends (JLINK-OPEN-06). |
 | next | 2026-12-09 | Claude | #239, part 3: §5 row for SWE4-UT-KEPREF (23, pass); SWE4-UT-RELREC 49 → 74, pass, from runs of the two test files on this branch on 2026-12-09 (Windows 10, Python 3.14). The §5 total is still the `v0.04.0000` release run's. |
 
 ---
@@ -1016,6 +1017,33 @@ was `0x00000000` rather than a pre-reset PC; that run was not repeated, and
 which earlier value GDB had cached there is not known. `reset(halt=False)` was
 also run again with the flush in place: 84 RTT lines in 20 s, the periodic
 `Waking n` lines continuing, and the core running after the probe closed.
+
+### 9.5 Backup, and restoring from a backup, on the bench (#239)
+
+Run on 2026-12-09 on the bench PC, unattended on the owner's instruction
+(JLINK-OPEN-06): J-Link OB-SAM3U128-V2-NordicSem (S/N 682395790), J-Link
+software V9.42, Arm GNU 14.2 GDB, `benchtools` at `develop` 8567d35, sensor
+5C168B (nRF52840, Kepler V11.04.0000-455), on which the J-Link has been since
+2026-12-04 (5C1712 before; Kepler TX-1255). The supply was off; the J-Link
+powered the sensor. Evidence, with the method and the SHA-256 values:
+`docs/aspice/qualification/2026-12-09/239_jlink_backup_restore/`.
+
+| Check | `gdb` backend | `segger` backend |
+|---|---|---|
+| `benchtools jlink backup`, flash 1 MiB and UICR 784 bytes | 10.9 s; agreed byte for byte with an `nrfjprog --readcode --readuicr` taken straight after | - |
+| `specs/kepler_backup_restore.yaml`, a copy with 5C168B's address and ID (the committed file names the simulated 5C1712) | PASS 4/4, 122.08 s | PASS 4/4, 129.53 s |
+| Its backup | 10.9 s | 9.2 s |
+| Its restore: erase, UICR, flash 823,200 bytes, verify, read back | 33.3 s | 46.8 s |
+| Every region read back against the manifest | Matched | Matched |
+| `RD VERSION`, `RD SHA`, `RD ID`, `RD CONFIG` after the restore | As before | As before |
+| `nrfjprog` read after the restore | Byte for byte the read taken before | Byte for byte the read taken before |
+
+Every backup, on both backends, has the same SHA-256 for each region. On `gdb`
+the driver's log reports writing the flash in 0.20 s, which is GDB's `load`; the
+GDB Server programmed it during the next command, 28.1 s later, and the
+restore's 33.3 s includes it. Not run on hardware: a restore of a backup that
+differs from the part, the pre-restore backup, a restore from a partial backup
+and a failed restore; those are verified by SWE4-UT-JLINKBACKUP only.
 
 ## 10. BLE dongle verification results
 
