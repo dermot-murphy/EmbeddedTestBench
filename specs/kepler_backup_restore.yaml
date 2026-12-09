@@ -12,7 +12,9 @@
 # back up and read the four replies first, reflash and test, then restore and
 # compare. Here nothing is flashed between the backup and the restore, so the
 # sensor ends as it started; it is the first hardware run of the backup, taken
-# and checked before anything relies on it (#239, risk 1).
+# and checked before anything relies on it (#239, risk 1). A copy with
+# 5C168B's parameters passed on 2026-12-09 on both backends (JLINK-OPEN-06,
+# docs/aspice/qualification/2026-12-09/239_jlink_backup_restore/).
 #
 # The backup is written to a new directory, named by the UTC time, under
 # backup_dir, relative to where the run is started. Keep it: it is the
@@ -23,9 +25,23 @@
 # core run. The sensor can take up to 45 s to advertise after a reset, so it is
 # found again by a scan before the link is reopened.
 #
-# Against hardware - 5C1712, the only sensor on the bench with a J-Link - with
-# the owner at the bench (docs/User_Manual.md section 8):
-#   python -m benchtools run specs/kepler_backup_restore.yaml --bench benches/bench_pc.yaml
+# The parameters below name the simulated sensor, 5C1712. The bench's one
+# J-Link is on another: 5C168B since 2026-12-04 (5C1712 until then, Kepler
+# TX-1255; the Kepler repository records it as jlink_unit in
+# innovateuk-sensor/software/test/bench/bench_units.yaml).
+#
+# Against hardware, with the owner at the bench (docs/User_Manual.md section
+# 8.7), first read which sensor the probe is on - UICR CUSTOMER[0], a validity
+# byte 00 and then the sensor ID - and reset the sensor so that it runs again:
+#   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> read 0x10001080 4
+#   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> reset --run
+# For 5C168B the read gives "hex": "005c168b" (the word 0x8B165C00). Then set
+# sensor_address and sensor_id, in a copy of this file, to that sensor - for
+# 5C168B, "CE:CD:99:EE:91:C1" and "5C168B" - and run the copy:
+#   python -m benchtools run <copy> --bench benches/bench_pc.yaml
+# Nothing checks this. With parameters that name another sensor, the run would
+# back up, erase and restore the sensor on the probe while comparing the BLE
+# replies of a different one. An enforced guard is #471.
 #
 # On the simulated bench the probe and the dongle each have their own model,
 # so a simulated pass shows that the steps and the checks execute, not that a
@@ -41,7 +57,7 @@ requirements: [JLINK-FR-026, JLINK-FR-025]
 
 # Change these here, not in the steps below.
 parameters:
-  sensor_address: "D1:8D:3B:4C:19:96"   # 5C1712
+  sensor_address: "D1:8D:3B:4C:19:96"   # 5C1712, the simulated sensor; see above
   sensor_id: "5C1712"
   backup_dir: results/kepler_backup
   reply_timeout_s: 45.0
