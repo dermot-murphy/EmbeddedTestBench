@@ -11,17 +11,20 @@ numbers every record so a lost one shows as a gap.
 (:func:`probe`). ``id`` is the ETB firmware's identification; ST's command
 interpreter answers it with ``no such command``, which costs nothing. On the
 ETB firmware the driver then talks through :class:`KitSession` instead of
-:class:`~.session.S2lpSession`: registers, strobes, shutdown and receiving
-work; ST's own commands (its radio library calls, transmit, the board EEPROM)
-are refused with a message naming the firmware.
+:class:`~.session.S2lpSession`: registers, strobes, shutdown, receiving and,
+from line protocol 2, sending one packet work; ST's own commands (its radio
+library calls, its batch transmit, the board EEPROM) are refused with a
+message naming the firmware.
 
 The protocol, one command per line, each answered by one line::
 
-    id                      ok etb-s2lp-kit V1.00.0001 proto=1 silicon=c1
+    id                      ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1
     rd <addr> <count>       ok <hex>
     wr <addr> <hex>         ok
     cmd <code>              ok <MC_STATE1><MC_STATE0>
     sdn <0|1>               ok
+    tx <hex>                ok, once the radio reports the packet sent;
+                            err tx timeout, err tx fifo error (protocol 2, #463)
     rx start [<addr>,...]   ok
     rx stop                 (records still queued, then)
                             ok frames=<n> rejects=<n> overflows=<n> deaf_max_us=<n>
@@ -32,7 +35,7 @@ and, unasked, while receiving::
     f <seq> <time_us> <length> <registers hex or -> <payload hex>
     r <seq> <time_us> <irq status hex>
 
-Traces to: S2LP-FR-098, S2LP-FR-099, S2LP-FR-100, S2LP-DD-KITHOST.
+Traces to: S2LP-FR-098, S2LP-FR-099, S2LP-FR-100, S2LP-FR-101, S2LP-DD-KITHOST.
 """
 
 from __future__ import annotations
@@ -49,8 +52,11 @@ from .session import S2lpSession
 __all__ = [
     "KIT_FIRMWARE_NAME",
     "KIT_PROTOCOL",
+    "KIT_PROTOCOLS",
+    "TX_PROTOCOL",
     "KitIdentity",
     "KitRecord",
+    "KitRefusal",
     "KitSession",
     "SimulatedKitFirmware",
     "parse_identity",
@@ -61,8 +67,23 @@ __all__ = [
 #: The name the ETB kit firmware gives in its ``id`` answer.
 KIT_FIRMWARE_NAME = "etb-s2lp-kit"
 
-#: The line protocol version this driver speaks.
-KIT_PROTOCOL = 1
+#: The newest line protocol version this driver speaks.
+KIT_PROTOCOL = 2
+
+#: Every line protocol version this driver speaks: 1 has no ``tx``.
+KIT_PROTOCOLS = (1, 2)
+
+#: The first line protocol version with ``tx`` (#463).
+TX_PROTOCOL = 2
+
+#: Seconds the firmware waits for the radio to report a packet sent before it
+#: answers ``err tx timeout`` (``TX_TIMEOUT_US`` in ``src/tx.h``).
+TX_TIMEOUT = 3.0
+
+#: Seconds the host waits for ``tx``'s answer beyond :data:`TX_TIMEOUT`, for
+#: the line and the USB link. The wait is never shorter than the two together,
+#: whatever the caller asks, so the answer cannot be left for the next command.
+TX_MARGIN = 1.0
 
 #: Seconds :func:`probe` waits for an answer to ``id``. ST's firmware answers
 #: ``no such command`` at once, so this is reached only by a board that says
@@ -83,6 +104,20 @@ MAX_PAYLOAD = 128
 LINE_MAX = 300
 
 _ID_PREFIX = "ok " + KIT_FIRMWARE_NAME + " "
+
+
+class KitRefusal(ProtocolError):
+    """The kit firmware answered a command with ``err``.
+
+    :param command: The command line it refused.
+    :param reason: The firmware's text after ``err``, such as
+        ``"tx timeout"`` or ``"shutdown"``: compare this, not the message.
+    """
+
+    def __init__(self, command: str, reason: str) -> None:
+        super().__init__("the kit firmware refused %r: %s" % (command, reason))
+        self.command = command
+        self.reason = reason
 
 
 @dataclass
@@ -205,15 +240,29 @@ class KitSession(S2lpSession):
         self.receiving = False
         #: The counters ``rx stop`` last answered with.
         self.last_counters: Dict[str, int] = {}
+        #: Set when a ``tx`` went unanswered: its answer may still come, so
+        #: the next command first resynchronises on ``id`` (:meth:`_resync`).
+        self.resync_needed = False
 
     # ------------------------------------------------------------------
     # ST's commands: refused
     # ------------------------------------------------------------------
+    @property
+    def can_transmit(self) -> bool:
+        """Whether the firmware has ``tx``: line protocol 2 or later (#463)."""
+        return self.identity.protocol >= TX_PROTOCOL
+
+    def _provides(self) -> str:
+        """What this firmware provides, for a refusal."""
+        if self.can_transmit:
+            return "registers, strobes, shutdown, receiving and single-packet transmit only"
+        return ("registers, strobes, shutdown and receiving only; it cannot transmit "
+                "(line protocol %d; transmit needs %d)" % (self.identity.protocol, TX_PROTOCOL))
+
     def _refuse(self, name: str) -> InstrumentError:
         return InstrumentError(
-            "%s needs ST's CLI firmware; this kit runs %s %s, which provides "
-            "registers, strobes, shutdown and receiving only"
-            % (name or "that", self.identity.name, self.identity.version))
+            "%s needs ST's CLI firmware; this kit runs %s %s, which provides %s"
+            % (name or "that", self.identity.name, self.identity.version, self._provides()))
 
     def send(self, name: str, *arguments) -> str:
         raise self._refuse(name)
@@ -239,6 +288,8 @@ class KitSession(S2lpSession):
         if len(line) > LINE_MAX:
             raise ProtocolError("%r is longer than the firmware's %d characters"
                                 % (line[:40] + "...", LINE_MAX))
+        if self.resync_needed:
+            self._resync()
         self.write_line(line)
         limit = self.timeout if timeout is None else float(timeout)
         deadline = time.monotonic() + limit
@@ -252,11 +303,39 @@ class KitSession(S2lpSession):
             elif text == "ok" or text.startswith("ok "):
                 return text[3:]
             elif text.startswith("err"):
-                raise ProtocolError("the kit firmware refused %r: %s" % (line, text[4:]))
+                raise KitRefusal(line, text[4:])
             else:
                 self.unclaimed.append(text)
         raise TransportTimeoutError("the kit firmware did not answer %r within %.3f s"
                                     % (line, limit))
+
+    def _resync(self) -> None:
+        """Skip a late answer to an unanswered ``tx``, up to ``id``'s answer.
+
+        ``id`` is answered whatever the firmware is doing, and its answer is
+        unlike any other, so every ``ok`` or ``err`` line before it is the late
+        answer and is set aside in :attr:`unclaimed`.
+
+        :raises TransportTimeoutError: if ``id`` is not answered either; the
+            next command tries again.
+        """
+        self.write_line("id")
+        limit = max(self.timeout, TX_TIMEOUT + TX_MARGIN)
+        deadline = time.monotonic() + limit
+        while time.monotonic() < deadline:
+            text = self.read_line()
+            if text is None:
+                continue
+            record = parse_record(text)
+            if record is not None:
+                self.records.append(record)
+            elif text.startswith(_ID_PREFIX):
+                self.resync_needed = False
+                return
+            else:
+                self.unclaimed.append(text)
+        raise TransportTimeoutError("the kit firmware did not answer 'id' within %.3f s "
+                                    "after a 'tx' that went unanswered" % limit)
 
     def read(self, address: int, count: int) -> List[int]:
         """*count* registers from *address*, in reads of up to 128."""
@@ -283,6 +362,44 @@ class KitSession(S2lpSession):
     def shutdown(self, held: bool) -> None:
         """Hold the radio in shutdown, or release it."""
         self.ask("sdn %d" % (1 if held else 0))
+
+    def transmit(self, payload: bytes, timeout: Optional[float] = None) -> None:
+        """Send one packet of 1 to 128 bytes; returns once the radio reports it sent.
+
+        The firmware sets the packet handler's length (PCKTLEN) to the
+        payload's for the send and restores it afterwards, so the radio sends
+        exactly these bytes and the register setup is left as it was. On a
+        timeout or a TX FIFO error it aborts the radio to READY and flushes its
+        TX FIFO before answering ``err``.
+
+        The answer is awaited for at least :data:`TX_TIMEOUT` +
+        :data:`TX_MARGIN` seconds, whatever *timeout* says: a shorter wait could
+        give up while the firmware is still sending, and its answer would then
+        be read as the next command's. If even that wait runs out, the next
+        command first resynchronises on ``id``.
+
+        :raises InstrumentError: on a firmware older than line protocol 2,
+            which has no ``tx``, naming the firmware.
+        :raises KitRefusal: when the firmware answers ``err``: its
+            :attr:`~KitRefusal.reason` is ``receiving``, ``shutdown``,
+            ``not ready``, ``tx timeout`` or ``tx fifo error``.
+        :raises ProtocolError: when *payload* is empty or longer than the FIFO.
+        :raises TransportTimeoutError: when no answer comes at all.
+        """
+        if not self.can_transmit:
+            raise InstrumentError(
+                "transmit is not available: this kit runs %s %s, which provides %s"
+                % (self.identity.name, self.identity.version, self._provides()))
+        data = bytes(payload)
+        if not 0 < len(data) <= MAX_PAYLOAD:
+            raise ProtocolError("the firmware sends 1 to %d bytes, not %d"
+                                % (MAX_PAYLOAD, len(data)))
+        wait = max(TX_TIMEOUT + TX_MARGIN, self.timeout if timeout is None else float(timeout))
+        try:
+            self.ask("tx " + data.hex(), timeout=wait)
+        except TransportTimeoutError:
+            self.resync_needed = True
+            raise
 
     def stat(self) -> Dict[str, int]:
         """The firmware's counters, from ``stat``."""
@@ -363,6 +480,12 @@ class _Queued:
 class SimulatedKitFirmware:  # pylint: disable=too-many-instance-attributes
     """The ETB kit firmware's protocol, answered in process.
 
+    ``tx`` (line protocol 2) records the payload in :attr:`transmitted`, and
+    leaves PCKTLEN as it was, as the board does; :attr:`tx_outcome` makes it
+    fail instead, or answer late. It is refused with the radio in shutdown
+    (``err shutdown``) or out of READY after ``cmd 61`` (``err not ready``).
+    With ``protocol=1`` there is no ``tx``, as on firmware V1.00.
+
     Frames are queued with :meth:`queue_frame` and :meth:`queue_reject`, and
     sent one per poll while receiving; those still queued at ``rx stop`` are
     sent before its answer, as the board's ring is. A queued record marked ``dropped``
@@ -371,9 +494,21 @@ class SimulatedKitFirmware:  # pylint: disable=too-many-instance-attributes
     frame sets (RSSI, PQI, ...) are given with the frame.
     """
 
-    def __init__(self, version: str = "V1.00.0001", silicon: int = 0xC1) -> None:
+    def __init__(self, version: str = "V1.01.0000", silicon: int = 0xC1,
+                 protocol: int = KIT_PROTOCOL) -> None:
         self.version = version
         self.silicon = silicon
+        self.protocol = protocol
+        #: Payloads ``tx`` sent, oldest first.
+        self.transmitted: List[bytes] = []
+        #: How the next ``tx`` ends: ``"sent"``, ``"timeout"``, ``"fifo"``, or
+        #: ``"late"``: no answer until the next command, whose answer follows it.
+        self.tx_outcome = "sent"
+        #: An answer held back by ``"late"``, sent before the next one.
+        self.late_answer = ""
+        #: Whether the radio is in READY; ``cmd 61`` (RX) takes it out, and only
+        #: ``cmd 67`` (SABORT) brings it back, as on the kit.
+        self.ready = True
         self.registers: Dict[int, int] = {address: entry.reset
                                           for address, entry in BY_ADDRESS.items()}
         self.registers[0xF0] = 0x03            # DEVICE_INFO1: S2-LP part number
@@ -407,14 +542,20 @@ class SimulatedKitFirmware:  # pylint: disable=too-many-instance-attributes
         self.command_log.append(text)
         words = text.split()
         handler = getattr(self, "_do_" + words[0], None)
-        if handler is None:
-            return b"err unknown command\r\n"
-        if self.running and words[0] in ("rd", "wr", "cmd", "sdn"):
-            return b"err receiving\r\n"
-        try:
-            return (handler(words[1:]) + "\r\n").encode("ascii")
-        except (IndexError, ValueError):
-            return b"err bad argument\r\n"
+        late, self.late_answer = self.late_answer, ""
+        answer: Optional[str]
+        if handler is None or (words[0] == "tx" and self.protocol < TX_PROTOCOL):
+            answer = "err unknown command"
+        elif self.running and words[0] in ("rd", "wr", "cmd", "sdn", "tx"):
+            answer = "err receiving"
+        else:
+            try:
+                answer = handler(words[1:])
+            except (IndexError, ValueError):
+                answer = "err bad argument"
+        if answer is None:
+            return late.encode("ascii") or None
+        return (late + answer + "\r\n").encode("ascii")
 
     def poll(self) -> Optional[bytes]:
         """The next record, while receiving."""
@@ -447,7 +588,7 @@ class SimulatedKitFirmware:  # pylint: disable=too-many-instance-attributes
 
     def _do_id(self, _words: List[str]) -> str:
         return "ok %s %s proto=%d silicon=%02x" % (KIT_FIRMWARE_NAME, self.version,
-                                                   KIT_PROTOCOL, self.silicon)
+                                                   self.protocol, self.silicon)
 
     def _do_rd(self, words: List[str]) -> str:
         address, count = int(words[0], 16), int(words[1])
@@ -463,13 +604,38 @@ class SimulatedKitFirmware:  # pylint: disable=too-many-instance-attributes
         return "ok"
 
     def _do_cmd(self, words: List[str]) -> str:
-        int(words[0], 16)
+        code = int(words[0], 16)
+        if code == 0x61:
+            self.ready = False
+        elif code == 0x67:
+            self.ready = True
         return "ok 0000"
+
+    def _do_tx(self, words: List[str]) -> Optional[str]:
+        if len(words) != 1:
+            raise ValueError(words)
+        data = bytes.fromhex(words[0])
+        if not 1 <= len(data) <= MAX_PAYLOAD or len(words[0]) != 2 * len(data):
+            raise ValueError(words[0])
+        if self.shutdown:
+            return "err shutdown"
+        if not self.ready:
+            return "err not ready"
+        if self.tx_outcome == "timeout":
+            return "err tx timeout"
+        if self.tx_outcome == "fifo":
+            return "err tx fifo error"
+        self.transmitted.append(data)
+        if self.tx_outcome == "late":
+            self.late_answer = "ok\r\n"
+            return None
+        return "ok"
 
     def _do_sdn(self, words: List[str]) -> str:
         if words[0] not in ("0", "1"):
             raise ValueError(words[0])
         self.shutdown = words[0] == "1"
+        self.ready = True
         if not self.shutdown:
             for address, entry in BY_ADDRESS.items():
                 if entry.writable:

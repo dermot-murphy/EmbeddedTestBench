@@ -1,0 +1,112 @@
+{
+  "port": "COM4",
+  "seconds": 420.0,
+  "id": "ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1",
+  "kit_firmware": true,
+  "can_transmit": true,
+  "identity": "STMicroelectronics,S2-LP DK,S2-LP 0xC1,etb-s2lp-kit V1.01.0000,protocol 2",
+  "registers_written": 94,
+  "registers_differing": [],
+  "txsource": 0,
+  "before_tx": {
+    "MC_STATE0": "0x01",
+    "state": "READY",
+    "TX_FIFO_STATUS": 0,
+    "GPIO3_CONF": "0xa2",
+    "IRQ_MASK": "00000000"
+  },
+  "raw_tx": [
+    {
+      "bytes": 1,
+      "answer": "ok",
+      "round_trip_ms": 3.0,
+      "PCKTLEN1/0": "0001",
+      "after": {
+        "MC_STATE0": "0x01",
+        "state": "READY",
+        "TX_FIFO_STATUS": 0,
+        "GPIO3_CONF": "0xa2",
+        "IRQ_MASK": "00000000"
+      }
+    },
+    {
+      "bytes": 20,
+      "answer": "ok",
+      "round_trip_ms": 7.9,
+      "PCKTLEN1/0": "0014",
+      "after": {
+        "MC_STATE0": "0x01",
+        "state": "READY",
+        "TX_FIFO_STATUS": 0,
+        "GPIO3_CONF": "0xa2",
+        "IRQ_MASK": "00000000"
+      }
+    },
+    {
+      "bytes": 128,
+      "answer": "ok",
+      "round_trip_ms": 36.1,
+      "PCKTLEN1/0": "0080",
+      "after": {
+        "MC_STATE0": "0x01",
+        "state": "READY",
+        "TX_FIFO_STATUS": 0,
+        "GPIO3_CONF": "0xa2",
+        "IRQ_MASK": "00000000"
+      }
+    }
+  ],
+  "driver_transmit": {
+    "direction": "tx",
+    "bytes": 24,
+    "data": "455442202334363320647269766572207472616e736d6974",
+    "after": {
+      "MC_STATE0": "0x01",
+      "state": "READY",
+      "TX_FIFO_STATUS": 0,
+      "GPIO3_CONF": "0xa2",
+      "IRQ_MASK": "00000000"
+    }
+  },
+  "tx_while_receiving": {
+    "answer": "err receiving",
+    "stat_running": 1
+  },
+  "tx_in_shutdown": {
+    "answer": "err tx timeout",
+    "round_trip_ms": 2992.1
+  },
+  "registers_differing_after_shutdown": [],
+  "after_shutdown": {
+    "MC_STATE0": "0x01",
+    "state": "READY",
+    "TX_FIFO_STATUS": 0,
+    "GPIO3_CONF": "0xa2",
+    "IRQ_MASK": "00000000"
+  },
+  "receive_after_transmit": {
+    "packets": 223,
+    "frames": 151,
+    "rejections": 72,
+    "lost_before_total": 0,
+    "decode_errors": 0,
+    "frame_types": {
+      "ALIVE": 36,
+      "CONFIG": 30,
+      "VERSION": 75,
+      "CMD": 10
+    },
+    "sensors": [
+      "5BD456",
+      "5C168B",
+      "5C1705",
+      "5C1805"
+    ]
+  },
+  "kit_counters": {
+    "frames": 151,
+    "rejects": 72,
+    "overflows": 0,
+    "deaf_max_us": 346
+  }
+}

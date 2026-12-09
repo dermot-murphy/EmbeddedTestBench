@@ -1,6 +1,6 @@
 """The S2-LP driver on the ETB kit firmware (#84).
 
-Traces to: SWE4-UT-S2LPKITHOST, S2LP-FR-098 .. S2LP-FR-100.
+Traces to: SWE4-UT-S2LPKITHOST, S2LP-FR-098 .. S2LP-FR-101.
 """
 
 from __future__ import annotations
@@ -16,8 +16,8 @@ from benchtools.instruments.s2lp import (
     SimulatedS2lp,
 )
 from benchtools.core.errors import TransportTimeoutError
-from benchtools.instruments.s2lp import kit_firmware
-from benchtools.instruments.s2lp.kit_firmware import parse_identity, parse_record
+from benchtools.instruments.s2lp import kit_driver, kit_firmware
+from benchtools.instruments.s2lp.kit_firmware import KitRefusal, parse_identity, parse_record
 
 RSSI, PQI, SQI, AFC = 0xA2, 0x9F, 0xA0, 0x9E
 
@@ -59,8 +59,8 @@ class TestLines:
         assert parse_record(line) is None
 
     def test_the_identity(self):
-        identity = parse_identity("ok etb-s2lp-kit V1.00.0001 proto=1 silicon=c1")
-        assert (identity.version, identity.protocol, identity.silicon) == ("V1.00.0001", 1, 0xC1)
+        identity = parse_identity("ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1")
+        assert (identity.version, identity.protocol, identity.silicon) == ("V1.01.0000", 2, 0xC1)
         assert parse_identity("no such command") is None
 
 
@@ -69,7 +69,7 @@ class TestChoosingTheFirmware:
         assert kit.kit_firmware
         assert isinstance(kit.session, KitSession)
         assert board.command_log[0] == "id"
-        assert kit.identify().firmware == "etb-s2lp-kit V1.00.0001"
+        assert kit.identify().firmware == "etb-s2lp-kit V1.01.0000"
         assert kit.silicon_version == 0xC1
 
     def test_st_firmware_answers_id_with_an_error_and_is_kept(self):
@@ -98,6 +98,14 @@ class TestChoosingTheFirmware:
     def test_an_unknown_firmware_choice_is_refused(self):
         with pytest.raises(ConfigurationError):
             S2lpDevkit(MockTransport(responder=SimulatedKitFirmware()), firmware="other")
+
+    def test_protocol_1_is_still_spoken(self):
+        radio = _kit(SimulatedKitFirmware(version="V1.00.0001", protocol=1))
+        try:
+            assert radio.kit_firmware and not radio.can_transmit
+            assert radio.identify().firmware == "etb-s2lp-kit V1.00.0001"
+        finally:
+            radio.close()
 
     def test_another_protocol_version_is_refused(self):
         board = SimulatedKitFirmware()
@@ -146,11 +154,160 @@ class TestRegistersAndCommands:
         with pytest.raises(ProtocolError, match="receiving"):
             kit.read_register("QI")
 
+    def test_an_err_answer_carries_the_firmware_text(self, kit, board):
+        board.running = True
+        with pytest.raises(KitRefusal) as caught:
+            kit.session.ask("rd 50 1")
+        assert (caught.value.command, caught.value.reason) == ("rd 50 1", "receiving")
+
     def test_st_commands_are_refused_naming_the_firmware(self, kit):
         with pytest.raises(InstrumentError, match="needs ST's CLI firmware.*etb-s2lp-kit"):
             kit.frequency_hz()
+        with pytest.raises(InstrumentError, match="S2LPSendNBytesBatch.*etb-s2lp-kit.*"
+                                                  "single-packet transmit"):
+            kit.transmit_batch(b"ping", count=2)
         with pytest.raises(InstrumentError, match="etb-s2lp-kit"):
-            kit.transmit(b"ping")
+            kit.receive(timeout=0.1)
+
+
+class TestTransmit:
+    """``transmit`` on the kit firmware's ``tx`` (#463)."""
+
+    @staticmethod
+    def _ready(kit):
+        kit.write_field("PCKTCTRL1", "TXSOURCE", 0)
+
+    def test_a_packet_is_sent_and_recorded(self, kit, board):
+        self._ready(kit)
+        assert kit.can_transmit
+        packet = kit.transmit(b"ETB", note="test")
+        assert board.transmitted == [b"ETB"]
+        assert board.command_log[-1] == "tx 455442"
+        assert (packet.direction, packet.data, packet.note) == ("tx", b"ETB", "test")
+
+    def test_the_configured_length_is_left_as_it_was(self, kit):
+        # The firmware restores PCKTLEN after the send (F1, review round 1),
+        # so neither the register nor the driver's record of it changes.
+        self._ready(kit)
+        kit.write_registers("PCKTLEN1", [0, 20])
+        kept = kit._payload_length
+        kit.transmit(b"ETB")
+        assert kit.read_registers("PCKTLEN1", 2) == [0, 20]
+        assert kit._payload_length == kept
+
+    @pytest.mark.parametrize("size", [1, 20, 128])
+    def test_payload_sizes_up_to_the_fifo(self, kit, board, size):
+        self._ready(kit)
+        kit.transmit(bytes(range(size)))
+        assert board.transmitted == [bytes(range(size))]
+
+    def test_more_than_the_fifo_is_refused_unsent(self, kit, board):
+        self._ready(kit)
+        with pytest.raises(ConfigurationError, match="129 bytes.*128"):
+            kit.transmit(bytes(129))
+        assert board.transmitted == [] and not any(
+            line.startswith("tx") for line in board.command_log)
+
+    def test_the_pn9_tx_source_is_refused_unsent(self, kit, board):
+        kit.write_field("PCKTCTRL1", "TXSOURCE", 3)
+        with pytest.raises(ConfigurationError, match="TXSOURCE"):
+            kit.transmit(b"x")
+        assert board.transmitted == []
+
+    @pytest.mark.parametrize("outcome, reason", [("timeout", "tx timeout"),
+                                                 ("fifo", "tx fifo error")])
+    def test_a_send_the_radio_does_not_finish_is_an_error(self, kit, board, outcome, reason):
+        self._ready(kit)
+        board.tx_outcome = outcome
+        with pytest.raises(InstrumentError, match=reason + ".*aborted the radio"):
+            kit.transmit(b"x")
+        assert board.transmitted == []
+
+    @pytest.mark.parametrize("reason", sorted(kit_driver.TX_REFUSALS))
+    def test_each_refusal_is_mapped_from_the_firmware_text(self, kit, board, reason):
+        self._ready(kit)
+        board._do_tx = lambda _words: "err " + reason
+        with pytest.raises(KitRefusal) as caught:
+            kit.session.transmit(b"x")
+        assert caught.value.reason == reason
+        with pytest.raises(InstrumentError) as raised:
+            kit.transmit(b"x")
+        assert str(raised.value) == kit_driver.TX_REFUSALS[reason]
+
+    def test_shutdown_is_refused_at_once(self, kit, board):
+        self._ready(kit)
+        kit.session.shutdown(True)
+        with pytest.raises(InstrumentError, match="held in shutdown"):
+            kit.transmit(b"x")
+        assert board.transmitted == [] and board.command_log[-1] == "tx 78"
+
+    def test_a_radio_out_of_ready_is_refused(self, kit, board):
+        self._ready(kit)
+        kit.session.command(0x61)
+        with pytest.raises(InstrumentError, match="not in READY"):
+            kit.transmit(b"x")
+        kit.strobe("ready")                     # READY does not leave RX
+        with pytest.raises(InstrumentError, match="SABORT"):
+            kit.transmit(b"x")
+        kit.strobe("abort")
+        kit.transmit(b"x")
+        assert board.transmitted == [b"x"]
+
+    def test_the_wait_is_never_shorter_than_the_firmware_s(self, kit, monkeypatch):
+        self._ready(kit)
+        waits = []
+        ask = kit.session.ask
+        monkeypatch.setattr(kit.session, "ask",
+                            lambda line, timeout=None: waits.append(timeout) or ask(line, timeout))
+        kit.transmit(b"x", timeout=0.01)
+        assert waits[-1] == kit_firmware.TX_TIMEOUT + kit_firmware.TX_MARGIN
+
+    def test_a_late_answer_is_not_taken_for_the_next_command(self, kit, board, monkeypatch):
+        self._ready(kit)
+        monkeypatch.setattr(kit_firmware, "TX_TIMEOUT", 0.05)
+        monkeypatch.setattr(kit_firmware, "TX_MARGIN", 0.05)
+        kit.session.timeout = 0.1
+        board.tx_outcome = "late"
+        with pytest.raises(InstrumentError, match="did not answer.*resynchronises"):
+            kit.transmit(b"x")
+        assert kit.session.resync_needed
+        board.registers[0x32] = 0x2A
+        assert kit.read_register("PCKTLEN0") == 0x2A
+        assert not kit.session.resync_needed
+        assert "ok" in kit.session.unclaimed
+        assert board.command_log[-2:] == ["id", "rd 32 1"]
+
+    def test_receiving_refuses_it(self, kit, board):
+        self._ready(kit)
+        board.running = True
+        with pytest.raises(ProtocolError, match="receiving"):
+            kit.session.transmit(b"x")
+        assert board.transmitted == []
+
+    def test_a_receive_after_a_transmit_works(self, kit, board):
+        self._ready(kit)
+        kit.transmit(b"x")
+        board.queue_frame(b"\x01")
+        packets = list(kit.stream(count=1, timeout=2))
+        assert [packet.data for packet in packets] == [b"\x01"]
+
+    def test_protocol_1_refuses_it_naming_the_firmware(self):
+        board = SimulatedKitFirmware(version="V1.00.0001", protocol=1)
+        radio = _kit(board)
+        try:
+            with pytest.raises(InstrumentError, match="etb-s2lp-kit V1.00.0001.*cannot transmit"):
+                radio.transmit(b"ping")
+            assert not any(line.startswith("tx") for line in board.command_log)
+            assert board.respond(b"tx 01\n") == b"err unknown command\r\n"
+        finally:
+            radio.close()
+
+    def test_st_firmware_can_transmit(self):
+        radio = _kit(SimulatedS2lp())
+        try:
+            assert radio.can_transmit
+        finally:
+            radio.close()
 
 
 class TestStream:

@@ -54,6 +54,10 @@ this package talks to either: on connecting it sends `id`, which the kit
 firmware answers and ST's answers with `no such command`, and on the kit
 firmware registers, strobes, shutdown and `stream` work, with RSSI, PQI, SQI
 and AFC on every frame in either mode (`docs/aspice/qualification/2026-11-14/84_kit_driver/`).
+From V1.01.0000 (line protocol 2, #463) `transmit` works on it too, one packet
+of up to 128 bytes, sent by the board's `tx` and polled from IRQ_STATUS, so it
+needs no interrupt routing (`docs/aspice/qualification/2026-12-09/463_kit_tx/`).
+A batch transmit, `receive` and `capture` stay on ST's firmware.
 To use it, flash it as its README says; to go back, write the backup of ST's image taken from the kit,
 which is kept outside this repository.
 

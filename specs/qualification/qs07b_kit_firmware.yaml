@@ -13,11 +13,13 @@
 # board with `id` on connecting (S2LP-FR-098), so the firmware the report
 # names is the one the board reported, not the one the bench file assumed.
 #
-# The kit firmware provides registers, strobes, shutdown and receiving only:
-# it has no transmit command. The transmit is therefore expected to be
-# refused, with a message naming the firmware the kit runs (expected ERROR).
-# That test cannot PASS: it ends in FAIL if the transmit is reported as sent.
-# Every other test is expected to pass.
+# The kit firmware provides registers, strobes, shutdown, receiving and,
+# from V1.01.0000 (line protocol 2, #463), single-packet transmit. The
+# transmit is expected to PASS, as on ST's firmware. The receive test comes
+# after it, so it also shows that a receive after a transmit works (#179).
+# Every test is expected to pass. On kit firmware V1.00 the transmit is
+# refused, naming the firmware: that ends the transmit test in ERROR, which
+# is the criterion not met for the firmware this specification names.
 #
 # As in QS-07, only the received frame's identity is asserted - its type and
 # the sensor that sent it (#176).
@@ -25,14 +27,14 @@
 name: QS-07b Sub-GHz link on the project's kit firmware (hardware)
 description: >
   Identify the kit's firmware as the project's own, programme and read back the
-  S2-LP's registers, show that a transmit is refused by name, and receive a
-  VERSION frame from sensor 5C1712 after an MCU reset over BLE.
+  S2-LP's registers, transmit a packet, and receive a VERSION frame from sensor
+  5C1712 after an MCU reset over BLE.
 requirements: [ETB-SYS2-046, ETB-SYS2-047, ETB-SYS2-084]
 
 parameters:
   # The name and version the kit firmware gives to `id` (firmware/s2lp_kit,
   # include/firmware_version.h). Change it with the firmware's version.
-  kit_firmware: etb-s2lp-kit V1.00.0001
+  kit_firmware: etb-s2lp-kit V1.01.0000
   receive_setup: plugin:kepler/s2lp_kepler_433_rx.regs
   sensor_id: "5C1712"
   sensor_address: "D1:8D:3B:4C:19:96"
@@ -96,23 +98,22 @@ tests:
         expect:
           - {name: sync0_restored, format: "0x{:02X}", equals: {from: sync0}}
 
-  - name: A transmit is refused, naming the kit firmware (expected ERROR)
+  - name: A packet is transmitted on the kit firmware and recorded
     requirement: ETB-SYS2-047
     steps:
-      # The kit firmware has no transmit (S2LP-FR-098): the driver must refuse
-      # it and name the firmware, not send nothing and report success.
-      #
-      # The runner has no way to expect an error, so this test is built so that
-      # it cannot PASS (#461, review F1). A refusal ends it in ERROR, which is
-      # the criterion met when the ERROR's message names the kit firmware;
-      # ETB-SYS5-002 reads the message from the report, as for QS-06b. A
-      # transmit reported as sent reaches the limit below, which no packet can
-      # meet, and ends in FAIL. So PASS never happens, and FAIL is the
-      # criterion not met.
-      - do: s2lp.transmit
-        with: {data: "ETB-SYS5-002 QS-07b", note: "qualification transmit, expected refused"}
+      # The kit firmware's `tx` (S2LP-FR-101, #463): the board answers once the
+      # radio reports the packet sent, or answers `err`, which ends the test
+      # in ERROR. There is one S2-LP kit on the bench, so the packet has no
+      # second receiver here: the transmission is shown to complete and to be
+      # logged, not to arrive, as in QS-07.
+      - do: s2lp.can_transmit
         expect:
-          - {name: transmit_reported_as_sent, measure: length, equals: -1}
+          - {name: kit_firmware_can_transmit, equals: true}
+      - do: s2lp.transmit
+        with: {data: "ETB-SYS5-002 QS-07b", note: "qualification transmit"}
+        expect:
+          - {name: bytes_sent, measure: length, equals: 19}
+          - {name: firmware_error_code, measure: error, equals: 0}
 
   - name: A frame from the sensor is received after a reset over BLE
     requirement: ETB-SYS2-046
