@@ -39,6 +39,7 @@
 | 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §7 BLE dongle row cites ETB-SWE4-002 §7.6, not §4.6. |
 | next | 2026-12-08 | Claude | #457: QS-07 runs once on each firmware ETB-SYS2-047 allows on the S2-LP kit, and each run first checks which firmware the kit reports. On the project's kit firmware, the transmit must be refused by name. §5.1 names `qs07b_kit_firmware.yaml`; §6 records that the kit firmware run has no result. Found by the re-audit of `v0.04.0000` (#380, AUD-v0.04-06). |
 | next | 2026-12-08 | Claude | #457, review round 1 (PR #461): F1 - QS-07: the kit firmware's transmit test cannot pass. It is met by an ERROR naming the firmware, and ends in FAIL if the transmit is reported as sent. |
+| next | 2026-12-09 | Claude | #463: QS-07 - on the project's kit firmware the transmit must now be sent, as on ST's firmware: from V1.01.0000 (line protocol 2) the firmware transmits. The receive after it shows a receive after a transmit works (#179). |
 
 ---
 
@@ -174,12 +175,13 @@ checking that the kit reports the firmware it was flashed with (#457):
 - on ST's CLI firmware, the bench reports that the kit does not run the
   project's firmware, and every step above runs;
 - on the project's kit firmware (`firmware/s2lp_kit`, at the version
-  ETB-SVD-001 names), the bench reports that firmware by name and version.
-  The registers and the receive run as above. That firmware has no transmit,
-  so the transmit must be refused with a message naming the firmware, rather
-  than reported as sent. The runner cannot expect an error, so that test is
-  met when it ends in ERROR with such a message, and it ends in FAIL if the
-  transmit is reported as sent. It cannot pass.
+  ETB-SVD-001 names), the bench reports that firmware by name and version,
+  and that it can transmit. Every step above runs, as on ST's firmware: from
+  V1.01.0000 (line protocol 2, #463) the firmware sends single packets. The
+  receive comes after the transmit, so it also shows that a receive after a
+  transmit works (#179). Kit firmware V1.00 has no transmit; on it the
+  transmit is refused by name and ends in ERROR, which does not meet this
+  criterion.
 
 *Qualifies:* ETB-SYS2-046, -047.
 

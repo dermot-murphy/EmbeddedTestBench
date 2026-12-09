@@ -139,6 +139,7 @@
 | 1.103 | 2026-12-04 | Claude | #429, review round 1 (PR #441): BLE-DD-SIM - the report before the next line is the usual order on the firmware, not a guarantee, and the simulator always puts it first with that line's time; the range `drop_burst` is taken in. |
 | 1.104 | 2026-12-04 | Claude | #428: §5.14.1 JLINK-DD-PROBE - `halt()` reports a buffered `*stopped` record with its breakpoint number (`take_buffered_stop`), and `monitor()` discards buffered stops and refuses `go` and `g` (#405 review F3, F4). |
 | 1.105 | 2026-12-04 | Claude | #425: PICO-DD-PROTOCOL and the command handlers - the error codes are `PROTO_ERROR_*`, the prefix `proto_error_t` implies. The dongle's error type is `protocol_error_t`, with `PROTOCOL_ERROR_*` from `PROTOCOL_ERROR_TABLE`. |
+| next | 2026-12-09 | Claude | #463: S2LP-DD-KITFW - `src/tx.c` (`tx_send`, polled from IRQ_STATUS, 3 s limit, the TX FIFO flushed after) and `tx` in `src/cmd.c`, why the send is polled, and the fake board's TX FIFO. S2LP-DD-KITHOST - line protocols 1 and 2, `KitSession.transmit`, `can_transmit` and `_transmit_kit`; `SimulatedKitFirmware` answers `tx`; only `transmit_batch`, `receive` and `capture` stay refused. |
 
 ---
 
@@ -2935,7 +2936,8 @@ board. Its commands, records and wiring are in `firmware/s2lp_kit/README.md`.
 | `src/s2lp.c` | SPI transactions: header 0x00 write, 0x01 read, 0x80 command; the two status bytes kept; the 32-bit interrupt status read, which clears it |
 | `src/ring.c` | 16 records between the interrupt (producer) and the main loop (consumer), lock-free; a record that will not fit still takes a sequence number and counts an overflow |
 | `src/rx.c` | `rx_start`: abort, READY, nIRQ on GPIO3, mask data ready, discarded and FIFO error, clear the status, arm. `rx_on_irq`: time, status; a frame takes the FIFO count, the payload and the host's registers; a discard or FIFO error a rejection; then flush and RX at once, and the deaf time kept |
-| `src/cmd.c` | Line parsing and answers; while receiving only `rx`, `stat` and `id` are taken; `cmd_format_record` writes a record as its line |
+| `src/tx.c` | `tx_send` (#463): 1 to 128 bytes; flush the TX FIFO, PCKTLEN1/0 set to the length, the payload written to the FIFO, IRQ_STATUS read to clear it, TX strobed; then IRQ_STATUS polled every 100 µs (`TX_POLL_US`) until TX data sent, a TX FIFO error or 3 s (`TX_TIMEOUT_US`). Sent: the TX FIFO flushed again. Otherwise SABORT, flush, and the status cleared. GPIO3, the interrupt mask and the EXTI interrupt are not touched |
+| `src/cmd.c` | Line parsing and answers; while receiving only `rx`, `stat` and `id` are taken; `tx <hex>` answers `ok`, `err tx timeout` or `err tx fifo error` from `tx_send`; `cmd_format_record` writes a record as its line |
 | `src/main.c` | Releases SDN, then loops: one queued record out, one byte of host input in |
 
 The interrupt handler takes nIRQ again while the line is still low, up to four
@@ -2963,10 +2965,22 @@ interrupt touches the radio. The queue's indices are `volatile` and there is no
 link-time optimisation; one would need a compiler barrier in `ring_commit`. The firmware does not set PM_CONF3 before the RX strobe,
 as ST's library macros do; ST's CLI does not either.
 
+**Transmit** (#463). `tx` is refused while receiving, so it never shares the
+radio with the interrupt. It is polled rather than taken on nIRQ, because nIRQ
+is routed and masked for reception only, and reception's handler reads, and so
+clears, the interrupt status. IRQ_STATUS reports TX data sent with the mask at
+0: on the kit, after `tx`, IRQ_MASK read `00000000` and the send still ended
+on it. The TX FIFO is flushed after a send because NELEM_TXFIFO read 1, not 0,
+after sends of 20 and 128 bytes. The send blocks the main loop for its length,
+36 ms for 128 bytes on the Kepler setup, and at most 3 s; host input is queued
+by the UART interrupt meanwhile.
+
 The host tests (`firmware/s2lp_kit/test`) build everything but the board and
 startup files against `test/support/fake_hal.c`, which models the S2-LP's SPI
-protocol: a register file, a FIFO, an interrupt status cleared on reading, a
-log of command strobes, and one microsecond per SPI byte.
+protocol: a register file, an RX FIFO, a TX FIFO that FIFO writes fill and the
+TX strobe sends (PCKTLEN bytes of it, raising TX data sent or what the test
+sets instead), an interrupt status cleared on reading, a log of command
+strobes, and one microsecond per SPI byte.
 
 #### S2LP-DD-KITHOST — `kit_firmware.py`, `kit_driver.py`
 
@@ -2978,17 +2992,19 @@ talks to either firmware; what differs on the kit firmware is here.
 | `probe(session)` | Sends `id` and reads lines for up to 1 s. `ok etb-s2lp-kit ...` is the kit firmware's identity; ST's command interpreter answers `no such command`, and its prompt is drained. Nothing else is sent. |
 | `KitSession` | A `S2lpSession` (the raw log, line reading, `commands_sent`) with the kit protocol: `ask` (one line out, the answer after `ok`; `err` raises `ProtocolError`; records that arrive first are kept), `read` and `write` in transfers of up to 128, `command`, `shutdown`, `stat`, `rx_start`, `rx_stop` (the records still queued and the counters, kept as `last_counters`), `next_record`. Every write keeps the transport's receive buffer, so records on their way are not dropped. ST's `send`, `execute` and `read_reply` raise `InstrumentError` naming the firmware, so an ST-only method of the driver says why it cannot run. |
 | `parse_identity`, `parse_record`, `KitRecord` | The `id` answer and the `f`/`r` record lines. A line that does not parse is not a record. |
-| `KitFirmwareMixin._choose_session` | Run by `_open` after the session starts. `firmware="st"` skips the probe; `"kit"` makes a board that does not answer as the kit firmware an error; `"auto"` (the default) follows the answer. On the kit firmware the session becomes a `KitSession` that takes over the open log (`S2lpSession.adopt_log`), the line protocol version must be 1, and a board left receiving (`stat` running) is stopped. |
+| `KitFirmwareMixin._choose_session` | Run by `_open` after the session starts. `firmware="st"` skips the probe; `"kit"` makes a board that does not answer as the kit firmware an error; `"auto"` (the default) follows the answer. On the kit firmware the session becomes a `KitSession` that takes over the open log (`S2lpSession.adopt_log`), the line protocol version must be 1 or 2 (`KIT_PROTOCOLS`), and a board left receiving (`stat` running) is stopped. |
 | `_read_kit_identity` | DEVICE_INFO1/0 through `rd`: part 0x03 or an error; the firmware's name and version as the identity's firmware. No crystal, library version or EEPROM: they are ST's firmware's. |
 | `_shutdown`, and the kit branches of `read_registers`, `write_registers`, `strobe` | `sdn`, `rd`, `wr`, `cmd` in place of ST's commands. |
 | `_stream_kit`, `_stop_kit`, `_kit_packet` | `stream` on the kit firmware, whatever the mode: the PQI check on if PQI is read (`_enable_pqi`), `rx start` with the registers' addresses, then one packet per record until the count, the time or `until`. Each packet has `extra["seq"]`, the board time unwrapped by the session's `BoardClock`, the registers by name and what `_interpret_registers` makes of them, and the decode; a rejection has `error` and `extra["irq_status"]` set to the interrupt status. A sequence number beyond the one expected sets `extra["lost_before"]` and is noted in the log. `rx start` is sent inside the stream's `try`, so a start the board refuses is still followed by `rx stop`, which an idle board answers. On every exit `rx stop` is sent, its counters kept (`kit_counters`), QI put back, and the records it returned yielded while the count allows, the rest set aside (`_put_aside`) with the command count taken after QI is restored. A stop the board does not answer is raised; the board is then still receiving and refuses register writes, so QI is left on, which the log says, and `KitSession.receiving` stays set so `stop()` tries again. Records lost after the last one sent appear in no gap, only in `overflows`; the difference is noted in the log. |
-| `SimulatedKitFirmware` | The protocol answered in process, for the tests: a register file at reset values, frames and rejections queued and sent one per poll while receiving, a queued record marked dropped taking a sequence number unsent, and what is still queued sent before `rx stop`'s answer. |
+| `KitSession.transmit`, `can_transmit`; `KitFirmwareMixin.can_transmit`; `KitFirmwareMixin._transmit_kit` | `transmit` on the kit firmware (#463, S2LP-FR-101). `can_transmit` is true from line protocol 2 (`TX_PROTOCOL`), and always on ST's firmware. On protocol 1 `transmit` raises `InstrumentError` naming the firmware and saying it cannot transmit, before anything is sent. Otherwise: more than 128 bytes is a `ConfigurationError`; the TX source must be the FIFO (`_check_tx_source`); `tx <hex>` is sent and its answer awaited for at least `TX_TIMEOUT` + 1 s (4 s); `err tx timeout` or `err tx fifo error` becomes an `InstrumentError` saying the firmware aborted the radio and flushed the FIFO. The firmware set PCKTLEN, so `_payload_length` follows the payload, and the packet is recorded as on ST's firmware. `prepare_traffic` is not run: the firmware does not wait on nIRQ. |
+| `SimulatedKitFirmware` | The protocol answered in process, for the tests: a register file at reset values, frames and rejections queued and sent one per poll while receiving, a queued record marked dropped taking a sequence number unsent, and what is still queued sent before `rx stop`'s answer. `tx` sets PCKTLEN and records the payload (`transmitted`), or answers as `tx_outcome` says; with `protocol=1` it answers `err unknown command`, as V1.00 does. |
 
 `stream` checks the mode, then on the kit firmware takes this path before the
 batch-mode refusal of registers: per-frame registers cost the kit nothing, so
-they are allowed in either mode, at most eight. `transmit`, `receive`,
+they are allowed in either mode, at most eight. `transmit_batch`, `receive`,
 `capture` and ST's radio calls are refused on the kit firmware through
-`KitSession.execute`.
+`KitSession.execute` and `send`; `transmit` is refused there only on line
+protocol 1.
 
 ---
 
