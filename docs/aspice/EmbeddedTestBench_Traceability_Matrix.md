@@ -141,6 +141,9 @@
 | next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-08 - §19: the OPEN rows put in numeric order, OPEN-01 to OPEN-12; their content is unchanged. |
 | next | 2026-12-09 | Claude | #239: rows for RUN-FR-071 (`requires`, the `benchtools` versions a specification or bench file accepts) and RUN-FR-072 (the `benchtools` version in every record and report); §4 STK-08, §24 ETB-SYS2-001, -070 and -078, and §25 gain them; §18 - 539 functional requirements in force, 540 declared. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): RUN-FR-072 also traces to CORE-DD-PLUGINS (`source_ref`), `benchtools_source`, `benchtools_text` and `requires_text`, and to `TestTheCommitBesideTheVersion` and `TestTheRequirementIsRecorded`. |
+| next | 2026-12-09 | Claude | #239: row added for JLINK-FR-026 (back up the flash and UICR), traced to JLINK-DD-PROBE, -SEGGER, -BACKUP and -IMAGE and to SWE4-UT-JLINKBACKUP; the JLINK-FR-025 row cites the restore from a backup; JLINK-FR-100 count 30 → 35. §4 STK-08 lists JLINK-FR-025 and -026. §18 - 540 functional requirements in force, 541 declared, with RUN-FR-071 and -072 from #466. §24 and §25 - JLINK-FR-026 under ETB-SYS2-030 and ETB-SYS2-048. |
+| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): JLINK-FR-025 and -026 rows cite the review's tests and `not_held`, `_erase_for`, `_save_before_restore`; counts SWE4-UT-JLINKBACKUP 68, `TestRestoreFromABackup` 29, `TestLoadingABackup` 8, SWE4-UT-JLINKCLI 37. |
+| next | 2026-12-09 | Claude | #239, review round 2 (pre-push): SWE4-UT-JLINKBACKUP 68 → 70 (a host error while programming reported as the probe's is). Also fixed: the JLINK-FR-090 row cited `SWE4-UT-JLINKSIM (27)`, stale before #239; now 33. |
 
 ---
 
@@ -177,7 +180,7 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 | STK-05 — measurements: period, spread of channels going high | SCOPE-FR-053, -060 … -062; ANA-FR-004, -010 … -017, -021; PSCOPE-FR-013, -014 |
 | STK-06 — determine whether VISA must be used | CORE-FR-001, -006; SCOPE-FR-090; BENCHTOOLS-VISA-001 |
 | STK-07 — host further tools sharing common code | CORE-FR-004, -010, -020 … -031, -040, -041; CORE-NFR-008, -009; INST-FR-001 … -003; PSCOPE-FR-001, -002, -014, -016 … -018, -030; PSCOPE-NFR-001. The PicoScope 3000D MSO (#200) has no stakeholder requirement of its own: its analogue capture serves STK-02 to STK-05, and its logic inputs and signal generator are traced here, as further bench tools |
-| STK-08 — overall bench test runner | PSCOPE-FR-019, -020; PPK-FR-010, -012; RUN-FR-001 … -006, -010 … -015, -020 … -023, -030 … -035, -040 … -043, -050 … -053, -071, -072 |
+| STK-08 — overall bench test runner | JLINK-FR-025, -026; PSCOPE-FR-019, -020; PPK-FR-010, -012; RUN-FR-001 … -006, -010 … -015, -020 … -023, -030 … -035, -040 … -043, -050 … -053, -071, -072 |
 | STK-09 — J-Link: flash, verify, run/stop, breakpoints, RAM, variables, RTT, timing, call stack | JLINK-FR-001 … -006, -010, -011, -020 … -023, -030 … -036, -040 … -045, -050 … -055, -060 … -067, -090; CORE-FR-009, -012 … -016; JLINK-NFR-001, -004 |
 | STK-10 — use the probe from the test bench | JLINK-FR-080, -081, -053; RUN-FR-001, -010; CORE-FR-012 … -014 |
 | STK-11 — Windows first, Docker eventually | CORE-FR-009; JLINK-FR-003, -004, -005; JLINK-NFR-002, -003 |
@@ -334,7 +337,8 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 | JLINK-FR-022 | JLINK-ARC-001 | JLINK-DD-PROBE | `VerifyResult.matched` | `test_verification_failure_raises`, `test_an_empty_comparison_is_not_a_pass`, `test_flash_without_an_image_is_rejected` |
 | JLINK-FR-023 | JLINK-ARC-001 | JLINK-DD-PROBE | `JLinkProbe.erase` | `test_erase_resets_first_and_leaves_flash_blank`, `test_an_erase_that_did_not_happen_raises`, `test_the_blank_check_can_be_skipped`, `test_erase` (CLI), `test_monitor_passthrough`, `TestExecutionModel` |
 | JLINK-FR-024 | JLINK-ARC-001 | JLINK-DD-PROBE | `JLinkProbe.image_build`, over CORE-DD-FIRMWARE | `TestWhatWasFlashed` (5), `test_the_reported_version_is_recorded_as_text` |
-| JLINK-FR-025 | JLINK-ARC-001 | JLINK-DD-PROBE | `JLinkProbe.restore`, `RestoreResult`, `NRF52_UICR`, `resolve_arguments` (lists) | `TestRestore` (7), `test_a_list_of_images_beside_the_specification_is_found`, `test_a_list_of_files_is_resolved_item_by_item` |
+| JLINK-FR-025 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-BACKUP | `JLinkProbe.restore`, `RestoreResult`, `NRF52_UICR`, `resolve_arguments` (lists), `load_backup`, `covered`, `not_held`, `JLinkProbe._erase_for`, `JLinkProbe._save_before_restore` | `TestRestore` (7), `test_a_list_of_images_beside_the_specification_is_found`, `test_a_list_of_files_is_resolved_item_by_item`; from a backup (#239), `TestRestoreFromABackup` (31, both backends) and `TestLoadingABackup` (8) in `SWE4-UT-JLINKBACKUP`; notably `test_a_partial_backup_is_not_erased_unless_asked`, `test_the_part_is_backed_up_first`, `test_a_failure_after_the_erase_says_how_to_recover` |
+| JLINK-FR-026 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-SEGGER, JLINK-DD-BACKUP, JLINK-DD-IMAGE, JLINK-DD-SIM | `JLinkProbe.backup`, `JLinkProbe.restore(backup=...)`, `SeggerJLinkProbe._read_twice`, `BackupResult`, `load_backup`, `write_intel_hex`, `specs/kepler_backup_restore.yaml` | `SWE4-UT-JLINKBACKUP` (70); notably `test_two_reads_that_differ_leave_no_manifest`, `test_the_part_comes_back_as_backed_up`, `test_a_tampered_file_is_refused_before_the_part_is_touched`, `test_a_region_that_does_not_come_back_is_an_error`; `test_backup_then_restore_from_it` (CLI); `TestBackupAndRestore` (4) in `SWE4-UT-KEPLERSIM` |
 | JLINK-FR-030 | JLINK-ARC-001 | JLINK-DD-PROBE | `reset`, `run`, `halt`, `step` | `test_reset_halts_by_default`, `test_reset_can_leave_it_running`, `test_a_reset_without_halting_resumes_the_core`, `test_every_reset_type_leaves_the_core_halted` (2), `test_step`, `test_run_to_a_location` |
 | JLINK-FR-031 | JLINK-ARC-001 | JLINK-DD-PROBE | `is_halted`, `program_counter`, `registers` | `test_program_counter_and_registers`, `test_registers_read_after_a_reset_are_the_reset_s`, `test_a_reset_flushes_gdb_s_register_cache`, `test_gdb_s_registers_are_stale_after_a_monitor_reset`, `test_halt_reports_where`, `test_monitor_go_is_refused` |
 | JLINK-FR-032 | JLINK-ARC-001 | JLINK-DD-PROBE, JLINK-DD-CONST | `wait_for_halt`, `HaltReason` | `test_never_reaching_a_breakpoint_times_out`, `test_unknown_halt_reason_does_not_break_the_driver`, `test_a_halt_after_a_buffered_breakpoint_stop_reports_the_breakpoint`, `test_a_buffered_stop_is_reported_once`, `test_a_monitor_command_discards_a_buffered_stop` |
@@ -363,9 +367,9 @@ It is checked mechanically by `tests/test_traceability.py` on every run of the s
 | JLINK-FR-067 | JLINK-ARC-001 | JLINK-DD-TIMING | `TimingResult.seconds` | `test_no_samples_is_an_error_not_a_zero`, `test_repr_survives_no_samples` |
 | JLINK-FR-080 | JLINK-ARC-001, RUN-ARC-001 | JLINK-DD-PROBE, RUN-DD-BENCH | `register_driver("jlink", JLinkProbe)` | `test_declared_drivers_are_checked`, `test_the_wrong_kind_of_instrument_is_reported`, `test_simulated_from_a_mapping_uses_the_right_driver` |
 | JLINK-FR-081 | JLINK-ARC-001 | JLINK-DD-TIMING, JLINK-DD-PROBE | `as_dict` on every result type | `test_serialises_for_a_report`, `test_verify_result_serialises`, `test_flash_result_serialises`, `test_shipped_specifications_are_valid[firmware_timing.yaml]` |
-| JLINK-FR-090 | JLINK-ARC-001 | JLINK-DD-SIM | `jlink/simulator.py` | `SWE4-UT-JLINKSIM` (27) |
+| JLINK-FR-090 | JLINK-ARC-001 | JLINK-DD-SIM | `jlink/simulator.py` | `SWE4-UT-JLINKSIM` (33) |
 | JLINK-FR-091 | JLINK-ARC-001 | JLINK-DD-SIMCOMMANDER | `SimulatedCommander` | `SWE4-UT-JLINKSEGGER` (every probe test runs its command files on it); notably `test_flash_resets_halts_loads_and_reads_every_range_back`, `test_exit_resumes_the_core_in_the_model` |
-| JLINK-FR-100 | JLINK-ARC-001 | JLINK-DD-CLI | `jlink/cli.py` | `SWE4-UT-JLINKCLI` (30) |
+| JLINK-FR-100 | JLINK-ARC-001 | JLINK-DD-CLI | `jlink/cli.py` | `SWE4-UT-JLINKCLI` (37) |
 | JLINK-FR-101 | JLINK-ARC-001 | JLINK-DD-PROBE, RUN-DD-BENCH | `JLinkProbe.connect(attach=False)`, `JLinkRttReader`, driver `jlink-rtt` | `SWE4-UT-JLINKRTTONLY` (`TestRttOnly`, 3) |
 | JLINK-FR-102 | JLINK-ARC-001 | JLINK-DD-PROBE | `JLinkProbe.rtt_samples` | `SWE4-UT-JLINKRTTONLY` (`TestRttSamples`, 3) |
 
@@ -937,7 +941,7 @@ ETB-SWE4-002 §13D and the open items of §19 (OPEN-12).
 
 | Question | Answer |
 |---|---|
-| Requirements with no verifying test | **None.** All 539 functional requirements in force (540 declared; PICO-FR-044 is withdrawn) and 40 non-functional requirements trace to at least one test, or to a recorded inspection where a test is not the appropriate method (CORE-NFR-002, BLE-FR-090, BLE-NFR-002, and part of CORE-NFR-001). The firmware requirements are verified against the artefact the firmware is built from, in CI. The dongle firmware has also been flashed and run on the bench dongle since 2026-10-04: QS-01 over BLE (ETB-SYS5-002 §6.1) and the bench runs in ETB-SWE4-002 §10.5 to §10.8 (CON-07). |
+| Requirements with no verifying test | **None.** All 540 functional requirements in force (541 declared; PICO-FR-044 is withdrawn) and 40 non-functional requirements trace to at least one test, or to a recorded inspection where a test is not the appropriate method (CORE-NFR-002, BLE-FR-090, BLE-NFR-002, and part of CORE-NFR-001). The firmware requirements are verified against the artefact the firmware is built from, in CI. The dongle firmware has also been flashed and run on the bench dongle since 2026-10-04: QS-01 over BLE (ETB-SYS5-002 §6.1) and the bench runs in ETB-SWE4-002 §10.5 to §10.8 (CON-07). |
 | Tests not tracing to a requirement | **None.** Every test file names its requirements in its module docstring. |
 | Source modules with no design unit | **None**, checked mechanically since #368. Every Python module under `benchtools/` and `plugins/`, and every C file under `firmware/`, names a unit declared in ETB-SWE3-001 (`test_every_module_names_a_declared_design_unit`); a package's `__init__.py` and `__main__.py` carry a `Traces to` line but need not name a unit. No file cites an ID of another scheme, such as `SWE3-DD-VXI11` or `SWE1-FR-001` (`test_no_file_cites_a_unit_of_another_scheme`, `test_no_file_cites_an_id_of_a_retired_scheme`). Before #368 the check accepted a `Traces to` line with no unit in it, and did not read the firmware outside the dongle (ETB-SUP1-002, AUD-v0.03-035) |
 | Design units with no source | **None**, checked by `test_every_design_unit_is_cited_by_its_code` since #368: each unit of ETB-SWE3-001 is named by a tracked source, build or page-script file. Before #368, six units were named by no code (AUD-v0.03-035) |
@@ -1253,7 +1257,7 @@ requirements of ETB-SWE1-001 that refine it (#364).
 | ETB-SYS2-024 | STK-13 | SE-PSU, SE-DRIVERS | PSU-FR-034, PSU-FR-043, PSU-NFR-002 |
 | ETB-SYS2-025 | STK-13 | SE-PSU, SE-DRIVERS | PSU-FR-004 |
 | ETB-SYS2-026 | STK-25 | SE-PPK, SE-DRIVERS, SE-TARGET | PPK-FR-001, PPK-FR-002, PPK-FR-003, PPK-FR-004, PPK-FR-005, PPK-FR-006, PPK-FR-007, PPK-FR-008, PPK-FR-009, PPK-FR-010, PPK-FR-011, PPK-FR-012 |
-| ETB-SYS2-030 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | CORE-FR-009, JLINK-FR-003, JLINK-FR-007, JLINK-FR-008, JLINK-FR-009, JLINK-FR-010, JLINK-FR-020, JLINK-FR-021, JLINK-FR-022, JLINK-FR-023, JLINK-FR-025, JLINK-FR-100 |
+| ETB-SYS2-030 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | CORE-FR-009, JLINK-FR-003, JLINK-FR-007, JLINK-FR-008, JLINK-FR-009, JLINK-FR-010, JLINK-FR-020, JLINK-FR-021, JLINK-FR-022, JLINK-FR-023, JLINK-FR-025, JLINK-FR-026, JLINK-FR-100 |
 | ETB-SYS2-031 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | CORE-FR-009, JLINK-FR-001, JLINK-FR-002, JLINK-FR-004, JLINK-FR-005, JLINK-FR-006, JLINK-FR-008, JLINK-FR-010, JLINK-FR-030, JLINK-FR-031, JLINK-FR-032, JLINK-FR-033, JLINK-FR-034, JLINK-FR-035, JLINK-FR-036, JLINK-FR-100, VIEW-FR-011 |
 | ETB-SYS2-032 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-001, JLINK-FR-008, JLINK-FR-040, JLINK-FR-043, JLINK-FR-100 |
 | ETB-SYS2-033 | STK-09 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-001, JLINK-FR-011, JLINK-FR-031, JLINK-FR-041, JLINK-FR-042, JLINK-FR-045, JLINK-FR-100 |
@@ -1269,7 +1273,7 @@ requirements of ETB-SWE1-001 that refine it (#364).
 | ETB-SYS2-045 | STK-15, STK-09 | SE-DONGLE, SE-DRIVERS, SE-PROBE, SE-RUNNER | BLE-FR-026, BLE-FR-071 |
 | ETB-SYS2-046 | STK-19 | SE-S2LP, SE-DRIVERS | CORE-FR-067, S2LP-FR-002, S2LP-FR-003, S2LP-FR-004, S2LP-FR-005, S2LP-FR-010, S2LP-FR-011, S2LP-FR-012, S2LP-FR-013, S2LP-FR-014, S2LP-FR-015, S2LP-FR-016, S2LP-FR-017, S2LP-FR-018, S2LP-FR-019, S2LP-FR-021, S2LP-FR-020, S2LP-FR-030, S2LP-FR-031, S2LP-FR-032, S2LP-FR-033, S2LP-FR-035, S2LP-FR-034, S2LP-FR-040, S2LP-FR-041, S2LP-FR-042, S2LP-FR-043, S2LP-FR-044, S2LP-FR-045, S2LP-FR-047, S2LP-FR-048, S2LP-FR-049, S2LP-FR-046, S2LP-FR-050, S2LP-FR-070, S2LP-FR-071, S2LP-FR-072, S2LP-FR-073, S2LP-FR-085, S2LP-FR-086, S2LP-FR-088, S2LP-FR-089, S2LP-FR-090, S2LP-FR-091, S2LP-FR-092, S2LP-FR-094, S2LP-FR-095, S2LP-FR-096, S2LP-FR-097, S2LP-FR-099, S2LP-FR-100, S2LP-FR-080, S2LP-FR-081, S2LP-FR-082, S2LP-FR-083, S2LP-FR-084, S2LP-FR-060, S2LP-NFR-004, RUN-FR-066, VIEW-FR-013, VIEW-FR-014, VIEW-FR-028, VIEW-FR-029, VIEW-FR-030, VIEW-FR-031, VIEW-FR-032, VIEW-FR-033, VIEW-FR-034, VIEW-FR-035, VIEW-FR-036, VIEW-FR-037, VIEW-FR-038, VIEW-FR-039, VIEW-FR-043, VIEW-FR-044, VIEW-FR-045, VIEW-FR-047 |
 | ETB-SYS2-047 | STK-20, STK-19 | SE-S2LP, SE-DRIVERS | S2LP-FR-001, S2LP-FR-033, S2LP-FR-093, S2LP-FR-094, S2LP-FR-095, S2LP-FR-096, S2LP-FR-097, S2LP-FR-098, S2LP-FR-099, S2LP-FR-100 |
-| ETB-SYS2-048 | STK-09, STK-15 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-025, JLINK-FR-040, JLINK-FR-043 |
+| ETB-SYS2-048 | STK-09, STK-15 | SE-PROBE, SE-DRIVERS, SE-TARGET | JLINK-FR-025, JLINK-FR-026, JLINK-FR-040, JLINK-FR-043 |
 | ETB-SYS2-049 | STK-09, STK-15 | SE-PROBE, SE-DRIVERS, SE-RUNNER | JLINK-FR-043 |
 | ETB-SYS2-050 | STK-15 | SE-RUNNER, SE-DRIVERS, SE-DONGLE | RUN-FR-025 |
 | ETB-SYS2-051 | STK-18 | SE-DMM, SE-DRIVERS | CORE-FR-061, DMM-FR-001, DMM-FR-002, DMM-FR-003, DMM-FR-004, DMM-FR-006, DMM-FR-007, DMM-FR-008, DMM-FR-009, DMM-FR-010, DMM-FR-011, DMM-FR-012, DMM-FR-013, DMM-FR-014, DMM-FR-015, DMM-FR-016, DMM-FR-017, DMM-FR-019, DMM-FR-021, DMM-FR-027, DMM-FR-028, DMM-FR-022, DMM-FR-023, DMM-FR-024, DMM-FR-025, DMM-FR-029, DMM-FR-030, DMM-FR-031, DMM-FR-032, DMM-FR-033, DMM-FR-034, DMM-FR-035, DMM-FR-036, DMM-FR-026, DMM-FR-070, DMM-FR-080, DMM-FR-081, DMM-NFR-002 |
@@ -1432,6 +1436,7 @@ the stakeholder source is given here.
 | JLINK-FR-023 | ETB-SYS2-030 | STK-09 |
 | JLINK-FR-024 | ETB-SYS2-036 | STK-09, STK-16 |
 | JLINK-FR-025 | ETB-SYS2-030, ETB-SYS2-048 | STK-08 |
+| JLINK-FR-026 | ETB-SYS2-030, ETB-SYS2-048 | STK-08, STK-09 |
 | JLINK-FR-030 | ETB-SYS2-031 | STK-09 |
 | JLINK-FR-031 | ETB-SYS2-031, ETB-SYS2-033 | STK-09 |
 | JLINK-FR-032 | ETB-SYS2-031 | STK-09 |

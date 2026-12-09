@@ -16,7 +16,10 @@ read / write memory       ``savebin`` / ``w4`` and ``w1``; a write to memory
                           read back in a new Commander run
 reset, run, halt          ``r`` with ``h`` or ``g``, ``g``, ``h``; then DHCSR
                           read in a new run
-restore                   as for ``gdb``: built on flash and memory access
+restore                   as for ``gdb``: built on flash and memory access;
+                          from a backup, ``erase`` first (#239)
+backup                    ``r``, ``h``, then ``savebin`` of every region
+                          twice, in one run (#239)
 RTT (read only)           J-Link RTT Logger, written to a file and read back
 ========================  ==================================================
 
@@ -43,7 +46,7 @@ halted (JLink_Integration_Notes §4.3). So after run control the core's state
 is read from DHCSR, :attr:`is_halted` reports that, and a halt that did not
 hold raises. The simulator models the resume.
 
-Traces to: JLINK-FR-006, JLINK-FR-007, JLINK-FR-008, JLINK-FR-009,
+Traces to: JLINK-FR-006, JLINK-FR-007, JLINK-FR-008, JLINK-FR-009, JLINK-FR-026,
 JLINK-DD-SEGGER.
 """
 
@@ -556,6 +559,32 @@ class SeggerJLinkProbe(JLinkProbe):  # pylint: disable=too-many-instance-attribu
         self._run(["savebin %s, %s, %s" % (file_argument(name), number(address), number(size))],
                   "read 0x%08x" % address)
         return self._read_back(name, size, address)
+
+    def _read_twice(self, regions: Sequence[Tuple[str, int, int]],
+                    timeout: float = 180.0) -> List[Tuple[bytes, bytes]]:
+        """Each region read twice for a backup (#239), all in one Commander
+        run that resets and halts first.
+
+        Not one run per read, as :meth:`read_memory` makes: ending a Commander
+        run let a halted core go on 5C1712 (JLink_Integration_Notes §4.3), so
+        the firmware could write its data pages between two runs. Inside one
+        run the core stays halted from the reset, and that halt is what keeps
+        the firmware from writing while the regions are read. The second pass
+        catches a fault in the transfer or the read; it is not what guards
+        against a firmware write.
+        """
+        files = [(self._commander.scratch("backup_a_%08x.bin" % address),
+                  self._commander.scratch("backup_b_%08x.bin" % address))
+                 for _, address, _ in regions]
+        commands = ["r", "h"]
+        for pass_index in (0, 1):
+            for (_, address, size), names in zip(regions, files):
+                commands.append("savebin %s, %s, %s" % (
+                    file_argument(names[pass_index]), number(address), number(size)))
+        self._run(commands, "back up %d region(s)" % len(regions), timeout=timeout)
+        self._halted = True
+        return [(self._read_back(first, size, address), self._read_back(second, size, address))
+                for (_, address, size), (first, second) in zip(regions, files)]
 
     @staticmethod
     def _read_back(name: str, size: int, address: int) -> bytes:
