@@ -1094,7 +1094,8 @@ The shaker (driver `shaker`, event name `SHAKER`) is an exciter on one PICO2
 Test Board generator channel (#246). It holds one sensor, so it has two modes:
 `calibration`, with a reference accelerometer on it, which measures and saves a
 calibration; and `use`, with the device under test on it and no reference,
-which sets a velocity from the calibration, open loop. A project's
+which sets a velocity from the calibration, open loop, at any frequency
+within the bench's limits, with its expected deviation. A project's
 specification runs in the use mode. Every public method of its driver is a
 step; `specs/shaker.yaml` is a worked example of the calibration mode. Its bench
 options:
@@ -1114,10 +1115,11 @@ options:
 | `repeats` | passes `calibrate` makes over its grid | 2 |
 | `shaker_id` | the exciter's identity: required to calibrate and in the use mode; a calibration made on another, or naming none, is not valid | none |
 | `mounted_mass_g` | the mass on the exciter: the reference's when calibrating, the device's in use | not known |
+| `mounting` | how the reference is held on the exciter, recorded in the calibration | none |
 | `mass_tolerance_pct` | a setting warns when the mounted mass differs from the calibration's by more | 20 |
 | `reference_uncertainty_pct` | the reference's own uncertainty, added to the calibration's | not known, not included |
-| `max_uncertainty_pct` | use mode: a frequency whose expanded uncertainty is above this is not calibrated for use | 10 |
-| `mains_hz` | use mode refuses, and calibrating warns of, a frequency within 2 Hz of a multiple of this; 0 for none | 50 |
+| `max_uncertainty_pct` | a warning threshold: a setting whose expected deviation is above this warns; nothing is refused | 10 |
+| `mains_hz` | a warning threshold: a frequency within 2 Hz of a multiple of this warns, in use and calibrating; nothing is refused; 0 for none | 50 |
 | `reference` | calibration mode: `{plugin: <name>, ...}`, the plugin providing the reference and its own options | the simulated reference on `sim://` |
 | `check` | use mode, optional: the device's own accelerometer, by the same keys, read for comparison only | the simulated accelerometer on `sim://` |
 
@@ -1131,20 +1133,24 @@ the specification's `teardown` as well. The specification needs a `warning`.
 | `shaker.state` | `on`, `frequency_hz`, `amplitude_pct` | the state |
 | `shaker.measure` (`frequency`) | `velocity_rms_mm_s`, `band_velocity_rms_mm_s` | mm/s RMS, the tone and the band |
 | | `acceleration_peak_g`, `acceleration_rms_g`, `tone_frequency_hz` | g; Hz |
-| `shaker.calibration_status` | `valid`, `problems`, `warnings`, `file`, `sha256`, `created`, `age_days`, `calibrated_against`, `traceable`, `frequencies_hz`, `fits` | whether the use mode may set from the calibration, and why not; each fit's `usable` and `reason` |
-| `shaker.set_velocity` (`frequency`, `velocity`; `verify`) | `amplitude_pct`, `uncertainty_pct` | the setting from the calibration, open loop, and its expanded uncertainty (about 95 %, Student's t for the fit's degrees of freedom), %; the shaker is left on |
+| `shaker.calibration_status` | `valid`, `problems`, `warnings`, `file`, `sha256`, `created`, `age_days`, `calibrated_against`, `traceable`, `mounting`, `frequencies_hz`, `fits` | whether the use mode may set from the calibration, and why not; each fit's `max_velocity_mm_s`, `within_max_uncertainty` and `warning` |
+| `shaker.expect` (`frequency`; `velocity`) | `amplitude_pct`, `uncertainty_pct`, `coverage_factor`, `basis`, `from_frequencies_hz` | nothing is sent: the setting and its expected deviation (about 95 %), and whether the frequency is `calibrated`, `interpolated` or `extrapolated`; without a velocity `amplitude_pct` is empty |
+| | `table`, `max_velocity_mm_s`, `tone_frequency_deviation`, `calibration`, `calibrated_against`, `traceable`, `warnings` | the velocity at each setting up to `amp_max_pct`; the tone frequency's deviation where measured; the calibration used |
+| `shaker.set_velocity` (`frequency`, `velocity`; `verify`) | `amplitude_pct`, `uncertainty_pct`, `basis` | the setting from the calibration, open loop, as `shaker.expect` gives it, and its expected deviation (about 95 %, Student's t), %; the shaker is left on |
 | | `calibrated_against`, `traceable` | the reference the calibration was made against; `false` unless it is traceable to a national standard |
-| | `calibration.file`, `calibration.sha256`, `calibration.created`, `warnings` | the calibration used; a mounted mass unlike the calibration's, a board serial that could not be matched |
+| | `calibration.file`, `calibration.sha256`, `calibration.created`, `warnings` | the calibration used; a mounted mass unlike the calibration's, a board serial that could not be matched, a deviation above `max_uncertainty_pct`, mains, an extrapolation (each also logged at WARNING) |
 | | `checked`, `measured_mm_s`, `error_pct`, `within_uncertainty` | with `verify`: what the check (or, calibrating, the reference) read |
 | `shaker.regulate` (`frequency`, `velocity`; `tolerance_pct`, `max_iterations`, `measure`) | `reached` | calibration mode only: `true` when within the tolerance; the shaker is then left on |
 | | `velocity_mm_s`, `error_pct`, `amplitude_pct`, `iterations`, `started_from`, `reason` | the last measurement and why the loop stopped |
 | `shaker.hold` (`duration`; `velocity`, `tolerance_pct`) | `held`, `worst_error_pct`, `minimum_mm_s`, `maximum_mm_s`, `mean_mm_s`, `count` | calibration mode only: every measurement of the reference within the tolerance; the spread |
 | `shaker.calibrate` (`frequencies`, `amplitudes`, `path`, `repeats`) | `points`, `fits` | calibration mode only: the calibration, its fit and uncertainty at each frequency; saved to `path` or the bench's `calibration` |
 
-A `set_velocity` outside the calibrated frequencies or velocities, at a
-frequency whose uncertainty is above `max_uncertainty_pct` or (in the use
-mode) near mains, or with no valid calibration, is an error and nothing is
-sent. The calibration holds for a
+Between calibrated frequencies the response is interpolated log-log, and the
+expected deviation widened by the error the calibration shows when each of
+its frequencies is predicted from its neighbours; outside them, and beyond
+the measured velocities, it is extrapolated with a warning. A velocity that
+`amp_max_pct` cannot reach, a frequency outside `freq_range_hz`, or no valid
+calibration is an error and nothing is sent. The calibration holds for a
 device of the reference's mass and mounting, on the same exciter, channel and
 board: see `docs/shaker/Shaker_Notes.md` §4.
 

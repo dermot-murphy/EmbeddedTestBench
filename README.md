@@ -434,10 +434,12 @@ the driver measures the velocity RMS against the generator's amplitude at each
 frequency, over several passes, and saves a calibration with its date, what it
 was made with, and its uncertainty. In the **use** mode the device under test
 is on it and there is no reference: the driver sets the amplitude for a
-velocity from the calibration, open loop, refuses what the calibration does not
-cover (and frequencies too uncertain, or near mains), and reports which
-calibration it used, what it was calibrated against, and how uncertain the
-velocity is. On the bench PC the reference is Kepler sensor 5C314E, so its
+velocity from the calibration, open loop, at any frequency within the bench's
+limits - interpolated between the calibrated frequencies, with the expected
+deviation widened to cover it - warns of a deviation above the bench's
+threshold, of mains and of extrapolation, and reports which calibration it
+used, what it was calibrated against, and the expected deviation. `expect`
+gives the setting and expected deviation without moving anything. On the bench PC the reference is Kepler sensor 5C314E, so its
 calibration is against 5C314E, not traceable to a national standard.
 The bench file sets its amplitude and frequency limits, and anything outside
 them is refused; the channel is stopped on close and on any error, and every
@@ -449,6 +451,7 @@ exciter with its screen routine.
 # simulated, no hardware
 python -m benchtools shaker --amp-max 80 --shaker-id x1 calibrate -f 10 20 -a 20 30 40 50 60 70 80 --save cal.json
 python -m benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json set 10 5.0
+python -m benchtools shaker --amp-max 80 --shaker-id x1 --mode use --calibration cal.json expect 15 5.0
 # the bench PC: calibrate with 5C314E on the exciter, then use
 python -m benchtools shaker -r COM14 --plugin plugins/kepler --mode calibration \
     --reference plugin=kepler --reference resource=COM10 \

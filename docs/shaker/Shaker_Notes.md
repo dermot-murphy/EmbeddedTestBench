@@ -175,30 +175,75 @@ what 5C314E reads, and its stated uncertainty leaves 5C314E's own error out.
 The calibration file records `reference.traceable` (`false` for 5C314E), and
 every fit, `calibration_status` and `set_velocity` result says what it was
 calibrated against and that it is not traceable (`calibrated_against`,
-`traceable`). A traceable reference accelerometer, with a calibration
-certificate, is planned (SHAKER-OPEN-01).
+`traceable`). A traceable reference accelerometer will not be bought: they
+are too expensive (the owner, 2026-12-09; SHAKER-OPEN-01, closed as not
+planned). The bench's calibrations stay **calibrated against 5C314E, not
+traceable**.
 
-**The use mode.** `set_velocity(frequency, velocity)` reads the `amp` setting
-for the velocity from the fit, piecewise linearly, and switches the shaker on.
-It sets only:
+**Mounting.** On the bench PC 5C314E is held on the exciter's table by a strong
+industrial magnet between the sensor and the table. The bench option
+`mounting` records it in the calibration (`mounting`), and the status and
+every result report it.
 
-- at a calibrated frequency (within 0.1 %): the exciter resonates, and its
-  response between calibrated frequencies is not known;
-- where that frequency's expanded uncertainty is at most `max_uncertainty_pct`
-  (10 % by default): above it the frequency is **not calibrated for use**;
-- not within 2 Hz of a multiple of `mains_hz` (50 Hz by default; 0 for no
-  check): there the exciter's response beat with mains on the bench PC (§5.3).
-  In the calibration mode such a frequency is measured, with a warning in the
-  calibration's notes;
-- within the velocities measured there: no extrapolation;
-- within the bench's limits.
+**The use mode.** `set_velocity(frequency, velocity)` sets the `amp` for the
+velocity from the calibration and switches the shaker on, at **any frequency
+within the bench's `freq_range_hz`**, 50 Hz included (the owner's decision,
+2026-12-09). `expect(frequency, velocity)` gives the same setting and its
+expected deviation without moving anything; without a velocity it lists the
+velocity at each setting up to `amp_max_pct`. How the setting is found:
 
-Anything else is refused with nothing sent; `verify` with nothing to read is
-refused before anything is sent as well. The use mode needs `shaker_id`. The
-result gives the setting, the expected uncertainty at that frequency, what it
-was calibrated against and whether that is traceable, and the calibration
-used: its file, the SHA-256 of its bytes, its date and age, its reference,
-exciter and mass. The file's bytes are its identity, so `.gitattributes` keeps
+- **at a calibrated frequency** (within 0.1 %): from its fit, piecewise
+  linearly. The expected deviation is the fit's expanded uncertainty;
+- **between two calibrated frequencies** (`interpolated`): the velocity at each
+  setting is interpolated log-log in frequency, `v = v1^(1-t) v2^t` with
+  `t = ln(f/f1) / ln(f2/f1)`, and the setting read from that curve. The
+  exciter's response is far from smooth in frequency (§5.1), so the expected
+  deviation adds an **across-frequency term**, measured on the calibration
+  itself: each inner calibrated frequency is predicted from its two
+  neighbours by the same interpolation, and the largest relative error over
+  its settings is that frequency's error. Between f1 and f2 the term is the
+  larger of f1's and f2's (with only two frequencies, the largest difference
+  between their fits). It is conservative: in use the neighbours are closer
+  than when one is left out;
+- **outside the calibrated frequencies** (`extrapolated`, with a warning): the
+  nearest frequency's fit, the across-frequency term being its difference to
+  the next frequency, scaled by how much further away in log frequency the
+  frequency is (at least once);
+- **a velocity beyond those measured** there: extrapolated in proportion from
+  the nearest point, with a warning, and a term for the difference from
+  continuing the end segment's slope. Only a velocity that `amp_max_pct`
+  cannot reach, or that needs less than the least setting (0.5 %), is
+  refused.
+
+The terms combine in quadrature with the fit's combined standard uncertainty
+(the larger of the two fits between frequencies). The across-frequency and
+velocity-extrapolation terms are conservative Type B terms taken at infinite
+degrees of freedom, so Welch-Satterthwaite raises the fit's degrees of freedom
+by `(u_c / u_fit)^4`, and the coverage factor is Student's t at 95 % for them.
+
+**Warnings, not refusals.** Each goes in the result's `warnings` and is logged
+at WARNING:
+
+- the expected deviation above `max_uncertainty_pct` (10 % by default): a
+  threshold to warn at, no longer a refusal. 50 Hz on this exciter is far
+  above it (§5.3);
+- within 2 Hz of a multiple of `mains_hz` (50 Hz by default; 0 for none):
+  there the exciter's response did not repeat on the bench PC (§5.3). In the
+  calibration mode such a frequency is measured, with a note;
+- an extrapolated frequency or velocity;
+- a mounted mass unlike the calibration's, a board serial that cannot be
+  matched.
+
+A frequency outside the bench's limits, no valid calibration, and `verify`
+with nothing to read are refused before anything is sent. The use mode needs
+`shaker_id`. The result gives the setting, the expected deviation (U, about
+95 %, its k and degrees of freedom), its basis and the calibrated frequencies
+it came from, the tone frequency's own deviation where the calibration
+measured it (by the reference's clock, so it includes the reference's
+sample-clock error; otherwise "not measured"), what it was calibrated against
+and whether that is traceable, and the calibration used: its file, the
+SHA-256 of its bytes, its date and age, its reference, exciter, mass and
+mounting. The file's bytes are its identity, so `.gitattributes` keeps
 calibration files' line endings as committed.
 With `verify`, the check is read once set and compared; the setting is not
 corrected from it, because the device is under test.
@@ -213,10 +258,10 @@ corrected from it, because the device is under test.
 | A board serial missing on either side | **Warns** (`warnings`) | The same board cannot be checked. The bench PC's PICO2 Test Board reports no serial to the driver, so its settings always carry this warning |
 | The other measure (tone or band) | Refuses | They differ by up to a factor of 3 (§5) |
 | Older than `calibration_max_age_days` (90 by default; 0 for no limit), an unreadable date, or a date more than 5 minutes in the future | Refuses | An exciter's suspension and mounting drift; a future date is a wrong clock |
-| A frequency whose expanded uncertainty is above `max_uncertainty_pct` | That frequency is not calibrated for use; the rest of the calibration stands | A setting no better than that is not fit for a test |
+| A frequency whose expected deviation is above `max_uncertainty_pct` | **Warns** in the result and the log; the setting is made | The test decides with the deviation in front of it (the owner, 2026-12-09) |
 | A frequency with fewer than two settings | Refuses | No fit, no interpolation error |
 | A mounted mass unlike the calibration's by more than `mass_tolerance_pct` (20 % by default), or either mass not known | **Warns** in the result | The device's mass loads the exciter and moves its resonance. The driver cannot detect it, so the bench states the masses |
-| The device mounted differently from the reference (a stud, a magnet, a clamp; its position on the table) | Cannot detect | The mounting is part of the mechanical path the calibration measured |
+| The device mounted differently from the reference (a stud, a magnet, a clamp; its position on the table) | Cannot detect; the calibration records its `mounting` for the engineer to compare | The mounting is part of the mechanical path the calibration measured |
 
 **The rule.** A calibration holds for a device of similar mass, mounted the
 same way, on the same exciter, channel and board. Recalibrate:
@@ -250,12 +295,57 @@ shaking for that long at most. A specification using the shaker carries a
 
 ## 5. What the bench showed, 2026-12-09
 
-Three checks, all with 5C314E on the exciter.
+Four checks, all with 5C314E on the exciter, held by a strong industrial
+magnet.
+
+### 5.0 The calibration sweep: the bench calibration
+
+After the owner's approval (every frequency accepted), the calibration mode
+swept 15 frequencies from 10 Hz to 200 Hz, `amp` 20 % to 80 % in six steps,
+two passes (`docs/aspice/qualification/2026-12-09/246_shaker_sweep/`, 15:55 to
+16:45 UTC). It is the bench calibration `benches/calibration/bench_pc_shaker.json`,
+SHA-256 `a12d2956…`, against 5C314E, not traceable, `mounting` recorded.
+
+| Frequency | Repeatability between passes | U (95 %) | k | Velocity at 80 % (mm/s) | Leave-one-out error | Tone frequency, largest deviation |
+|---|---|---|---|---|---|---|
+| 10 Hz | 1.9 % | 7.0 % | 2.05 | 6.59 | (end) | 0.035 % |
+| 15 Hz | 1.0 % | 3.7 % | 2.04 | 17.55 | 16.3 % | 0.013 % |
+| 20 Hz | 0.9 % | 4.1 % | 2.00 | 25.96 | 45.2 % | 0.009 % |
+| 25 Hz | **46.6 %** | **181 %** | 2.03 | 19.35 | 26.9 % | 0.086 % |
+| 30 Hz | 0.9 % | 3.1 % | 2.06 | 10.69 | 25.9 % | 0.007 % |
+| 40 Hz | 0.9 % | 2.8 % | 2.21 | 6.33 | 5.8 % | 0.004 % |
+| 48 Hz | 0.9 % | 5.3 % | 1.97 | 4.91 | 13.7 % | 0.004 % |
+| 50 Hz | **27.0 %** | **82 %** | 2.29 | 4.88 | 14.7 % | 0.068 % |
+| 52 Hz | 1.3 % | 5.2 % | 2.02 | 4.36 | 13.8 % | 0.004 % |
+| 60 Hz | 1.2 % | 3.9 % | 2.22 | 3.59 | 3.6 % | 0.002 % |
+| 80 Hz | 1.1 % | 3.2 % | 2.24 | 2.49 | 11.2 % | 0.002 % |
+| 100 Hz | 4.2 % | **21 %** | 1.98 | 1.97 | 16.8 % | 0.032 % |
+| 120 Hz | 0.8 % | 2.7 % | 2.06 | 1.63 | 14.7 % | 0.001 % |
+| 159.2 Hz | 1.2 % | 4.1 % | 2.09 | 1.22 | 1.2 % | 0.001 % |
+| 200 Hz | 2.0 % | 6.4 % | 2.13 | 0.94 | (end) | 0.008 % |
+
+The leave-one-out error is the across-frequency term the use mode adds next
+to that frequency (§4). The exciter's response is far from smooth: up to 45 %
+at 20 Hz. Between calibrated frequencies the expected deviation is then:
+
+| Between | Example | U (95 %) | Across-frequency term |
+|---|---|---|---|
+| 10 and 15 Hz | 12 Hz, 1 mm/s | 34.5 % | 16.3 % |
+| 30 and 40 Hz | 35 Hz, 1 mm/s | 52.0 % | 25.9 % |
+| 40 and 48 Hz | 45 Hz, 1 mm/s | 28.0 % | 13.7 % |
+| 48 and 50 Hz | 49 Hz, 1 mm/s | 85.5 % | 14.7 % |
+| 60 and 80 Hz | 70 Hz, 1 mm/s | 22.2 % | 11.2 % |
+| 80 and 100 Hz | 90 Hz, 1 mm/s | 39.1 % | 16.8 % |
+| 120 and 159.2 Hz | 140 Hz, 1 mm/s | 29.0 % | 14.7 % |
+| 159.2 and 200 Hz | 180 Hz, 1 mm/s | 6.8 % | 1.2 % |
+
+25, 50 and 100 Hz - half, one and two times mains - do not repeat (§5.3).
 
 ### 5.1 The two modes
 
 The record is `docs/aspice/qualification/2026-12-09/246_shaker_modes/`. The
-calibration `benches/calibration/bench_pc_shaker.json`, two passes, against
+calibration it made, `246_shaker_modes/shaker_calibration.json`, was the bench
+calibration until the sweep (§5.0) replaced it. Two passes, against
 5C314E (not traceable), tone velocity in mm/s RMS. Its uncertainties were
 recomputed from the stored points after the first review (Student's t, the
 largest interpolation error; SHA-256 `27cfd539…`, was `af6b59b4…`):
@@ -268,7 +358,7 @@ largest interpolation error; SHA-256 `27cfd539…`, was `af6b59b4…`):
 | 60 | 4.903 | | 0.863 |
 | 70 | 5.569 | | 1.015 |
 | 80 | | | 1.160 |
-| **Expanded uncertainty (95 %)** | **8.7 %** (k = 2.03) | **97 %** (k = 2.14): not calibrated for use, and mains | **3.5 %** (k = 2.02) |
+| **Expanded uncertainty (95 %)** | **8.7 %** (k = 2.03) | **97 %** (k = 2.14): then not calibrated for use, now set with warnings; mains | **3.5 %** (k = 2.02) |
 | *as first stated (k = 2, RMS interpolation)* | *6.1 %* | *67.7 %* | *3.0 %* |
 
 Then the use mode from that file, with 5C314E as the check only:
@@ -279,10 +369,13 @@ Then the use mode from that file, with 5C314E as the check only:
 - **159.2 Hz, 1 mm/s:** set at 69.02 %; the check read 0.995 mm/s (-0.6 %),
   and over 79 s within 1.3 %, inside 3.0 % then and 3.5 % now.
 - **159.2 Hz, 5 mm/s** was refused, outside the calibrated 0.58 to 1.16 mm/s,
-  and **20 Hz** as not calibrated; nothing was sent for either.
+  and **20 Hz** as not calibrated; nothing was sent for either. That was the
+  first form of the use mode; since the owner's approval 20 Hz is set from the
+  calibration, and 5 mm/s at 159.2 Hz is refused only because 80 % cannot
+  reach it.
 - **50 Hz:** the two passes disagreed by up to a factor of 2.3 at one setting,
-  and the calibration says so (now ±97 %). The use mode now refuses it twice
-  over: above `max_uncertainty_pct`, and mains (§5.3).
+  and the calibration says so (±97 %). The use mode sets it, with two
+  warnings: above `max_uncertainty_pct`, and mains (§5.3).
 
 The check is the same sensor on the same mounting minutes later. It shows the
 open loop reproduces the calibration; it says nothing about another device's
@@ -315,8 +408,23 @@ The scatter is at 50 Hz alone and collapses 2 Hz either side. That is what a
 drive at the mains frequency summing with mains pick-up at a slowly drifting
 phase would give; which path the pick-up takes (the generator's output, the
 exciter's wiring, or the sensor) is not established. Hence the use mode's
-refusal near multiples of mains. 48 and 52 Hz measured clean, so the ±2 Hz
-band is conservative.
+warning near multiples of mains. 48 and 52 Hz measured clean, so the ±2 Hz
+band is conservative. The sweep (§5.0) repeated it: 50 Hz at 27 % between
+passes (U 82 %), 48 and 52 Hz at 0.9 % and 1.3 %; it also found 25 Hz (47 %,
+U 181 %) and 100 Hz (4.2 %, U 21 %) unrepeatable. 25 Hz is not within 2 Hz of
+a multiple of mains, so it carries only the warning that U is above
+`max_uncertainty_pct`.
+
+**The magnet, as a hypothesis only.** 5C314E was held by a strong industrial
+magnet. A magnet mount's own contact resonance is normally far above 200 Hz,
+so it is not expected to shape the response at 50 Hz. Two ways it could
+matter are not ruled out: a magnet that rocks or creeps on the table under the
+drive would change the coupling between passes, and a magnet in the exciter's
+field could carry mains-frequency force or pick-up into the sensor. The sweep
+argues for mains rather than the mounting, because the scatter falls at 25,
+50 and 100 Hz (half, one and two times mains) and not at 48, 52 or the other
+frequencies, but neither has been tested: it would take a run with a stud or
+adhesive mount, or with the exciter's mains path changed.
 
 ### 5.4 Tone against band
 
@@ -331,10 +439,10 @@ of it is not the drive frequency.
 
 | ID | Item |
 |---|---|
-| SHAKER-OPEN-01 | A traceable reference accelerometer, with a calibration certificate: planned. Until then every calibration is against 5C314E, a Kepler sensor - the kind of device the shaker is for - of unknown mass and uncertainty, and not traceable; calibrating for a Kepler sensor with a Kepler sensor proves little. Its plugin is the only code needed, its certificate's uncertainty goes in `reference_uncertainty_pct`, and its `describe()` gives `traceable: true`. |
-| SHAKER-OPEN-02 | V10-D's 5 and 10 mm/s at 159.2 Hz: beyond this exciter within 80 % of the generator (1.16 mm/s there). Needs a stronger exciter or an amplifier. |
+| SHAKER-OPEN-01 | **Closed: not planned** (the owner, 2026-12-09: a reference accelerometer is too expensive). A traceable reference accelerometer will not be bought. Every calibration is against 5C314E, a Kepler sensor - the kind of device the shaker is for - of unknown mass and uncertainty, and not traceable, and every result says "calibrated against 5C314E, not traceable". Should one be bought later, its plugin is the only code needed, its certificate's uncertainty goes in `reference_uncertainty_pct`, and its `describe()` gives `traceable: true`. |
+| SHAKER-OPEN-02 | V10-D's 5 and 10 mm/s at 159.2 Hz: beyond this exciter within 80 % of the generator (1.22 mm/s there in the sweep), and 10 mm/s at 10 Hz too (6.59 mm/s). Needs a stronger exciter or an amplifier. |
 | SHAKER-OPEN-03 | `specs/shaker.yaml` on real instruments, with the engineer's acknowledgement of its warning (QS-19). |
-| SHAKER-OPEN-04 | The exciter's response at 50 Hz does not repeat (38 % between passes), while at 48 and 52 Hz it repeats within 1.3 % (§5.3): mains beating is the likely cause, and the use mode refuses within 2 Hz of multiples of mains. Not established: the path of the pick-up (generator output, exciter wiring or the sensor), and whether the mounting or a resonance of the fixture adds to it. |
+| SHAKER-OPEN-04 | The exciter's response at 50 Hz does not repeat (38 % between passes, and 27 % in the sweep), nor at 25 Hz (47 %) or 100 Hz (4.2 %), while at 48 and 52 Hz it repeats within 1.3 % (§5.0, §5.3): mains beating is the likely cause. The use mode sets these frequencies with warnings (U above `max_uncertainty_pct`, and mains within 2 Hz of a multiple of it). Not established: the path of the pick-up (generator output, exciter wiring or the sensor), and whether the mounting adds to it. **Hypothesis only:** the strong industrial magnet holding the sensor could rock between passes or carry mains-frequency force or pick-up from the exciter's field; the scatter falling at 25, 50 and 100 Hz alone points to mains rather than the mounting, but no other mount has been tried (§5.3). |
 | SHAKER-OPEN-05 | The calibration's hold on a device of another mass or mounting: not measured. The masses of 5C314E and of the devices to be tested are not recorded. |
 
 ---
@@ -351,7 +459,13 @@ python -m benchtools shaker -r COM14 --plugin plugins/kepler --mode calibration 
     --reference plugin=kepler --reference resource=COM10 \
     --reference address=E4:69:B9:0F:6B:3C --reference axis=z \
     --amp-max 80 --shaker-id bench-pc-exciter-1 \
-    calibrate -f 10 159.2 -a 40 50 60 70 80 --save benches/calibration/bench_pc_shaker.json
+    --mounting "strong industrial magnet between the sensor and the exciter's table" \
+    calibrate -f 10 15 20 25 30 40 48 50 52 60 80 100 120 159.2 200 -a 20 32 44 56 68 80 \
+    --save benches/calibration/bench_pc_shaker.json
+# the bench PC, what to expect at 35 Hz and 5 mm/s, nothing moved
+python -m benchtools shaker -r COM14 --mode use --amp-max 80 \
+    --shaker-id bench-pc-exciter-1 --calibration benches/calibration/bench_pc_shaker.json \
+    expect 35 5.0
 # the bench PC, use mode: the device under test on the exciter
 python -m benchtools shaker -r COM14 --mode use --amp-max 80 \
     --shaker-id bench-pc-exciter-1 --calibration benches/calibration/bench_pc_shaker.json \
@@ -363,6 +477,8 @@ from benchtools.instruments.shaker import Shaker
 
 with Shaker.connect("COM14", mode="use", amp_max_pct=80, shaker_id="bench-pc-exciter-1",
                     calibration="benches/calibration/bench_pc_shaker.json") as shaker:
+    expected = shaker.expect(35.0, 5.0)          # nothing moves
+    print(expected.amplitude_pct, expected.uncertainty_pct, expected.basis, expected.warnings)
     setting = shaker.set_velocity(10.0, 5.0)
     print(setting.amplitude_pct, setting.uncertainty_pct, setting.calibration["sha256"])
     # ... the device under test is measured here ...

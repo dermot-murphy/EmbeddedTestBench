@@ -67,7 +67,7 @@
 | 0.41 | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
 | 0.42 | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
 | 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
-| next | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SHAKER-ARC-001 restated; AD-36 added (two modes; open loop in use from a calibration with its uncertainty). Review round 1 (pre-push): AD-35 - the reference interface as a versioned `typing.Protocol`, checked on opening, and `traceable` in `describe()`; AD-36 - the uncertainty by Student's t, `max_uncertainty_pct`, mains, traceability, the exciter required. |
+| next | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SHAKER-ARC-001 restated; AD-36 added (two modes; open loop in use from a calibration with its uncertainty). Review round 1 (pre-push): AD-35 - the reference interface as a versioned `typing.Protocol`, checked on opening, and `traceable` in `describe()`; AD-36 - the uncertainty by Student's t, `max_uncertainty_pct`, mains, traceability, the exciter required. Owner's approval with changes (2026-12-09): AD-36 - every frequency within the bench's limits accepted, interpolated log-log between calibrated frequencies and extrapolated beyond, with an across-frequency term in the expected deviation; the uncertainty ceiling and mains are warnings; `expect`. |
 
 ---
 
@@ -261,7 +261,7 @@ the row names the alternative the decision rules out, and says so with
 | AD-33 The dongle reports its dropped lines in the stream | The firmware keeps the count in `ver` and `adv stats` only, and the simulator and the notes are changed to match (#396). | C5 | A host that does not ask for the counters loses lines with no sign in the stream, and even one that asks cannot tell where in the stream the loss fell. A timed `+drop` marks it. |
 | AD-34 `monitor()` flushes GDB's register cache after every command | Leave the flush to the caller, and say so in the method's docstring (#396). | C5 | A caller's command that changes the core would leave GDB reading registers from before it, with no sign (#178). The flush costs one MI command per `monitor` command. |
 | AD-35 The shaker's reference comes from a plugin; the loop regulates the tone | Put the Kepler reference in `benchtools`; read the reference's own RMS figure (`RD SCREEN-VEL-RMS`); regulate the broadband velocity by default. | C1, C5, C8 | Kepler code in `benchtools` breaks #238. The sensor's own figure is broadband, includes its noise floor (about 0.7 mm/s still) and is the quantity a Kepler test checks, so regulating on it makes the test circular. The band includes the exciter's harmonics and the noise; the tone is what the generator controls. The band is kept, measured and selectable |
-| AD-36 The shaker has a calibration mode and a use mode; in use it is open loop | Keep the closed loop in use, with a reference beside the device under test; correct the open-loop setting from the device under test's own reading. | C5 | The exciter holds one sensor (the owner, 2026-12-09), so in use there is no reference to close a loop on. Correcting on the device under test makes the test circular, as in AD-35. The cost is an uncertainty, which the calibration measures and states |
+| AD-36 The shaker has a calibration mode and a use mode; in use it is open loop, at any frequency, with its expected deviation | Keep the closed loop in use, with a reference beside the device under test; correct the open-loop setting from the device under test's own reading. | C5 | The exciter holds one sensor (the owner, 2026-12-09), so in use there is no reference to close a loop on. Correcting on the device under test makes the test circular, as in AD-35. The cost is an uncertainty, which the calibration measures and states |
 
 
 ### AD-01 — Implement VXI-11 rather than depend on VISA
@@ -1041,7 +1041,7 @@ use the bench's `dongle` alias in the same run (ETB-SWE1-001 §22.2).
 
 AD-35 → `SWE4-UT-SHAKER`, notably `test_a_reference_from_a_plugin`, `test_errors_name_what_is_loaded`, `test_a_plugin_reference_missing_a_member_is_refused_and_closed`, `test_a_plugin_reference_of_another_version_is_refused`; `SWE4-UT-SHAKERKEP`, notably `test_only_reads_and_the_screen_routine_are_sent`; `SWE4-UT-SHAKERVIB`, notably `test_noise_adds_to_the_band_not_the_tone`.
 
-### AD-36 — The shaker has a calibration mode and a use mode; in use it is open loop
+### AD-36 — The shaker has a calibration mode and a use mode; in use it is open loop, at any frequency, with its expected deviation
 
 **Context.** The exciter holds one sensor (the owner's design, 2026-12-09). In
 a project the device under test is that sensor, so there is no reference
@@ -1060,31 +1060,44 @@ freedom, because two passes give few). The calibration records whether its
 reference is traceable; one made against a product sensor is described as
 calibrated against that sensor. The closed loop stays in this mode as an aid. In the `use` mode
 there is no reference: `set_velocity` reads the setting from the calibration,
-open loop, only at a calibrated frequency and within the velocities measured
-there, at a frequency whose uncertainty is at most `max_uncertainty_pct` and
-not within 2 Hz of a multiple of `mains_hz`, and refuses a calibration that is
-not valid (version, channel, board, exciter or none named, measure, age, a
-future date). The result names the calibration (file, SHA-256, date)
-and its uncertainty, and warns when the mounted mass is unlike the
-calibration's. A device that reports acceleration itself may be named as a
+open loop, at **any frequency within the bench's limits** (the owner's
+decision, 2026-12-09, revising the first form of this decision, which set only
+at calibrated frequencies): between calibrated frequencies the response is
+interpolated log-log, beyond them extrapolated, and a velocity beyond those
+measured is extrapolated in proportion. Its **expected deviation** is stated
+with it, widened by an across-frequency term measured on the calibration
+itself (each inner frequency predicted from its neighbours), because the
+exciter's response is far from smooth in frequency. `expect` gives the same
+without moving anything. A deviation above `max_uncertainty_pct`, a frequency
+within 2 Hz of a multiple of `mains_hz`, and an extrapolation are warnings,
+not refusals; only a velocity the bench's `amp_max_pct` cannot reach is
+refused, and a calibration that is not valid (version, channel, board,
+exciter or none named, measure, age, a future date). The result names the
+calibration (file, SHA-256, date), how the setting was found and its expected
+deviation, and warns when the mounted mass is unlike the calibration's. A device that reports acceleration itself may be named as a
 `check`, read for comparison and never used to correct the setting.
 
 **Alternatives.** Keep the closed loop in use with a second, reference sensor:
 not taken; the exciter holds one sensor. Correct the setting from the device
 under test's own reading: not taken; the device is under test (C5, as AD-35).
-Interpolate between calibrated frequencies or extrapolate beyond the measured
-velocities: not taken; the exciter resonates and its response there is not
-known, so the use mode is limited to what was measured.
+Set only at calibrated frequencies and within the measured velocities: the
+first form of this decision, replaced by the owner's decision of 2026-12-09
+that every frequency is accepted; the cost of interpolating is carried in the
+stated deviation instead. Refuse a frequency whose deviation is above a
+ceiling, or near mains: replaced the same way by warnings, so that a test
+decides with the deviation in front of it.
 
 **Consequences.** The velocity in use is as good as the calibration: its
 uncertainty is stated, and it holds for a device of the reference's mass and
 mounting, measured on that exciter, channel and board, within the bench's age
-limit. A different device mass, a remounted exciter, or a new board needs a new
-calibration; the shaker refuses what it can detect and warns about the mass.
+limit, and between calibrated frequencies only as well as the across-frequency
+term says. A different device mass, a remounted exciter, or a new board needs
+a new calibration; the shaker refuses what it can detect and warns about the
+mass.
 The acceptance of #246 ("closed loop ... reaches and holds") reads "calibrated
 open loop" under this design, which is the owner's decision.
 
-AD-36 → `SWE4-UT-SHAKER`, notably `test_open_loop_from_the_calibration`, `test_an_invalid_calibration_is_refused`, `test_the_use_mode_does_not_calibrate_or_regulate`, `test_a_frequency_above_the_uncertainty_limit_is_not_calibrated`, `test_mains_is_refused_in_the_use_mode`, `test_the_setting_says_what_it_was_calibrated_against`; `SWE4-UT-SHAKERCAL`, notably `test_expanded_uncertainty_with_and_without_the_reference`, `test_refused`.
+AD-36 → `SWE4-UT-SHAKER`, notably `test_open_loop_from_the_calibration`, `test_an_invalid_calibration_is_refused`, `test_the_use_mode_does_not_calibrate_or_regulate`, `test_a_frequency_not_calibrated_is_interpolated`, `test_50_hz_is_set_with_both_warnings`, `test_the_setting_says_what_it_was_calibrated_against`, `TestExpect`; `SWE4-UT-SHAKERCAL`, notably `test_expanded_uncertainty_with_and_without_the_reference`, `test_refused`, `TestExpectation`.
 
 ---
 

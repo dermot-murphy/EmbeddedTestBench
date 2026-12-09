@@ -140,7 +140,7 @@
 | 1.104 | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
 | 1.105 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F18, §7.4 listed the 5 dongle CTest binaries of the first issue (131 cases), while CI runs 8. §7.4 now lists the 8 of `firmware/nordic_dongle/test/CMakeLists.txt`, adding `test_firmware_version`, `test_cmd_dfu` and `test_dfu_client`, all passed in `firmware.yml` run 47325489781 (8 of 8), with the cases counted from the `RUN_TEST` calls at `3116450` (197); PC-12 cites that run. |
 | 1.106 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §4.0.1, the per-test record of `v0.04.0000` is kept in `docs/aspice/unit_results/v0.04.0000/`: `pytest-3.12.xml` from `tests.yml` run 47395407280 and the three firmware JUnit files from `firmware.yml` run 47325489781, each listed with its artefact's expiry date (2027-03-04 for `pytest`, 2027-01-03 for the firmware). §4.0.2 gives the expiry dates of the `v0.03.0000` artefacts (2026-12-17 and 2027-02-15) instead of "after 90 days", which was wrong for the firmware artefacts, kept for 30 days; on the owner's decision of 2026-12-07 |
-| next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. Review round 1 (pre-push): §5 and §13E.1 counts (SHAKER 110, SHAKERCAL 69, SHAKERCLI 17; 228 passed); §13E.2 - the uncertainty recomputed (Student's t), the calibration's new SHA-256, against 5C314E, the 48/50/52 Hz mains check; §13E.4 - OPEN-01 and -04. |
+| next | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. Review round 1 (pre-push): §5 and §13E.1 counts (SHAKER 110, SHAKERCAL 69, SHAKERCLI 17; 228 passed); §13E.2 - the uncertainty recomputed (Student's t), the calibration's new SHA-256, against 5C314E, the 48/50/52 Hz mains check; §13E.4 - OPEN-01 and -04. Owner's approval with changes (2026-12-09), with review round 2: §5 SWE4-UT-SHAKER 117, -SHAKERCAL 81, -SHAKERCLI 18 (248 shaker cases); §13E.2A, the calibration sweep of 15 frequencies, now the bench calibration, with the expected deviation between frequencies. |
 
 ---
 
@@ -563,11 +563,11 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-PPKPROTO | `instruments/ppk2/test_protocol.py` | 23 | Pass |
 | SWE4-UT-PPKMEAS | `instruments/ppk2/test_measurement.py` | 15 | Pass |
 | SWE4-UT-PPKCLI | `instruments/ppk2/test_cli.py` | 13 | Pass |
-| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 110 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 69 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 228 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 117 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 248 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 248 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 81 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 248 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 248 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 18 | Pass (#246: run of `tests/instruments/shaker` on the branch, 2026-12-09, 248 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 4 | Pass (4 of 4 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 2 | Pass (2 of 2 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
 | SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass |
@@ -1850,9 +1850,10 @@ The script and its record are in `docs/ppk2/2026-11-14_bench_check/`.
 ### 13E.1 Unit tests
 
 `tests/instruments/shaker` was run on the `feature/246-shaker-driver` branch on
-2026-12-09 (Windows, Python 3.14), after the first review (pre-push): 228
-passed, none failed or skipped - SWE4-UT-SHAKER 110, SWE4-UT-SHAKERVIB 17,
-SWE4-UT-SHAKERCAL 69, SWE4-UT-SHAKERKEP 15 and SWE4-UT-SHAKERCLI 17. They run against the simulated
+2026-12-09 (Windows, Python 3.14), after the owner's approval with changes
+and the second review (pre-push): 248 passed, none failed or skipped -
+SWE4-UT-SHAKER 117, SWE4-UT-SHAKERVIB 17, SWE4-UT-SHAKERCAL 81,
+SWE4-UT-SHAKERKEP 15 and SWE4-UT-SHAKERCLI 18. They run against the simulated
 board, exciter and reference, and a scripted dongle; none needs hardware. The
 section 5 total is still the `v0.04.0000` run's.
 
@@ -1869,7 +1870,7 @@ then as a check only (use mode). Run through the driver's API by
 | What | Observed | Requirement |
 |---|---|---|
 | Calibration | 32 measurements: 10 Hz at 20 % to 70 %, 50 Hz at 10 % to 50 %, 159.2 Hz at 40 % to 80 %, two passes; saved to `benches/calibration/bench_pc_shaker.json` with the date, board, channel, exciter and reference; mass and reference uncertainty not known, and said so. Against 5C314E, not traceable. First saved with SHA-256 `af6b59b4…`; after the first review recomputed from the stored points, `reference.traceable` false and the mains note added: SHA-256 `27cfd539…`, the evidence copy identical | SHAKER-FR-009 |
-| Uncertainty (95 %, Student's t) | 10 Hz 8.7 % (repeatability 2.3 % with 6 dof, largest interpolation 3.3 %, k = 2.03); 159.2 Hz 3.5 % (k = 2.02); 50 Hz 97 % (k = 2.14; the passes disagreed by up to 2.3 times), not calibrated for use. First stated with k = 2 and an RMS interpolation term: 6.1 %, 3.0 %, 67.7 % | SHAKER-FR-009 |
+| Uncertainty (95 %, Student's t) | 10 Hz 8.7 % (repeatability 2.3 % with 6 dof, largest interpolation 3.3 %, k = 2.03); 159.2 Hz 3.5 % (k = 2.02); 50 Hz 97 % (k = 2.14; the passes disagreed by up to 2.3 times), then not calibrated for use (since the owner's approval, set with warnings). First stated with k = 2 and an RMS interpolation term: 6.1 %, 3.0 %, 67.7 % | SHAKER-FR-009 |
 | Use mode, valid | `calibration_status`: valid, age 0.01 days | SHAKER-FR-007 |
 | 10 Hz, 5 mm/s, open loop | amp 61.46 %, ±6.1 % then (±8.7 % recomputed); the check read 5.067 mm/s (+1.3 %), and 4.90 to 5.10 mm/s over 64.8 s (worst -2.0 %) | SHAKER-FR-007 |
 | 159.2 Hz, 1 mm/s, open loop | amp 69.02 %, ±3.0 % then (±3.5 % recomputed); the check read 0.995 mm/s (-0.6 %), and within 1.3 % over 78.6 s | SHAKER-FR-007 |
@@ -1878,6 +1879,50 @@ then as a check only (use mode). Run through the driver's API by
 | Requests to the sensor | Only `RD` and `ROUTINE SCREEN START` / `RESULTS`, counted from the BLE logs | SHAKER-FR-012 |
 | 48, 50 and 52 Hz (after the first review) | Calibration mode, 10 % to 50 %, two passes: repeatability 1.1 % at 48 Hz and 1.3 % at 52 Hz, 38 % at 50 Hz; the scatter is at mains alone. Each frequency noted as within 2 Hz of mains | SHAKER-FR-009 |
 | Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found | - |
+
+The refusals above (20 Hz; 50 Hz) were the use mode's first form. Since the
+owner's approval with changes (2026-12-09) every frequency within the bench's
+limits is set, with warnings; 5 mm/s at 159.2 Hz is still refused, as beyond
+`amp_max_pct`. This check's calibration was the bench calibration until the
+sweep (§13E.2A) replaced it.
+
+### 13E.2A On the bench PC, 2026-12-09: the calibration sweep
+
+After the owner's approval with changes. The same bench, 5C314E held on the
+exciter by a strong industrial magnet (recorded as `mounting`), the
+calibration mode at 10, 15, 20, 25, 30, 40, 48, 50, 52, 60, 80, 100, 120,
+159.2 and 200 Hz, `amp` 20 % to 80 % in six steps, two passes, 180
+measurements, 15:55 to 16:45 UTC, by
+`docs/aspice/qualification/2026-12-09/246_shaker_sweep/bench_check.py`; the
+record is beside it. Saved as the bench calibration
+`benches/calibration/bench_pc_shaker.json`, SHA-256 `a12d29563ef55c0ee74ae4b58f50930bce98888f079e4a192b6af5b65e082808`,
+byte-identical to the copy in the record.
+
+| Frequency | Repeatability between passes | U (95 %) | k | Velocity at 80 % (mm/s) | Leave-one-out error | Tone frequency, largest deviation |
+|---|---|---|---|---|---|---|
+| 10 Hz | 1.9 % | 7.0 % | 2.05 | 6.59 | (end) | 0.035 % |
+| 15 Hz | 1.0 % | 3.7 % | 2.04 | 17.55 | 16.3 % | 0.013 % |
+| 20 Hz | 0.9 % | 4.1 % | 2.00 | 25.96 | 45.2 % | 0.009 % |
+| 25 Hz | **46.6 %** | **181 %** | 2.03 | 19.35 | 26.9 % | 0.086 % |
+| 30 Hz | 0.9 % | 3.1 % | 2.06 | 10.69 | 25.9 % | 0.007 % |
+| 40 Hz | 0.9 % | 2.8 % | 2.21 | 6.33 | 5.8 % | 0.004 % |
+| 48 Hz | 0.9 % | 5.3 % | 1.97 | 4.91 | 13.7 % | 0.004 % |
+| 50 Hz | **27.0 %** | **82 %** | 2.29 | 4.88 | 14.7 % | 0.068 % |
+| 52 Hz | 1.3 % | 5.2 % | 2.02 | 4.36 | 13.8 % | 0.004 % |
+| 60 Hz | 1.2 % | 3.9 % | 2.22 | 3.59 | 3.6 % | 0.002 % |
+| 80 Hz | 1.1 % | 3.2 % | 2.24 | 2.49 | 11.2 % | 0.002 % |
+| 100 Hz | 4.2 % | **21 %** | 1.98 | 1.97 | 16.8 % | 0.032 % |
+| 120 Hz | 0.8 % | 2.7 % | 2.06 | 1.63 | 14.7 % | 0.001 % |
+| 159.2 Hz | 1.2 % | 4.1 % | 2.09 | 1.22 | 1.2 % | 0.001 % |
+| 200 Hz | 2.0 % | 6.4 % | 2.13 | 0.94 | (end) | 0.008 % |
+
+| What | Observed | Requirement |
+|---|---|---|
+| Between calibrated frequencies | The expected deviation, from the file: 12 Hz 34.5 %, 35 Hz 52.0 %, 45 Hz 28.0 %, 49 Hz 85.5 %, 70 Hz 22.2 %, 90 Hz 39.1 %, 140 Hz 29.0 %, 180 Hz 6.8 % (each at 1 mm/s) | SHAKER-FR-013 |
+| 50 Hz, 2 mm/s | Set at 39.1 %, U 82 %, with the warnings that U is above `max_uncertainty_pct` and that 50 Hz is mains | SHAKER-FR-007 |
+| Against the earlier calibration | 5 mm/s at 10 Hz: 61.38 % (61.46 % then); 1 mm/s at 159.2 Hz: 65.9 % (69.0 % then) | SHAKER-FR-009 |
+| Requests to the sensor | Only `RD` (ID, VERSION, SHA, MODE, SCREEN-SETTINGS, LIVEDATA-SAMP-SCALE, LIVEDATA-Z, SCREEN-VEL-RMS) and `ROUTINE SCREEN START` / `RESULTS` (180 each), counted from the BLE logs | SHAKER-FR-012 |
+| Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found; the generator stopped | - |
 
 ### 13E.3 On the bench PC, 2026-12-09: the closed loop (first design)
 
@@ -1908,10 +1953,10 @@ are beside it.
 
 | ID | Item |
 |---|---|
-| SHAKER-OPEN-01 | The calibration against a traceable reference accelerometer (planned); until then, against 5C314E. |
-| SHAKER-OPEN-02 | V10-D's 5 and 10 mm/s at 159.2 Hz: beyond this exciter within 80 % of the generator. |
+| SHAKER-OPEN-01 | Closed, not planned (the owner, 2026-12-09: too expensive). Calibrations stay against 5C314E, not traceable. |
+| SHAKER-OPEN-02 | V10-D's 5 and 10 mm/s at 159.2 Hz and 10 mm/s at 10 Hz: beyond this exciter within 80 % of the generator. |
 | SHAKER-OPEN-03 | `specs/shaker.yaml` run on real instruments, with the engineer's acknowledgement (QS-19). |
-| SHAKER-OPEN-04 | The exciter's unrepeatable response at 50 Hz, likely mains beating (48 and 52 Hz repeat); the path of the pick-up. |
+| SHAKER-OPEN-04 | The exciter's unrepeatable response at 25, 50 and 100 Hz, likely mains beating (48 and 52 Hz repeat); the path of the pick-up; whether the magnet mount adds to it (a hypothesis, untested). |
 | SHAKER-OPEN-05 | The calibration's hold on a device of another mass or mounting. |
 
 ## 14. Runner verification results
