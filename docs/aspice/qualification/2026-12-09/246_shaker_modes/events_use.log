@@ -1,0 +1,21 @@
+2026-12-09 14:47:37,455 INFO benchtools.instruments.shaker.shaker: shaker on: 10 Hz, amp 61.456 %, for 600 s at most
+2026-12-09 14:47:49,402 INFO benchtools.instruments.shaker.shaker: shaker 10 Hz, amp 61.456 %: 5.067 mm/s RMS at the tone, 6.391 mm/s in 2-100 Hz
+2026-12-09 14:47:49,402 INFO benchtools.instruments.shaker.shaker: shaker set 5 mm/s at 10 Hz open loop: amp 61.46 %, +/-6.1 % (k=2), calibration af6b59b46641 of 2026-12-09T14:38:27Z; check read 5.067 mm/s (+1.3 %)
+2026-12-09 14:47:58,704 INFO benchtools.instruments.shaker.shaker: shaker 10 Hz, amp 61.456 %: 5.063 mm/s RMS at the tone, 6.283 mm/s in 2-100 Hz
+2026-12-09 14:48:07,943 INFO benchtools.instruments.shaker.shaker: shaker 10 Hz, amp 61.456 %: 5.052 mm/s RMS at the tone, 6.204 mm/s in 2-100 Hz
+2026-12-09 14:48:17,188 INFO benchtools.instruments.shaker.shaker: shaker 10 Hz, amp 61.456 %: 4.913 mm/s RMS at the tone, 6.231 mm/s in 2-100 Hz
+2026-12-09 14:48:26,421 INFO benchtools.instruments.shaker.shaker: shaker 10 Hz, amp 61.456 %: 4.898 mm/s RMS at the tone, 6.143 mm/s in 2-100 Hz
+2026-12-09 14:48:35,662 INFO benchtools.instruments.shaker.shaker: shaker 10 Hz, amp 61.456 %: 4.966 mm/s RMS at the tone, 6.231 mm/s in 2-100 Hz
+2026-12-09 14:48:44,918 INFO benchtools.instruments.shaker.shaker: shaker 10 Hz, amp 61.456 %: 5.099 mm/s RMS at the tone, 6.335 mm/s in 2-100 Hz
+2026-12-09 14:48:54,147 INFO benchtools.instruments.shaker.shaker: shaker 10 Hz, amp 61.456 %: 4.995 mm/s RMS at the tone, 6.129 mm/s in 2-100 Hz
+2026-12-09 14:48:54,147 INFO benchtools.instruments.shaker.shaker: shaker held 5 mm/s at 10 Hz: 7 measurement(s), 4.898 to 5.099 mm/s, within
+2026-12-09 14:48:54,148 INFO benchtools.instruments.shaker.shaker: shaker off
+2026-12-09 14:48:54,152 INFO benchtools.instruments.shaker.shaker: shaker on: 159.2 Hz, amp 69.02 %, for 600 s at most
+2026-12-09 14:49:15,362 INFO benchtools.instruments.shaker.shaker: shaker 159.2 Hz, amp 69.02 %: 0.994 mm/s RMS at the tone, 3.310 mm/s in 2-800 Hz
+2026-12-09 14:49:15,362 INFO benchtools.instruments.shaker.shaker: shaker set 1 mm/s at 159.2 Hz open loop: amp 69.02 %, +/-3.0 % (k=2), calibration af6b59b46641 of 2026-12-09T14:38:27Z; check read 0.995 mm/s (-0.6 %)
+2026-12-09 14:49:34,995 INFO benchtools.instruments.shaker.shaker: shaker 159.2 Hz, amp 69.02 %: 1.001 mm/s RMS at the tone, 3.204 mm/s in 2-800 Hz
+2026-12-09 14:49:54,636 INFO benchtools.instruments.shaker.shaker: shaker 159.2 Hz, amp 69.02 %: 1.005 mm/s RMS at the tone, 3.180 mm/s in 2-800 Hz
+2026-12-09 14:50:14,282 INFO benchtools.instruments.shaker.shaker: shaker 159.2 Hz, amp 69.02 %: 1.013 mm/s RMS at the tone, 3.205 mm/s in 2-800 Hz
+2026-12-09 14:50:33,908 INFO benchtools.instruments.shaker.shaker: shaker 159.2 Hz, amp 69.02 %: 0.999 mm/s RMS at the tone, 3.464 mm/s in 2-800 Hz
+2026-12-09 14:50:33,909 INFO benchtools.instruments.shaker.shaker: shaker held 1 mm/s at 159.2 Hz: 4 measurement(s), 0.999 to 1.013 mm/s, within
+2026-12-09 14:50:33,909 INFO benchtools.instruments.shaker.shaker: shaker off

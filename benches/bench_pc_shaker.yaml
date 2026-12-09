@@ -1,34 +1,27 @@
-# The shaker on the Windows bench PC (#246), on its own.
+# The shaker on the Windows bench PC (#246), in its use mode.
 #
-# The shaker drives the PICO2 Test Board's generator channel 2 (COM14), and
-# regulates on Kepler sensor 5C314E on the exciter as its reference
-# accelerometer, read through the Nordic dongle (COM10) with the sensor's screen
-# routine (RD and ROUTINE SCREEN requests only). It opens both ports itself, so
-# it cannot share a run with bench_pc.yaml's `pico2` and `dongle`, which hold
-# the same ports (one cable, one instrument). Hence this file.
+# The shaker holds one sensor: in use, the device under test is on the exciter
+# and there is no reference. The driver sets the generator's amplitude for a
+# velocity from the calibration, open loop (shaker.set_velocity), and refuses a
+# frequency or velocity the calibration does not cover, a calibration more than
+# calibration_max_age_days old, or one made on another channel, board or
+# exciter. The calibration is made with bench_pc_shaker_calibrate.yaml.
+#
+# It holds for a device of the reference's mass and mounting: give the device's
+# mass as mounted_mass_g, and a setting warns when it differs from the
+# calibration's by more than mass_tolerance_pct. See docs/shaker/Shaker_Notes.md.
 #
 #   COM14  PICO2 Test Board (Pico 2)         AC5483CD0798FB0B, generator channel 2
-#   COM10  Nordic PCA10059 dongle            D7FA0F34C85A
-#   BLE    Kepler sensor 5C314E              E4:69:B9:0F:6B:3C, on the exciter
 #
-# It loads the Kepler plugin, which provides the reference:
+# It opens COM14 itself, so it cannot share a run with bench_pc.yaml's `pico2`.
 #
-#   benchtools run specs/shaker.yaml --bench benches/bench_pc_shaker.yaml
-#
-# specs/shaker.yaml carries a safety warning, which the run asks the engineer
-# to acknowledge on real instruments.
-#
-# amp_max_pct 80 is the ceiling set for this exciter on 2026-12-09; the
-# calibration is that day's bench check
-# (docs/aspice/qualification/2026-12-09/246_shaker/). Each start is a finite run
-# of at most on_limit_s, because the board does not stop when its host goes.
-name: Bench PC shaker (Windows)
+# If the device under test reports acceleration itself and a plugin provides
+# it, name it as `check` (the same keys as a reference): set_velocity(...,
+# verify=true) then reads it as a comparison, never to correct the setting.
+name: Bench PC shaker, use mode (Windows)
 description: >
-  The shaker on the PICO2 Test Board's generator channel 2, with Kepler sensor
-  5C314E as the reference accelerometer, through the dongle.
-
-plugins:
-  - ../plugins/kepler
+  The shaker on the PICO2 Test Board's generator channel 2, set open loop from
+  its calibration, with the device under test on the exciter.
 
 instruments:
   shaker:
@@ -37,15 +30,13 @@ instruments:
     timeout: 5.0
     event: SHAKER
     options:
+      mode: use
       channel: 2
       amp_max_pct: 80
       freq_range_hz: [10, 200]
       on_limit_s: 600
       settle_s: 2.0
-      tolerance_pct: 5.0
-      calibration: bench_pc_shaker_calibration.json
-      reference:
-        plugin: kepler
-        resource: COM10
-        address: "E4:69:B9:0F:6B:3C"
-        axis: z
+      shaker_id: bench-pc-exciter-1
+      calibration: calibration/bench_pc_shaker.json
+      calibration_max_age_days: 90
+      mass_tolerance_pct: 20

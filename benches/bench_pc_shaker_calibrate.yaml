@@ -1,0 +1,54 @@
+# The shaker on the Windows bench PC (#246), in its calibration mode.
+#
+# The shaker holds one sensor. To calibrate it, a reference accelerometer is
+# mounted on the exciter: here Kepler sensor 5C314E, read through the Nordic
+# dongle (COM10) with the sensor's screen routine (RD and ROUTINE SCREEN
+# requests only). The calibration is written to calibration/bench_pc_shaker.json,
+# which bench_pc_shaker.yaml (the use mode) sets the velocity from.
+#
+#   COM14  PICO2 Test Board (Pico 2)         AC5483CD0798FB0B, generator channel 2
+#   COM10  Nordic PCA10059 dongle            D7FA0F34C85A
+#   BLE    Kepler sensor 5C314E              E4:69:B9:0F:6B:3C, on the exciter
+#
+# It opens COM14 and COM10 itself, so it cannot share a run with
+# bench_pc.yaml's `pico2` and `dongle`, which hold the same ports (one cable,
+# one instrument). Hence a file of its own.
+#
+#   benchtools run specs/shaker.yaml --bench benches/bench_pc_shaker_calibrate.yaml
+#
+# specs/shaker.yaml carries a safety warning, which the run asks the engineer
+# to acknowledge on real instruments.
+#
+# amp_max_pct 80 is the ceiling set for this exciter on 2026-12-09. Each start
+# is a finite run of at most on_limit_s, because the board does not stop when
+# its host goes. The mass of 5C314E is not known; when it is, give it as
+# mounted_mass_g so that the calibration records it.
+name: Bench PC shaker, calibration mode (Windows)
+description: >
+  The shaker on the PICO2 Test Board's generator channel 2, with Kepler sensor
+  5C314E on the exciter as the reference accelerometer, through the dongle.
+
+plugins:
+  - ../plugins/kepler
+
+instruments:
+  shaker:
+    driver: shaker
+    resource: COM14
+    timeout: 5.0
+    event: SHAKER
+    options:
+      mode: calibration
+      channel: 2
+      amp_max_pct: 80
+      freq_range_hz: [10, 200]
+      on_limit_s: 600
+      settle_s: 2.0
+      repeats: 2
+      shaker_id: bench-pc-exciter-1
+      calibration: calibration/bench_pc_shaker.json
+      reference:
+        plugin: kepler
+        resource: COM10
+        address: "E4:69:B9:0F:6B:3C"
+        axis: z

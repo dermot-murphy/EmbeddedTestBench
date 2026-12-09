@@ -123,10 +123,10 @@ instruments:
     options:
       voltage_limit: 3.3
 
-  # The shaker (#246), simulated: a simulated PICO2 Test Board's channel 2
-  # drives a simulated exciter (a resonance near 20 Hz, not proportional to
-  # amp), and a simulated reference accelerometer reads it with noise.
-  # Event-log name SHAKER.
+  # The shaker (#246), simulated, in its calibration mode: a simulated PICO2
+  # Test Board's channel 2 drives a simulated exciter (a resonance near 20 Hz,
+  # not proportional to amp), and a simulated reference accelerometer reads it
+  # with noise. Event-log name SHAKER.
   shaker:
     driver: shaker
     resource: sim://
@@ -136,3 +136,5 @@ instruments:
       amp_max_pct: 80
       freq_range_hz: [10, 200]
       settle_s: 0
+      mode: calibration
+      shaker_id: simulated exciter

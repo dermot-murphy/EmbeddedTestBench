@@ -5,6 +5,15 @@ its Python API by `bench_check.py`, not through the runner: `specs/shaker.yaml`
 carries a safety warning, and this check was made by a Claude Code session,
 which does not acknowledge a warning on the owner's behalf.
 
+**Superseded design.** This check exercised the first design, in which the
+shaker regulated in a closed loop on the reference in use. Later the same day
+the owner decided that the shaker holds one sensor, so it is calibrated with the
+reference and then used open loop with the device under test and no reference.
+The driver of this check is that earlier one, and its calibration file
+(`shaker_calibration.json`, version 1) is not read by the present driver. The
+two-mode check is `../246_shaker_modes/`. The measurements here still stand as
+measurements of the exciter.
+
 ## What was used
 
 | Item | Detail |
