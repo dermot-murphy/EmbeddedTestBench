@@ -67,7 +67,7 @@
 | 0.41 | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
 | 0.42 | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
 | 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
-| next | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. |
+| next | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SHAKER-ARC-001 restated; AD-36 added (two modes; open loop in use from a calibration with its uncertainty). |
 
 ---
 
@@ -198,7 +198,7 @@ and the suite checks that every element here is in it (#364).
 | PICO-ARC-001 | `instruments.pico2_test_board` **and** `firmware/pico2_test_board` | The PICO2 Test Board - a Pico 2 bench thermometer with three LEDs and a frequency generator, named the Pico 2 SHT30 Temperature Sensor before #330 - as one element across two languages. Host side: the driver (`thermometer`, class `Pico2TestBoard`, bench drivers `pico2-test-board` and `pico2`), which takes the transport and lifecycle from `ScpiInstrument` and replaces the SCPI-specific parts with the firmware's `rd` command set (`rd name`, `copyright`, `version`, `sha` and `temperature`, answered `ACK rd <option> = <value>` or `NAK`, #131) and its `wr` command, which switches the three indicator LEDs and is answered with the state read back (`ACK wr <option> = on\|off` or `NAK`; the LEDs are also read by `rd`, #328) and also stores the frequency generator's settings, which `rd` reads back and `routine` runs (#202); the protocol tables (`constants`); a simulated thermometer that answers with the firmware's reply text; and a command line. Pico side: line assembly and dispatch (`cmd_parser`), the SHT30 driver (`sht30`), the frequency generator (`fgen`, with its commands in `cmd_fgen`, #202), a bounded text builder in place of stdio (`text`), and a HAL seam (`hal.h`) implemented on the Pico SDK by `hal_pico.c` and by a fake in the host tests. `include/protocol.h` is the interface both sides are built from. | `Pico2TestBoard`, `FirmwareInfo`, `Reading`, `SensorError`, `NoReadingError`, `CommandRefusedError`, `RdRefusedError`, `WrRefusedError`, `SimulatedPico2TestBoard`; `cmd_execute`, `sht30_measure`, `fgen_write`, `fgen_start`, `hal_i2c_write`, `hal_led_set`, `hal_led_get`, `hal_dac_start` |
 | SER-ARC-001 | `instruments.serial_capture` | The serial capture instrument, host side only: it records the lines a device prints on a serial port, and writes nothing to it. The driver (`capture`) takes the lifecycle from `Instrument` and reads the port on a thread of its own while a capture runs, so that `ROUTINE START CAPTURE` returns at once; it reopens the port when the line rate or character format changes. The command set (`console`) - `RD`, `WR` and `ROUTINE`, in the Kepler BLE console's reply form (#247) - is a thin layer over the driver's methods, so a specification can use either. Its limits and words (`constants`), a simulated device that prints a script of lines when a capture starts, and a command line. | `SerialCapture`, `CaptureResult`, `CapturedLine`, `Reply`, `execute`, `SimulatedSerialDevice` |
 | PPK-ARC-001 | `instruments.ppk2` | The Nordic Power Profiler Kit II (#342): a supply and current meter streaming 100 000 samples a second, with eight logic inputs. Reached over USB CDC through the serial transport, in the kit's own binary protocol (AD-31). The wire format (`protocol`) - commands, the metadata, the calibration and the decoding of each sample into amps and logic levels with Nordic's spike filter - is pure and separate from the link, as the 1604's frame decoding is (DMM-ARC-001). The driver (`ppk2`) takes the lifecycle from `Instrument`, finds the kit by USB serial number, and keeps every sample of a measurement as a `Measurement` (`measurement`), which gives the average, the charge and the pulses with no kit attached. Its facts (`constants`), a simulated kit on a virtual clock, and a command line. | `Ppk2`, `Measurement`, `PulseResult`, `Pulse`, `Calibration`, `SampleDecoder`, `SimulatedPpk2`, `find_ppk2_ports`, `benchtools ppk2` |
-| SHAKER-ARC-001 | `instruments.shaker` | The shaker (#246): an exciter driven from one channel of the PICO2 Test Board's frequency generator, regulated in a closed loop to a velocity RMS measured by a reference accelerometer. It composes, rather than extends, the board's driver: the shaker owns a `Pico2TestBoard` and adopts its transport, so a bench names one instrument with its own limits. The driver (`shaker`) holds the limits, the on/off safety and the loop; the measurement of a capture (`vibration`: a least-squares tone fit and a band velocity from the spectrum of `analysis.spectrum`) and the calibration file (`calibration`) are pure and testable with no hardware. The reference is an interface (`reference`), not a class: a device plugin provides it through the hook `reference_accelerometer` (AD-35), so no device code is in `benchtools`. Its facts (`constants`), a simulated exciter and reference that read what the simulated board generates (`simulator`), and a command line. | `Shaker`, `Regulation`, `Hold`, `Calibration`, `Vibration`, `AccelerationCapture`, `SimulatedReference`, `benchtools shaker` |
+| SHAKER-ARC-001 | `instruments.shaker` | The shaker (#246): an exciter driven from one channel of the PICO2 Test Board's frequency generator, holding one sensor, in two modes (AD-36): calibrated with a reference accelerometer on it, then used with the device under test in its place, the drive set open loop from the calibration with its uncertainty stated. It composes, rather than extends, the board's driver: the shaker owns a `Pico2TestBoard` and adopts its transport, so a bench names one instrument with its own limits. The driver (`shaker`) holds the modes, the limits, the on/off safety, the open-loop setting and the closed loop that aids calibrating; the measurement of a capture (`vibration`: a least-squares tone fit and a band velocity from the spectrum of `analysis.spectrum`) and the calibration (`calibration`: the file, its fit and uncertainty, and what makes it valid) are pure and testable with no hardware. The reference is an interface (`reference`), not a class: a device plugin provides it through the hook `reference_accelerometer` (AD-35), so no device code is in `benchtools`. Its facts (`constants`), a simulated exciter and reference that read what the simulated board generates (`simulator`), and a command line. | `Shaker`, `Setting`, `Regulation`, `Hold`, `Calibration`, `Fit`, `Vibration`, `AccelerationCapture`, `SimulatedReference`, `benchtools shaker` |
 | RUN-ARC-001 | `runner` | Specification model, bench resolution, execution engine, result records, report writers, command line, and the run control channel (127.0.0.1 only). | `load_spec`, `BenchConfig`, `BenchRunner`, `write_*` |
 | VIEW-ARC-001 | `viewer` | The test run viewer: follows a run's event log, rebuilds the run's state from its structured records, serves a page and JSON API with Server-Sent Events on 127.0.0.1 - or, with an access token and optionally read-only and over HTTPS, on another address (#141) - passes control requests to the runner's control channel, and starts runs as separate processes. The top layer: it may import from every other, and nothing imports from it. | `RunState`, `Hub`, `ViewerServer`, `Launcher`, `Catalogue`, `benchtools view` |
 
@@ -261,6 +261,7 @@ the row names the alternative the decision rules out, and says so with
 | AD-33 The dongle reports its dropped lines in the stream | The firmware keeps the count in `ver` and `adv stats` only, and the simulator and the notes are changed to match (#396). | C5 | A host that does not ask for the counters loses lines with no sign in the stream, and even one that asks cannot tell where in the stream the loss fell. A timed `+drop` marks it. |
 | AD-34 `monitor()` flushes GDB's register cache after every command | Leave the flush to the caller, and say so in the method's docstring (#396). | C5 | A caller's command that changes the core would leave GDB reading registers from before it, with no sign (#178). The flush costs one MI command per `monitor` command. |
 | AD-35 The shaker's reference comes from a plugin; the loop regulates the tone | Put the Kepler reference in `benchtools`; read the reference's own RMS figure (`RD SCREEN-VEL-RMS`); regulate the broadband velocity by default. | C1, C5, C8 | Kepler code in `benchtools` breaks #238. The sensor's own figure is broadband, includes its noise floor (about 0.7 mm/s still) and is the quantity a Kepler test checks, so regulating on it makes the test circular. The band includes the exciter's harmonics and the noise; the tone is what the generator controls. The band is kept, measured and selectable |
+| AD-36 The shaker has a calibration mode and a use mode; in use it is open loop | Keep the closed loop in use, with a reference beside the device under test; correct the open-loop setting from the device under test's own reading. | C5 | The exciter holds one sensor (the owner, 2026-12-09), so in use there is no reference to close a loop on. Correcting on the device under test makes the test circular, as in AD-35. The cost is an uncertainty, which the calibration measures and states |
 
 
 ### AD-01 — Implement VXI-11 rather than depend on VISA
@@ -1032,6 +1033,46 @@ holds the dongle, so a specification that uses the shaker with it cannot also
 use the bench's `dongle` alias in the same run (ETB-SWE1-001 §22.2).
 
 AD-35 → `SWE4-UT-SHAKER`, notably `test_a_reference_from_a_plugin`, `test_errors_name_what_is_loaded`; `SWE4-UT-SHAKERKEP`, notably `test_only_reads_and_the_screen_routine_are_sent`; `SWE4-UT-SHAKERVIB`, notably `test_noise_adds_to_the_band_not_the_tone`.
+
+### AD-36 — The shaker has a calibration mode and a use mode; in use it is open loop
+
+**Context.** The exciter holds one sensor (the owner's design, 2026-12-09). In
+a project the device under test is that sensor, so there is no reference
+accelerometer beside it, and a closed loop on a reference (AD-35) cannot run
+in use.
+
+**Decision.** The shaker has two modes, named by the bench (`mode`). In the
+`calibration` mode a reference is mounted: the shaker measures the velocity
+against the generator's `amp` at the frequencies and settings asked, over
+several passes, and saves a calibration (`etb-shaker-calibration` version 2)
+with its date, the generator, channel and exciter, the reference, the mounted
+mass, each frequency's fit and its expanded uncertainty (repeatability between
+passes, interpolation error between settings, and the reference's own when
+known, k = 2). The closed loop stays in this mode as an aid. In the `use` mode
+there is no reference: `set_velocity` reads the setting from the calibration,
+open loop, only at a calibrated frequency and within the velocities measured
+there, and refuses a calibration that is not valid (version, channel, board,
+exciter, measure, age). The result names the calibration (file, SHA-256, date)
+and its uncertainty, and warns when the mounted mass is unlike the
+calibration's. A device that reports acceleration itself may be named as a
+`check`, read for comparison and never used to correct the setting.
+
+**Alternatives.** Keep the closed loop in use with a second, reference sensor:
+not taken; the exciter holds one sensor. Correct the setting from the device
+under test's own reading: not taken; the device is under test (C5, as AD-35).
+Interpolate between calibrated frequencies or extrapolate beyond the measured
+velocities: not taken; the exciter resonates and its response there is not
+known, so the use mode is limited to what was measured.
+
+**Consequences.** The velocity in use is as good as the calibration: its
+uncertainty is stated, and it holds for a device of the reference's mass and
+mounting, measured on that exciter, channel and board, within the bench's age
+limit. A different device mass, a remounted exciter, or a new board needs a new
+calibration; the shaker refuses what it can detect and warns about the mass.
+The acceptance of #246 ("closed loop ... reaches and holds") reads "calibrated
+open loop" under this design, which is the owner's decision.
+
+AD-36 → `SWE4-UT-SHAKER`, notably `test_open_loop_from_the_calibration`, `test_an_invalid_calibration_is_refused`, `test_the_use_mode_does_not_calibrate_or_regulate`; `SWE4-UT-SHAKERCAL`, notably `test_expanded_uncertainty_with_and_without_the_reference`, `test_refused`.
 
 ---
 

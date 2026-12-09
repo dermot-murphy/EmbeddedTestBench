@@ -1091,21 +1091,33 @@ is high.
 ### 5.7 Useful paths for the shaker
 
 The shaker (driver `shaker`, event name `SHAKER`) is an exciter on one PICO2
-Test Board generator channel, regulated on a reference accelerometer (#246).
-Every public method of its driver is a step; `specs/shaker.yaml` is a worked
-example. Its bench options:
+Test Board generator channel (#246). It holds one sensor, so it has two modes:
+`calibration`, with a reference accelerometer on it, which measures and saves a
+calibration; and `use`, with the device under test on it and no reference,
+which sets a velocity from the calibration, open loop. A project's
+specification runs in the use mode. Every public method of its driver is a
+step; `specs/shaker.yaml` is a worked example of the calibration mode. Its bench
+options:
 
 | Option | Meaning | Default |
 |---|---|---|
+| `mode` | `calibration` or `use` | `calibration` with a `reference` or on `sim://`, else `use` |
 | `channel` | the generator channel driving the exciter | 2 |
 | `amp_max_pct` | the highest amplitude any step may set, % of the generator's full scale | 50 |
 | `freq_range_hz` | `[low, high]`, within 10 Hz to 12 kHz | `[10, 200]` |
 | `on_limit_s` | each start is a run of `ceil(f × on_limit_s)` cycles, so a lost host leaves it shaking that long at most | 600 |
 | `settle_s` | wait after a change before measuring | 2 |
-| `tolerance_pct`, `max_iterations` | the loop's tolerance and its most measurements | 5, 8 |
+| `tolerance_pct`, `max_iterations` | the calibration aid's loop: its tolerance and its most measurements | 5, 8 |
 | `measure` | `tone` (the fundamental) or `band` (2 Hz to half the rate) | `tone` |
-| `calibration` | the calibration file the loop starts from, and `calibrate` saves to; relative to the bench file; need not exist yet | none |
-| `reference` | `{plugin: <name>, ...}`: the plugin providing the reference, and its own options | the simulated reference on `sim://` |
+| `calibration` | the calibration file the use mode sets from, and `calibrate` saves to; relative to the bench file; need not exist yet | none |
+| `calibration_max_age_days` | a calibration older than this is not valid; 0 for no limit | 90 |
+| `repeats` | passes `calibrate` makes over its grid | 2 |
+| `shaker_id` | the exciter's identity; a calibration made on another is not valid | none |
+| `mounted_mass_g` | the mass on the exciter: the reference's when calibrating, the device's in use | not known |
+| `mass_tolerance_pct` | a setting warns when the mounted mass differs from the calibration's by more | 20 |
+| `reference_uncertainty_pct` | the reference's own uncertainty, added to the calibration's | not known, not included |
+| `reference` | calibration mode: `{plugin: <name>, ...}`, the plugin providing the reference and its own options | the simulated reference on `sim://` |
+| `check` | use mode, optional: the device's own accelerometer, by the same keys, read for comparison only | the simulated accelerometer on `sim://` |
 
 A setting outside the limits is an error, and nothing is sent. The channel is
 stopped when the shaker opens and closes and on any error; put `shaker.off` in
@@ -1117,16 +1129,27 @@ the specification's `teardown` as well. The specification needs a `warning`.
 | `shaker.state` | `on`, `frequency_hz`, `amplitude_pct` | the state |
 | `shaker.measure` (`frequency`) | `velocity_rms_mm_s`, `band_velocity_rms_mm_s` | mm/s RMS, the tone and the band |
 | | `acceleration_peak_g`, `acceleration_rms_g`, `tone_frequency_hz` | g; Hz |
-| `shaker.regulate` (`frequency`, `velocity`; `tolerance_pct`, `max_iterations`, `measure`) | `reached` | `true` when within the tolerance; the shaker is then left on |
+| `shaker.calibration_status` | `valid`, `problems`, `file`, `sha256`, `created`, `age_days`, `frequencies_hz`, `fits` | whether the use mode may set from the calibration, and why not |
+| `shaker.set_velocity` (`frequency`, `velocity`; `verify`) | `amplitude_pct`, `uncertainty_pct` | the setting from the calibration, open loop, and its expanded uncertainty (k = 2), %; the shaker is left on |
+| | `calibration.file`, `calibration.sha256`, `calibration.created`, `warnings` | the calibration used; a mounted mass unlike the calibration's |
+| | `checked`, `measured_mm_s`, `error_pct`, `within_uncertainty` | with `verify`: what the check (or, calibrating, the reference) read |
+| `shaker.regulate` (`frequency`, `velocity`; `tolerance_pct`, `max_iterations`, `measure`) | `reached` | calibration mode only: `true` when within the tolerance; the shaker is then left on |
 | | `velocity_mm_s`, `error_pct`, `amplitude_pct`, `iterations`, `started_from`, `reason` | the last measurement and why the loop stopped |
 | `shaker.hold` (`duration`; `velocity`, `tolerance_pct`) | `held`, `worst_error_pct`, `minimum_mm_s`, `maximum_mm_s`, `mean_mm_s`, `count` | every measurement within the tolerance; the spread |
-| `shaker.calibrate` (`frequencies`, `amplitudes`, `path`) | `points` | the calibration; saved to `path` or the bench's `calibration` |
+| `shaker.calibrate` (`frequencies`, `amplitudes`, `path`, `repeats`) | `points`, `fits` | calibration mode only: the calibration, its fit and uncertainty at each frequency; saved to `path` or the bench's `calibration` |
+
+A `set_velocity` outside the calibrated frequencies or velocities, or with no
+valid calibration, is an error and nothing is sent. The calibration holds for a
+device of the reference's mass and mounting, on the same exciter, channel and
+board: see `docs/shaker/Shaker_Notes.md` §4.
 
 The reference on a real bench comes from a device plugin, so the bench loads
 it (`plugins:`) or the run names it (`--plugin`). The Kepler plugin's reference
 holds the dongle, so a specification using it cannot also use the bench's
-`dongle` alias; the bench PC's shaker is therefore its own bench file,
-`benches/bench_pc_shaker.yaml`.
+`dongle` alias. The bench PC's shaker is therefore in bench files of its own:
+`benches/bench_pc_shaker_calibrate.yaml` (calibration mode, 5C314E as the
+reference) and `benches/bench_pc_shaker.yaml` (use mode), both on
+`benches/calibration/bench_pc_shaker.json`.
 
 ---
 

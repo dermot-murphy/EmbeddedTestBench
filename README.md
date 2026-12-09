@@ -99,7 +99,7 @@ benchtools/
 │   ├── tek3014b/    Tektronix TDS3014B oscilloscope
 │   ├── picoscope3000/  PicoScope 3000D MSO: 4 analogue + 16 digital, signal generator
 │   ├── ppk2/        Nordic Power Profiler Kit II: current, charge and pulses
-│   ├── shaker/      the shaker: an exciter on a generator channel, regulated on a reference accelerometer
+│   ├── shaker/      the shaker: an exciter on a generator channel, calibrated on a reference, used open loop
 │   ├── jlink/       SEGGER J-Link debug probe (flash, RTT, breakpoints, timing)
 │   ├── nordic_dongle/  Nordic BLE dongle (scan, UART over BLE, advertising profile)
 │   ├── gpd3303d/    GW Instek GPD-3303D bench power supply
@@ -425,29 +425,40 @@ the [PPK2 Notes](docs/ppk2/PPK2_Notes.md).
 
 ---
 
-## Shaker — a known vibration, regulated on a reference
+## Shaker — a known vibration, from a calibration
 
 The shaker is an exciter driven by one channel of the PICO2 Test Board's
-frequency generator (channel 2 on the bench PC), with a reference
-accelerometer on it. The driver regulates it in a closed loop to a velocity RMS
-at a frequency, within a tolerance and a bounded number of steps, starting from
-a saved calibration where there is one. The bench file sets its amplitude and
-frequency limits, and anything outside them is refused; the channel is stopped
-on close and on any error, and every start is a finite run, so a lost host does
-not leave it shaking. The reference comes from a device plugin: the Kepler
-plugin reads a Kepler sensor on the exciter with its screen routine.
+frequency generator (channel 2 on the bench PC). It holds one sensor, so it has
+two modes. In the **calibration** mode a reference accelerometer is on it, and
+the driver measures the velocity RMS against the generator's amplitude at each
+frequency, over several passes, and saves a calibration with its date, what it
+was made with, and its uncertainty. In the **use** mode the device under test
+is on it and there is no reference: the driver sets the amplitude for a
+velocity from the calibration, open loop, refuses what the calibration does not
+cover, and reports which calibration it used and how uncertain the velocity is.
+The bench file sets its amplitude and frequency limits, and anything outside
+them is refused; the channel is stopped on close and on any error, and every
+start is a finite run, so a lost host does not leave it shaking. The reference
+comes from a device plugin: the Kepler plugin reads a Kepler sensor on the
+exciter with its screen routine.
 
 ```bash
-python -m benchtools shaker --amp-max 80 regulate 10 5.0 --hold 30   # simulated, no hardware
-python -m benchtools shaker calibrate -f 10 20 50 -a 20 40 60 --save cal.json
-python -m benchtools shaker -r COM14 --plugin plugins/kepler \
+# simulated, no hardware
+python -m benchtools shaker --amp-max 80 calibrate -f 10 50 -a 20 40 60 80 --save cal.json
+python -m benchtools shaker --amp-max 80 --mode use --calibration cal.json set 10 5.0
+# the bench PC: calibrate with 5C314E on the exciter, then use
+python -m benchtools shaker -r COM14 --plugin plugins/kepler --mode calibration \
     --reference plugin=kepler --reference resource=COM10 \
     --reference address=E4:69:B9:0F:6B:3C --reference axis=z \
-    --amp-max 80 regulate 10 5.0
+    --amp-max 80 calibrate -f 10 -a 20 30 40 50 60 70 --save cal.json
+python -m benchtools shaker -r COM14 --mode use --calibration cal.json --amp-max 80 set 10 5.0
 ```
 
-`benches/bench_pc_shaker.yaml` is the bench PC's shaker. What the bench
-measured, and what is open, are in the [Shaker Notes](docs/shaker/Shaker_Notes.md).
+`benches/bench_pc_shaker_calibrate.yaml` and `benches/bench_pc_shaker.yaml` are
+the bench PC's shaker in its two modes, on
+`benches/calibration/bench_pc_shaker.json`. What the bench measured, what
+invalidates a calibration, and what is open, are in the
+[Shaker Notes](docs/shaker/Shaker_Notes.md).
 
 ---
 
@@ -1090,7 +1101,7 @@ by `scripts/publish_docs.py` and are not edited by hand.
 | [Documentation index](docs/README.md) | Work-product map and identifier prefixes |
 | [VISA Determination Report](docs/tek3014b/VISA_Determination_Report.md) | Whether VISA is required, with evidence and bench confirmation items |
 | [PicoScope 3000D Driver Interface](docs/aspice/EmbeddedTestBench_IF002_PicoScope3000_Driver_Interface.md) | ETB-IF-002: how the bench drives the PicoScope, call by call, and its dependencies |
-| [Shaker Notes](docs/shaker/Shaker_Notes.md) | The shaker: the exciter, the reference interface, the loop and the calibration, what the bench measured, and what is open |
+| [Shaker Notes](docs/shaker/Shaker_Notes.md) | The shaker: the exciter, the reference interface, the two modes, the calibration and its validity, what the bench measured, and what is open |
 | [PPK2 Notes](docs/ppk2/PPK2_Notes.md) | The Nordic PPK2's serial protocol, command by command, what the bench's kit showed, and what is unconfirmed |
 | [PicoScope 3000 Notes](docs/picoscope3000/PicoScope3000_Notes.md) | How the PicoScope is reached (ps3000a through ctypes), what was measured on the 3405D, and what is unverified |
 | [J-Link Integration Notes](docs/jlink/JLink_Integration_Notes.md) | Why the GDB Server rather than the DLL, Windows and Docker, timing methods, probe confirmation items |

@@ -38,7 +38,7 @@
 | 0.12 | 2026-11-17 | Claude | #365, review round 1 (PR #393): §8.2 - abort from Paused, and restart refused during setup; §8.3 - the paths for an operator abort, a setup failure and a refused control request. |
 | 0.13 | 2026-11-17 | Claude | #364: §7 allocates ETB-SYS2-018, -026, -037, -054, -055, -065, -080 to -086, which had no element, and points to the per-requirement allocation in ETB-RTM-001. |
 | 0.14 | 2026-12-02 | Claude | #380: §6 - the ETB-SIF-15 row moved into number order. §6.1 - SE-DMM, SE-PICO2 and SE-SERIAL added to the containerisation. §7 - the allocation restated requirement by requirement, the same as ETB-RTM-001 §24, which disagreed with it for many requirements (for example -002, -048 to -050, -077, -092, -093); a test now checks that the two agree. ETB-SYS2-002 is also allocated to SE-TARGET. |
-| next | 2026-12-09 | Claude | #246: §5.1 adds SE-SHAKER, the exciter and its reference accelerometer; §6 adds ETB-SIF-20 (generator channel to exciter) and ETB-SIF-21 (exciter to target); §6.1 notes it; §7 allocates ETB-SYS2-066. |
+| next | 2026-12-09 | Claude | #246: §5.1 adds SE-SHAKER, the exciter and its reference accelerometer; §6 adds ETB-SIF-20 (generator channel to exciter) and ETB-SIF-21 (exciter to target); §6.1 notes it; §7 allocates ETB-SYS2-066. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SE-SHAKER and ETB-SIF-21 say the exciter holds the reference or the target, not both. |
 
 ---
 
@@ -102,7 +102,7 @@ Embedded Test Bench supplies, and the target under test as the bench sees it.
 | **SE-DMM** | Aim-TTi 1604 bench multimeter | Aim-TTi | RS-232 through a USB serial adapter; the meter sends display frames continuously |
 | **SE-PICO2** | PICO2 Test Board: a Raspberry Pi Pico 2 with an SHT30 sensor, indicator LEDs and a UDA1334A audio DAC | Hardware: this project's assembly of bought parts. Firmware: **this project** | USB serial (CDC ACM) |
 | **SE-SERIAL** | A USB serial adapter on the target's console or test UART | Any | USB serial; the bench only listens |
-| **SE-SHAKER** | An electrodynamic exciter (shaker) with a reference accelerometer on its moving part (#246). On the bench PC the reference is a Kepler sensor | Exciter: bought. Reference: the device's own project, through its plugin | None of its own: driven from SE-PICO2's generator (ETB-SIF-20); the reference is read over the link its plugin uses (for the Kepler reference, SE-DONGLE) |
+| **SE-SHAKER** | An electrodynamic exciter (shaker) holding one sensor (#246): a reference accelerometer while it is calibrated, the target in use. On the bench PC the reference is a Kepler sensor | Exciter: bought. Reference: the device's own project, through its plugin | None of its own: driven from SE-PICO2's generator (ETB-SIF-20); the reference is read over the link its plugin uses (for the Kepler reference, SE-DONGLE) |
 | **SE-TARGET** | The device under test | The project being tested | Debug port (to SE-PROBE), BLE (to SE-DONGLE), sub-GHz radio (to SE-S2LP), power (from SE-PSU, or from or through SE-PPK), signals (to SE-SCOPE and SE-PSCOPE), serial output (to SE-SERIAL) |
 
 ### 5.2 Logical Elements on the Host
@@ -158,7 +158,7 @@ reply, before it uses either command set.
 | ETB-SIF-18 | SE-TARGET ↔ SE-SERIAL ↔ SE-HOST | UART, then USB serial | The target's own text output | Listened to only; nothing is written to the port (ETB-SYS2-037) |
 | ETB-SIF-19 | SE-HOST ↔ SE-S2LP, own firmware | USB serial | Embedded Test Bench's kit line protocol (`firmware/s2lp_kit/README.md`) | Used in place of ETB-SIF-06 when the kit runs the project's firmware (#84) |
 | ETB-SIF-20 | SE-PICO2 → SE-SHAKER | Wires | A sine from one generator channel (channel 2 on the bench PC), 10 Hz to 12 kHz, 0 % to 100 % of full scale | The only control the bench has of the exciter. The board does not stop when the host goes away, so the driver starts finite runs (ETB-SYS2-066) |
-| ETB-SIF-21 | SE-SHAKER ↔ SE-TARGET | Mechanical mounting | Vibration | The reference accelerometer measures it; on the bench PC the reference is itself a Kepler sensor |
+| ETB-SIF-21 | SE-SHAKER ↔ SE-TARGET | Mechanical mounting | Vibration | In use the target is on the exciter alone and its vibration is the calibration's; while calibrating the reference is in its place (on the bench PC, itself a Kepler sensor) |
 
 ### 6.1 Containerisation
 
