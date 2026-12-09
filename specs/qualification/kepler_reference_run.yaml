@@ -1,0 +1,81 @@
+# The Kepler reference run's parameters (#239, QS-20 of ETB-SYS5-001,
+# release record RR11 of ETB-SUP8-001 section 5.6).
+#
+# Read by scripts/kepler_reference.py, which:
+#   1. refuses the run, before any instrument is opened, unless the firmware
+#      file's SHA-256 is the one below, the innovateuk-sensor clone it is
+#      given is at the commit below with no change to a tracked file, every
+#      file of the subset is there, and the sensor named on its command line
+#      is the unit below;
+#   2. runs specs/qualification/kepler_reference.yaml (back up, program the
+#      firmware below with the sensor ID kept, check the version);
+#   3. runs each item of the subset from the clone, in this order;
+#   4. runs specs/qualification/kepler_reference_restore.yaml (restore from
+#      the backup, restore check) whenever step 2 wrote a backup.
+#
+# This file is what changes from release to release: the firmware Kepler
+# names for the release, its ref, and the subset that runs on that firmware.
+# Nothing here is copied into this repository: the firmware and the clone
+# stay where they are, and the clone is only read. The run's outputs go
+# under results/ in this repository.
+
+# The Kepler firmware named for the release: the owner's decision of
+# 2026-12-09 on #239, V11.05.0000 for PCB V4X. From the tag's GitHub release,
+# KAPPAX_APP_SDK17_PCB_V4X_RELEASE.zip (SHA-256 b30ebd93...e39f), unpacked:
+# the application, bootloader V2.00.0000 and SoftDevice s140 7.2.0 in one
+# Intel HEX file, which also carries a UICR record.
+firmware:
+  name: Kepler V11.05.0000, PCB V4X, RELEASE, with bootloader and SoftDevice
+  path: U:/PrivateWork/Sensoteq/Kepler/reference_images/V11.05.0000/KAPPAX_APP_SDK17_PCB_V4X_RELEASE-plus-bl-and-softdevice.hex
+  sha256: 75a14e8ebfbcf264c449beeaca5145dd1710c75b4b8eaf581bdeb2e9dde6a102
+  version: V11.05.0000                  # RD VERSION's value on this image (package version.txt)
+
+# Kepler's tests, from a clone of innovateuk-sensor at this ref. The clone is
+# the operator's (the repository is private); it is read, never written.
+kepler:
+  repository: Sensoteq/innovateuk-sensor
+  ref: V11.05.0000
+  commit: 533434bb2ccc8b9d043af479c97b66f8dd50276a
+  # The sensor the subset's files are written for: Kepler's J-Link unit
+  # (software/test/bench/bench_units.yaml, TX-1255). The two specifications
+  # below name its BLE address; the documents take its ID.
+  unit: 5C168B
+  # The fixed subset of Kepler's automated set that runs on the RELEASE image
+  # with the J-Link unit alone: no DEBUG build, RTT or test hook, no other
+  # sensor, no supply switched, the J-Link left in place, and no check of
+  # the version the set's own candidate_image.yaml names (V11.04.0000-455 at
+  # this ref). The owner's decision of 2026-12-09 on #239. What is left out,
+  # and why, is in specs/qualification/README.md.
+  subset:
+    - kind: document
+      path: software/test/bench/release_since_v10_00_0000/session_a_c.md
+      reason: >
+        Sessions A to C of KEP-STP-BT-007 over BLE, which Kepler also runs on
+        the RELEASE image (run_release.sh part b). The version and SHA are
+        recorded, not judged against a candidate.
+    - kind: document
+      path: software/test/bench/release_since_v10_00_0000/session_e.md
+      reason: >
+        The dongle-only cases of session E, also run on RELEASE in part b;
+        resets and mode changes over BLE only.
+    - kind: document
+      path: software/test/bench/release_since_v10_00_0000/session_v10.md
+      reason: >
+        The dongle-only cases of the V10 session, also run on RELEASE in
+        part b.
+    - kind: document
+      path: software/test/bench/release_since_v10_00_0000/session_f_h_k.md
+      reason: >
+        OT-F-04, OT-H-05 and OT-K-04 over BLE, also run on RELEASE in part b.
+        OT-F-04 needs no gateway answering: with the supply off, the test
+        gateway 5C4EE7 on GPD-3303D CH2 is off.
+    - kind: spec
+      path: software/test/bench/tx_988_routine_start_refusals_nack/tx_988_routine_start_refusals_nack.yaml
+      reason: >
+        TX-988, routine START refusals answer a NACK: the dongle only, on the
+        J-Link unit already powered, no supply switched, no version checked.
+    - kind: spec
+      path: software/test/bench/tx_1289_iocntrl_release_on_disconnect/tx_1289_iocntrl_release_on_disconnect.yaml
+      reason: >
+        TX-1289, an IOCNTRL LED override is released when the link closes:
+        the dongle only, nothing written to NVM, no version checked.

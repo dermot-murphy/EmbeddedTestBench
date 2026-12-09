@@ -78,6 +78,124 @@ and stops advertising (#95). Reset it:
 nrfjprog -f NRF52 --reset
 ```
 
+## The Kepler reference run (QS-20, release record RR11)
+
+The bench is qualified against the Kepler firmware named for each release
+from `v0.05.0000` (ETB-SUP8-001 §5.6, RR11; #239). The run is one command,
+`scripts/kepler_reference.py`, made on the bench PC with the owner at the
+bench (`docs/User_Manual.md` §8.2). It should take about an hour, most of
+it Kepler's command documents (an estimate from Kepler's runs; not yet
+measured).
+
+| Step | What runs | Where |
+|---|---|---|
+| Refusal checks | The firmware's SHA-256, the clone's commit and that it has no change to a tracked file, every subset file present, the sensor ID against the run file's unit. Any one refuses the run (exit 2) before an instrument is opened | The script |
+| 1 | `kepler_reference.yaml`, with `--stop-on-error`: `RD VERSION`, `RD SHA`, `RD ID`, `RD CONFIG` recorded; the J-Link backup (whole flash and UICR, checked); the reference image programmed and verified with the sensor ID word at `0x10001080` kept; the sensor found by its ID and checked to report the reference version | `1_before/` |
+| 2 | Only if step 1 passed: each item of the run file's subset, in order, from the clone. A failing item does not stop the next | `2_kepler_<nn>_<name>/` |
+| 3 | Whenever step 1 wrote a backup, whatever happened after it: `kepler_reference_restore.yaml` - the restore from that backup (a pre-restore backup of the reference image first, then a chip erase, every region programmed, verified and read back against the backup's SHA-256) and the restore check: the four replies equal those of step 1 | `3_restore/` |
+
+Every folder is under the run's folder,
+`results/kepler_reference/<UTC time>/` (git ignored), with `summary.md` and
+`summary.json`: the `benchtools` version and commit, the Kepler plugin's ref,
+the innovateuk-sensor ref and commit, the firmware and its SHA-256, each
+step's result and the restore check. Copy the run's folder, less the backup's
+HEX files (they are the sensor's own image; keep them on the bench PC), into
+`docs/aspice/qualification/<date>/` for the RR11 record in ETB-SYS5-002.
+
+### What the run file holds
+
+`kepler_reference_run.yaml` is the run's parameters, and the file a release
+changes: the firmware (path, SHA-256, the version `RD VERSION` reports), the
+innovateuk-sensor ref and commit, the unit the subset is written for, and the
+subset, each item with its path in the clone and why it is in. The two
+specifications keep the simulated sensor's values, so that they pass on
+`benches/simulated_bench.yaml`; the script writes copies with the run's
+values into the run's folder and runs those.
+
+For `v0.05.0000` (owner's decisions of 2026-12-09 on #239): Kepler
+V11.05.0000 for PCB V4X, the RELEASE image with bootloader V2.00.0000 and
+SoftDevice s140 7.2.0 in one HEX file
+(`KAPPAX_APP_SDK17_PCB_V4X_RELEASE-plus-bl-and-softdevice.hex`, SHA-256
+`75a14e8e...6a102`, from the tag's `KAPPAX_APP_SDK17_PCB_V4X_RELEASE.zip`),
+innovateuk-sensor tag `V11.05.0000` (533434bb2), and this subset, on Kepler's
+J-Link unit 5C168B:
+
+| Item | Kind | Why it is in |
+|---|---|---|
+| `release_since_v10_00_0000/session_a_c.md` | Command document | Sessions A to C over BLE; Kepler also runs it on RELEASE (`run_release.sh` part b). The version and SHA are recorded, not judged |
+| `release_since_v10_00_0000/session_e.md` | Command document | Session E's dongle-only cases, also run on RELEASE in part b |
+| `release_since_v10_00_0000/session_v10.md` | Command document | The V10 session's dongle-only cases, also run on RELEASE in part b |
+| `release_since_v10_00_0000/session_f_h_k.md` | Command document | OT-F-04, OT-H-05, OT-K-04, also run on RELEASE in part b. OT-F-04 needs no gateway answering: with the supply off the test gateway is off |
+| `tx_988_routine_start_refusals_nack/` | Specification | Routine START refusals answer a NACK; the dongle only, no supply switched, no version checked |
+| `tx_1289_iocntrl_release_on_disconnect/` | Specification | An IOCNTRL LED override ends at a disconnection; the dongle only, nothing written to NVM |
+
+(Paths under `software/test/bench/` in the clone.) What is left out, and why:
+
+| Left out | Why |
+|---|---|
+| `release_quick.yaml`, `run_release.sh` and its parts | Written for the DEBUG candidate: RTT (`FFT Captured:` in OT-E-18), the candidate's version pinned by `candidate_image.yaml` (`V11.04.0000-455-g343680195` at this tag), the supply switched, other units; part a reflashes the J-Link unit itself. About two days (owner's decision of 2026-12-09) |
+| The other `tx_*` specifications of part a, `session_*.yaml`, `release_rf_encoding.yaml`, `session_eol.yaml` | Each switches the GPD-3303D (`psu` in its instruments). CH2 also feeds 5C1805, 5C1705 and the test gateway |
+| `tx_1239`, `tx_1313`, `tx_1044` | Run on the PPK2 unit 5C1712 |
+| `tx_1078_firmware_test_hooks`, `manual_ble_rf.yaml` | DEBUG test hooks; `manual_ble_rf.yaml` is written for DEBUG and checks the candidate version |
+| `release_roping.yaml`, `release_legacy_*.yaml`, `release_ota.yaml`, `ot_k_16_*.yaml`, `dfu_*.yaml` | Program or update other images: the run programs the reference image only |
+| `tap_*.yaml`, `power/`, the `*_5c1805.yaml` copies | Other units, the shaker, the PPK2, or the J-Link unplugged |
+| `gateway_responses.py`, `fft_captures_per_wakeup.py` and the other judges | They judge the logs of specifications left out |
+
+### Before the run
+
+1. **The probe's sensor.** The J-Link has moved before (from 5C1712 to
+   5C168B on 2026-12-04, Kepler TX-1255; #471). Read the ID word in its UICR,
+   then let the core run again, because the read leaves it halted:
+
+   ```
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <gdb> read 0x10001080 4
+   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <gdb> reset --run
+   ```
+
+   `<gdb>` is the `gdb_executable` of `benches/bench_pc.yaml`. For 5C168B the
+   word is `0x8B165C00`: bytes `00 5C 16 8B`, ID `5C168B`. Take the sensor's
+   BLE address from Kepler's `software/test/bench/bench_units.yaml` and
+   `bench_sensors.md` (5C168B: `CE:CD:99:EE:91:C1`). If the probe is on any
+   unit other than the run file's `unit`, stop: the subset is written for
+   that unit, and the script refuses another `--sensor-id`. Nothing yet
+   checks the ID against the probe for you (#471).
+2. **The supply.** The J-Link powers its sensor; the GPD-3303D need not be on
+   (owner, 2026-12-09). Leave it off: CH2 also feeds 5C1805, 5C1705 and the
+   test gateway 5C4EE7, and OT-F-04 needs no gateway answering.
+3. **The clone.** A clone of innovateuk-sensor at the run file's ref, outside
+   both repositories' working folders, with the operator's own credentials.
+   The script only reads it; never edit it, or the run is refused:
+
+   ```
+   git clone --branch V11.05.0000 https://github.com/Sensoteq/innovateuk-sensor.git <clone>
+   ```
+4. **The firmware.** The run file's `firmware.path`, unpacked from the
+   release package; the script checks its SHA-256.
+5. **The dongle.** On COM10 as `benches/bench_pc.yaml` says, with nothing
+   else holding it: close any BLE monitor or viewer first.
+
+### The run
+
+```
+python scripts/kepler_reference.py --bench benches/bench_pc.yaml --kepler <clone> ^
+    --sensor-id 5C168B --sensor-address CE:CD:99:EE:91:C1
+```
+
+Each `benchtools run` shows its warning and asks for `yes` at the terminal:
+the owner answers each one. `--acknowledge` answers them all up front, for an
+unattended run the owner has agreed to. Exit status: 0 every step passed, 1
+one did not, 2 refused before anything was opened.
+
+### If the script itself stops
+
+If the script cannot finish its restore step (the PC stops, the terminal is
+closed), restore by hand from the backup in `1_before/backup/<UTC time>/`,
+then check the sensor's four replies against `1_before/report.md`:
+
+```
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <gdb> restore --backup <run folder>/1_before/backup/<UTC time>
+```
+
 ## Reading the results
 
 Some tests are written to end in ERROR, because the requirement is that the

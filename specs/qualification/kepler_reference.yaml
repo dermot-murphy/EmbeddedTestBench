@@ -1,0 +1,168 @@
+# The Kepler reference run, first half: back up, flash the reference image,
+# check it runs (#239, QS-20 of ETB-SYS5-001, release record RR11).
+#
+# The run is one command, scripts/kepler_reference.py. It runs this
+# specification, then the fixed subset of Kepler's automated set that
+# specs/qualification/kepler_reference_run.yaml lists, then
+# kepler_reference_restore.yaml, which restores the sensor from the backup
+# taken here and checks that it reports what it did before. The restore runs
+# whatever happened after the backup. See specs/qualification/README.md.
+#
+# This specification:
+#   1. reads RD VERSION, RD SHA, RD ID and RD CONFIG over BLE and records
+#      them (the script gives them to the restore check);
+#   2. backs the sensor up through the J-Link (probe.backup: the whole flash
+#      and UICR, read twice, to Intel HEX files and a manifest with their
+#      SHA-256 values) into a new directory under backup_dir;
+#   3. programs the reference image, keeping the sensor ID word at
+#      0x10001080: the V11 release's combined image carries a UICR record,
+#      and loading it erases the UICR page (issue #69). The ID word reads
+#      the same afterwards. The step that starts the test refuses to go on
+#      if there is no backup;
+#   4. finds the sensor by its ID, and checks it reports the reference
+#      version and its own ID.
+#
+# The image's SHA-256 is checked by scripts/kepler_reference.py against the
+# run file before this specification is run. The parameters below are those
+# of the simulated sensor (5C1712), so that it passes on
+# benches/simulated_bench.yaml; the script writes a copy with the run's
+# values (the sensor named on its command line, the firmware of the run
+# file) under the run's folder and runs that. Change the reference here only
+# for a simulated run; for the bench, change the run file.
+#
+# Against hardware, through the script only (it gates the flash on the
+# backup and restores afterwards), with the owner at the bench
+# (docs/User_Manual.md section 8):
+#   python scripts/kepler_reference.py --bench benches/bench_pc.yaml ...
+#
+# On the simulated bench, to check that the steps and checks execute:
+#   python -m benchtools run specs/qualification/kepler_reference.yaml --bench benches/simulated_bench.yaml
+
+name: Kepler reference run - backup, reference image, version
+description: >
+  Record the sensor's version, SHA, ID and configuration, back it up through
+  the J-Link, program the Kepler reference image with the sensor ID kept, and
+  check over BLE that the sensor runs the reference version with its own ID.
+requirements: [JLINK-FR-026, JLINK-FR-020]
+
+warning: |
+  THIS SPECIFICATION REPROGRAMS THE SENSOR ON THE J-LINK. Run it only through
+  scripts/kepler_reference.py, which restores the sensor from the backup
+  afterwards. Check first which sensor the probe is on
+  (specs/qualification/README.md, the pre-run check).
+
+requires:
+  benchtools: ">=0.04.0000"
+
+# Change these here only for a simulated run; scripts/kepler_reference.py
+# writes the run's values into its copy.
+parameters:
+  sensor_address: "D1:8D:3B:4C:19:96"   # 5C1712, the simulated sensor
+  sensor_id: "5C1712"
+  rd_id: "0x5C1712"                     # RD ID's value for that sensor
+  firmware: U:/PrivateWork/Sensoteq/Kepler/reference_images/V11.05.0000/KAPPAX_APP_SDK17_PCB_V4X_RELEASE-plus-bl-and-softdevice.hex
+  reference_version: "V11.00.0000-95-gc051f3665"   # what the simulated sensor reports
+  backup_dir: backup
+  id_address: 0x10001080
+  reply_timeout_s: 45.0
+  scan_s: 60.0                          # the sensor can take 45 s to come up
+
+plugins:
+  - ../../plugins/kepler
+
+instruments:
+  probe: jlink
+  dongle: ble-dongle
+
+setup:
+  - do: dongle.scan
+    with: {duration: 5.0}
+  - do: dongle.select
+    with: {sensor: {param: sensor_address}}
+
+tests:
+  - name: The sensor's version, SHA, ID and configuration are recorded
+    requirement: JLINK-FR-026
+    steps:
+      - do: dongle.open_link
+      - do: dongle.command
+        with: {request: RD VERSION, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: before_version, measure: value, matches: '\S.*', reason: "recorded for the restore check"}
+      - do: dongle.command
+        with: {request: RD SHA, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: before_sha, measure: value, matches: '\S.*', reason: "recorded for the restore check"}
+      - do: dongle.command
+        with: {request: RD ID, timeout: {param: reply_timeout_s}}
+        save: before_id
+        expect:
+          - {name: before_id, measure: value, equals: {param: rd_id}}
+      - do: dongle.command
+        with: {request: RD CONFIG, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: before_config, measure: value, matches: '\S.*', reason: "recorded for the restore check"}
+      # The backup halts the core; a link left open would drop under it.
+      - do: dongle.close_link
+
+  - name: The sensor is backed up, and the backup is checked
+    requirement: JLINK-FR-026
+    steps:
+      - do: probe.backup
+        with: {directory: {param: backup_dir}, label: kepler reference run}
+        save: backup
+        expect:
+          - {name: backup_checked, measure: checked, equals: true}
+          - {name: regions_backed_up, measure: regions.length, equals: 2}
+
+  - name: The reference image is programmed and verified, the sensor ID kept
+    requirement: JLINK-FR-020
+    steps:
+      # No backup, no flash: without a saved backup this step errors, and
+      # the error ends the test before anything is programmed.
+      - do: compute
+        with: {operation: difference, a: {from: backup.bytes_read}, b: 0}
+        expect:
+          - {name: bytes_backed_up, min: 1}
+      - do: probe.read_word
+        with: {address: {param: id_address}}
+        save: id_word
+      - do: probe.flash
+        with:
+          path: {param: firmware}
+          preserve: [[0x10001080, 4]]
+        expect:
+          - {name: image_verified, measure: verify.matched, equals: 1}
+      - do: probe.read_word
+        with: {address: {param: id_address}}
+        expect:
+          - {name: sensor_id_word_kept, equals: {from: id_word}}
+      # Reset halted, then run: reset {halt: false} leaves the core halted on
+      # a real J-Link (#177).
+      - do: probe.reset
+        with: {halt: true}
+      - do: probe.run
+
+  - name: The sensor runs the reference version, with its own ID
+    requirement: JLINK-FR-020
+    steps:
+      - do: dongle.scan
+        with: {duration: {param: scan_s}, name: {param: sensor_id}}
+        save: found
+        expect:
+          - {name: sensor_found, measure: length, equals: 1}
+      - do: dongle.select
+        with: {sensor: {from: found.0.address}}
+      - do: dongle.open_link
+      - do: dongle.command
+        with: {request: RD VERSION, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: reference_version, measure: value, equals: {param: reference_version}}
+      - do: dongle.command
+        with: {request: RD ID, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: id_unchanged, measure: value, equals: {from: before_id.value}}
+      - do: dongle.close_link
+
+teardown:
+  - do: dongle.close_link
