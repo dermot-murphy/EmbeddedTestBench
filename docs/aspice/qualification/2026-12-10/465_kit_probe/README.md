@@ -9,6 +9,8 @@ Run on 2026-12-10 on the bench PC:
 
 Only the kit and its ST-LINK were used. No supply, J-Link, dongle or sensor was touched.
 
+The `.stdout`, `programmer.txt` and `session.log` files are the tools' output, kept verbatim, trailing spaces and blank lines included.
+
 ## The problem being checked
 
 On 2026-12-09 (`../../2026-12-09/463_kit_tx/README.md` §6) the first connection after the kit firmware was flashed read `2-LP CLI test apok etb-s2lp-kit ...`: the end of ST's start-up banner, cut short with no line end, joined to the answer to `id`. `probe` wanted the answer at the start of the line, so the driver took the kit for ST's firmware and failed at its first ST command.

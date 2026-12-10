@@ -5,6 +5,8 @@ Traces to: SWE4-UT-S2LPKITHOST, S2LP-FR-098 .. S2LP-FR-101.
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from benchtools.core.errors import ConfigurationError, InstrumentError, ProtocolError
@@ -71,6 +73,19 @@ class _Answer:  # pylint: disable=too-few-public-methods  # a responder needs on
 
     def respond(self, _message: bytes):
         return (self.line + "\r\n").encode("latin-1")
+
+
+class _Prefixed:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """*board*, with the end of ST's banner joined to the front of its ``id`` answer."""
+
+    def __init__(self, board) -> None:
+        self.board = board
+
+    def respond(self, message: bytes):
+        answer = self.board.respond(message)
+        if message.strip() == b"id":
+            return _BANNER + answer
+        return answer
 
 
 def _kit(simulated, **kwargs) -> S2lpDevkit:
@@ -192,11 +207,8 @@ class TestChoosingTheFirmware:
     def test_an_id_answer_after_leading_garbage_is_recognised(self, tmp_path):
         # The bytes can also arrive after the discard, joined to the answer:
         # the line seen on the bench on 2026-12-09.
-        board = SimulatedKitFirmware()
-        board._do_id = lambda _words: ("2-LP CLI test apok etb-s2lp-kit V1.01.0000 "
-                                       "proto=2 silicon=c1")
         path = tmp_path / "kit.log"
-        radio = S2lpDevkit(MockTransport(responder=board))
+        radio = S2lpDevkit(MockTransport(responder=_Prefixed(SimulatedKitFirmware())))
         radio.session.log_to(str(path))
         radio.initialise()
         try:
@@ -218,10 +230,12 @@ class TestChoosingTheFirmware:
         finally:
             radio.close()
 
-    def test_probe_without_a_kit_answer_anywhere_is_none(self):
+    def test_st_refusal_after_leading_garbage_ends_the_probe_at_once(self):
         session = S2lpSession(MockTransport(responder=_Answer("2-LP CLI test apno such command")))
         session.start()
-        assert kit_firmware.probe(session, timeout=0.2) is None
+        started = time.monotonic()
+        assert kit_firmware.probe(session, timeout=5.0) is None
+        assert time.monotonic() - started < 1.0
 
     @pytest.mark.parametrize("line", [
         "ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1",

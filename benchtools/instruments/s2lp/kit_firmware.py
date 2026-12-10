@@ -214,7 +214,9 @@ def probe(session: S2lpSession, timeout: float = PROBE_TIMEOUT) -> Optional[KitI
     start-up banner can still be in the USB serial buffer, and it arrived
     joined to the answer (``2-LP CLI test apok etb-s2lp-kit ...``, #465).
     ST's firmware never sends the ETB firmware's ``id`` answer, so finding it
-    inside a line cannot take ST's firmware for the ETB one.
+    inside a line cannot take ST's firmware for the ETB one. ST's refusal is
+    recognised anywhere in a line too, so a banner joined to it does not make
+    the probe wait out *timeout*.
     """
     session.note("asking which firmware the board runs")
     session.drain()
@@ -232,7 +234,7 @@ def probe(session: S2lpSession, timeout: float = PROBE_TIMEOUT) -> Optional[KitI
             if identity.raw != line:
                 session.note("id answer found after %r" % line[:len(line) - len(identity.raw)])
             return identity
-        if line.strip().lower() == "no such command" or line.startswith("err"):
+        if "no such command" in line.lower() or line.startswith("err"):
             break
     session.drain()
     return None
