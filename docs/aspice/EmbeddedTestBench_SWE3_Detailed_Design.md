@@ -153,6 +153,8 @@
 | next | 2026-12-10 | Claude | #239, review round 1 (PR #477): CORE-DD-EVENTS - `HEX_KEYED_FIELDS` and `_hex_keyed`: `FlashResult.preserved` and `RestoreResult.kept` logged with hex keys. |
 | next | 2026-12-10 | Claude | #472: JLINK-DD-PROBE - `flash` stops its clock after the symbol load, where the GDB Server programs (27.96 s of 28.22 s on 5C1712, 2026-12-10); a flash with no path says its time is the load's alone. |
 | next | 2026-12-10 | Claude | #471: JLINK-DD-SIM - `set_device_id`; a probe with a `simulated_target` holds that sensor's ID in its UICR. BLE-DD-SIMWORLD - `target_sensor_id`. |
+| next | 2026-12-10 | Claude | #481: CORE-DD-EVENTS - `TEXT_FIELDS` and `as_text`: `ResponseSample.response` logged as text, with `response_hex` beside it. |
+| next | 2026-12-10 | Claude | #481, review round 1 (PR #482): CORE-DD-EVENTS - the revision row moved out of the unit catalogue; how a reader tells text from the hex fallback; `<name>_hex` reserved; C1 controls are not text. |
 
 ---
 
@@ -212,7 +214,6 @@ declared once.
 | 5.11A | SHAKER | `benchtools.instruments.shaker`, `plugins/kepler` (`reference.py`) | 8 | SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI, -KEPLERREF |
 | 5.12 | RUN | `benchtools.runner`, `benchtools/cli.py` | 9 | RUN-DD-SPEC, -LIMITS, -RESOLVE, -BENCH, -RESULTS, -RUNNER, -CONTROL, -REPORT, -CLI |
 | 5.13 | VIEW | `benchtools.viewer`, `plugins/kepler` (panels, series, TWF, diagnostics), `benchtools/analysis/spectrum.py` | 15 | VIEW-DD-STATE, -SERVER, -TRAFFIC, -RADIO, -GRAPHS, -TAGS, -STEPEVENTS, -STATUS, -KEPLER, -SENSOR, -TWF, -DIAG, -REPORT, -STGUI, -PAGE |
-| next | 2026-12-10 | Claude | #481: CORE-DD-EVENTS - `TEXT_FIELDS` and `as_text`: `ResponseSample.response` logged as text, with `response_hex` beside it. |
 | | **Total** | | **158** | |
 
 Two sections hold two elements each:
@@ -770,10 +771,16 @@ has that mapping's integer keys written `0x%08x` (`_hex_keyed`), so that
 addresses show in hex: `FlashResult.preserved` and `RestoreResult.kept`
 (#239). Other integer keys are written as before. A dataclass that names a
 bytes field in `TEXT_FIELDS` has it written as text when `as_text` decodes it
-(strict UTF-8, no control character but tab, CR and LF) and as hex when it
+(strict UTF-8, no C0 or C1 control character and no DEL, except tab, CR
+and LF) and as hex when it
 does not, with `<name>_hex` beside it always holding the hex, so that a
 sensor's reply reads as what the sensor said: `ResponseSample.response`
-(#481). A console handler sees only the text.
+(#481). A reader tells the two apart by comparing them: `<name>` equals
+`<name>_hex` only when the bytes were not text, because the hex of text is
+never the text itself (an empty value is both). `<name>_hex` is reserved: a
+dataclass that also has a field of that name gets no text conversion, and
+both fields are written as they would be without `TEXT_FIELDS`. A console
+handler sees only the text.
 
 ---
 

@@ -197,14 +197,15 @@ def _hex_keyed(value: Any, depth: int) -> Any:
 def as_text(value: bytes) -> Optional[str]:
     """*value* decoded as text, or None when it is not text.
 
-    Text is strict UTF-8 with no control characters other than tab, carriage
-    return and line feed. Anything else is binary and stays hex (#481).
+    Text is strict UTF-8 with no control character - C0 (U+0000 to U+001F),
+    DEL (U+007F) or C1 (U+0080 to U+009F) - other than tab, carriage return
+    and line feed. Anything else is binary and stays hex (#481).
     """
     try:
         text = bytes(value).decode("utf-8")
     except UnicodeDecodeError:
         return None
-    if any(ord(char) < 0x20 and char not in "\t\r\n" or ord(char) == 0x7F
+    if any((ord(char) < 0x20 and char not in "\t\r\n") or 0x7F <= ord(char) <= 0x9F
            for char in text):
         return None
     return text
@@ -218,16 +219,26 @@ def _dataclass_fields(value: Any, depth: int) -> Dict[str, Any]:
     (#239). It names in ``TEXT_FIELDS`` the bytes fields that carry text, such
     as a sensor's reply: each is written as text when it decodes as text and
     as hex when it does not, with ``<name>_hex`` beside it always holding the
-    hex, so the raw bytes are never lost or ambiguous (#481).
+    hex, so the raw bytes are never lost. A reader tells text from the hex
+    fallback by comparing the two: ``<name>`` equals ``<name>_hex`` only when
+    the bytes were not text, because the hex of text is never the text itself
+    (an empty value is both).
+
+    ``<name>_hex`` is reserved. A dataclass that also has a field of that name
+    gets no text conversion for ``<name>``, so neither field overwrites the
+    other.
     """
     hex_keyed = getattr(value, "HEX_KEYED_FIELDS", ())
     text_fields = getattr(value, "TEXT_FIELDS", ())
+    fields = dataclasses.fields(value)
+    names = {field.name for field in fields}
     converted: Dict[str, Any] = {}
-    for field in dataclasses.fields(value):
+    for field in fields:
         item = getattr(value, field.name)
         if field.name in hex_keyed:
             converted[field.name] = _hex_keyed(item, depth + 1)
-        elif field.name in text_fields and isinstance(item, (bytes, bytearray)):
+        elif (field.name in text_fields and isinstance(item, (bytes, bytearray))
+              and field.name + "_hex" not in names):
             text = as_text(item)
             converted[field.name] = bytes(item).hex() if text is None else text
             converted[field.name + "_hex"] = bytes(item).hex()

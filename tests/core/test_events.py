@@ -278,13 +278,36 @@ class TestTextReplies:
         assert "TEXT_FIELDS" not in data
         json.dumps(data)
 
-    @pytest.mark.parametrize("raw", [b"\xff\xfe\x00", b"AB\x00", b"\x1b[0m", b"A\x7f"])
+    @pytest.mark.parametrize("raw", [b"\xff\xfe\x00", b"AB\x00", b"\x1b[0m", b"A\x7f",
+                                     "A\u0085".encode("utf-8"), "\u009f".encode("utf-8")])
     def test_a_reply_that_is_not_text_stays_hex(self, raw):
         from benchtools.core.events import jsonable
         from benchtools.instruments.nordic_dongle.latency import ResponseSample
         data = jsonable(ResponseSample(response=raw))
         assert data["response"] == raw.hex()
         assert data["response_hex"] == raw.hex()
+
+    def test_text_and_its_fallback_are_told_apart_by_the_hex_beside_them(self):
+        from benchtools.core.events import jsonable
+        from benchtools.instruments.nordic_dongle.latency import ResponseSample
+        text = jsonable(ResponseSample(response=b"4142"))
+        binary = jsonable(ResponseSample(response=b"AB\x00"))
+        assert text["response"] != text["response_hex"]
+        assert binary["response"] == binary["response_hex"]
+
+    def test_a_field_named_like_the_hex_is_not_overwritten(self):
+        import dataclasses
+        from benchtools.core.events import jsonable
+
+        @dataclasses.dataclass
+        class Clash:  # pylint: disable=too-few-public-methods
+            """A text field whose ``_hex`` name is taken by a real field."""
+            TEXT_FIELDS = ("reply",)
+            reply: bytes = b""
+            reply_hex: str = ""
+
+        data = jsonable(Clash(reply=b"OK", reply_hex="mine"))
+        assert data == {"reply": "4f4b", "reply_hex": "mine"}
 
     def test_line_endings_and_utf8_are_text(self):
         from benchtools.core.events import as_text
