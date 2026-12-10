@@ -40,6 +40,7 @@
 | next | 2026-12-09 | Claude | #239: §3.1 - a release's qualification summary is headed ``Qualification Summary for `v<version>` ``, and from `v0.05.0000` holds `Kepler Reference Run`, the release record RR11 of ETB-SUP8-001 §5.6, with what it records; a hotfix makes no RR11. |
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §3.1 - the `Kepler Reference Run` heading need only start with that text, and RR11 is the run of `specs/qualification/kepler_reference.yaml`, checked once it exists. §3.2 - ETB-SUP8-001 added. |
 | next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §3.1 - a missing Kepler reference specification fails RR11 once a release from `v0.05.0000` is tagged. |
+| next | 2026-12-09 | Claude | #239, part 3: §3.1 - RR11 is checked for every release from `v0.05.0000`, with no wait for the specification; it records the run of `scripts/kepler_reference.py` (QS-20) on the J-Link sensor (5C168B since 2026-12-04, #471), with each item of the Kepler subset. |
 
 ---
 
@@ -57,13 +58,15 @@ headed ``Qualification Summary for `v<version>` ``. From `v0.05.0000`, that
 section holds a heading that starts with `Kepler Reference Run`, so that it
 can carry the verdict (for example `Kepler Reference Run: **PASS**`): the
 release record RR11 of ETB-SUP8-001 §5.6 (#239). It records the run of
-`specs/qualification/kepler_reference.yaml` on sensor 5C1712, backed up before
-and restored after: the Kepler firmware named for the release and its SHA-256,
-the innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's
-folder under `docs/aspice/qualification/`, the result, and the restore check.
-`scripts/release_records.py` looks for both headings on the release pull
-request, once that specification exists, and fails RR11 if it is missing
-once a release from `v0.05.0000` is tagged. A hotfix makes no RR11.
+`scripts/kepler_reference.py` (QS-20 of ETB-SYS5-001) on the bench's J-Link
+sensor (5C168B since 2026-12-04, #471), backed up before and restored after:
+the Kepler firmware named for the release and its SHA-256, the
+innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's
+folder under `docs/aspice/qualification/`, the result of each item of the
+Kepler subset, and the restore check. `scripts/release_records.py` looks for
+both headings on the release pull request of every release from
+`v0.05.0000`, and fails RR11 if `specs/qualification/kepler_reference.yaml`
+is missing. A hotfix makes no RR11.
 
 ### 3.2 Referenced Documents
 

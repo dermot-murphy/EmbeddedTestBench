@@ -43,12 +43,11 @@ RR9 and RR10 are checked for the previous release only from ``v0.04.0000``
 onwards; earlier releases predate the rule. The output names the previous
 release it checked, or says none was found.
 
-RR11 is checked for a release from ``v0.05.0000`` onwards, and only once the
-Kepler reference specification ``specs/qualification/kepler_reference.yaml``
-exists (#239): until then the run is not defined. That wait is temporary:
-once a release from ``v0.05.0000`` is tagged, a missing specification fails
-RR11, and #239's third pull request replaces the wait with a fixed first
-release. The output says whether RR11 was checked, and why not.
+RR11 is checked for every release from ``v0.05.0000``, the first release
+made after it was added (#239). The Kepler reference specification
+``specs/qualification/kepler_reference.yaml`` defines the run, so a release
+from ``v0.05.0000`` without it fails RR11 as well. The output says whether
+RR11 was checked, and why not.
 
 With ``--branch``, a branch outside ``release/`` and ``hotfix/`` has nothing to
 check, and the command passes. A branch inside them whose name is not
@@ -87,8 +86,8 @@ FIRST_CHECKED = (0, 4, 0)
 #: The first release that must carry RR11, the Kepler reference run (#239).
 FIRST_RR11 = (0, 5, 0)
 
-#: The Kepler reference specification that RR11 runs, named by #239. RR11 is
-#: not checked until it exists.
+#: The Kepler reference specification that RR11 runs (#239). A release that
+#: must carry RR11 fails without it.
 KEPLER_SPEC = "specs/qualification/kepler_reference.yaml"
 
 _VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
@@ -251,8 +250,7 @@ def problems(version, root=ROOT, hotfix=False, tags=None):
     ``rr11_state`` says.
     """
     tags = git_tags(root) if tags is None else tags
-    state = rr11_state(version, hotfix, root, tags)
-    check_rr11 = state == "checked"
+    check_rr11 = rr11_checked(version, hotfix)
     paths = [SUP1_003, MAN3_002, SUP9_001, SVD_001, SUP8_002]
     if check_rr11:
         paths.append(SYS5_002)
@@ -283,62 +281,40 @@ def problems(version, root=ROOT, hotfix=False, tags=None):
                                    [("RR9", "Configuration Audit on the Tag"),
                                     ("RR10", "Export of the GitHub-only Records")])
     if check_rr11:
+        if not (Path(root) / KEPLER_SPEC).is_file():
+            found.append("RR11: %s not found; the Kepler reference run is not defined "
+                         "(#239)" % KEPLER_SPEC)
         found += _section_problems(texts[SYS5_002], "ETB-SYS5-002",
                                    "Qualification Summary for " + tag, "RR11",
                                    [("RR11", "Kepler Reference Run", True)])
-    elif state == "spec missing":
-        found.append("RR11: %s not found, although %s is tagged; the Kepler reference "
-                     "run must be defined (#239)" % (KEPLER_SPEC, released_from_rr11(tags)))
     return found
 
 
-def released_from_rr11(tags):
-    """The lowest tag at or above ``v0.05.0000``, or None."""
-    released = sorted((parse_version(tag), tag) for tag in tags
-                      if parse_version(tag) is not None
-                      and parse_version(tag) >= FIRST_RR11)
-    return released[0][1] if released else None
+def rr11_state(version, hotfix=False):
+    """Whether ``version`` must carry RR11, the Kepler reference run (#239).
 
-
-def rr11_state(version, hotfix=False, root=ROOT, tags=None):
-    """Whether ``version`` must carry RR11, the Kepler reference run.
-
-    ``hotfix`` and ``before``: not checked. Otherwise, with the Kepler
-    reference specification ``KEPLER_SPEC`` present, ``checked``. Without it,
-    ``waiting`` while no release from ``v0.05.0000`` is tagged, because the
-    run is not yet defined (#239); once one is tagged, ``spec missing``, a
-    failure, so that removing the specification cannot switch RR11 off.
-    ``tags`` defaults to the repository's tags; with none (git unavailable,
-    or a clone without tags) a missing specification is ``waiting``.
+    ``hotfix``: a hotfix makes no RR11. ``before``: a release before
+    ``v0.05.0000``. Otherwise ``checked``.
     """
     if hotfix:
         return "hotfix"
     if parse_version(version) < FIRST_RR11:
         return "before"
-    if (Path(root) / KEPLER_SPEC).is_file():
-        return "checked"
-    tags = git_tags(root) if tags is None else tags
-    return "spec missing" if released_from_rr11(tags) else "waiting"
+    return "checked"
 
 
-def rr11_checked(version, hotfix=False, root=ROOT, tags=None):
-    """True when RR11's heading is looked for (``rr11_state`` is ``checked``)."""
-    return rr11_state(version, hotfix, root, tags) == "checked"
+def rr11_checked(version, hotfix=False):
+    """True when RR11 is looked for (``rr11_state`` is ``checked``)."""
+    return rr11_state(version, hotfix) == "checked"
 
 
-def rr11_note(version, hotfix=False, root=ROOT, tags=None):
+def rr11_note(version, hotfix=False):
     """One line saying whether RR11, the Kepler reference run, was checked."""
-    state = rr11_state(version, hotfix, root, tags)
+    state = rr11_state(version, hotfix)
     if state == "hotfix":
         return "Kepler reference run (RR11): not checked for a hotfix."
     if state == "before":
         return "Kepler reference run (RR11): not checked before v0.05.0000."
-    if state == "waiting":
-        return ("Kepler reference run (RR11): not checked, because %s does not exist "
-                "yet (#239)." % KEPLER_SPEC)
-    if state == "spec missing":
-        return ("Kepler reference run (RR11): fails, because %s is missing although "
-                "%s is tagged." % (KEPLER_SPEC, released_from_rr11(tags or git_tags(root))))
     return "Kepler reference run (RR11): checked."
 
 
@@ -386,10 +362,10 @@ def main(argv=None):
 
     tags = git_tags(args.root)
     if not tags:
-        print("No tags found; RR9/RR10 and the RR11 tag test not applied.")
+        print("No tags found; RR9 and RR10 not checked.")
     missing = problems(version, root=args.root, hotfix=hotfix, tags=tags)
     print(previous_note(version, hotfix=hotfix, tags=tags))
-    print(rr11_note(version, hotfix=hotfix, root=args.root, tags=tags))
+    print(rr11_note(version, hotfix=hotfix))
     kind = "hotfix" if hotfix else "release"
     if missing:
         print("Release records missing for %s v%s (ETB-SUP8-001 section 5.6):" % (kind, version))

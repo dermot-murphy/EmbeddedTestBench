@@ -259,27 +259,27 @@ class TestRr11Check:
         files = records(version=version, drop=(rr.SYS5_002,))
         assert rr.problems(version, root=write(tmp_path, files), hotfix=True, tags=TAGS) == []
 
-    def test_without_the_kepler_reference_spec_rr11_is_not_checked(self, tmp_path):
-        # The run is not defined until #239's specification exists.
-        files = records(kepler=False, drop=(rr.KEPLER_SPEC, rr.SYS5_002))
-        assert rr.problems(VERSION, root=write(tmp_path, files), tags=TAGS) == []
-
-    def test_a_missing_spec_fails_once_a_release_from_v0_05_0000_is_tagged(self, tmp_path):
-        # The wait for the specification cannot switch RR11 off after it exists.
-        files = records(version="0.06.0000", previous=VERSION, drop=(rr.KEPLER_SPEC,))
-        found = rr.problems("0.06.0000", root=write(tmp_path, files),
-                            tags=TAGS + ["v" + VERSION])
+    @pytest.mark.parametrize("version, previous, tags", [
+        (VERSION, PREVIOUS, TAGS), ("0.06.0000", VERSION, TAGS + ["v" + VERSION]),
+        (VERSION, PREVIOUS, [])])
+    def test_a_missing_kepler_reference_spec_fails_rr11(self, tmp_path, version, previous,
+                                                        tags):
+        # From v0.05.0000 the run is defined by #239's specification; whatever
+        # the tags, a release without it fails RR11 (#239, part 3).
+        files = records(version=version, previous=previous, drop=(rr.KEPLER_SPEC,))
+        found = rr.problems(version, root=write(tmp_path, files), tags=tags)
         assert len(found) == 1 and found[0].startswith("RR11")
-        assert rr.KEPLER_SPEC in found[0] and "v" + VERSION in found[0]
+        assert rr.KEPLER_SPEC in found[0]
 
-    def test_a_missing_spec_waits_while_only_earlier_releases_are_tagged(self, tmp_path):
-        files = records(version="0.06.0000", previous=PREVIOUS, drop=(rr.KEPLER_SPEC,))
-        assert rr.problems("0.06.0000", root=write(tmp_path, files), tags=TAGS) == []
+    def test_a_hotfix_without_the_kepler_reference_spec_passes(self, tmp_path):
+        files = records(drop=(rr.KEPLER_SPEC, rr.SYS5_002))
+        assert rr.problems(VERSION, root=write(tmp_path, files), hotfix=True, tags=TAGS) == []
 
-    def test_without_tags_a_missing_spec_waits(self, tmp_path):
-        # Git unavailable, or a clone without tags: the wait is kept.
-        files = records(drop=(rr.KEPLER_SPEC,))
-        assert rr.rr11_state(VERSION, root=write(tmp_path, files), tags=[]) == "waiting"
+    def test_an_earlier_release_without_the_kepler_reference_spec_passes(self, tmp_path):
+        files = records(version="0.04.0000", previous="0.03.0000",
+                        drop=(rr.KEPLER_SPEC, rr.SYS5_002))
+        assert rr.problems("0.04.0000", root=write(tmp_path, files),
+                           tags=["v0.02.0002", "v0.03.0000"]) == []
 
     def test_with_the_kepler_reference_spec_rr11_is_checked(self, tmp_path):
         found = rr.problems(VERSION, root=write(tmp_path, records(kepler=False)), tags=TAGS)
@@ -314,14 +314,9 @@ class TestPreviousNote:
 
 
 class TestRr11Note:
-    def test_it_says_rr11_is_checked_for_a_release_from_v0_05_0000(self, tmp_path):
-        root = write(tmp_path, records())
-        assert rr.rr11_note(VERSION, root=root) == "Kepler reference run (RR11): checked."
-
-    def test_it_says_rr11_waits_for_the_kepler_reference_spec(self, tmp_path):
-        root = write(tmp_path, records(drop=(rr.KEPLER_SPEC,)))
-        note = rr.rr11_note(VERSION, root=root)
-        assert "not checked" in note and rr.KEPLER_SPEC in note
+    def test_it_says_rr11_is_checked_for_a_release_from_v0_05_0000(self):
+        assert rr.rr11_note(VERSION) == "Kepler reference run (RR11): checked."
+        assert rr.rr11_note("0.06.0000") == "Kepler reference run (RR11): checked."
 
     def test_it_says_an_earlier_release_is_not_checked(self):
         assert "not checked before v0.05.0000" in rr.rr11_note("0.04.0000")
@@ -370,31 +365,23 @@ class TestCommand:
         assert code == 1
         assert "RR11: ETB-SYS5-002" in capsys.readouterr().out
 
-    def test_a_release_before_the_kepler_spec_passes_with_a_note(self, tmp_path, monkeypatch,
-                                                                 capsys):
+    def test_a_release_without_the_kepler_spec_fails_the_command(self, tmp_path, monkeypatch,
+                                                                capsys):
         monkeypatch.setattr(rr, "git_tags", lambda root: TAGS)
-        files = records(kepler=False, drop=(rr.KEPLER_SPEC,))
+        files = records(drop=(rr.KEPLER_SPEC,))
         code = rr.main(["check", "--branch", "release/v" + VERSION,
-                        "--root", str(write(tmp_path, files))])
-        assert code == 0
-        assert "does not exist yet" in capsys.readouterr().out
-
-    def test_a_missing_spec_after_v0_05_0000_fails_the_command(self, tmp_path, monkeypatch,
-                                                               capsys):
-        monkeypatch.setattr(rr, "git_tags", lambda root: TAGS + ["v" + VERSION])
-        files = records(version="0.06.0000", previous=VERSION, drop=(rr.KEPLER_SPEC,))
-        code = rr.main(["check", "--branch", "release/v0.06.0000",
                         "--root", str(write(tmp_path, files))])
         out = capsys.readouterr().out
         assert code == 1
-        assert "Kepler reference run (RR11): fails" in out
+        assert "Kepler reference run (RR11): checked." in out
+        assert "RR11: %s not found" % rr.KEPLER_SPEC in out
 
     def test_no_tags_is_noted_and_does_not_fail(self, tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(rr, "git_tags", lambda root: [])
         code = rr.main(["check", "--branch", "release/v" + VERSION,
                         "--root", str(write(tmp_path, records()))])
         assert code == 0
-        assert "No tags found; RR9/RR10 and the RR11 tag test not applied." in (
+        assert "No tags found; RR9 and RR10 not checked." in (
             capsys.readouterr().out)
 
     def test_a_hotfix_branch_passes_without_rr11(self, tmp_path, monkeypatch, capsys):
