@@ -41,6 +41,7 @@
 | next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §3.1 - the `Kepler Reference Run` heading need only start with that text, and RR11 is the run of `specs/qualification/kepler_reference.yaml`, checked once it exists. §3.2 - ETB-SUP8-001 added. |
 | next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §3.1 - a missing Kepler reference specification fails RR11 once a release from `v0.05.0000` is tagged. |
 | next | 2026-12-09 | Claude | #239, part 3: §3.1 - RR11 is checked for every release from `v0.05.0000`, with no wait for the specification; it records the run of `scripts/kepler_reference.py` (QS-20) on the J-Link sensor (5C168B since 2026-12-04, #471), with each item of the Kepler subset. |
+| next | 2026-12-10 | Claude | #471: §3.1, §4.2 - the J-Link moved to 5C168B on 2026-12-04; the approval for destructive tests goes with the J-Link unit, by role (owner, 2026-12-10). The campaign's record is unchanged. |
 
 ---
 
@@ -91,7 +92,7 @@ is missing. A hotfix makes no RR11.
 - the S2-LP kit;
 - the GPD-3303D supply;
 - the TTi 1604 multimeter;
-- the J-Link on Kepler sensor 5C1712;
+- the J-Link on Kepler sensor 5C1712 (5C168B since 2026-12-04, #471);
 - the Raspberry Pi Pico 2 thermometer (identity only);
 - the runner and the reports it writes.
 
@@ -123,8 +124,10 @@ the first run.
 
 ### 4.2 Target
 
-Kepler sensor **5C1712**, nRF52840 AAD0, BLE address `D1:8D:3B:4C:19:96`. It is
-the sensor approved for destructive tests. Its firmware on arrival was
+Kepler sensor **5C1712**, nRF52840 AAD0, BLE address `D1:8D:3B:4C:19:96`. It
+was the sensor approved for destructive tests then: the J-Link unit. The
+J-Link moved to 5C168B on 2026-12-04 (Kepler TX-1255), and the approval goes
+with it, by role (owner, 2026-12-10, #471). Its firmware on arrival was
 `V11.00.0000-95-gc051f3665`.
 
 Before QS-01 the whole code flash and UICR were read back with nrfjprog

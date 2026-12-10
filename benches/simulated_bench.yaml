@@ -20,6 +20,9 @@ description: Every instrument replaced by its simulator, with manifests to match
 
 # Every shipped specification runs against this bench:
 #     python -m benchtools run specs/*.yaml --bench benches/simulated_bench.yaml
+# except kepler_backup_restore.yaml, whose guard stops it here: its probe must
+# be on the simulated Kepler sensor, as on benches/simulated_kepler_bench.yaml
+# (#471).
 
 instruments:
   psu:
@@ -67,7 +70,9 @@ instruments:
     options:
       device: nRF52840_xxAA
       # The simulated probe reads the RTT log of the simulated Kepler sensor
-      # the simulated dongle talks to, as the bench's probe sits on 5C1712.
+      # 5C1712, the one the simulated dongle talks to, as the bench's probe
+      # sits on the sensor a Kepler specification talks to (5C168B on the
+      # bench since 2026-12-04, #471).
       simulated_target: kepler-5C1712
 
   s2lp:

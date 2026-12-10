@@ -7,7 +7,10 @@ ETB-SYS5-002 and `docs/aspice/qualification/2026-10-04/`.
 
 ## Safety limits, set by the owner
 
-Kepler sensor 5C1712 is wired to the GPD-3303D's outputs. While it is:
+These rules apply while any sensor or the gateway is wired to the
+GPD-3303D's outputs (owner, 2026-12-10, #471). Since 2026-12-04 channel 2
+powers the J-Link unit 5C168B, 5C1805, 5C1705 and the gateway 5C4EE7 (Kepler
+TX-1255); during the 2026-10-04 campaign it was 5C1712. While any is wired:
 
 - the supply stays in **INDEPENDENT** tracking: series or parallel could put up
   to twice the intended voltage on the sensor;
@@ -23,10 +26,14 @@ that touches the supply, check that it does too.
 1. Check the ports against the serial numbers in `benches/bench_pc.yaml`. The
    COM numbers can change when a device is re-plugged.
 2. Leave the multimeter's inputs open; QS-09 depends on it.
-3. **Back up sensor 5C1712** before QS-01. QS-01 and QS-01b chip-erase it.
+3. **Back up the J-Link unit** before QS-01: the sensor the bench's J-Link is
+   on, the only sensor approved for destructive tests (owner, 2026-12-10,
+   #471). It is 5C168B since 2026-12-04, and was 5C1712 in the 2026-10-04
+   campaign. QS-01 and QS-01b chip-erase it; their setup reads the probe's
+   UICR ID first and stops unless it is `sensor_id`, `0x5C168B`.
 
    ```
-   nrfjprog -f NRF52 --readcode 5C1712_full_backup.hex --readuicr
+   nrfjprog -f NRF52 --readcode 5C168B_full_backup.hex --readuicr
    nrfjprog -f NRF52 --reset
    ```
 
@@ -61,7 +68,7 @@ option and the evidence options above.
 
 ```
 nrfjprog -f NRF52 --eraseall
-nrfjprog -f NRF52 --program 5C1712_full_backup.hex --verify
+nrfjprog -f NRF52 --program 5C168B_full_backup.hex --verify
 nrfjprog -f NRF52 --readcode after_restore.hex --readuicr
 nrfjprog -f NRF52 --reset
 ```

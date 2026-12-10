@@ -49,7 +49,7 @@ from ...core.instrument import Instrument, InstrumentIdentity
 from ...core.paths import input_paths
 from ...core.transport.base import Transport
 from ...core.transport.mock import MockTransport
-from ...simulated.world import rtt_source
+from ...simulated.world import rtt_source, target_sensor_id
 from ...core.transport.process import ProcessTransport
 from .constants import (
     DEFAULT_GDB_PORT,
@@ -512,8 +512,9 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
             "no target" error.
         :param simulated_target: ``sim://`` only: the simulated device the
             probe is wired to, whose RTT log it reads - ``kepler-5C1712``, the
-            Kepler sensor the simulated dongle also talks to (#121). Ignored for
-            a real probe, which is wired to whatever is on the bench.
+            Kepler sensor the simulated dongle also talks to (#121) - and whose
+            ID its UICR holds (#471). Ignored for a real probe, which is wired
+            to whatever is on the bench.
         :param backend: ``gdb`` (the default: the J-Link GDB Server and an ARM
             GDB) or ``segger`` (J-Link Commander and RTT Logger only, #71),
             in any case. The ``segger`` backend returns a
@@ -544,6 +545,9 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
             if simulated_target:
                 try:
                     simulator.periodic_rtt = rtt_source(simulated_target)
+                    # The probe sits on that sensor, so its UICR carries the
+                    # sensor's ID, as a real one does (#471).
+                    simulator.set_device_id(target_sensor_id(simulated_target))
                 except ValueError as exc:
                     raise ConfigurationError(str(exc)) from exc
             transport: Transport = MockTransport(responder=simulator, timeout=timeout)

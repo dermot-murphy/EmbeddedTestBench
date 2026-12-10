@@ -108,7 +108,7 @@ own repository, not here.
 
 | Product | Where its setup lives | Bench it targets |
 |---|---|---|
-| Kepler (Sensoteq Kappa X), sensor 5C1712 | The Kepler project, `innovateuk-sensor`: `software/test/bench/` (bench file `bench_kepler.yaml`, one folder per test, and a `README.md` with the sensor's known behaviour), and the sessions A to C command document in `software/documents/other/` | Release `v0.01.0000`, updated 2026-10-05 (#199) |
+| Kepler (Sensoteq Kappa X), the J-Link unit 5C168B (5C1712 until 2026-12-04) and the other bench units | The Kepler project, `innovateuk-sensor`: `software/test/bench/` (bench file `bench_kepler.yaml`, one folder per test, and a `README.md` with the sensor's known behaviour), and the sessions A to C command document in `software/documents/other/` | Release `v0.01.0000`, updated 2026-10-05 (#199) |
 
 The Kepler bench file uses the instruments and ports of
 [`benches/bench_pc.yaml`](../benches/bench_pc.yaml). A change to either should

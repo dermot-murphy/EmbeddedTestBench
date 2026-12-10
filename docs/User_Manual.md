@@ -481,14 +481,46 @@ notes explain them:
 - **S2-LP kit**: name the board (`board: STEVAL-FKI433V2`) so a mismatch fails
   at connect ([S2-LP Devkit Notes](s2lp/S2LP_Devkit_Notes.md)).
 
+#### The Kepler units and how each is powered
+
+Checked over BLE on 2026-12-10 (#471). The supply split is the owner's,
+confirmed the same day: four units on the GPD-3303D, one on the PPK2, two on
+battery. The Kepler repository records the units by role in
+`innovateuk-sensor/software/test/bench/bench_units.yaml`.
+
+| Sensor | BLE address | Supply | `RD PCB` | `RD VERSION` on 2026-12-10 |
+|---|---|---|---|---|
+| 5C168B, the J-Link unit | `CE:CD:99:EE:91:C1` | GPD-3303D CH2 | V4X | V11.04.0000-455-G343680195 |
+| 5C1705 | `D9:40:04:9C:22:AA` | GPD-3303D CH2 | V4X | V10.01.2000-323-g3ac582ae7 |
+| 5C1805 | `E7:C0:C4:12:D9:EE` | GPD-3303D CH2 | V4X | V11.04.0000-455-G343680195 |
+| 5C4EE7, the gateway | `C9:91:37:E4:C7:36` | GPD-3303D CH2 | V4X | V11.04.0000-455-G343680195 |
+| 5C1712 | `D1:8D:3B:4C:19:96` | PPK2, source mode, 3.3 V | V4X | V11.04.0000-455-G343680195 |
+| 5C314E, the shaker unit | `E4:69:B9:0F:6B:3C` | battery | V4X | V11.05.0000-95-G2F34CCD99 |
+| 5BD456 | `D6:54:41:24:95:52` | battery | Unknown | V6.42.1000-12-g4103748e |
+
+- **The CH2 units are wired together.** Changing CH2 changes all four,
+  including the gateway.
+- **The J-Link back-powers the CH2 rail.** While the J-Link is connected, it
+  feeds the whole CH2 rail through 5C168B: with CH2 off, the four units kept
+  running at 2.5 to 2.8 V. With the J-Link unplugged, they run only while CH2
+  is on.
+- **The PPK2 powers 5C1712 only while a process holds the kit open.** A
+  `ppk2 power on` from the command line is cut when the command exits
+  (#480).
+- **Firmware changes often.** Read `RD VERSION` before relying on it.
+
 ### 4.3 Safety limits
 
 These are rules set by the owner. They are not enforced by the software, so
 they are yours to keep.
 
-#### The supply, while Kepler sensor 5C1712 is wired to it
+#### The supply, while any sensor or the gateway is wired to it
 
-From `specs/qualification/README.md` and ETB-SYS5-002 §4.4:
+From `specs/qualification/README.md` and ETB-SYS5-002 §4.4. The rules apply
+to every unit on the GPD-3303D, whichever it is (owner, 2026-12-10, #471).
+Since 2026-12-04 channel 2 powers 5C168B, 5C1805, 5C1705 and the gateway
+5C4EE7 (Kepler TX-1255); the Kepler repository records which units are on it
+in `innovateuk-sensor/software/test/bench/bench_units.yaml`.
 
 - The GPD-3303D stays in **INDEPENDENT** tracking. Never series or parallel:
   either could put up to twice the intended voltage on the sensor.
@@ -510,11 +542,20 @@ that keeps within the limits.
 From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
 `specs/qualification/README.md` and ETB-SYS5-002:
 
-- **5C1712 is the only sensor approved for destructive tests** and
-  configuration changes. It no longer has the J-Link (5C168B has, since
-  2026-12-04); which sensor is approved now is the owner's decision in #471.
-  The erase and restore of 5C168B on 2026-12-09 (§8.7) was made on the
-  owner's instruction for that run, quoted on #239.
+- **The J-Link unit is the only sensor approved for destructive tests**: the
+  sensor the bench's J-Link is on, named by role as the Kepler repository
+  names it (`jlink_unit` in `bench_units.yaml`), so that a move changes one
+  place (owner, 2026-12-10, #471). It is 5C168B since 2026-12-04, and was
+  5C1712 until then. The specifications that erase the part
+  (`kepler_backup_restore.yaml`, QS-01 and QS-01b) check the probe's UICR ID
+  before anything else, and stop if it is not the sensor named. On hardware
+  on 2026-12-10 the check stopped a run naming 5C314E while the probe was on
+  5C1712, before any backup, and let the run on 5C1712 pass
+  (`docs/aspice/qualification/2026-12-10/471_472_bench/`).
+- **Any sensor may have its configuration changed, but it must be restored
+  when the test completes** (owner, 2026-12-10, #471). A specification that
+  changes a setting stored in NVM, such as the alive period, puts it back in
+  its teardown; if a run is cut short, put it back by hand.
 - **Back up the sensor before any erase or flash** (code flash and UICR, with
   `nrfjprog --readcode ... --readuicr`). A chip erase also erases UICR, and with
   it the sensor ID. `jlink flash --preserve 0x10001080:4` keeps the ID across a
@@ -531,11 +572,13 @@ From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
   `backend: segger` in the probe's `options`, or `--backend segger`, uses only
   `JLink.exe` and `JLinkRTTLogger.exe` and offers `info`, `flash`, `verify`,
   `erase`, `read`, `write`, `reset`, `run`, `halt` and reading RTT. It refuses
-  `var`, `stack`, `time` and RTT writes by name. It has run on the simulated
-  bench only: its bench check is open (JLink_Integration_Notes §4.9).
-  **`halt` probably always fails on it**: each operation is a Commander run
-  that ends, ending one let a halted core run again on 2026-10-05, and the
-  driver reads the core back and raises rather than report it halted. To keep
+  `var`, `stack`, `time` and RTT writes by name. Its bench check passed on
+  5C1712 on 2026-11-14 (JLINK-OPEN-05, JLink_Integration_Notes §4.9), and it
+  backed up and restored 5C168B on 2026-12-09 (JLINK-OPEN-06).
+  **`halt` always fails on it**: each operation is a Commander run that
+  ends, and on 5C1712 on 2026-11-14 a halt did not survive Commander's exit
+  (JLINK-OPEN-05, JLink_Integration_Notes §4.9); the driver reads the core
+  back and raises rather than report it halted. To keep
   a core halted, use `backend: gdb`. `write --no-read-back` is for `segger`
   only; on `gdb` it is refused.
 
@@ -545,7 +588,7 @@ From the [Robot Keyword Catalogue §2.5](robot/Robot_Keyword_Catalogue.md#25-com
 
 | Command | Effect |
 |---|---|
-| `RD EOL START 60 30` | **Crashes the sensor.** The link drops about 34 s later, and routine state is lost. Only on 5C1712 |
+| `RD EOL START 60 30` | **Crashes the sensor.** The link drops about 34 s later, and routine state is lost. Only on the J-Link unit (5C168B since 2026-12-04) |
 | `wr mode ...` | Resets the sensor; the link drops |
 | `ECURESET HARD` | MCU reset; the link drops |
 
@@ -897,9 +940,9 @@ Do not rely on what you remember from an earlier session. Read these:
   process. A second session's command can reset the sensor under the first
   one's test, and neither report will say so. If you have not been told the
   bench is yours, use the simulated bench.
-- **The supply** (while 5C1712 is wired): INDEPENDENT tracking only; setpoints
-  2.8–3.3 V; no output on unless the owner says so for that run; never
-  `psu.reset()`, never series or parallel. See [§4.3](#43-safety-limits).
+- **The supply** (while any unit is wired to it): INDEPENDENT tracking only;
+  setpoints 2.8–3.3 V; no output on unless the owner says so for that run;
+  never `psu.reset()`, never series or parallel. See [§4.3](#43-safety-limits).
 - **Never run a specification on hardware without reading its steps first**,
   including the shipped ones. `sensor_bringup.yaml` and `bench_self_check.yaml`
   switch the supply on.
@@ -912,7 +955,8 @@ Do not rely on what you remember from an earlier session. Read these:
   sensor after any run that attaches the probe; use `rtt` (never attaches)
   while a BLE link is open.
 - **Sensor commands**: `RD EOL START` crashes the sensor; `wr mode`,
-  `ECURESET HARD` reset it. Only on 5C1712, and only when the test needs it.
+  `ECURESET HARD` reset it. Only on the J-Link unit (5C168B since
+  2026-12-04), and only when the test needs it.
 - **The shaker**: amplitude at most what the bench file allows (80 % on the
   bench PC); 10 Hz and up; stop it at the end of every measurement. On the
   reference sensor, only `RD` and `ROUTINE SCREEN` requests; the screen
@@ -1043,9 +1087,13 @@ them are in `docs/jlink/JLink_Integration_Notes.md` §4.10. Both were run on
    `specs/kepler_backup_restore.yaml` and the Bench Runner Guide §5.2.
 
    **That specification's parameters name the simulated sensor, 5C1712.**
-   Before a hardware run, read which sensor the probe is on - UICR
-   CUSTOMER[0], a validity byte `00` and then the sensor ID - and reset the
-   sensor so that it runs again:
+   Set `sensor_address` and `sensor_id`, in a copy of the specification, to
+   the J-Link unit (for 5C168B, `CE:CD:99:EE:91:C1` and `5C168B`) and run the
+   copy; the run of 2026-12-09 did so. Its setup checks the parameters
+   (#471): it reads the probe's UICR ID, CUSTOMER[0] at `0x10001080`, then
+   asks the sensor at `sensor_address` for `RD ID`, and stops before the
+   backup unless the two agree. To read the ID by hand, and reset the sensor
+   so that it runs again:
 
    ```
    python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> read 0x10001080 4
@@ -1053,12 +1101,6 @@ them are in `docs/jlink/JLink_Integration_Notes.md` §4.10. Both were run on
    ```
 
    For 5C168B the read gives `"hex": "005c168b"` (the word `0x8B165C00`).
-   Set `sensor_address` and `sensor_id`, in a copy of the specification, to
-   that sensor (for 5C168B, `CE:CD:99:EE:91:C1` and `5C168B`) and run the
-   copy; the run of 2026-12-09 did so. Nothing checks this yet: with
-   parameters that name another sensor, the run would back up, erase and
-   restore the sensor on the probe while comparing a different sensor's BLE
-   replies. An enforced guard is #471.
 
 `specs/qualification/README.md` still describes the same backup with
 `nrfjprog`; either serves.

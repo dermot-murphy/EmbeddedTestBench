@@ -174,7 +174,7 @@ These facts about the Kappa sensor (5C1712) decide which keyword a step uses:
 |---|---|---|
 | `wr mode …` | Resets the sensor. On hardware the link dropped 4 345 ms after `wr mode normal`, reason 0x08, and the sensor answered again after a reconnect | `Send Command And Expect Disconnect` with `timeout=15 s`, then `Connect` |
 | `ECURESET HARD` | An MCU reset. It can stand in for a power cycle | `Send Command And Expect Disconnect` |
-| `RD EOL START 60 30` | Crashes the sensor (`app_error_handler_bare`, error 8, from `HAL_SPI_Radio_Init`). The link drops about 34 s later, and routine state is lost on reboot | Only on 5C1712, which is approved for destructive tests. Follow it with `Link Should Be Up`, expecting a failure |
+| `RD EOL START 60 30` | Crashes the sensor (`app_error_handler_bare`, error 8, from `HAL_SPI_Radio_Init`). The link drops about 34 s later, and routine state is lost on reboot | Only on the J-Link unit (5C168B since 2026-12-04, 5C1712 before), which is approved for destructive tests (#471). Follow it with `Link Should Be Up`, expecting a failure |
 | `routine config start factory` | Replied after 265 ms | `timeout=30 s`, as the template gives it |
 | A command sent while the sensor is busy | The sensor can take up to 45 s to wake, and it merges commands sent while busy into one line | Use `timeout=45 s` for every command on a sensor that may be busy, `RD` included. A 500 ms limit on `RD` let a stalled read merge into the next command. After `WR IGNORE-DURATION`, pause before the next command |
 | An unknown or invalid command | Answers `NACK Invalid Command`. The simulator answers `ERR unknown command` instead | Write patterns against the real sensor's reply |
@@ -605,7 +605,7 @@ Suite Teardown    Tear Down Bench
 ${PSU_PORT}       COM11
 ${DONGLE_PORT}    COM10
 ${GDB}            C:/Users/dermot.murphy/tools/arm-gnu-toolchain-14.2/bin/arm-none-eabi-gdb.exe
-${SENSOR_ID}      5C1712
+${SENSOR_ID}      5C168B
 ${IMAGE}          V11.00.0000-plus-bl-and-softdevice.hex
 
 *** Test Cases ***

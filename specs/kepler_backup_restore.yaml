@@ -31,22 +31,17 @@
 # innovateuk-sensor/software/test/bench/bench_units.yaml).
 #
 # Against hardware, with the owner at the bench (docs/User_Manual.md section
-# 8.7), first read which sensor the probe is on - UICR CUSTOMER[0], a validity
-# byte 00 and then the sensor ID - and reset the sensor so that it runs again:
-#   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> read 0x10001080 4
-#   python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> reset --run
-# For 5C168B the read gives "hex": "005c168b" (the word 0x8B165C00). Then set
-# sensor_address and sensor_id, in a copy of this file, to that sensor - for
-# 5C168B, "CE:CD:99:EE:91:C1" and "5C168B" - and run the copy:
+# 8.7), set sensor_address and sensor_id, in a copy of this file, to the J-Link
+# unit - for 5C168B, "CE:CD:99:EE:91:C1" and "5C168B" - and run the copy:
 #   python -m benchtools run <copy> --bench benches/bench_pc.yaml
-# Nothing checks this. With parameters that name another sensor, the run would
-# back up, erase and restore the sensor on the probe while comparing the BLE
-# replies of a different one. An enforced guard is #471.
+# Setup checks that the sensor at sensor_address is the one on the probe (the
+# guard below, #471), so parameters that name another sensor stop the run
+# before anything is backed up or erased.
 #
-# On the simulated bench the probe and the dongle each have their own model,
-# so a simulated pass shows that the steps and the checks execute, not that a
-# sensor survives a restore:
-#   python -m benchtools run specs/kepler_backup_restore.yaml --bench benches/simulated_bench.yaml
+# On the simulated Kepler bench the probe sits on the simulated sensor 5C1712,
+# so the guard agrees. A simulated pass shows that the steps and the checks
+# execute, not that a sensor survives a restore:
+#   python -m benchtools run specs/kepler_backup_restore.yaml --bench benches/simulated_kepler_bench.yaml
 
 name: Kepler J-Link backup and restore
 description: >
@@ -70,11 +65,34 @@ instruments:
   probe: jlink
   dongle: ble-dongle
 
+# The guard (#471): before anything is backed up or erased, the sensor on the
+# probe must be the sensor at sensor_address. The probe's UICR ID is read,
+# the core restarted (reading it halts the core, and a reset with halt: false
+# leaves it halted on a real J-Link, #177), and the sensor at sensor_address
+# must answer RD ID with that ID. A failed expectation in setup stops the run
+# before any test.
 setup:
+  - do: probe.read_integer
+    with: {address: 0x10001081, size: 3, byteorder: big}
+    save: probe_sensor_id
+    expect:
+      - {name: probe_sensor_id, format: "{:06X}", minimum: 1, maximum: 16777214}
+  - do: probe.reset
+    with: {halt: true}
+  - do: probe.run
   - do: dongle.scan
-    with: {duration: 5.0}
+    with: {duration: {param: scan_s}, name: {param: sensor_id}}
   - do: dongle.select
     with: {sensor: {param: sensor_address}}
+  - do: dongle.open_link
+  - do: dongle.command
+    with: {request: RD ID, timeout: {param: reply_timeout_s}}
+    expect:
+      - name: the_sensor_is_the_one_on_the_probe
+        measure: value
+        equals: {from: probe_sensor_id, format: "0x{:06X}"}
+        ignore_case: true
+  - do: dongle.close_link
 
 tests:
   - name: The sensor's version, SHA, ID and configuration are read before the backup

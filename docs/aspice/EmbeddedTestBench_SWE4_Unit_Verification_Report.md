@@ -153,6 +153,8 @@
 | next | 2026-12-10 | Claude | #239, review round 1 (PR #477): §5 - SWE4-UT-EVENTS 54 → 56 and SWE4-UT-KEPREF 38 → 40, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 | next | 2026-12-10 | Claude | #239, review round 2 (PR #477): §5 - SWE4-UT-KEPREF 40 → 42, pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 | next | 2026-12-10 | Claude | #472: §5 - SWE4-UT-JLINK 144 → 147, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| next | 2026-12-10 | Claude | #471: §5 - SWE4-UT-JLINK 144 → 147 and SWE4-UT-KEPLERSIM 136 → 143, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| next | 2026-12-10 | Claude | #471, merging `develop` after #472 (#479): §5 - SWE4-UT-JLINK 147 → 150 (144, with 3 from `test_simulated_target.py` and 3 from `test_flash_time.py`), pass, from a run of `tests/instruments/jlink/` on this branch on 2026-12-10. |
 
 ---
 
@@ -477,7 +479,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-CLI | `instruments/tek3014b/test_cli.py` | 20 | Pass |
 | SWE4-UT-GDBMI | `instruments/jlink/test_gdbmi.py` | 38 | Pass |
 | SWE4-UT-GDBSESSION | `instruments/jlink/test_session.py` | 22 | Pass |
-| SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_gdb_view.py`, `instruments/jlink/test_variable_address.py`, `instruments/jlink/test_flash_time.py` | 147 | Pass |
+| SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_gdb_view.py`, `instruments/jlink/test_variable_address.py`, `instruments/jlink/test_simulated_target.py`, `instruments/jlink/test_flash_time.py` | 150 | Pass |
 | SWE4-UT-RTT | `instruments/jlink/test_rtt.py` | 22 | Pass |
 | SWE4-UT-SWO | `instruments/jlink/test_swo.py` | 20 | Pass |
 | SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 31 | Pass |
@@ -507,7 +509,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-RESOLVE | `runner/test_resolve.py` | 27 | Pass |
 | SWE4-UT-INTEGRATION | `runner/test_integration_cases.py` | 25 | Pass |
 | SWE4-UT-BRINGUP | `runner/test_sensor_bringup.py` | 18 | Pass |
-| SWE4-UT-KEPLERSIM | `runner/test_kepler_simulated.py`, `instruments/s2lp/test_simulated_air.py` | 136 | Pass |
+| SWE4-UT-KEPLERSIM | `runner/test_kepler_simulated.py`, `instruments/s2lp/test_simulated_air.py` | 143 | Pass |
 | SWE4-UT-SELFCHECK | `runner/test_bench_self_check.py` | 7 | Pass |
 | SWE4-UT-FIVEINST | `runner/test_sensor_power_signal_and_link.py` | 8 | Pass |
 | SWE4-UT-BLEDFU | `instruments/nordic_dongle/test_dfu.py` | 47 | Pass |
