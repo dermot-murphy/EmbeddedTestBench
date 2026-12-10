@@ -48,8 +48,10 @@
 # powered by the PPK2 since 2026-12-04, and channel 2 powers the J-Link unit,
 # 5C168B, with other units (Kepler TX-1255, #471). On hardware set
 # sensor_address and sensor_id, in a copy of this file, to the J-Link unit -
-# "CE:CD:99:EE:91:C1" and "5C168B" - the sensor approved for configuration
-# changes, and run the copy. Every unit on channel 2 sees the voltages below.
+# "CE:CD:99:EE:91:C1" and "5C168B" - and run the copy. The run changes the
+# alive period, a configuration change, and every unit on channel 2 sees the
+# voltages below, including the gateway; which units may be run this way
+# since the move is open on #471.
 #   python -m benchtools run <copy> --bench benches/lab1.yaml
 #
 # On the simulated bench a simulated 5C1712 answers over BLE and RTT and

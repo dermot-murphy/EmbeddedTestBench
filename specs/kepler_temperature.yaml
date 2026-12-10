@@ -25,8 +25,9 @@
 # The parameters name the simulated sensor, 5C1712. The RTT comes from the
 # sensor the J-Link is on, so on hardware set sensor_address and sensor_id, in
 # a copy of this file, to the J-Link unit - 5C168B since 2026-12-04,
-# "CE:CD:99:EE:91:C1" and "5C168B" (Kepler TX-1255, #471) - which is also the
-# sensor approved for configuration changes, and run the copy:
+# "CE:CD:99:EE:91:C1" and "5C168B" (Kepler TX-1255, #471) - and run the
+# copy. The run changes the alive period, a configuration change; which sensor
+# is approved for those since the J-Link moved is open on #471.
 #   python -m benchtools run <copy> --bench benches/lab1.yaml
 #
 # On the simulated bench a simulated 5C1712 answers over BLE and RTT and

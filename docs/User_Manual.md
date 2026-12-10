@@ -514,11 +514,13 @@ that keeps within the limits.
 From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
 `specs/qualification/README.md` and ETB-SYS5-002:
 
-- **The J-Link unit is the only sensor approved for destructive tests** and
-  configuration changes: the sensor the bench's J-Link is on, named by role
-  as the Kepler repository names it (`jlink_unit` in `bench_units.yaml`), so
-  that a move changes one place (owner, 2026-12-10, #471). It is 5C168B
-  since 2026-12-04, and was 5C1712 until then. The specifications that erase
+- **The J-Link unit is the only sensor approved for destructive tests**: the
+  sensor the bench's J-Link is on, named by role as the Kepler repository
+  names it (`jlink_unit` in `bench_units.yaml`), so that a move changes one
+  place (owner, 2026-12-10, #471). It is 5C168B since 2026-12-04, and was
+  5C1712 until then. The earlier rule approved 5C1712 for configuration
+  changes as well; which sensor is approved for them now has not been
+  decided (#471). The specifications that erase
   the part (`kepler_backup_restore.yaml`, QS-01 and QS-01b) check the probe's
   UICR ID before anything else, and stop if it is not the sensor named.
 - **Back up the sensor before any erase or flash** (code flash and UICR, with
@@ -541,8 +543,9 @@ From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
   5C1712 on 2026-11-14 (JLINK-OPEN-05, JLink_Integration_Notes §4.9), and it
   backed up and restored 5C168B on 2026-12-09 (JLINK-OPEN-06).
   **`halt` always fails on it**: each operation is a Commander run that
-  ends, and a halt does not survive Commander's exit; the driver reads the
-  core back and raises rather than report it halted. To keep
+  ends, and on 5C1712 on 2026-11-14 a halt did not survive Commander's exit
+  (JLINK-OPEN-05, JLink_Integration_Notes §4.9); the driver reads the core
+  back and raises rather than report it halted. To keep
   a core halted, use `backend: gdb`. `write --no-read-back` is for `segger`
   only; on `gdb` it is refused.
 
