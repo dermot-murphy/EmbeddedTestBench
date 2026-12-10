@@ -630,6 +630,10 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
 
     # -- memory ---------------------------------------------------------
     def _mi_read_memory(self, argument: str, token: str) -> List[str]:
+        if self.gdb_knows_running:
+            # As GDB refused "-data-read-memory-bytes 0x10001080 4" on 5C168B
+            # after a backup ended with reset(halt=False) (#239, 2026-12-10).
+            return self._refused_while_running(token)
         tokens = argument.split()
         if len(tokens) < 2:
             return self._error(token, "Usage: -data-read-memory-bytes ADDRESS COUNT")
@@ -874,6 +878,14 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
 
     _erase_flash = erase_flash
 
+    def _refused_while_running(self, token: str) -> List[str]:
+        """GDB's refusal of a command while it knows the core runs."""
+        return self._error(
+            token,
+            'Cannot execute this command while the target is running.\n'
+            'Use the "interrupt" command to stop the target\n'
+            'and then try again.')
+
     # One branch per J-Link GDB Server monitor command the simulator models.
     def _monitor(  # pylint: disable=too-many-return-statements
         self, command: str, token: str
@@ -882,11 +894,7 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
             # GDB refuses any "monitor" command while it knows the core runs
             # (#259). After an attach or a "monitor go" it does not know, and
             # passes them on (#349).
-            return self._error(
-                token,
-                'Cannot execute this command while the target is running.\n'
-                'Use the "interrupt" command to stop the target\n'
-                'and then try again.')
+            return self._refused_while_running(token)
         self.monitor_log.append(command)
         lower = command.lower()
         if lower.startswith("reset"):

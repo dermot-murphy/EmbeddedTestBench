@@ -415,6 +415,17 @@ class TestFlashAndVerify:
         assert result.verified is True
         assert probe.is_halted
 
+    def test_a_running_target_is_halted_to_read_and_write_memory(self, probe):
+        """GDB refused '-data-read-memory-bytes 0x10001080 4' on 5C168B after a
+        backup ended with reset(halt=False) (#239, 2026-12-10)."""
+        probe.reset(halt=False)
+        assert not probe.is_halted
+        assert len(probe.read_memory(0x10001080, 4)) == 4
+        assert probe.is_halted
+        probe.reset(halt=False)
+        probe.write_memory(0x20000000, b"\x01\x02")
+        assert probe.is_halted
+
     def test_a_running_target_is_flashed_without_a_reset(self, probe):
         """'load' is refused on a running core too; it is halted first."""
         simulator = probe.session.transport.responder

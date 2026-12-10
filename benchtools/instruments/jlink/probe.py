@@ -1686,11 +1686,18 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
 
         Transfers larger than the probe's limit are split, so a caller can ask
         for a whole RAM region without knowing the chunk size.
+
+        GDB reads no memory while it knows the core runs ("Cannot execute this
+        command while the target is running"), so a running core is halted
+        first and left halted, as :meth:`flash` does. GDB refused the read of
+        the ID word on 5C168B after a backup had ended with
+        ``reset(halt=False)`` (#239, 2026-12-10).
         """
         if size < 0:
             raise ConfigurationError("size must not be negative, got %r" % (size,))
         if size == 0:
             return b""
+        self._stop_if_running()
         chunk = self._limits.max_transfer_bytes
         out = bytearray()
         offset = 0
@@ -1717,7 +1724,11 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
         return bytes(out[:size])
 
     def write_memory(self, address: int, data: bytes) -> None:
-        """Write *data* to *address*, splitting large transfers."""
+        """Write *data* to *address*, splitting large transfers.
+
+        A running core is halted first, as for :meth:`read_memory`.
+        """
+        self._stop_if_running()
         payload = bytes(data)
         chunk = self._limits.max_transfer_bytes
         for offset in range(0, len(payload), chunk):
