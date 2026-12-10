@@ -1,0 +1,113 @@
+# Written by scripts/kepler_reference.py from kepler_reference_restore.yaml.
+name: Kepler reference run - restore and restore check
+description: 'Restore the sensor from the backup taken before the reference image
+  was programmed, and check that it reports the same version, SHA, ID and configuration
+  over BLE as before.
+
+  '
+requirements:
+- JLINK-FR-025
+- JLINK-FR-026
+warning: 'THIS SPECIFICATION CHIP-ERASES THE SENSOR ON THE J-LINK AND PROGRAMS IT
+  FROM
+
+  A BACKUP. Check that the backup named below is this sensor''s.
+
+  '
+requires:
+  benchtools: '>=0.04.0000'
+parameters:
+  sensor_address: CE:CD:99:EE:91:C1
+  sensor_id: 5C168B
+  backup: U:\GitHub\EmbeddedTestBench\.claude\worktrees\kepref-run\results\kepler_reference\20261210T070403Z\1_before\backup\20261210T070422Z
+  before_version: V11.04.0000-455-G343680195
+  before_sha: '343680195'
+  before_id: '0x5C168B'
+  before_config: FACTORY
+  reply_timeout_s: 45.0
+  scan_s: 60.0
+plugins:
+- U:\GitHub\EmbeddedTestBench\.claude\worktrees\kepref-run\plugins\kepler
+instruments:
+  probe: jlink
+  dongle: ble-dongle
+tests:
+- name: The sensor is restored from the backup, region by region
+  requirement: JLINK-FR-025, JLINK-FR-026
+  steps:
+  - do: probe.restore
+    with:
+      backup:
+        param: backup
+    expect:
+    - name: images_verified
+      measure: verified
+      equals: true
+    - name: flash_as_backed_up
+      measure: regions.flash.matched
+      equals: true
+    - name: uicr_as_backed_up
+      measure: regions.uicr.matched
+      equals: true
+- name: After the restore the sensor reports what it did before
+  requirement: JLINK-FR-026
+  steps:
+  - do: dongle.scan
+    with:
+      duration:
+        param: scan_s
+      name:
+        param: sensor_id
+    save: found
+    expect:
+    - name: sensor_found
+      measure: length
+      equals: 1
+  - do: dongle.select
+    with:
+      sensor:
+        from: found.0.address
+  - do: dongle.open_link
+  - do: dongle.command
+    with:
+      request: RD VERSION
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: version_as_before
+      measure: value
+      equals:
+        param: before_version
+  - do: dongle.command
+    with:
+      request: RD SHA
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: sha_as_before
+      measure: value
+      equals:
+        param: before_sha
+  - do: dongle.command
+    with:
+      request: RD ID
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: id_as_before
+      measure: value
+      equals:
+        param: before_id
+  - do: dongle.command
+    with:
+      request: RD CONFIG
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: config_as_before
+      measure: value
+      equals:
+        param: before_config
+  - do: dongle.close_link
+teardown:
+- do: dongle.close_link

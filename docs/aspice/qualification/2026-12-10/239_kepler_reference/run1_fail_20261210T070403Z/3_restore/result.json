@@ -1,0 +1,229 @@
+{
+  "suite": "Kepler reference run - restore and restore check",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.04.0000",
+  "benchtools_ref": "aad4b8875a811da20eff9b441d4fc64e49c51f8b",
+  "benchtools_dirty": false,
+  "requires": {
+    "specification": ">=0.04.0000"
+  },
+  "spec_source": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T070403Z\\3_restore\\kepler_reference_restore.yaml",
+  "parameters": {
+    "sensor_address": "CE:CD:99:EE:91:C1",
+    "sensor_id": "5C168B",
+    "backup": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T070403Z\\1_before\\backup\\20261210T070422Z",
+    "before_version": "V11.04.0000-455-G343680195",
+    "before_sha": "343680195",
+    "before_id": "0x5C168B",
+    "before_config": "FACTORY",
+    "reply_timeout_s": 45.0,
+    "scan_s": 60.0
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "PASS",
+  "started": "2026-12-10T07:04:35+00:00",
+  "finished": "2026-12-10T07:06:25+00:00",
+  "duration_s": 109.4275,
+  "totals": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "probe": {
+      "driver": "JLinkProbe",
+      "resource": "jlink://",
+      "event": "JLINK",
+      "manufacturer": "SEGGER",
+      "model": "J-Link",
+      "serial_number": "682395790",
+      "firmware": "J-Link ARM V8 compiled Nov 28 2014 13:44:46",
+      "identity": "Firmware: J-Link ARM V8 compiled Nov 28 2014 13:44:46, Hardware: V8.00, S/N: 682395790"
+    },
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=228603116323 dropped=0"
+    }
+  },
+  "plugins": [
+    {
+      "name": "kepler",
+      "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\plugins\\kepler",
+      "ref": "aad4b8875a811da20eff9b441d4fc64e49c51f8b",
+      "dirty": false
+    }
+  ],
+  "requirements": [
+    "JLINK-FR-025",
+    "JLINK-FR-026"
+  ],
+  "requirements_verified": {
+    "JLINK-FR-025": "PASS",
+    "JLINK-FR-026": "PASS"
+  },
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "The sensor is restored from the backup, region by region",
+      "status": "PASS",
+      "requirement": "JLINK-FR-025, JLINK-FR-026",
+      "duration_s": 46.504408,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "probe.restore",
+          "status": "PASS",
+          "duration_s": 46.503379,
+          "error": "",
+          "measurements": [
+            {
+              "name": "images_verified",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "flash_as_backed_up",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "uicr_as_backed_up",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "After the restore the sensor reports what it did before",
+      "status": "PASS",
+      "requirement": "JLINK-FR-026",
+      "duration_s": 62.900672,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.scan",
+          "status": "PASS",
+          "duration_s": 60.088497,
+          "error": "",
+          "measurements": [
+            {
+              "name": "sensor_found",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.select",
+          "status": "PASS",
+          "duration_s": 0.00333,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 2.328265,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.093531,
+          "error": "",
+          "measurements": [
+            {
+              "name": "version_as_before",
+              "value": "V11.04.0000-455-G343680195",
+              "unit": "",
+              "limit": "= \"V11.04.0000-455-G343680195\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.088668,
+          "error": "",
+          "measurements": [
+            {
+              "name": "sha_as_before",
+              "value": "343680195",
+              "unit": "",
+              "limit": "= \"343680195\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.089024,
+          "error": "",
+          "measurements": [
+            {
+              "name": "id_as_before",
+              "value": "0x5C168B",
+              "unit": "",
+              "limit": "= \"0x5C168B\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.152214,
+          "error": "",
+          "measurements": [
+            {
+              "name": "config_as_before",
+              "value": "FACTORY",
+              "unit": "",
+              "limit": "= \"FACTORY\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.053216,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    }
+  ]
+}
