@@ -1,4 +1,7 @@
-"""The gdb backend's flash time includes the GDB Server's programming (#472)."""
+"""The gdb backend's flash time includes the GDB Server's programming (#472).
+
+Traces to: SWE4-UT-JLINK, JLINK-FR-020.
+"""
 
 from __future__ import annotations
 
