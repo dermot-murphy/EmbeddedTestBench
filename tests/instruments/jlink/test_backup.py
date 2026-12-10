@@ -197,12 +197,12 @@ class TestRestoreFromABackup:
         probe.write_memory(UICR_ID, bytes.fromhex("11223344"))
         probe.write_memory(APP[0], b"\x55" * 0x400)
         result = probe.restore(backup=taken.manifest, **ERASE)
+        assert not probe.is_halted
         assert probe.read_memory(UICR_ID, 4) == SENSOR_ID
         assert probe.read_memory(*APP) == bytes(range(256)) * 3 + b"\xff" * 0x100
         assert result.erased and result.backup == taken.manifest
         assert result.regions["app"]["matched"] and result.regions["uicr"]["matched"]
         assert result.verified is True and result.pre_restore == ""
-        assert not probe.is_halted
 
     def test_the_directory_names_the_backup_too(self, probe, tmp_path):
         taken = probe.backup(str(tmp_path), regions=REGIONS)

@@ -153,7 +153,8 @@ class TestOnTheSimulatedBench:
     def test_the_first_specification_passes_on_its_own(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         assert run_main([str(kr.BEFORE_SPEC), "--bench", str(BENCH)]) == 0
-        assert list((tmp_path / "backup").glob("*/" + kr.BACKUP_MANIFEST))
+        folder = tmp_path / "results" / "kepler_reference_backup"
+        assert list(folder.glob("*/" + kr.BACKUP_MANIFEST))
 
     def test_another_sensor_at_the_address_stops_it_before_the_backup(self, tmp_path,
                                                                       monkeypatch):
@@ -167,7 +168,7 @@ class TestOnTheSimulatedBench:
                          "--json", "result.json"]) == 1
         record = json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))
         assert "RD ID" in json.dumps(record) or record.get("setup_error")
-        assert not (tmp_path / "backup").exists()
+        assert not (tmp_path / "results" / "kepler_reference_backup").exists()
 
     def test_the_whole_run_passes_and_leaves_the_clone_as_it_was(self, tmp_path, run_file,
                                                                  clone, firmware):

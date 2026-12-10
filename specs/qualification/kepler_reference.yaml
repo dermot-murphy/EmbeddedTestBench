@@ -68,7 +68,7 @@ parameters:
   # runs in any checkout; the run file names the real image.
   firmware: kepler_reference_simulated.hex
   reference_version: "V11.00.0000-95-gc051f3665"   # what the simulated sensor reports
-  backup_dir: backup
+  backup_dir: results/kepler_reference_backup   # a run of this file alone; the script uses its own folder
   id_address: 0x10001080
   reply_timeout_s: 45.0
   scan_s: 60.0                          # the sensor can take 45 s to come up

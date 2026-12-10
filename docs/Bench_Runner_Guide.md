@@ -911,6 +911,12 @@ wins.
 | `rtt_command`, `rtt_expect` | a regular-expression match | `1` for the first group, `0` for the whole match |
 | `image_build` | `FirmwareBuild` | `version`, `built` — what the build system recorded about the image that was flashed |
 
+On the `gdb` backend, a memory step (`read_word`, `read_u8`, `read_integer`,
+`read_memory`, `write_word`, `write_memory` and the like) halts a running core
+first, because GDB reads no memory while the core runs, and **leaves it
+halted** (#239). A sensor then stops advertising. Follow the step with
+`probe.run` or `probe.reset` when the target has to keep working.
+
 Two of these are worth asserting on beside any timing limit:
 
 ```yaml
