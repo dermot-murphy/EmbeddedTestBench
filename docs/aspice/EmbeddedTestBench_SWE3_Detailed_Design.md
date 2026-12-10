@@ -1131,10 +1131,11 @@ traffic, ITM events and sections; `SimulatedJLink` answers the MI dialogue.
   `simulator.py`, which keeps the MI dialogue.
 - GDB's view of the core is kept apart from the core's: `gdb_knows_running`
   is set by an `-exec-continue` that leaves the core running and cleared by an
-  attach, a step or an interrupt. A `monitor` command, and a memory read or
-  write (#239), is refused only while GDB knows the core runs (#259); after an attach or a `monitor go` GDB does
-  not know, and passes it on. A running core's registers read `0xDEADBEEF`, as
-  the J-Link GDB Server answers for them (#349).
+  attach, a step or an interrupt. A `monitor` command (#259) and a memory
+  read or write (#239) are refused only while GDB knows the core runs; after
+  an attach or a `monitor go` GDB does not know, and passes them on. A
+  running core's registers read `0xDEADBEEF`, as the J-Link GDB Server
+  answers for them (#349).
 - The default firmware puts `sensor.c:40` at 5 000 cycles and `sensor.c:75` at
   69 000 — exactly 64 000 cycles, which at 64 MHz is exactly 1.000 ms. The timing
   tests therefore assert an exact figure rather than a range, and a scaling error of
