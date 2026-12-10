@@ -38,3 +38,14 @@ class TestFlashTime:
             result = probe.flash("C:/images/release.hex", verify=False, timeout=1.0)
         assert result.seconds == pytest.approx(28.1)
         assert "(load, programming and symbols)" in caplog.text
+
+    def test_no_read_goes_between_load_and_the_symbol_load(self, probe):
+        """On hardware the GDB Server answered a read after 'load' from its
+        cache in 0.01 s and programmed at the symbol load (#472, 2026-12-10),
+        so 'flash' sends nothing between the two."""
+        log = probe.session.transport.responder.command_log
+        probe.flash("C:/images/release.hex", verify=False, timeout=1.0)
+        load = max(i for i, command in enumerate(log) if '"load ' in command)
+        symbols = min(i for i, command in enumerate(log)
+                      if i > load and "-file-exec-and-symbols" in command)
+        assert symbols == load + 1, log[load:symbols + 1]
