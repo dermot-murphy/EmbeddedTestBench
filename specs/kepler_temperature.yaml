@@ -26,8 +26,9 @@
 # sensor the J-Link is on, so on hardware set sensor_address and sensor_id, in
 # a copy of this file, to the J-Link unit - 5C168B since 2026-12-04,
 # "CE:CD:99:EE:91:C1" and "5C168B" (Kepler TX-1255, #471) - and run the
-# copy. The run changes the alive period, a configuration change; which sensor
-# is approved for those since the J-Link moved is open on #471.
+# copy. The run changes the alive period, a configuration change: any sensor
+# may have one, restored when the test completes (owner, 2026-12-10, #471);
+# teardown puts it back.
 #   python -m benchtools run <copy> --bench benches/lab1.yaml
 #
 # On the simulated bench a simulated 5C1712 answers over BLE and RTT and

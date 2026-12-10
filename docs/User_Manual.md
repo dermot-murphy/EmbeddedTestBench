@@ -481,6 +481,34 @@ notes explain them:
 - **S2-LP kit**: name the board (`board: STEVAL-FKI433V2`) so a mismatch fails
   at connect ([S2-LP Devkit Notes](s2lp/S2LP_Devkit_Notes.md)).
 
+#### The Kepler units and how each is powered
+
+Checked over BLE on 2026-12-10 (#471). The supply split is the owner's,
+confirmed the same day: four units on the GPD-3303D, one on the PPK2, two on
+battery. The Kepler repository records the units by role in
+`innovateuk-sensor/software/test/bench/bench_units.yaml`.
+
+| Sensor | BLE address | Supply | `RD PCB` | `RD VERSION` on 2026-12-10 |
+|---|---|---|---|---|
+| 5C168B, the J-Link unit | `CE:CD:99:EE:91:C1` | GPD-3303D CH2 | V4X | V11.04.0000-455-G343680195 |
+| 5C1705 | `D9:40:04:9C:22:AA` | GPD-3303D CH2 | V4X | V10.01.2000-323-g3ac582ae7 |
+| 5C1805 | `E7:C0:C4:12:D9:EE` | GPD-3303D CH2 | V4X | V11.04.0000-455-G343680195 |
+| 5C4EE7, the gateway | `C9:91:37:E4:C7:36` | GPD-3303D CH2 | V4X | V11.04.0000-455-G343680195 |
+| 5C1712 | `D1:8D:3B:4C:19:96` | PPK2, source mode, 3.3 V | V4X | V11.04.0000-455-G343680195 |
+| 5C314E, the shaker unit | `E4:69:B9:0F:6B:3C` | battery | V4X | V11.05.0000-95-G2F34CCD99 |
+| 5BD456 | `D6:54:41:24:95:52` | battery | Unknown | V6.42.1000-12-g4103748e |
+
+- **The CH2 units are wired together.** Changing CH2 changes all four,
+  including the gateway.
+- **The J-Link back-powers the CH2 rail.** While the J-Link is connected, it
+  feeds the whole CH2 rail through 5C168B: with CH2 off, the four units kept
+  running at 2.5 to 2.8 V. With the J-Link unplugged, they run only while CH2
+  is on.
+- **The PPK2 powers 5C1712 only while a process holds the kit open.** A
+  `ppk2 power on` from the command line is cut when the command exits
+  (#480).
+- **Firmware changes often.** Read `RD VERSION` before relying on it.
+
 ### 4.3 Safety limits
 
 These are rules set by the owner. They are not enforced by the software, so
@@ -518,9 +546,11 @@ From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
   sensor the bench's J-Link is on, named by role as the Kepler repository
   names it (`jlink_unit` in `bench_units.yaml`), so that a move changes one
   place (owner, 2026-12-10, #471). It is 5C168B since 2026-12-04, and was
-  5C1712 until then. The earlier rule approved 5C1712 for configuration
-  changes as well; which sensor is approved for them now has not been
-  decided (#471). The specifications that erase
+  5C1712 until then.
+- **Any sensor may have its configuration changed, but it must be restored
+  when the test completes** (owner, 2026-12-10, #471). A specification that
+  changes a setting stored in NVM, such as the alive period, puts it back in
+  its teardown; if a run is cut short, put it back by hand. The specifications that erase
   the part (`kepler_backup_restore.yaml`, QS-01 and QS-01b) check the probe's
   UICR ID before anything else, and stop if it is not the sensor named.
 - **Back up the sensor before any erase or flash** (code flash and UICR, with

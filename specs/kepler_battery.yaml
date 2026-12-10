@@ -49,9 +49,9 @@
 # 5C168B, with other units (Kepler TX-1255, #471). On hardware set
 # sensor_address and sensor_id, in a copy of this file, to the J-Link unit -
 # "CE:CD:99:EE:91:C1" and "5C168B" - and run the copy. The run changes the
-# alive period, a configuration change, and every unit on channel 2 sees the
-# voltages below, including the gateway; which units may be run this way
-# since the move is open on #471.
+# alive period, a configuration change: any sensor may have one, restored
+# when the test completes (owner, 2026-12-10, #471); teardown puts it back.
+# Every unit on channel 2 sees the voltages below, including the gateway.
 #   python -m benchtools run <copy> --bench benches/lab1.yaml
 #
 # On the simulated bench a simulated 5C1712 answers over BLE and RTT and
