@@ -212,6 +212,7 @@ declared once.
 | 5.11A | SHAKER | `benchtools.instruments.shaker`, `plugins/kepler` (`reference.py`) | 8 | SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI, -KEPLERREF |
 | 5.12 | RUN | `benchtools.runner`, `benchtools/cli.py` | 9 | RUN-DD-SPEC, -LIMITS, -RESOLVE, -BENCH, -RESULTS, -RUNNER, -CONTROL, -REPORT, -CLI |
 | 5.13 | VIEW | `benchtools.viewer`, `plugins/kepler` (panels, series, TWF, diagnostics), `benchtools/analysis/spectrum.py` | 15 | VIEW-DD-STATE, -SERVER, -TRAFFIC, -RADIO, -GRAPHS, -TAGS, -STEPEVENTS, -STATUS, -KEPLER, -SENSOR, -TWF, -DIAG, -REPORT, -STGUI, -PAGE |
+| next | 2026-12-10 | Claude | #481: CORE-DD-EVENTS - `TEXT_FIELDS` and `as_text`: `ResponseSample.response` logged as text, with `response_hex` beside it. |
 | | **Total** | | **158** | |
 
 Two sections hold two elements each:
@@ -767,8 +768,12 @@ as text (a browser's `JSON.parse` refuses `NaN`), a sequence longer than
 (CORE-FR-064, #135). A dataclass that names a field in `HEX_KEYED_FIELDS`
 has that mapping's integer keys written `0x%08x` (`_hex_keyed`), so that
 addresses show in hex: `FlashResult.preserved` and `RestoreResult.kept`
-(#239). Other integer keys are written as before. A console handler sees
-only the text.
+(#239). Other integer keys are written as before. A dataclass that names a
+bytes field in `TEXT_FIELDS` has it written as text when `as_text` decodes it
+(strict UTF-8, no control character but tab, CR and LF) and as hex when it
+does not, with `<name>_hex` beside it always holding the hex, so that a
+sensor's reply reads as what the sensor said: `ResponseSample.response`
+(#481). A console handler sees only the text.
 
 ---
 

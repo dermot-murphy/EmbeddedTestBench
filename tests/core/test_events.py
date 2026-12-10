@@ -259,3 +259,40 @@ class TestAddressKeys:
     def test_other_integer_keys_are_left_as_they_were(self):
         from benchtools.core.events import jsonable
         assert jsonable({1: "a", 2: "b"}) == {"1": "a", "2": "b"}
+
+
+class TestTextReplies:
+    """A sensor's reply is text sent as bytes, and the event log writes it as
+    text (#481): the 2026-12-10 runs had "response":
+    "41434b207264206964203d203078354331373132" for ACK rd id = 0x5C1712."""
+
+    def test_a_text_reply_is_written_as_text_with_its_hex_beside_it(self):
+        from benchtools.core.events import jsonable
+        from benchtools.instruments.nordic_dongle.latency import ResponseSample
+        sample = ResponseSample(request="RD ID", response=b"ACK rd id = 0x5C1712",
+                                extra_frames=(b"\x01\x02",))
+        data = jsonable(sample)
+        assert data["response"] == "ACK rd id = 0x5C1712"
+        assert data["response_hex"] == "41434b207264206964203d203078354331373132"
+        assert data["extra_frames"] == ["0102"]
+        assert "TEXT_FIELDS" not in data
+        json.dumps(data)
+
+    @pytest.mark.parametrize("raw", [b"\xff\xfe\x00", b"AB\x00", b"\x1b[0m", b"A\x7f"])
+    def test_a_reply_that_is_not_text_stays_hex(self, raw):
+        from benchtools.core.events import jsonable
+        from benchtools.instruments.nordic_dongle.latency import ResponseSample
+        data = jsonable(ResponseSample(response=raw))
+        assert data["response"] == raw.hex()
+        assert data["response_hex"] == raw.hex()
+
+    def test_line_endings_and_utf8_are_text(self):
+        from benchtools.core.events import as_text
+        assert as_text(b"ACK\r\n\tok") == "ACK\r\n\tok"
+        assert as_text("5 °C".encode("utf-8")) == "5 °C"
+        assert as_text(b"") == ""
+
+    def test_bytes_outside_a_text_field_stay_hex(self):
+        from benchtools.core.events import jsonable
+        assert jsonable(b"ACK") == "41434b"
+        assert jsonable({"response": b"ACK"}) == {"response": "41434b"}
