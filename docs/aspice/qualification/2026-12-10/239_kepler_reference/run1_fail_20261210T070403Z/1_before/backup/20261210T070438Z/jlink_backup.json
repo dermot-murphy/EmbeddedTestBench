@@ -1,0 +1,26 @@
+{
+  "format": "benchtools-jlink-backup",
+  "version": 1,
+  "taken": "2026-12-10T07:04:38Z",
+  "benchtools": "0.04.0000",
+  "backend": "gdb",
+  "label": "pre-restore",
+  "regions": [
+    {
+      "name": "flash",
+      "address": "0x00000000",
+      "size": 1048576,
+      "file": "flash_00000000.hex",
+      "sha256": "5db96e92d8f57368e8a9f2e1749d9e9c69dd0bf4eae2066969b5782ff9e2cd73",
+      "file_sha256": "371bebf56a9857c7294e55761358f757fd3dff12d1a67d4b1131863560189530"
+    },
+    {
+      "name": "uicr",
+      "address": "0x10001000",
+      "size": 784,
+      "file": "uicr_10001000.hex",
+      "sha256": "37a18a370d827c516272dd9a0086d143a01c71087976e8aae85dcc6ce72a5430",
+      "file_sha256": "0fb3dca0001bfa79700b5db297850176518cd5b0824ae2086a105877fc4a8819"
+    }
+  ]
+}

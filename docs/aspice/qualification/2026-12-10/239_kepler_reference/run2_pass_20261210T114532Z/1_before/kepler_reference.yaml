@@ -1,0 +1,201 @@
+# Written by scripts/kepler_reference.py from kepler_reference.yaml.
+name: Kepler reference run - backup, reference image, version
+description: 'Record the sensor''s version, SHA, ID and configuration, back it up
+  through the J-Link, program the Kepler reference image with the sensor ID kept,
+  and check over BLE that the sensor runs the reference version with its own ID.
+
+  '
+requirements:
+- JLINK-FR-026
+- JLINK-FR-020
+warning: 'THIS SPECIFICATION REPROGRAMS THE SENSOR ON THE J-LINK. Run it only through
+
+  scripts/kepler_reference.py, which restores the sensor from the backup
+
+  afterwards. Check first which sensor the probe is on
+
+  (specs/qualification/README.md, the pre-run check).
+
+  '
+requires:
+  benchtools: '>=0.04.0000'
+parameters:
+  sensor_address: CE:CD:99:EE:91:C1
+  sensor_id: 5C168B
+  rd_id: '0x5C168B'
+  firmware: U:\PrivateWork\Sensoteq\Kepler\reference_images\V11.05.0000\KAPPAX_APP_SDK17_PCB_V4X_RELEASE-plus-bl-and-softdevice.hex
+  reference_version: V11.05.0000
+  backup_dir: backup
+  id_address: 268439680
+  reply_timeout_s: 45.0
+  scan_s: 60.0
+plugins:
+- U:\GitHub\EmbeddedTestBench\.claude\worktrees\kepref-run\plugins\kepler
+instruments:
+  probe: jlink
+  dongle: ble-dongle
+setup:
+- do: dongle.scan
+  with:
+    duration: 5.0
+- do: dongle.select
+  with:
+    sensor:
+      param: sensor_address
+- do: dongle.open_link
+- do: dongle.command
+  with:
+    request: RD ID
+    timeout:
+      param: reply_timeout_s
+  expect:
+  - name: sensor_is_the_one_named
+    measure: value
+    equals:
+      param: rd_id
+- do: dongle.close_link
+tests:
+- name: The sensor's version, SHA, ID and configuration are recorded
+  requirement: JLINK-FR-026
+  steps:
+  - do: dongle.open_link
+  - do: dongle.command
+    with:
+      request: RD VERSION
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: before_version
+      measure: value
+      matches: \S.*
+      reason: recorded for the restore check
+  - do: dongle.command
+    with:
+      request: RD SHA
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: before_sha
+      measure: value
+      matches: \S.*
+      reason: recorded for the restore check
+  - do: dongle.command
+    with:
+      request: RD ID
+      timeout:
+        param: reply_timeout_s
+    save: before_id
+    expect:
+    - name: before_id
+      measure: value
+      equals:
+        param: rd_id
+  - do: dongle.command
+    with:
+      request: RD CONFIG
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: before_config
+      measure: value
+      matches: \S.*
+      reason: recorded for the restore check
+  - do: dongle.close_link
+- name: The sensor is backed up, and the backup is checked
+  requirement: JLINK-FR-026
+  steps:
+  - do: probe.backup
+    with:
+      directory:
+        param: backup_dir
+      label: kepler reference run
+    save: backup
+    expect:
+    - name: backup_checked
+      measure: checked
+      equals: true
+    - name: regions_backed_up
+      measure: regions.length
+      equals: 2
+- name: The reference image is programmed and verified, the sensor ID kept
+  requirement: JLINK-FR-020
+  steps:
+  - do: compute
+    with:
+      operation: difference
+      a:
+        from: backup.bytes_read
+      b: 0
+    expect:
+    - name: bytes_backed_up
+      min: 1
+  - do: probe.read_word
+    with:
+      address:
+        param: id_address
+    save: id_word
+  - do: probe.flash
+    with:
+      path:
+        param: firmware
+      preserve:
+      - - 268439680
+        - 4
+    expect:
+    - name: image_verified
+      measure: verify.matched
+      equals: 1
+  - do: probe.read_word
+    with:
+      address:
+        param: id_address
+    expect:
+    - name: sensor_id_word_kept
+      equals:
+        from: id_word
+  - do: probe.reset
+    with:
+      halt: true
+  - do: probe.run
+- name: The sensor runs the reference version, with its own ID
+  requirement: JLINK-FR-020
+  steps:
+  - do: dongle.scan
+    with:
+      duration:
+        param: scan_s
+      name:
+        param: sensor_id
+    save: found
+    expect:
+    - name: sensor_found
+      measure: length
+      equals: 1
+  - do: dongle.select
+    with:
+      sensor:
+        from: found.0.address
+  - do: dongle.open_link
+  - do: dongle.command
+    with:
+      request: RD VERSION
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: reference_version
+      measure: value
+      equals:
+        param: reference_version
+  - do: dongle.command
+    with:
+      request: RD ID
+      timeout:
+        param: reply_timeout_s
+    expect:
+    - name: id_unchanged
+      measure: value
+      equals:
+        from: before_id.value
+  - do: dongle.close_link
+teardown:
+- do: dongle.close_link

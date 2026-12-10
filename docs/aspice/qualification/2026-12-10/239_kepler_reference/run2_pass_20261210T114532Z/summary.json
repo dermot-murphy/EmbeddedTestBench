@@ -1,0 +1,142 @@
+{
+  "started": "20261210T114532Z",
+  "run_folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z",
+  "run_file": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\specs\\qualification\\kepler_reference_run.yaml",
+  "bench": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\benches\\bench_pc.yaml",
+  "sensor": {
+    "id": "5C168B",
+    "address": "CE:CD:99:EE:91:C1"
+  },
+  "probe": {
+    "id": "5C168B",
+    "word": "005c168b",
+    "simulated": false,
+    "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\0_probe"
+  },
+  "firmware": {
+    "name": "Kepler V11.05.0000, PCB V4X, RELEASE, with bootloader and SoftDevice",
+    "path": "U:\\PrivateWork\\Sensoteq\\Kepler\\reference_images\\V11.05.0000\\KAPPAX_APP_SDK17_PCB_V4X_RELEASE-plus-bl-and-softdevice.hex",
+    "sha256": "75a14e8ebfbcf264c449beeaca5145dd1710c75b4b8eaf581bdeb2e9dde6a102",
+    "version": "V11.05.0000"
+  },
+  "kepler": {
+    "repository": "Sensoteq/innovateuk-sensor",
+    "ref": "V11.05.0000",
+    "commit": "533434bb2ccc8b9d043af479c97b66f8dd50276a",
+    "clone": "U:\\GitHub\\EmbeddedTestBench_Kepler\\innovateuk-sensor-V11.05.0000"
+  },
+  "steps": [
+    {
+      "step": "backup, reference image, version",
+      "path": "specs\\qualification\\kepler_reference.yaml",
+      "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\1_before",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "step": "Kepler document",
+      "path": "software/test/bench/release_since_v10_00_0000/session_a_c.md",
+      "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\2_kepler_01_session_a_c",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "step": "Kepler document",
+      "path": "software/test/bench/release_since_v10_00_0000/session_e.md",
+      "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\2_kepler_02_session_e",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "step": "Kepler document",
+      "path": "software/test/bench/release_since_v10_00_0000/session_v10.md",
+      "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\2_kepler_03_session_v10",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "step": "Kepler document",
+      "path": "software/test/bench/release_since_v10_00_0000/session_f_h_k.md",
+      "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\2_kepler_04_session_f_h_k",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "step": "Kepler spec",
+      "path": "software/test/bench/tx_988_routine_start_refusals_nack/tx_988_routine_start_refusals_nack.yaml",
+      "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\2_kepler_05_tx_988_routine_start_refusals_nack",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "step": "Kepler spec",
+      "path": "software/test/bench/tx_1289_iocntrl_release_on_disconnect/tx_1289_iocntrl_release_on_disconnect.yaml",
+      "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\2_kepler_06_tx_1289_iocntrl_release_on_disconnect",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "step": "restore and restore check",
+      "path": "specs\\qualification\\kepler_reference_restore.yaml",
+      "folder": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\3_restore",
+      "exit": 0,
+      "result": "PASS"
+    }
+  ],
+  "backup": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\1_before\\backup\\20261210T114551Z",
+  "restore_check": {
+    "images_verified": {
+      "value": 1.0,
+      "limit": "= 1",
+      "result": "PASS"
+    },
+    "flash_as_backed_up": {
+      "value": 1.0,
+      "limit": "= 1",
+      "result": "PASS"
+    },
+    "uicr_as_backed_up": {
+      "value": 1.0,
+      "limit": "= 1",
+      "result": "PASS"
+    },
+    "sensor_found": {
+      "value": 1.0,
+      "limit": "= 1",
+      "result": "PASS"
+    },
+    "version_as_before": {
+      "value": "V11.04.0000-455-G343680195",
+      "limit": "= \"V11.04.0000-455-G343680195\"",
+      "result": "PASS"
+    },
+    "sha_as_before": {
+      "value": "343680195",
+      "limit": "= \"343680195\"",
+      "result": "PASS"
+    },
+    "id_as_before": {
+      "value": "0x5C168B",
+      "limit": "= \"0x5C168B\"",
+      "result": "PASS"
+    },
+    "config_as_before": {
+      "value": "FACTORY",
+      "limit": "= \"FACTORY\"",
+      "result": "PASS"
+    }
+  },
+  "benchtools": {
+    "version": "0.04.0000",
+    "commit": "ac68912f76525223166a58254f3849411f21fa43",
+    "dirty": false
+  },
+  "plugin": {
+    "name": "kepler",
+    "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\plugins\\kepler",
+    "ref": "ac68912f76525223166a58254f3849411f21fa43",
+    "dirty": false
+  },
+  "simulated": false,
+  "result": "PASS"
+}
