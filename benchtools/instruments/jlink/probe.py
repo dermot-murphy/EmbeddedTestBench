@@ -937,19 +937,20 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
                 "GDB said:\n%s" % (console.text or "(no output)")
             )
         # The J-Link GDB Server takes "load" into its flash cache and programs
-        # the flash at the next access to the target: "load" of 823 200 bytes
-        # returned in 0.20 s on 5C168B, and the next command 28.1 s later
-        # (#472). A read of the first byte loaded is that access, so the time
-        # includes the programming.
+        # the flash later: on 5C168B on 2026-12-09 "load" of 823 200 bytes
+        # returned in 0.20 s, and the "-file-exec-and-symbols" after it took
+        # 28.1 s (#472). Which access makes the server program is not known,
+        # so the clock runs on through a read of the first bytes loaded and
+        # the symbol load, and stops when the target has answered both.
         first = min(address for address, _size in sections.values())
         self._session.execute("-data-read-memory-bytes 0x%x 4" % first, timeout=timeout)
-        elapsed = time.monotonic() - started
         if path:
             self.load_symbols(path)
+        elapsed = time.monotonic() - started
         result = FlashResult(sections=sections, output=console.text, seconds=elapsed,
                              backend=self.backend)
         self._logger.info(
-            "flashed %d bytes in %d section(s) in %.2f s (load and programming)",
+            "flashed %d bytes in %d section(s) in %.2f s (load, programming and symbols)",
             result.bytes_written, len(sections), elapsed,
         )
 

@@ -151,7 +151,7 @@
 | next | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: JLINK-DD-PROBE - `read_memory` and `write_memory` halt a running core first, logged, and leave it halted. JLINK-DD-SIM - the simulated GDB refuses a memory read or write while the core runs. |
 | next | 2026-12-10 | Claude | #239, the owner's instruction that addresses are always shown in hex: RUN-DD-REPORT - `parameter_text` writes an address parameter as `0x%08X`; VIEW-DD-STGUI - `rf_setup` register keys logged in hex, decimal keys still read. |
 | next | 2026-12-10 | Claude | #239, review round 1 (PR #477): CORE-DD-EVENTS - `HEX_KEYED_FIELDS` and `_hex_keyed`: `FlashResult.preserved` and `RestoreResult.kept` logged with hex keys. |
-| next | 2026-12-10 | Claude | #472: JLINK-DD-PROBE - `flash` reads the first 4 bytes loaded after `load` and times up to that read, so the time includes the GDB Server's programming. |
+| next | 2026-12-10 | Claude | #472: JLINK-DD-PROBE - `flash` reads the first 4 bytes loaded after `load` and stops its clock after the symbol load, so the time includes the GDB Server's programming. |
 
 ---
 
@@ -1326,13 +1326,14 @@ Design points:
   do the same. The halt is logged at INFO, since the target stops doing its
   work, a sensor stops advertising, until a `reset` or `run`.
 - **`flash` times the programming, not only `load`** (#472). The J-Link GDB
-  Server takes `load` into its flash cache and programs the flash at the next
-  access to the target: on 5C168B on 2026-12-09, `load` of 823 200 bytes
-  returned in 0.20 s and the next command 28.1 s later. `flash` reads the
-  first 4 bytes loaded straight after `load`, and stops its clock there, so
-  `FlashResult.seconds` and the "flashed ... (load and programming)" log
-  include the programming. That the read is the access that makes the server
-  program has not been checked on hardware yet.
+  Server takes `load` into its flash cache and programs the flash later: on
+  5C168B on 2026-12-09, `load` of 823 200 bytes returned in 0.20 s and the
+  `-file-exec-and-symbols` of the symbol load after it took 28.1 s. Which
+  access makes the server program is not known, so `flash` reads the first
+  4 bytes loaded straight after `load` and stops its clock only after the
+  symbol load. `FlashResult.seconds` and the "flashed ... (load, programming
+  and symbols)" log include the programming whichever of the two triggers
+  it; not yet checked on hardware.
 - **`reset` flushes GDB's register cache** (`_flush_register_cache`, #178).
   GDB never sees what a `monitor` command does to the core, so after `monitor
   reset` it still reported the registers it had read before: on 5C1712 the
