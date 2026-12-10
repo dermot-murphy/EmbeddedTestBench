@@ -52,7 +52,7 @@ tests:
       - do: probe.read_word
         with: {address: 0x10001080}
         expect:
-          - {name: identity_kept, equals: {from: identity_word}}
+          - {name: identity_kept, format: "0x{:08X}", equals: {from: identity_word}}
       - do: probe.load_symbols
         with: {elf: {param: elf}}
       - do: probe.image_build

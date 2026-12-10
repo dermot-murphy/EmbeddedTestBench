@@ -637,7 +637,11 @@ tests:
 `format` renders the value into text, for a command that carries it. A name the
 block does not define is refused, and the message lists those it does. The
 values a run used are in its JSON record and at the top of its report, so a
-result can always be read against the limits that produced it.
+result can always be read against the limits that produced it. An address is
+always shown in hex: a whole-number parameter named `address` or ending
+`_address` is reported as `0x10001080`, not `268439680` (#239). Give an
+identifier or an address measured by a step `format: "0x{:08X}"` for the
+same reason.
 `specs/kepler_temperature.yaml` is the worked example.
 
 ### 3.8 Repeated readings

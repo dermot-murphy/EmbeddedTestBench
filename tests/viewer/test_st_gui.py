@@ -55,7 +55,9 @@ class TestDriver:
         _path, records = _logged(tmp_path, act)
         logged = next(r for r in records if r.get("kind") == "rf_setup")["data"]
         assert logged["radio"] == result["setup"]["radio"]
-        assert {int(k): v for k, v in logged["registers"].items()} == result["setup"]["registers"]
+        logged_registers = {int(k, 16): v for k, v in logged["registers"].items()}
+        assert logged_registers == result["setup"]["registers"]
+        assert all(k.startswith("0x") for k in logged["registers"])   # addresses in hex
 
     def test_read_setup_is_logged_as_one_record(self, tmp_path):
         _path, records = _kit_setup(tmp_path)
@@ -64,7 +66,7 @@ class TestDriver:
         data = setups[0]["data"]
         assert setups[0]["source"] == "RF"
         assert len(data["registers"]) == len(reg.REGISTERS)
-        assert data["registers"][str(reg.BY_NAME["PCKTLEN0"].address)] == 0x20
+        assert data["registers"]["0x%02X" % reg.BY_NAME["PCKTLEN0"].address] == 0x20
         assert {"frequency_hz", "data_rate_bps"} <= set(data["radio"])
         assert data["power_dbm"] is not None
 
@@ -128,6 +130,13 @@ class TestPage:
         for record in records:
             gui.feed(record)
         return gui.setup()
+
+    def test_a_log_with_decimal_register_keys_still_opens(self):
+        """Before #239 the keys were decimal text; they are "0x5A" now."""
+        gui = StGui()
+        assert gui.feed({"kind": "rf_setup", "source": "RF",
+                         "data": {"registers": {"90": 1, "0x5B": 2}}})
+        assert gui.setups["RF"]["registers"] == {0x5A: 1, 0x5B: 2}
 
     def test_rf_setup_rows(self, setup):
         rows = {label: value for _section, label, value in rf_setup_rows(setup)}

@@ -146,7 +146,9 @@ class StGui:
         registers = {}
         for address, value in (data.get("registers") or {}).items():
             try:
-                registers[int(address)] = int(value)
+                # Keys are "0x5A" from #239 on, decimal text before (logs
+                # written earlier still open).
+                registers[int(str(address), 0)] = int(value)
             except (TypeError, ValueError):
                 continue
         self.setups[str(record.get("source", ""))] = dict(data, registers=registers,

@@ -149,6 +149,24 @@ def the_summary(tmp_path):
     return json.loads((folder / "summary.json").read_text(encoding="utf-8")), folder
 
 
+class TestTheIdWordIsReportedInHex:  # pylint: disable=too-few-public-methods
+    """The owner's instruction of 2026-12-10 on #239: an ID is shown in hex in
+    every document. The first reference run's report showed the kept ID word
+    as 2.3335e+09."""
+
+    @pytest.mark.parametrize("spec, name", [
+        ("specs/qualification/kepler_reference.yaml", "sensor_id_word_kept"),
+        ("specs/qualification/qs01b_debug.yaml", "identity_kept"),
+    ])
+    def test_the_expectation_has_a_hex_format(self, spec, name):
+        data = yaml.safe_load((ROOT / spec).read_text(encoding="utf-8"))
+        found = [expectation
+                 for test in data["tests"] for step in test.get("steps", [])
+                 for expectation in step.get("expect", [])
+                 if expectation.get("name") == name]
+        assert found and all(e.get("format") == "0x{:08X}" for e in found)
+
+
 class TestOnTheSimulatedBench:
     def test_the_first_specification_passes_on_its_own(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
@@ -387,6 +405,40 @@ class TestCopies:
     def test_a_parameter_the_specification_lacks_is_refused(self, tmp_path):
         with pytest.raises(ValueError, match="no parameter"):
             kr.spec_copy(kr.BEFORE_SPEC, tmp_path / "copy.yaml", {"nonsense": 1})
+
+    def test_the_copy_keeps_addresses_in_hex_and_the_comments(self, tmp_path):
+        """A YAML dump wrote id_address: 268439680 and preserve: - - 268439680
+        (#239); addresses are always shown in hex."""
+        copy = kr.spec_copy(kr.BEFORE_SPEC, tmp_path / "copy.yaml", {
+            "rd_id": "0x5C168B", "firmware": r"U:\images\a b.hex"})
+        text = copy.read_text(encoding="utf-8")
+        assert "id_address: 0x10001080" in text
+        assert "preserve: [[0x10001080, 4]]" in text
+        assert "268439680" not in text
+        assert "# The Kepler reference run, first half" in text     # comments kept
+        data = yaml.safe_load(text)
+        assert data["parameters"]["firmware"] == r"U:\images\a b.hex"
+        assert data["parameters"]["rd_id"] == "0x5C168B"
+        plugin = (kr.BEFORE_SPEC.parent / "../../plugins/kepler").resolve()
+        assert data["plugins"] == [str(plugin)]
+
+    @pytest.mark.parametrize("source", [
+        "parameters:\n  rd_id: >\n    0x5C1712\nplugins: []\n",       # a block scalar
+        "parameters:\n  rd_id: \"0x5C1712\"\nplugins: [../plugins/kepler]\n",  # flow style
+    ])
+    def test_a_source_it_cannot_rewrite_line_by_line_is_refused(self, tmp_path, source):
+        path = tmp_path / "source.yaml"
+        path.write_text(source, encoding="utf-8")
+        with pytest.raises(ValueError, match="line by line"):
+            kr.spec_copy(path, tmp_path / "copy.yaml", {"rd_id": "0x5C168B"})
+        assert not (tmp_path / "copy.yaml").exists()
+
+    def test_the_restore_copy_is_made_the_same_way(self, tmp_path):
+        copy = kr.spec_copy(kr.RESTORE_SPEC, tmp_path / "restore.yaml",
+                            {"before_id": "0x5C168B", "backup": r"C:\a b\c"})
+        data = yaml.safe_load(copy.read_text(encoding="utf-8"))
+        assert data["parameters"]["before_id"] == "0x5C168B"
+        assert data["parameters"]["backup"] == r"C:\a b\c"
 
 
 class TestRefusals:

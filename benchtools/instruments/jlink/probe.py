@@ -292,6 +292,9 @@ class RestoreResult:  # pylint: disable=too-many-instance-attributes  # a record
     Traces to: JLINK-FR-025.
     """
 
+    #: Written with hex keys in the event log (#239); not a field.
+    HEX_KEYED_FIELDS = ("kept",)
+
     images: List[str] = field(default_factory=list)
     flashes: List["FlashResult"] = field(default_factory=list)
     #: Each kept range as read before programming, ``address -> hex bytes``.
@@ -346,6 +349,9 @@ class RestoreResult:  # pylint: disable=too-many-instance-attributes  # a record
 @dataclass
 class FlashResult:
     """Outcome of programming an image onto the target."""
+
+    #: Written with hex keys in the event log (#239); not a field.
+    HEX_KEYED_FIELDS = ("preserved",)
 
     sections: Dict[str, Tuple[int, int]] = field(default_factory=dict)
     output: str = ""
