@@ -167,6 +167,7 @@ what the driver now does about it:
 | The server halts the core on attach and leaves it halted on detach | `close()` sends `monitor go` unless `leave_halted`. Narrowed by #349: after an earlier client resumed the core with `monitor go`, which GDB never sees, the next client's attach found it running, so `attach()` now halts it |
 | `monitor version` is unsupported | Identity read from the server's start-up banner |
 | GDB refused `-data-read-memory-bytes 0x10001080 4` ("Cannot execute this command while the target is running") once a backup had ended with `reset(halt=False)`, on 5C168B in the first Kepler reference run (#239, 2026-12-10) | `read_memory` and `write_memory` halt a running core first and leave it halted, as `flash` does; the simulator refuses a memory read while GDB knows the core runs |
+| `load` of 823 200 bytes returned in 0.20 s; the GDB Server programmed the flash during the next command, which returned 28.1 s later, on 5C168B (#472, 2026-12-09) | `flash` reads the first 4 bytes loaded straight after `load` and times up to that read; the log says "(load and programming)". Not yet checked on hardware |
 | `monitor flash erase` said O.K. and erased nothing while the firmware ran | Reset and halt first; blank-check afterwards |
 | GDB exited on `file` then `load` of a HEX file on a mapped drive | `load <file>` first, then read it for verify |
 | `+download,{...}` is not valid MI | Parser accepts the unnamed tuple |

@@ -924,9 +924,6 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
             self._session.execute("-file-exec-and-symbols")
         started = time.monotonic()
         console = self._session.execute_console(command, timeout=timeout)
-        elapsed = time.monotonic() - started
-        if path:
-            self.load_symbols(path)
 
         sections: Dict[str, Tuple[int, int]] = {}
         for match in _LOAD_RE.finditer(console.text):
@@ -939,10 +936,20 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
                 "flashing reported no sections loaded, so nothing was programmed.\n"
                 "GDB said:\n%s" % (console.text or "(no output)")
             )
+        # The J-Link GDB Server takes "load" into its flash cache and programs
+        # the flash at the next access to the target: "load" of 823 200 bytes
+        # returned in 0.20 s on 5C168B, and the next command 28.1 s later
+        # (#472). A read of the first byte loaded is that access, so the time
+        # includes the programming.
+        first = min(address for address, _size in sections.values())
+        self._session.execute("-data-read-memory-bytes 0x%x 4" % first, timeout=timeout)
+        elapsed = time.monotonic() - started
+        if path:
+            self.load_symbols(path)
         result = FlashResult(sections=sections, output=console.text, seconds=elapsed,
                              backend=self.backend)
         self._logger.info(
-            "flashed %d bytes in %d section(s) in %.2f s",
+            "flashed %d bytes in %d section(s) in %.2f s (load and programming)",
             result.bytes_written, len(sections), elapsed,
         )
 
