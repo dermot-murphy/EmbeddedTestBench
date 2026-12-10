@@ -771,16 +771,15 @@ has that mapping's integer keys written `0x%08x` (`_hex_keyed`), so that
 addresses show in hex: `FlashResult.preserved` and `RestoreResult.kept`
 (#239). Other integer keys are written as before. A dataclass that names a
 bytes field in `TEXT_FIELDS` has it written as text when `as_text` decodes it
-(strict UTF-8, no C0 or C1 control character and no DEL, except tab, CR
-and LF) and as hex when it
-does not, with `<name>_hex` beside it always holding the hex, so that a
-sensor's reply reads as what the sensor said: `ResponseSample.response`
-(#481). A reader tells the two apart by comparing them: `<name>` equals
-`<name>_hex` only when the bytes were not text, because the hex of text is
-never the text itself (an empty value is both). `<name>_hex` is reserved: a
-dataclass that also has a field of that name gets no text conversion, and
-both fields are written as they would be without `TEXT_FIELDS`. A console
-handler sees only the text.
+(strict UTF-8, no C0 or C1 control character and no DEL, except tab, CR and
+LF) and as hex when it does not, with `<name>_hex` beside it always holding
+the hex, so that a sensor's reply reads as what the sensor said:
+`ResponseSample.response` (#481). A reader tells the two apart by comparing
+them: `<name>` equals `<name>_hex` only when the bytes were not text, because
+the hex of text is never the text itself (an empty value is both).
+`<name>_hex` is reserved: a dataclass that also has a field of that name gets
+no text conversion, and both fields are written as they would be without
+`TEXT_FIELDS`. A console handler sees only the text.
 
 ---
 
