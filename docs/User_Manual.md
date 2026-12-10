@@ -546,13 +546,13 @@ From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
   sensor the bench's J-Link is on, named by role as the Kepler repository
   names it (`jlink_unit` in `bench_units.yaml`), so that a move changes one
   place (owner, 2026-12-10, #471). It is 5C168B since 2026-12-04, and was
-  5C1712 until then.
+  5C1712 until then. The specifications that erase the part
+  (`kepler_backup_restore.yaml`, QS-01 and QS-01b) check the probe's UICR ID
+  before anything else, and stop if it is not the sensor named.
 - **Any sensor may have its configuration changed, but it must be restored
   when the test completes** (owner, 2026-12-10, #471). A specification that
   changes a setting stored in NVM, such as the alive period, puts it back in
-  its teardown; if a run is cut short, put it back by hand. The specifications that erase
-  the part (`kepler_backup_restore.yaml`, QS-01 and QS-01b) check the probe's
-  UICR ID before anything else, and stop if it is not the sensor named.
+  its teardown; if a run is cut short, put it back by hand.
 - **Back up the sensor before any erase or flash** (code flash and UICR, with
   `nrfjprog --readcode ... --readuicr`). A chip erase also erases UICR, and with
   it the sensor ID. `jlink flash --preserve 0x10001080:4` keeps the ID across a
@@ -937,9 +937,9 @@ Do not rely on what you remember from an earlier session. Read these:
   process. A second session's command can reset the sensor under the first
   one's test, and neither report will say so. If you have not been told the
   bench is yours, use the simulated bench.
-- **The supply** (while any unit is wired to it): INDEPENDENT tracking only; setpoints
-  2.8–3.3 V; no output on unless the owner says so for that run; never
-  `psu.reset()`, never series or parallel. See [§4.3](#43-safety-limits).
+- **The supply** (while any unit is wired to it): INDEPENDENT tracking only;
+  setpoints 2.8–3.3 V; no output on unless the owner says so for that run;
+  never `psu.reset()`, never series or parallel. See [§4.3](#43-safety-limits).
 - **Never run a specification on hardware without reading its steps first**,
   including the shipped ones. `sensor_bringup.yaml` and `bench_self_check.yaml`
   switch the supply on.
