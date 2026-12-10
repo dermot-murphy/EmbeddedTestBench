@@ -151,6 +151,7 @@
 | next | 2026-12-10 | Claude | #239, the owner's instruction that an ID is shown in hex: §5 - SWE4-UT-KEPREF 36 → 38 (the kept ID word reported in hex by `kepler_reference.yaml` and `qs01b_debug.yaml`), pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 | next | 2026-12-10 | Claude | #239, the owner's instruction that addresses are always shown in hex: §5 - SWE4-UT-REPORT 26 → 27 and SWE4-UT-VIEWSTGUI 11 → 12, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 | next | 2026-12-10 | Claude | #239, review round 1 (PR #477): §5 - SWE4-UT-EVENTS 54 → 56 and SWE4-UT-KEPREF 38 → 40, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| next | 2026-12-10 | Claude | #239, review round 2 (PR #477): §5 - SWE4-UT-KEPREF 40 → 42, pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 
 ---
 
@@ -454,7 +455,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-DOCVER | `test_doc_versions.py` | 70 | Pass |
 | SWE4-UT-RELREC | `test_release_records.py` | 74 | Pass (#239: run of `tests/test_release_records.py` on the branch, 2026-12-09, 74 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass |
-| SWE4-UT-KEPREF | `test_kepler_reference.py` | 40 | Pass (#239: run of `tests/test_kepler_reference.py` on the branch, 2026-12-10, 40 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-KEPREF | `test_kepler_reference.py` | 42 | Pass (#239: run of `tests/test_kepler_reference.py` on the branch, 2026-12-10, 42 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-TRACE | `test_traceability.py` | 51 | Pass |
 | SWE4-UT-SCPI | `core/test_scpi.py` | 28 | Pass |
 | SWE4-UT-INSTRUMENT | `core/test_instrument.py` | 20 | Pass |

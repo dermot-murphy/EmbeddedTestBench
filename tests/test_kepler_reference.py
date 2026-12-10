@@ -422,6 +422,17 @@ class TestCopies:
         plugin = (kr.BEFORE_SPEC.parent / "../../plugins/kepler").resolve()
         assert data["plugins"] == [str(plugin)]
 
+    @pytest.mark.parametrize("source", [
+        "parameters:\n  rd_id: >\n    0x5C1712\nplugins: []\n",       # a block scalar
+        "parameters:\n  rd_id: \"0x5C1712\"\nplugins: [../plugins/kepler]\n",  # flow style
+    ])
+    def test_a_source_it_cannot_rewrite_line_by_line_is_refused(self, tmp_path, source):
+        path = tmp_path / "source.yaml"
+        path.write_text(source, encoding="utf-8")
+        with pytest.raises(ValueError, match="line by line"):
+            kr.spec_copy(path, tmp_path / "copy.yaml", {"rd_id": "0x5C168B"})
+        assert not (tmp_path / "copy.yaml").exists()
+
     def test_the_restore_copy_is_made_the_same_way(self, tmp_path):
         copy = kr.spec_copy(kr.RESTORE_SPEC, tmp_path / "restore.yaml",
                             {"before_id": "0x5C168B", "backup": r"C:\a b\c"})

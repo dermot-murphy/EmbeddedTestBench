@@ -323,7 +323,10 @@ def spec_copy(source: Path, target: Path, parameters: Dict[str, Any]) -> Path:
     copy = "# Written by scripts/kepler_reference.py from %s.\n%s\n" % (
         source.name, "\n".join(lines))
     expected = dict(data["parameters"], **parameters)
-    check = yaml.safe_load(copy)
+    try:
+        check = yaml.safe_load(copy)
+    except yaml.YAMLError:          # a rewritten line broke a block scalar
+        check = {}
     if (set(parameters) - written or check.get("parameters") != expected
             or (check.get("plugins") or []) != plugins):
         raise ValueError("%s: its parameters or plugins could not be set line by line"
