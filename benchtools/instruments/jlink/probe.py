@@ -937,21 +937,22 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
                 "GDB said:\n%s" % (console.text or "(no output)")
             )
         # The J-Link GDB Server takes "load" into its flash cache and programs
-        # the flash later: on 5C168B on 2026-12-09 "load" of 823 200 bytes
-        # returned in 0.20 s, and the "-file-exec-and-symbols" after it took
-        # 28.1 s (#472). Which access makes the server program is not known,
-        # so the clock runs on through a read of the first bytes loaded and
-        # the symbol load, and stops when the target has answered both.
-        first = min(address for address, _size in sections.values())
-        self._session.execute("-data-read-memory-bytes 0x%x 4" % first, timeout=timeout)
+        # the flash at the "-file-exec-and-symbols" that follows (#472): on
+        # 5C1712 on 2026-12-10 "load" of 821 888 bytes returned in 0.23 s, a
+        # read of the first bytes loaded was answered from the cache in
+        # 0.01 s, and the symbol load took 27.96 s. The clock therefore stops
+        # after the symbol load. A flash of the image already held (no path)
+        # loads no symbols, so its time is the load's alone, and says so.
         if path:
             self.load_symbols(path)
         elapsed = time.monotonic() - started
         result = FlashResult(sections=sections, output=console.text, seconds=elapsed,
                              backend=self.backend)
         self._logger.info(
-            "flashed %d bytes in %d section(s) in %.2f s (load, programming and symbols)",
+            "flashed %d bytes in %d section(s) in %.2f s (%s)",
             result.bytes_written, len(sections), elapsed,
+            "load, programming and symbols" if path
+            else "load only; the GDB Server may program the flash at a later command",
         )
 
         if verify:
