@@ -150,6 +150,7 @@
 | next | 2026-12-09 | Claude | #246: §5.11A, SHAKER - SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI and -KEPLERREF, the shaker regulated on a reference accelerometer; `Registry.hook_of` in CORE-DD-PLUGINS; §4 catalogue (158 units) and §4.1 package structure. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5.11A restated: the two modes, the calibration's fit, uncertainty and validity (SHAKER-DD-CALIBRATION), `set_velocity` and `calibration_status` (SHAKER-DD-DRIVER), the CLI's `status` and `set`. Review round 1 (pre-push): SHAKER-DD-CONST - Student's t table, `max_uncertainty_pct`, mains, the interface version; SHAKER-DD-REFERENCE - the `ReferenceAccelerometer` protocol and `check_reference`; SHAKER-DD-CALIBRATION - the uncertainty by Welch-Satterthwaite and Student's t, the largest interpolation error, `unusable`, mains, traceability, notes, the exciter and a future date refused, `warnings`; SHAKER-DD-DRIVER - `closed_loop.py` (the closed loop as a mixin), the reference checked on opening, the channel stopped on opening without `initialise`, mains, `verify` refused before sending, `hold` refused in use; SHAKER-DD-CLI - `--max-uncertainty`, `--mains`. Owner's approval with changes (2026-12-09): SHAKER-DD-CALIBRATION covers `expectation.py` (every frequency, log-log interpolation, the across-frequency and velocity-extrapolation terms - conservative Type B terms at infinite dof beside Welch-Satterthwaite - and the tone frequency deviation), `mounting` and `tone_frequency_hz`; SHAKER-DD-DRIVER covers `open_loop.py`, warnings in place of refusals, `expect`; SHAKER-DD-CLI `expect` and `--mounting`; `setting_for` and `unusable` removed. Review round 3 (pre-push): `expectation.py` - `predictors` passes over a fit whose U is above `max_uncertainty_pct`; `_table` and `forward_term` give each row beyond the measured settings its extrapolation term; `REPRODUCIBILITY_NOTE`; the over-ceiling warning gives the scatter. Review round 4 (pre-push): `brackets` - a fit whose U is above `max_uncertainty_pct` is not a bracket more than 2 Hz (`MAINS_BAND_HZ`) from the frequency asked. |
 | next | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: JLINK-DD-PROBE - `read_memory` and `write_memory` halt a running core first, logged, and leave it halted. JLINK-DD-SIM - the simulated GDB refuses a memory read or write while the core runs. |
 | next | 2026-12-10 | Claude | #239, the owner's instruction that addresses are always shown in hex: RUN-DD-REPORT - `parameter_text` writes an address parameter as `0x%08X`; VIEW-DD-STGUI - `rf_setup` register keys logged in hex, decimal keys still read. |
+| next | 2026-12-10 | Claude | #239, review round 1 (PR #477): CORE-DD-EVENTS - `HEX_KEYED_FIELDS` and `_hex_keyed`: `FlashResult.preserved` and `RestoreResult.kept` logged with hex keys. |
 
 ---
 
@@ -761,7 +762,11 @@ and `data` to the record; the handler writes them as two more fields, after
 converted item by item, bytes as hex, an enum as its value, a non-finite float
 as text (a browser's `JSON.parse` refuses `NaN`), a sequence longer than
 `MAX_ITEMS` (256) cut short with a note, anything else as its `repr`
-(CORE-FR-064, #135). A console handler sees only the text.
+(CORE-FR-064, #135). A dataclass that names a field in `HEX_KEYED_FIELDS`
+has that mapping's integer keys written `0x%08x` (`_hex_keyed`), so that
+addresses show in hex: `FlashResult.preserved` and `RestoreResult.kept`
+(#239). Other integer keys are written as before. A console handler sees
+only the text.
 
 ---
 

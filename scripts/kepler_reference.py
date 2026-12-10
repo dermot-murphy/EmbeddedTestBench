@@ -69,11 +69,12 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import traceback
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -275,21 +276,60 @@ def check_probe(bench: Path, sensor_id: str, folder: Path, runner: Runner) -> Di
 # ----------------------------------------------------------------------------
 # The steps
 # ----------------------------------------------------------------------------
+_PARAMETER_LINE = re.compile(r"^  ([A-Za-z_][A-Za-z0-9_]*):(\s.*)?$")
+_PLUGIN_LINE = re.compile(r"^  - (.+?)\s*(#.*)?$")
+
+
+def _rewritten_lines(text: str, source: Path,
+                     parameters: Dict[str, Any]) -> Tuple[List[str], Set[str]]:
+    """*text*'s lines with the given parameters' lines and the plugin lines
+    rewritten, and the names of the parameters written."""
+    lines: List[str] = []
+    section, written = "", set()
+    for line in text.splitlines():
+        if line and not line[0].isspace() and not line.startswith("#"):
+            section = line.split(":", 1)[0]
+        match = _PARAMETER_LINE.match(line) if section == "parameters" else None
+        plugin = _PLUGIN_LINE.match(line) if section == "plugins" else None
+        if match and match.group(1) in parameters:
+            name = match.group(1)
+            line = "  %s: %s   # set by scripts/kepler_reference.py" % (
+                name, json.dumps(parameters[name]))
+            written.add(name)
+        elif plugin:
+            line = "  - %s" % json.dumps(str((source.parent / plugin.group(1)).resolve()))
+        lines.append(line)
+    return lines, written
+
+
 def spec_copy(source: Path, target: Path, parameters: Dict[str, Any]) -> Path:
     """Write *source* to *target* with *parameters* set and its plugins named
-    by absolute path, since the copy is not beside them."""
+    by absolute path, since the copy is not beside them.
+
+    The source's text is copied, and only the lines of those parameters and
+    of the plugins are rewritten, so the copy keeps the source's comments and
+    its hex literals: a YAML dump wrote ``id_address: 268439680`` for
+    ``0x10001080`` (#239). Each new value is written as JSON, which YAML reads
+    as the same value. The copy is read back and checked.
+    """
     yaml = _yaml()
-    data = yaml.safe_load(source.read_text(encoding="utf-8"))
+    text = source.read_text(encoding="utf-8")
+    data = yaml.safe_load(text)
     unknown = sorted(set(parameters) - set(data.get("parameters") or {}))
     if unknown:
         raise ValueError("%s has no parameter %s" % (source, ", ".join(unknown)))
-    data["parameters"].update(parameters)
-    data["plugins"] = [str((source.parent / plugin).resolve())
-                       for plugin in data.get("plugins") or []]
+    plugins = [str((source.parent / plugin).resolve()) for plugin in data.get("plugins") or []]
+    lines, written = _rewritten_lines(text, source, parameters)
+    copy = "# Written by scripts/kepler_reference.py from %s.\n%s\n" % (
+        source.name, "\n".join(lines))
+    expected = dict(data["parameters"], **parameters)
+    check = yaml.safe_load(copy)
+    if (set(parameters) - written or check.get("parameters") != expected
+            or (check.get("plugins") or []) != plugins):
+        raise ValueError("%s: its parameters or plugins could not be set line by line"
+                         % source)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("# Written by scripts/kepler_reference.py from %s.\n%s"
-                      % (source.name, yaml.safe_dump(data, sort_keys=False)),
-                      encoding="utf-8")
+    target.write_text(copy, encoding="utf-8")
     return target
 
 

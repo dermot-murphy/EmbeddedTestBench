@@ -406,6 +406,29 @@ class TestCopies:
         with pytest.raises(ValueError, match="no parameter"):
             kr.spec_copy(kr.BEFORE_SPEC, tmp_path / "copy.yaml", {"nonsense": 1})
 
+    def test_the_copy_keeps_addresses_in_hex_and_the_comments(self, tmp_path):
+        """A YAML dump wrote id_address: 268439680 and preserve: - - 268439680
+        (#239); addresses are always shown in hex."""
+        copy = kr.spec_copy(kr.BEFORE_SPEC, tmp_path / "copy.yaml", {
+            "rd_id": "0x5C168B", "firmware": r"U:\images\a b.hex"})
+        text = copy.read_text(encoding="utf-8")
+        assert "id_address: 0x10001080" in text
+        assert "preserve: [[0x10001080, 4]]" in text
+        assert "268439680" not in text
+        assert "# The Kepler reference run, first half" in text     # comments kept
+        data = yaml.safe_load(text)
+        assert data["parameters"]["firmware"] == r"U:\images\a b.hex"
+        assert data["parameters"]["rd_id"] == "0x5C168B"
+        plugin = (kr.BEFORE_SPEC.parent / "../../plugins/kepler").resolve()
+        assert data["plugins"] == [str(plugin)]
+
+    def test_the_restore_copy_is_made_the_same_way(self, tmp_path):
+        copy = kr.spec_copy(kr.RESTORE_SPEC, tmp_path / "restore.yaml",
+                            {"before_id": "0x5C168B", "backup": r"C:\a b\c"})
+        data = yaml.safe_load(copy.read_text(encoding="utf-8"))
+        assert data["parameters"]["before_id"] == "0x5C168B"
+        assert data["parameters"]["backup"] == r"C:\a b\c"
+
 
 class TestRefusals:
     """Each is refused, exit 2, before any child runs."""

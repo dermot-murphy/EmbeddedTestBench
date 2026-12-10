@@ -185,6 +185,15 @@ def pending_source() -> Optional[str]:
 MAX_ITEMS = 256
 
 
+def _hex_keyed(value: Any, depth: int) -> Any:
+    """A mapping keyed by address, with each integer key written ``0x%08x``."""
+    if not isinstance(value, dict):
+        return jsonable(value, depth)
+    return {("0x%08x" % key if isinstance(key, int) and not isinstance(key, bool)
+             else str(key)): jsonable(item, depth + 1)
+            for key, item in value.items()}
+
+
 def jsonable(value: Any, depth: int = 0) -> Any:  # pylint: disable=too-many-return-statements
     """*value* as something :func:`json.dumps` writes as standard JSON.
 
@@ -205,7 +214,13 @@ def jsonable(value: Any, depth: int = 0) -> Any:  # pylint: disable=too-many-ret
     if isinstance(value, (bytes, bytearray)):
         return bytes(value).hex()
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return {field.name: jsonable(getattr(value, field.name), depth + 1)
+        # A dataclass names in HEX_KEYED_FIELDS the mappings keyed by address,
+        # so that the event log writes those keys in hex, as every address is
+        # shown (#239).
+        hex_keyed = getattr(value, "HEX_KEYED_FIELDS", ())
+        return {field.name: (_hex_keyed(getattr(value, field.name), depth + 1)
+                             if field.name in hex_keyed
+                             else jsonable(getattr(value, field.name), depth + 1))
                 for field in dataclasses.fields(value)}
     if isinstance(value, dict):
         return {str(key): jsonable(item, depth + 1) for key, item in value.items()}

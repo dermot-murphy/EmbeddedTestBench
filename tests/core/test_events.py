@@ -239,3 +239,23 @@ class TestPerInstrumentNames:
         with pytest.raises(ConfigurationError):
             with connecting_as("bad name"):
                 pass
+
+
+class TestAddressKeys:
+    """Addresses are always shown in hex (the owner's rule of 2026-12-10, #239):
+    the first Kepler reference run's event log had "preserved":
+    {"268439680": ...} and "kept": {"268439552": ...}."""
+
+    def test_a_flash_and_a_restore_log_their_ranges_with_hex_keys(self):
+        from benchtools.core.events import jsonable
+        from benchtools.instruments.jlink.probe import FlashResult, RestoreResult
+        flash = FlashResult(preserved={0x10001080: "005c168b"})
+        restore = RestoreResult(kept={0x10001000: "ff"}, flashes=[flash])
+        data = jsonable(restore)
+        assert data["kept"] == {"0x10001000": "ff"}
+        assert data["flashes"][0]["preserved"] == {"0x10001080": "005c168b"}
+        assert "HEX_KEYED_FIELDS" not in data
+
+    def test_other_integer_keys_are_left_as_they_were(self):
+        from benchtools.core.events import jsonable
+        assert jsonable({1: "a", 2: "b"}) == {"1": "a", "2": "b"}
