@@ -147,7 +147,7 @@
 | next | 2026-12-09 | Claude | #239: §9.5 added - the J-Link backup and the restore from it on the bench, sensor 5C168B, both backends (JLINK-OPEN-06). |
 | next | 2026-12-09 | Claude | #239, part 3: §5 row for SWE4-UT-KEPREF (23, pass); SWE4-UT-RELREC 49 → 74, pass, from runs of the two test files on this branch on 2026-12-09 (Windows 10, Python 3.14). The §5 total is still the `v0.04.0000` release run's. |
 | next | 2026-12-09 | Claude | #239, review round 1 (PR #474): §5 - SWE4-UT-KEPREF 23 → 36, pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-09 (Windows 10, Python 3.14). |
-| next | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: §5 - SWE4-UT-JLINK 143 → 144 (a running core halted to read or write memory) and SWE4-UT-JLINKSIM 33 → 34 (a memory read refused while GDB knows the core runs), pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| next | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: §5 - SWE4-UT-JLINK 143 → 144 (a running core halted to read or write memory) and SWE4-UT-JLINKSIM 33 → 35 (a memory read, and a write, refused while GDB knows the core runs), pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 
 ---
 
@@ -478,7 +478,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 31 | Pass |
 | SWE4-UT-JLINKSERVER | `instruments/jlink/test_server.py` | 45 | Pass |
 | SWE4-UT-JLINKSOCKETS | `instruments/jlink/test_sockets.py` | 16 | Pass |
-| SWE4-UT-JLINKSIM | `instruments/jlink/test_simulator.py` | 34 | Pass |
+| SWE4-UT-JLINKSIM | `instruments/jlink/test_simulator.py` | 35 | Pass |
 | SWE4-UT-JLINKCLI | `instruments/jlink/test_cli.py` | 37 | Pass |
 | SWE4-UT-JLINKRTTONLY | `instruments/jlink/test_rtt_only.py` | 6 | Pass |
 | SWE4-UT-JLINKSEGGER | `instruments/jlink/test_segger.py` | 122 | Pass, 1 skipped (on the Linux legs, Windows only; passed on the Windows leg) |

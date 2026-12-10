@@ -543,7 +543,7 @@ class SeggerJLinkProbe(JLinkProbe):  # pylint: disable=too-many-instance-attribu
 
     stop = halt
 
-    def _stop_if_running(self, timeout: float = 10.0) -> None:
+    def _stop_if_running(self, timeout: float = 10.0, reason: str = "") -> None:
         """Nothing to do: each Commander run connects afresh."""
 
     # ------------------------------------------------------------------

@@ -1395,10 +1395,18 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
         else:
             self.run(timeout=timeout)
 
-    def _stop_if_running(self, timeout: float = 10.0) -> None:
-        """Halt the core if GDB has it running, so that it takes commands again."""
+    def _stop_if_running(self, timeout: float = 10.0, reason: str = "") -> None:
+        """Halt the core if GDB has it running, so that it takes commands again.
+
+        With *reason*, the halt is logged: a halt the caller did not ask for
+        leaves the core halted, and the target stops doing its work until
+        something resets or resumes it (#239).
+        """
         self._sync_run_state()
         if self._attached and not self._halted:
+            if reason:
+                self._logger.info("halting the running core to %s; it stays halted "
+                                  "until a reset or run", reason)
             self.halt(timeout=timeout)
 
     def _sync_run_state(self) -> None:
@@ -1697,7 +1705,7 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
             raise ConfigurationError("size must not be negative, got %r" % (size,))
         if size == 0:
             return b""
-        self._stop_if_running()
+        self._stop_if_running(reason="read memory")
         chunk = self._limits.max_transfer_bytes
         out = bytearray()
         offset = 0
@@ -1728,7 +1736,7 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
 
         A running core is halted first, as for :meth:`read_memory`.
         """
-        self._stop_if_running()
+        self._stop_if_running(reason="write memory")
         payload = bytes(data)
         chunk = self._limits.max_transfer_bytes
         for offset in range(0, len(payload), chunk):

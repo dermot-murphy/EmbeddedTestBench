@@ -148,6 +148,7 @@
 | next | 2026-12-09 | Claude | #463: S2LP-DD-KITFW - `src/tx.c` (`tx_send`, polled from IRQ_STATUS, 3 s limit, the TX FIFO flushed after) and `tx` in `src/cmd.c`, why the send is polled, and the fake board's TX FIFO. S2LP-DD-KITHOST - line protocols 1 and 2, `KitSession.transmit`, `can_transmit` and `_transmit_kit`; `SimulatedKitFirmware` answers `tx`; only `transmit_batch`, `receive` and `capture` stay refused. |
 | next | 2026-12-09 | Claude | #463, review round 1 (pre-push): S2LP-DD-KITFW - `tx_send` sends only from READY and restores PCKTLEN1/0 on every path, `tx` answers `err shutdown` at once (`hal_radio_in_shutdown`) and `cmd_tx_answer` switches over the result. S2LP-DD-KITHOST - the 4 s floor, the resynchronisation on `id`, `KitRefusal` and `TX_REFUSALS`, the configured length left as it was, and the simulator's `late`, shutdown and not-ready answers. |
 | next | 2026-12-09 | Claude | #246: §5.11A, SHAKER - SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI and -KEPLERREF, the shaker regulated on a reference accelerometer; `Registry.hook_of` in CORE-DD-PLUGINS; §4 catalogue (158 units) and §4.1 package structure. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5.11A restated: the two modes, the calibration's fit, uncertainty and validity (SHAKER-DD-CALIBRATION), `set_velocity` and `calibration_status` (SHAKER-DD-DRIVER), the CLI's `status` and `set`. Review round 1 (pre-push): SHAKER-DD-CONST - Student's t table, `max_uncertainty_pct`, mains, the interface version; SHAKER-DD-REFERENCE - the `ReferenceAccelerometer` protocol and `check_reference`; SHAKER-DD-CALIBRATION - the uncertainty by Welch-Satterthwaite and Student's t, the largest interpolation error, `unusable`, mains, traceability, notes, the exciter and a future date refused, `warnings`; SHAKER-DD-DRIVER - `closed_loop.py` (the closed loop as a mixin), the reference checked on opening, the channel stopped on opening without `initialise`, mains, `verify` refused before sending, `hold` refused in use; SHAKER-DD-CLI - `--max-uncertainty`, `--mains`. Owner's approval with changes (2026-12-09): SHAKER-DD-CALIBRATION covers `expectation.py` (every frequency, log-log interpolation, the across-frequency and velocity-extrapolation terms - conservative Type B terms at infinite dof beside Welch-Satterthwaite - and the tone frequency deviation), `mounting` and `tone_frequency_hz`; SHAKER-DD-DRIVER covers `open_loop.py`, warnings in place of refusals, `expect`; SHAKER-DD-CLI `expect` and `--mounting`; `setting_for` and `unusable` removed. Review round 3 (pre-push): `expectation.py` - `predictors` passes over a fit whose U is above `max_uncertainty_pct`; `_table` and `forward_term` give each row beyond the measured settings its extrapolation term; `REPRODUCIBILITY_NOTE`; the over-ceiling warning gives the scatter. Review round 4 (pre-push): `brackets` - a fit whose U is above `max_uncertainty_pct` is not a bracket more than 2 Hz (`MAINS_BAND_HZ`) from the frequency asked. |
+| next | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: JLINK-DD-PROBE - `read_memory` and `write_memory` halt a running core first, logged, and leave it halted. JLINK-DD-SIM - the simulated GDB refuses a memory read or write while the core runs. |
 
 ---
 
@@ -1130,8 +1131,8 @@ traffic, ITM events and sections; `SimulatedJLink` answers the MI dialogue.
   `simulator.py`, which keeps the MI dialogue.
 - GDB's view of the core is kept apart from the core's: `gdb_knows_running`
   is set by an `-exec-continue` that leaves the core running and cleared by an
-  attach, a step or an interrupt. A `monitor` command is refused only while
-  GDB knows the core runs (#259); after an attach or a `monitor go` GDB does
+  attach, a step or an interrupt. A `monitor` command, and a memory read or
+  write (#239), is refused only while GDB knows the core runs (#259); after an attach or a `monitor go` GDB does
   not know, and passes it on. A running core's registers read `0xDEADBEEF`, as
   the J-Link GDB Server answers for them (#349).
 - The default firmware puts `sensor.c:40` at 5 000 cycles and `sensor.c:75` at
@@ -1309,6 +1310,13 @@ Design points:
   has the core running; `flash(reset=False)` halts it before `load`. A core
   already halted is not interrupted, which would wait for a stop that never
   comes.
+- **`read_memory` and `write_memory` halt a running core too**, and leave it
+  halted (#239). GDB refuses `-data-read-memory-bytes` while the target runs:
+  the first Kepler reference run, on 5C168B on 2026-12-10, stopped at the read
+  of the ID word after the backup's `reset(halt=False)`. The accessors built
+  on them (`read_word`, `read_u8`, `read_integer`, `write_word` and the rest)
+  do the same. The halt is logged at INFO, since the target stops doing its
+  work, a sensor stops advertising, until a `reset` or `run`.
 - **`reset` flushes GDB's register cache** (`_flush_register_cache`, #178).
   GDB never sees what a `monitor` command does to the core, so after `monitor
   reset` it still reported the registers it had read before: on 5C1712 the

@@ -130,6 +130,16 @@ class TestExecutionModel:
         reply = simulator.respond(b"4-data-read-memory-bytes 0x10001080 4")
         assert b"^done" in reply
 
+    def test_a_memory_write_is_refused_while_the_core_runs(self, simulator):
+        simulator.connected = True
+        simulator.respond(b"1-exec-continue")   # GDB knows the core runs
+        reply = simulator.respond(b'2-data-write-memory-bytes 0x20000000 "0102"')
+        assert b"Cannot execute this command while the target is running" in reply
+        simulator.interrupt()
+        simulator.respond(b"3-exec-interrupt")
+        reply = simulator.respond(b'4-data-write-memory-bytes 0x20000000 "0102"')
+        assert b"^done" in reply
+
     def test_a_core_gdb_did_not_start_takes_monitor_commands(self, simulator):
         """After an attach GDB takes the core for stopped, running or not, and
         passes a monitor command on (#349)."""

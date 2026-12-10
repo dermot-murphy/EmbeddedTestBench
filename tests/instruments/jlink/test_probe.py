@@ -415,13 +415,15 @@ class TestFlashAndVerify:
         assert result.verified is True
         assert probe.is_halted
 
-    def test_a_running_target_is_halted_to_read_and_write_memory(self, probe):
+    def test_a_running_target_is_halted_to_read_and_write_memory(self, probe, caplog):
         """GDB refused '-data-read-memory-bytes 0x10001080 4' on 5C168B after a
         backup ended with reset(halt=False) (#239, 2026-12-10)."""
         probe.reset(halt=False)
         assert not probe.is_halted
-        assert len(probe.read_memory(0x10001080, 4)) == 4
+        with caplog.at_level("INFO"):
+            assert len(probe.read_memory(0x10001080, 4)) == 4
         assert probe.is_halted
+        assert "halting the running core to read memory" in caplog.text
         probe.reset(halt=False)
         probe.write_memory(0x20000000, b"\x01\x02")
         assert probe.is_halted

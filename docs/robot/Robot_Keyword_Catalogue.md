@@ -290,6 +290,8 @@ MI mode. The bench:
 | `Evaluate Expression` | `expression` | `evaluate()` | As for `Read Variable` |
 | `Get Variable Address` | `name` | `variable_address()` | Integer |
 
+On the `gdb` backend, the memory keywords (`Read Memory`, `Read Word`, `Read Integer`, `Write Memory`, `Write Word` and the like) halt a running core first and leave it halted (#239). Follow them with `Resume Target` or `Reset Target` when the target has to keep working.
+
 ### 3.5 RTT and timing
 
 | Keyword | Arguments | Action | Returns / fails |

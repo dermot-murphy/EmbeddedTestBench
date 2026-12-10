@@ -652,6 +652,10 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
         return self._ok(token, "memory=[%s]" % block)
 
     def _mi_write_memory(self, argument: str, token: str) -> List[str]:
+        if self.gdb_knows_running:
+            # All-stop GDB refuses a memory write while the core runs, as it
+            # refuses a read (#239).
+            return self._refused_while_running(token)
         tokens = argument.split()
         if len(tokens) < 2:
             return self._error(token, "Usage: -data-write-memory-bytes ADDRESS CONTENTS")
