@@ -548,7 +548,10 @@ From `docs/jlink/JLink_Integration_Notes.md` §4.1–4.2,
   place (owner, 2026-12-10, #471). It is 5C168B since 2026-12-04, and was
   5C1712 until then. The specifications that erase the part
   (`kepler_backup_restore.yaml`, QS-01 and QS-01b) check the probe's UICR ID
-  before anything else, and stop if it is not the sensor named.
+  before anything else, and stop if it is not the sensor named. On hardware
+  on 2026-12-10 the check stopped a run naming 5C314E while the probe was on
+  5C1712, before any backup, and let the run on 5C1712 pass
+  (`docs/aspice/qualification/2026-12-10/471_472_bench/`).
 - **Any sensor may have its configuration changed, but it must be restored
   when the test completes** (owner, 2026-12-10, #471). A specification that
   changes a setting stored in NVM, such as the alive period, puts it back in
