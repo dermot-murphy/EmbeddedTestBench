@@ -439,19 +439,6 @@ class TestFlashAndVerify:
         load = max(i for i, c in enumerate(log) if '"load' in c)
         assert interrupt < load
 
-    def test_the_flash_time_includes_the_programming(self, probe, caplog):
-        """The GDB Server programs the flash at the next target access after
-        'load': 0.20 s logged for 823 200 bytes on 5C168B, the next command
-        28.1 s later (#472). A read of the first byte loaded ends the timing."""
-        simulator = probe.session.transport.responder
-        with caplog.at_level("INFO"):
-            result = probe.flash(verify=False)
-        log = simulator.command_log
-        load = max(i for i, c in enumerate(log) if '"load' in c)
-        first = min(address for address, _size in result.sections.values())
-        assert "-data-read-memory-bytes 0x%x 4" % first in log[load + 1]
-        assert "(load and programming)" in caplog.text
-
     def test_a_running_target_is_reset_and_erased(self, probe):
         probe.reset(halt=False)
         probe.reset(halt=False)                # a second reset while it runs

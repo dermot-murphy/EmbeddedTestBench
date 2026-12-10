@@ -477,7 +477,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-CLI | `instruments/tek3014b/test_cli.py` | 20 | Pass |
 | SWE4-UT-GDBMI | `instruments/jlink/test_gdbmi.py` | 38 | Pass |
 | SWE4-UT-GDBSESSION | `instruments/jlink/test_session.py` | 22 | Pass |
-| SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_gdb_view.py`, `instruments/jlink/test_variable_address.py` | 145 | Pass |
+| SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_gdb_view.py`, `instruments/jlink/test_variable_address.py`, `instruments/jlink/test_flash_time.py` | 145 | Pass |
 | SWE4-UT-RTT | `instruments/jlink/test_rtt.py` | 22 | Pass |
 | SWE4-UT-SWO | `instruments/jlink/test_swo.py` | 20 | Pass |
 | SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 31 | Pass |
