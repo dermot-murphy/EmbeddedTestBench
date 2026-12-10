@@ -194,11 +194,65 @@ def _hex_keyed(value: Any, depth: int) -> Any:
             for key, item in value.items()}
 
 
+def as_text(value: bytes) -> Optional[str]:
+    """*value* decoded as text, or None when it is not text.
+
+    Text is strict UTF-8 with no control character - C0 (U+0000 to U+001F),
+    DEL (U+007F) or C1 (U+0080 to U+009F) - other than tab, carriage return
+    and line feed. Anything else is binary and stays hex (#481).
+    """
+    try:
+        text = bytes(value).decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    if any((ord(char) < 0x20 and char not in "\t\r\n") or 0x7F <= ord(char) <= 0x9F
+           for char in text):
+        return None
+    return text
+
+
+def _dataclass_fields(value: Any, depth: int) -> Dict[str, Any]:
+    """The fields of the dataclass *value*, converted for the event log.
+
+    A dataclass names in ``HEX_KEYED_FIELDS`` the mappings keyed by address,
+    so that the event log writes those keys in hex, as every address is shown
+    (#239). It names in ``TEXT_FIELDS`` the bytes fields that carry text, such
+    as a sensor's reply: each is written as text when it decodes as text and
+    as hex when it does not, with ``<name>_hex`` beside it always holding the
+    hex, so the raw bytes are never lost. A reader tells text from the hex
+    fallback by comparing the two: ``<name>`` equals ``<name>_hex`` only when
+    the bytes were not text, because the hex of text is never the text itself
+    (an empty value is both).
+
+    ``<name>_hex`` is reserved. A dataclass that also has a field of that name
+    gets no text conversion for ``<name>``, so neither field overwrites the
+    other.
+    """
+    hex_keyed = getattr(value, "HEX_KEYED_FIELDS", ())
+    text_fields = getattr(value, "TEXT_FIELDS", ())
+    fields = dataclasses.fields(value)
+    names = {field.name for field in fields}
+    converted: Dict[str, Any] = {}
+    for field in fields:
+        item = getattr(value, field.name)
+        if field.name in hex_keyed:
+            converted[field.name] = _hex_keyed(item, depth + 1)
+        elif (field.name in text_fields and isinstance(item, (bytes, bytearray))
+              and field.name + "_hex" not in names):
+            text = as_text(item)
+            converted[field.name] = bytes(item).hex() if text is None else text
+            converted[field.name + "_hex"] = bytes(item).hex()
+        else:
+            converted[field.name] = jsonable(item, depth + 1)
+    return converted
+
+
 def jsonable(value: Any, depth: int = 0) -> Any:  # pylint: disable=too-many-return-statements
     """*value* as something :func:`json.dumps` writes as standard JSON.
 
     Numbers, text, booleans and None pass through; mappings, sequences and
-    dataclasses are converted item by item; bytes become hex; an enum its value.
+    dataclasses are converted item by item; bytes become hex, except a
+    dataclass's text fields (see :func:`_dataclass_fields`); an enum its value.
     A float that is not finite becomes text, because ``NaN`` is not JSON and a
     browser refuses the whole line for it. A sequence longer than
     :data:`MAX_ITEMS` is cut short and says so. Anything else is its ``repr``.
@@ -214,14 +268,7 @@ def jsonable(value: Any, depth: int = 0) -> Any:  # pylint: disable=too-many-ret
     if isinstance(value, (bytes, bytearray)):
         return bytes(value).hex()
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        # A dataclass names in HEX_KEYED_FIELDS the mappings keyed by address,
-        # so that the event log writes those keys in hex, as every address is
-        # shown (#239).
-        hex_keyed = getattr(value, "HEX_KEYED_FIELDS", ())
-        return {field.name: (_hex_keyed(getattr(value, field.name), depth + 1)
-                             if field.name in hex_keyed
-                             else jsonable(getattr(value, field.name), depth + 1))
-                for field in dataclasses.fields(value)}
+        return _dataclass_fields(value, depth)
     if isinstance(value, dict):
         return {str(key): jsonable(item, depth + 1) for key, item in value.items()}
     if isinstance(value, (list, tuple, set, frozenset)):

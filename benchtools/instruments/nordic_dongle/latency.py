@@ -57,6 +57,10 @@ class ResponseSample:
         for: a sensor that answers once sends none.
     """
 
+    #: The reply is text a console-style sensor sends as bytes: the event log
+    #: writes it as text, with its hex beside it (#481).
+    TEXT_FIELDS = ("response",)
+
     request: str = ""
     response: bytes = b""
     dongle_us: Optional[int] = None
