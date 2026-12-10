@@ -1,4 +1,7 @@
-"""A simulated probe wired to a simulated sensor holds that sensor's ID (#471)."""
+"""A simulated probe wired to a simulated sensor holds that sensor's ID (#471).
+
+Traces to: SWE4-UT-JLINK, JLINK-FR-090.
+"""
 
 from __future__ import annotations
 
