@@ -44,8 +44,13 @@
 # at supply_normal_v and the ALIVE period back at 600 s (it is stored in NVM);
 # if a run is cut short, do both by hand.
 #
-# Against hardware (5C1712 is the sensor approved for configuration changes):
-#   python -m benchtools run specs/kepler_battery.yaml --bench benches/lab1.yaml
+# The parameters name the simulated sensor, 5C1712. On the bench 5C1712 is
+# powered by the PPK2 since 2026-12-04, and channel 2 powers the J-Link unit,
+# 5C168B, with other units (Kepler TX-1255, #471). On hardware set
+# sensor_address and sensor_id, in a copy of this file, to the J-Link unit -
+# "CE:CD:99:EE:91:C1" and "5C168B" - the sensor approved for configuration
+# changes, and run the copy. Every unit on channel 2 sees the voltages below.
+#   python -m benchtools run <copy> --bench benches/lab1.yaml
 #
 # On the simulated bench a simulated 5C1712 answers over BLE and RTT and
 # transmits its frames to the simulated S2-LP kit (#121, #122):
@@ -69,7 +74,7 @@ warning: |
 
 # Change these here, not in the steps below.
 parameters:
-  sensor_address: "D1:8D:3B:4C:19:96"   # 5C1712
+  sensor_address: "D1:8D:3B:4C:19:96"   # 5C1712, the simulated sensor; see above
   sensor_id: "5C1712"
   supply_channel: 2
   supply_normal_v: 3.3                  # where channel 2 is left afterwards

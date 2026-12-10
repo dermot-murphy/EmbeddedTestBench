@@ -52,6 +52,7 @@ keep every USB device and every vendor tool that drives one on the host.
 | 0.5 | 2026-11-15 | Claude | #349 follow-up: §7 step 7 uses `halt` again, now that PR #351 halts the core on attach; §7.1 finding 2 says #349 is fixed and words its cause as the bench showed it (an attach after `monitor go`). |
 | 0.6 | 2026-11-15 | Claude | #349 follow-up review round 1 (PR #354): finding 2 says `stack` without a breakpoint is not yet shown since the fix; step 7 drops the separate `halt` and says `stack` and `var` are separate stops. |
 | 0.7 | 2026-11-17 | Claude | #371: the Status cell links to the status rule, ETB-SUP1-001 §6.3. A document's status follows from where it is in the repository (Released, Agreed, In review, In work) and is not written in by hand. |
+| next | 2026-12-10 | Claude | #471: §4.4 - the J-Link row names the J-Link unit, 5C168B since 2026-12-04 (5C1712 at this investigation). |
 
 ---
 
@@ -162,7 +163,7 @@ bytes, which is the property an evidence run needs.
 
 | Instrument (bench alias) | Port today | From a container | Stays on the host |
 |---|---|---|---|
-| J-Link on 5C1712 (`probe`, `backend: gdb`) | USB, `jlink://` | `jlink://host.docker.internal:2331`; GDB in the image, RTT on 19021 (§7) | The J-Link GDB Server, started by hand. The driver refuses to start one on another host (checked, §6.4) |
+| J-Link on the J-Link unit, 5C1712 at this investigation and 5C168B since 2026-12-04 (`probe`, `backend: gdb`) | USB, `jlink://` | `jlink://host.docker.internal:2331`; GDB in the image, RTT on 19021 (§7) | The J-Link GDB Server, started by hand. The driver refuses to start one on another host (checked, §6.4) |
 | J-Link, RTT only (`rtt`) | `jlink://127.0.0.1:2341`, RTT 19031 | `jlink://host.docker.internal:2341`, `rtt_port: 19031` | A second GDB Server, started by hand with `-port 2341 -rtttelnetport 19031 -nohalt`. The driver adds `-nohalt` only to a server it starts itself |
 | J-Link, `backend: segger` | USB | No | All of it: `JLink.exe` and `JLinkRTTLogger.exe` drive the USB probe directly (#71) |
 | Nordic BLE dongle (`dongle`) | COM10 | `serial://socket://host.docker.internal:<port>` through a bridge | Firmware update: the bootloader appears as another port (COM8) and `nrfutil` runs on the host |

@@ -542,7 +542,8 @@ naming what an erase would lose for good. Either way, a kept range the backup
 does not hold is on disk before the erase. If erasing or programming fails,
 the error says the part is erased and partly programmed, to re-run `restore
 --backup <manifest>`, and where the pre-restore backup is. The erase is the
-SoftDevice caveat: going between s140 6.1.0 and 7.2.0 on 5C1712 is done from a
+SoftDevice caveat: going between s140 6.1.0 and 7.2.0 on the J-Link unit (5C1712
+in the 2026-10-04 campaign, 5C168B since 2026-12-04) is done from a
 chip erase (QS-01 and QS-01b erase for it,
 `specs/qualification/qs01_bringup.yaml`), and it makes the records a backup's
 file leaves out read erased. The erase takes UICR too (§4.1, §4.9), so UICR is
@@ -586,7 +587,8 @@ Compare the backup with an `nrfjprog --readcode <file> --readuicr` of the same
 sensor taken straight after it (the regions' bytes must agree), and keep both
 before anything is restored. `specs/kepler_backup_restore.yaml` names the
 simulated sensor, 5C1712, so set `sensor_address` and `sensor_id` in a copy
-of it to the sensor the read found, and run the copy:
+of it to the sensor the read found, and run the copy. Its setup stops the run
+unless the probe's UICR ID and the named sensor's `RD ID` agree (#471):
 
 ```
 python -m benchtools run <copy> --bench benches/bench_pc.yaml

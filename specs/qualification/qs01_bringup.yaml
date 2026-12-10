@@ -39,10 +39,23 @@ parameters:
   image: U:/PrivateWork/Sensoteq/archive/V10.01.2000_V4X/KAPPAX_PCB_V4X_Production_APP_PLUS_SD_V10.01.2000.hex
   manifest: specs/qualification/firmware/v10.01.2000
   identity_address: 0x10001080
+  sensor_id: 0x5C168B        # the J-Link unit, approved for destructive tests (#471)
 
 instruments:
   probe: jlink
   dongle: ble-dongle
+
+# The guard (#471): the part is chip-erased in the first test, so before
+# anything else the probe's UICR ID must be the sensor approved for
+# destructive tests, the J-Link unit (owner, 2026-12-10). A failed expectation
+# in setup stops the run before any test.
+setup:
+  - do: probe.read_integer
+    with: {address: 0x10001081, size: 3, byteorder: big}
+    expect:
+      - name: the_probe_is_on_the_approved_sensor
+        format: "{:06X}"
+        equals: {param: sensor_id}
 
 teardown:
   - do: dongle.close_link

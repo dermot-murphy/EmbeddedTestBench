@@ -30,7 +30,7 @@ from typing import Callable, Dict, List, Optional, Sequence
 from .kepler import KEPLER_5C1712_ID, KeplerSensorModel, Transmission
 
 __all__ = ["Air", "air", "air_time", "kepler_sensor", "register_supply", "reset_world",
-           "rtt_source", "supply_volts"]
+           "rtt_source", "supply_volts", "target_sensor_id"]
 
 #: The channel 5C1712 is wired to on the bench (``kepler_battery.yaml``).
 SENSOR_SUPPLY_CHANNEL = 2
@@ -90,6 +90,15 @@ def _target(target: str) -> int:
         raise ValueError("no simulated target %r; there is %s"
                          % (target, ", ".join(sorted(TARGETS))))
     return TARGETS[key]
+
+
+def target_sensor_id(target: str) -> int:
+    """The ID of the sensor a simulated target name stands for, e.g.
+    ``kepler-5C1712`` -> 0x5C1712.
+
+    :raises ValueError: for a target nothing simulates.
+    """
+    return _target(target)
 
 
 def rtt_source(target: str) -> Callable[[], str]:

@@ -151,6 +151,7 @@
 | next | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: JLINK-DD-PROBE - `read_memory` and `write_memory` halt a running core first, logged, and leave it halted. JLINK-DD-SIM - the simulated GDB refuses a memory read or write while the core runs. |
 | next | 2026-12-10 | Claude | #239, the owner's instruction that addresses are always shown in hex: RUN-DD-REPORT - `parameter_text` writes an address parameter as `0x%08X`; VIEW-DD-STGUI - `rf_setup` register keys logged in hex, decimal keys still read. |
 | next | 2026-12-10 | Claude | #239, review round 1 (PR #477): CORE-DD-EVENTS - `HEX_KEYED_FIELDS` and `_hex_keyed`: `FlashResult.preserved` and `RestoreResult.kept` logged with hex keys. |
+| next | 2026-12-10 | Claude | #471: JLINK-DD-SIM - `set_device_id`; a probe with a `simulated_target` holds that sensor's ID in its UICR. BLE-DD-SIMWORLD - `target_sensor_id`. |
 
 ---
 
@@ -1142,6 +1143,14 @@ traffic, ITM events and sections; `SimulatedJLink` answers the MI dialogue.
   an attach or a `monitor go` GDB does not know, and passes them on. A
   running core's registers read `0xDEADBEEF`, as the J-Link GDB Server
   answers for them (#349).
+- The identity record (UICR CUSTOMER[0], `0x10001080`) holds the generic
+  0x0A1B2C, which `sensor_bringup.yaml` finds over the air. `set_device_id`
+  writes another; `JLinkProbe.connect` calls it with the sensor of a
+  `simulated_target`, so a probe on the simulated sensor 5C1712 reads
+  0x5C1712, as a real probe reads its sensor's ID (#471). The specifications
+  that erase the part compare that ID with the sensor they name before they
+  touch it; `benches/simulated_kepler_bench.yaml` is the bench whose probe
+  passes that guard.
 - The default firmware puts `sensor.c:40` at 5 000 cycles and `sensor.c:75` at
   69 000 — exactly 64 000 cycles, which at 64 MHz is exactly 1.000 ms. The timing
   tests therefore assert an exact figure rather than a range, and a scaling error of
@@ -1999,7 +2008,8 @@ GPD-3303D registers itself on construction, held weakly, and `supply_volts`
 reads its channel 2 terminals - 0 V while the output is off - which is how
 `kepler_battery.yaml` wires 5C1712. `rtt_source("kepler-5C1712")` is the
 periodic RTT line a simulated probe writes when the bench's `simulated_target`
-option wires it to the sensor. `reset_world` forgets all of it, for a test that
+option wires it to the sensor, and `target_sensor_id` the sensor's ID, which
+that probe's UICR then holds (#471). `reset_world` forgets all of it, for a test that
 must start clean.
 
 The air (#122) has a clock of its own, in seconds, which only a listening

@@ -1003,6 +1003,32 @@ Kepler sensor's `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG`:
     - {name: version_as_before, measure: value, equals: {from: before_version.value}}
 ```
 
+Before any of it, a specification that erases or reflashes a sensor should
+check that the sensor on the probe is the one it names (#471). The example's
+setup reads the probe's UICR ID and compares it with the sensor's `RD ID`:
+
+```yaml
+setup:
+  - do: probe.read_integer
+    with: {address: 0x10001081, size: 3, byteorder: big}
+    save: probe_sensor_id
+  # ... probe.reset {halt: true}, probe.run, dongle.scan, dongle.select,
+  # dongle.open_link, then:
+  - do: dongle.command
+    with: {request: RD ID, timeout: 45.0}
+    expect:
+      - name: the_sensor_is_the_one_on_the_probe
+        measure: value
+        equals: {from: probe_sensor_id, format: "0x{:06X}"}
+        ignore_case: true
+```
+
+A failed expectation in setup stops the run before any test. QS-01 and QS-01b
+compare the UICR ID with a `sensor_id` parameter instead. On the simulated
+bench run the example with `benches/simulated_kepler_bench.yaml`, whose probe
+is on the simulated sensor 5C1712; on `simulated_bench.yaml` the probe holds
+another ID and the guard stops the run.
+
 A limit on a figure whose method cannot resolve it is not a test, so the runner
 gives you the means to say so in the specification rather than in a comment.
 

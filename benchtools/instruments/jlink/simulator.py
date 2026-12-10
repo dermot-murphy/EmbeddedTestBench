@@ -138,6 +138,18 @@ class SimulatedJLink:  # pylint: disable=too-many-instance-attributes  # models 
             for offset, byte in enumerate(bytes(raw)):
                 self.memory[address + offset] = byte
 
+    def set_device_id(self, sensor_id: int) -> None:
+        """Program the identity record (UICR CUSTOMER[0]) with *sensor_id*.
+
+        For a bench whose probe sits on a simulated sensor the dongle also
+        talks to, so that a guard comparing the two agrees (#471). The
+        default firmware's generic identity, 0x0A1B2C, is what
+        ``sensor_bringup.yaml`` finds over the air, and it is kept otherwise.
+        """
+        record = bytes([SIMULATED_DEVICE_ID_VALIDITY]) + int(sensor_id).to_bytes(3, "big")
+        for offset, byte in enumerate(record):
+            self.memory[DEVICE_ID_ADDRESS + offset] = byte
+
     def _load_symbol_values(self) -> None:
         """Write integer symbol values into memory so raw reads agree."""
         for symbol in self.firmware.symbols.values():
