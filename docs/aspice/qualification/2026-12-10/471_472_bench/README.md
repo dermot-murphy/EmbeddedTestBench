@@ -47,3 +47,15 @@ A copy of `specs/kepler_backup_restore.yaml` with only `backup_dir` changed: **P
   - `-file-exec-and-symbols` took 27.96 s, until the "flashed" line.
 
   The programming happens at the symbol load. #479 therefore drops the read and stops the clock after the symbol load.
+
+The run used the local merge above, so the code under test was #479 at 8bcee80, with the read still in it. The changes #479 made after this run (the read dropped, and the "load only" log for a flash with no path) are covered by unit tests only.
+
+## Left after the run
+
+- The J-Link stays on 5C1712, where the owner attached it for this test. The documents and `bench_units.yaml` still name 5C168B as the J-Link unit, because the move is temporary. Until the J-Link goes back to 5C168B, any J-Link specification run on the bench reaches 5C1712, whichever sensor it names. The destructive specifications stop at their UICR check; the others do not check.
+- 5C1712 is powered by the J-Link only.
+- PPK2: output off.
+- GPD-3303D: outputs off, so 5C168B, 5C1705, 5C1805 and 5C4EE7 are unpowered.
+- 5C314E and 5BD456 are on battery, as before.
+- 5C1712 was restored and checked: the restore check passed, and it answered over BLE.
+- No bench process from this session was left running.
