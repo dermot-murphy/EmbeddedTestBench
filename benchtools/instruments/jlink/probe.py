@@ -928,9 +928,6 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
             self._session.execute("-file-exec-and-symbols")
         started = time.monotonic()
         console = self._session.execute_console(command, timeout=timeout)
-        elapsed = time.monotonic() - started
-        if path:
-            self.load_symbols(path)
 
         sections: Dict[str, Tuple[int, int]] = {}
         for match in _LOAD_RE.finditer(console.text):
@@ -943,11 +940,23 @@ class JLinkProbe(Instrument):  # pylint: disable=too-many-instance-attributes,to
                 "flashing reported no sections loaded, so nothing was programmed.\n"
                 "GDB said:\n%s" % (console.text or "(no output)")
             )
+        # The J-Link GDB Server takes "load" into its flash cache and programs
+        # the flash at the "-file-exec-and-symbols" that follows (#472): on
+        # 5C1712 on 2026-12-10 "load" of 821 888 bytes returned in 0.23 s, a
+        # read of the first bytes loaded was answered from the cache in
+        # 0.01 s, and the symbol load took 27.96 s. The clock therefore stops
+        # after the symbol load. A flash of the image already held (no path)
+        # loads no symbols, so its time is the load's alone, and says so.
+        if path:
+            self.load_symbols(path)
+        elapsed = time.monotonic() - started
         result = FlashResult(sections=sections, output=console.text, seconds=elapsed,
                              backend=self.backend)
         self._logger.info(
-            "flashed %d bytes in %d section(s) in %.2f s",
+            "flashed %d bytes in %d section(s) in %.2f s (%s)",
             result.bytes_written, len(sections), elapsed,
+            "load, programming and symbols" if path
+            else "load only; the GDB Server may program the flash at a later command",
         )
 
         if verify:
