@@ -149,6 +149,7 @@
 | next | 2026-12-09 | Claude | #463, review round 1 (pre-push): S2LP-DD-KITFW - `tx_send` sends only from READY and restores PCKTLEN1/0 on every path, `tx` answers `err shutdown` at once (`hal_radio_in_shutdown`) and `cmd_tx_answer` switches over the result. S2LP-DD-KITHOST - the 4 s floor, the resynchronisation on `id`, `KitRefusal` and `TX_REFUSALS`, the configured length left as it was, and the simulator's `late`, shutdown and not-ready answers. |
 | next | 2026-12-09 | Claude | #246: §5.11A, SHAKER - SHAKER-DD-CONST, -REFERENCE, -VIBRATION, -CALIBRATION, -SIMULATOR, -DRIVER, -CLI and -KEPLERREF, the shaker regulated on a reference accelerometer; `Registry.hook_of` in CORE-DD-PLUGINS; §4 catalogue (158 units) and §4.1 package structure. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5.11A restated: the two modes, the calibration's fit, uncertainty and validity (SHAKER-DD-CALIBRATION), `set_velocity` and `calibration_status` (SHAKER-DD-DRIVER), the CLI's `status` and `set`. Review round 1 (pre-push): SHAKER-DD-CONST - Student's t table, `max_uncertainty_pct`, mains, the interface version; SHAKER-DD-REFERENCE - the `ReferenceAccelerometer` protocol and `check_reference`; SHAKER-DD-CALIBRATION - the uncertainty by Welch-Satterthwaite and Student's t, the largest interpolation error, `unusable`, mains, traceability, notes, the exciter and a future date refused, `warnings`; SHAKER-DD-DRIVER - `closed_loop.py` (the closed loop as a mixin), the reference checked on opening, the channel stopped on opening without `initialise`, mains, `verify` refused before sending, `hold` refused in use; SHAKER-DD-CLI - `--max-uncertainty`, `--mains`. Owner's approval with changes (2026-12-09): SHAKER-DD-CALIBRATION covers `expectation.py` (every frequency, log-log interpolation, the across-frequency and velocity-extrapolation terms - conservative Type B terms at infinite dof beside Welch-Satterthwaite - and the tone frequency deviation), `mounting` and `tone_frequency_hz`; SHAKER-DD-DRIVER covers `open_loop.py`, warnings in place of refusals, `expect`; SHAKER-DD-CLI `expect` and `--mounting`; `setting_for` and `unusable` removed. Review round 3 (pre-push): `expectation.py` - `predictors` passes over a fit whose U is above `max_uncertainty_pct`; `_table` and `forward_term` give each row beyond the measured settings its extrapolation term; `REPRODUCIBILITY_NOTE`; the over-ceiling warning gives the scatter. Review round 4 (pre-push): `brackets` - a fit whose U is above `max_uncertainty_pct` is not a bracket more than 2 Hz (`MAINS_BAND_HZ`) from the frequency asked. |
 | next | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: JLINK-DD-PROBE - `read_memory` and `write_memory` halt a running core first, logged, and leave it halted. JLINK-DD-SIM - the simulated GDB refuses a memory read or write while the core runs. |
+| next | 2026-12-10 | Claude | #239, the owner's instruction that addresses are always shown in hex: RUN-DD-REPORT - `parameter_text` writes an address parameter as `0x%08X`; VIEW-DD-STGUI - `rf_setup` register keys logged in hex, decimal keys still read. |
 
 ---
 
@@ -4955,6 +4956,13 @@ the package folder has any (changes elsewhere in the checkout are not
 counted), or "not a git checkout" - and a `Requires benchtools` row and a `requires benchtools, <file>`
 property for each stated, written by `requires_text` (RUN-FR-072, #239).
 
+The Parameters row and the `parameter <name>` properties write each value
+through `parameter_text`. An integer parameter named `address` or ending
+`_address` is written `0x%08X`, since addresses are always shown in hex
+(the owner's rule of 2026-12-10, #239). The first Kepler reference run's
+report gave `id_address = 268439680`. A text value, such as a BLE address,
+is written as it is. The JSON record keeps the number.
+
 
 #### RUN-DD-CLI — `cli.py` and `benchtools/cli.py`
 
@@ -5350,7 +5358,8 @@ in, which a report from a log stitched together showed was needed.
 #### VIEW-DD-STGUI — `st_gui.py`, `static/stgui.js`
 
 `StGui.feed` keeps the latest `rf_setup` record per source, its register keys
-back to addresses. `rf_setup_rows`, `register_rows` and `regs_text` are ported
+back to addresses. `read_setup` logs the keys in hex (`"0x5A"`, #239). A key
+in decimal text, as logs before #239 have it, is still read. `rf_setup_rows`, `register_rows` and `regs_text` are ported
 from the Embedded Test Bench monitor's `sources.py`: the RF setup in sections, the
 registers with fields and a `changed` flag for a writable register off its
 reset value, and the register file of every changed writable register.

@@ -57,6 +57,21 @@ def _format_value(value: Union[float, str, None], unit: str) -> str:
     return "%.6g%s" % (value, suffix)
 
 
+def parameter_text(name: str, value: Any) -> str:
+    """A parameter's value as a report shows it.
+
+    An address is always shown in hex, the owner's rule of 2026-12-10 (#239):
+    a parameter named ``address`` or ending ``_address`` whose value is an
+    integer is written ``0x%08X``. The first Kepler reference run's report
+    gave ``id_address = 268439680`` for 0x10001080. A text value, such as a
+    BLE address, is shown as written.
+    """
+    if (isinstance(value, int) and not isinstance(value, bool)
+            and (name == "address" or name.endswith("_address"))):
+        return "0x%08X" % value
+    return str(value)
+
+
 def summary_line(run: RunRecord) -> str:
     """One-line summary, for a console or a commit status.
 
@@ -135,7 +150,8 @@ def _markdown_summary(run: RunRecord, out: List[str]) -> None:
         out.append("| Requires benchtools | %s |" % requires_text(run.requires))
     if run.parameters:
         out.append("| Parameters | %s |" % ", ".join(
-            "%s = %s" % (name, value) for name, value in sorted(run.parameters.items())))
+            "%s = %s" % (name, parameter_text(name, value))
+            for name, value in sorted(run.parameters.items())))
     if run.selection:
         out.append("| Selected tests | %s |" % ", ".join(run.selection))
     for plugin in run.plugins:
@@ -317,7 +333,7 @@ def write_junit(run: RunRecord, path: str) -> str:
                                        run.benchtools_dirty)),
     ) + tuple(("requires benchtools, %s" % where, value)
               for where, value in sorted(run.requires.items())) + tuple(
-                  ("parameter %s" % name, str(value))
+                  ("parameter %s" % name, parameter_text(name, value))
                   for name, value in sorted(run.parameters.items())) + tuple(
                   ("selected test", name) for name in run.selection) + tuple(
                   ("plugin", plugin_text(plugin)) for plugin in run.plugins):

@@ -148,6 +148,8 @@
 | next | 2026-12-09 | Claude | #239, part 3: §5 row for SWE4-UT-KEPREF (23, pass); SWE4-UT-RELREC 49 → 74, pass, from runs of the two test files on this branch on 2026-12-09 (Windows 10, Python 3.14). The §5 total is still the `v0.04.0000` release run's. |
 | next | 2026-12-09 | Claude | #239, review round 1 (PR #474): §5 - SWE4-UT-KEPREF 23 → 36, pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-09 (Windows 10, Python 3.14). |
 | next | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: §5 - SWE4-UT-JLINK 143 → 144 (a running core halted to read or write memory) and SWE4-UT-JLINKSIM 33 → 35 (a memory read, and a write, refused while GDB knows the core runs), pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| next | 2026-12-10 | Claude | #239, the owner's instruction that an ID is shown in hex: §5 - SWE4-UT-KEPREF 36 → 38 (the kept ID word reported in hex by `kepler_reference.yaml` and `qs01b_debug.yaml`), pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| next | 2026-12-10 | Claude | #239, the owner's instruction that addresses are always shown in hex: §5 - SWE4-UT-REPORT 26 → 27 and SWE4-UT-VIEWSTGUI 11 → 12, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 
 ---
 
@@ -451,7 +453,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-DOCVER | `test_doc_versions.py` | 70 | Pass |
 | SWE4-UT-RELREC | `test_release_records.py` | 74 | Pass (#239: run of `tests/test_release_records.py` on the branch, 2026-12-09, 74 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass |
-| SWE4-UT-KEPREF | `test_kepler_reference.py` | 36 | Pass (#239: run of `tests/test_kepler_reference.py` on the branch, 2026-12-09, 36 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-KEPREF | `test_kepler_reference.py` | 38 | Pass (#239: run of `tests/test_kepler_reference.py` on the branch, 2026-12-10, 38 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-TRACE | `test_traceability.py` | 51 | Pass |
 | SWE4-UT-SCPI | `core/test_scpi.py` | 28 | Pass |
 | SWE4-UT-INSTRUMENT | `core/test_instrument.py` | 20 | Pass |
@@ -529,7 +531,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-VIEWTWF | `viewer/test_twf.py` | 15 | Pass |
 | SWE4-UT-VIEWDIAG | `viewer/test_diagnostics.py` | 14 | Pass |
 | SWE4-UT-VIEWREPORT | `viewer/test_report.py` | 10 | Pass |
-| SWE4-UT-VIEWSTGUI | `viewer/test_st_gui.py` | 11 | Pass |
+| SWE4-UT-VIEWSTGUI | `viewer/test_st_gui.py` | 12 | Pass |
 | SWE4-UT-S2LP | `instruments/s2lp/test_s2lp.py` | 150 | Pass |
 | SWE4-UT-S2LPREG | `instruments/s2lp/test_registers.py` | 34 | Pass |
 | SWE4-UT-S2LPCONFIG | `instruments/s2lp/test_configuration.py` | 64 | Pass |
@@ -582,7 +584,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass |
 | SWE4-UT-BENCH | `runner/test_bench.py`, `runner/test_shipped_benches.py` | 70 | Pass |
 | SWE4-UT-ENGINE | `runner/test_runner.py` | 33 | Pass |
-| SWE4-UT-REPORT | `runner/test_report.py` | 26 | Pass |
+| SWE4-UT-REPORT | `runner/test_report.py` | 27 | Pass |
 | SWE4-UT-RUNCLI | `runner/test_cli.py` | 26 | Pass |
 | SWE4-UT-PATHS | `core/test_paths.py`, `runner/test_input_paths.py` | 75 | Pass |
 | **Total (pytest), CI at `3116450` for `v0.04.0000`** | | **4 752** (4 750 passed and 2 skipped on each Linux leg; 4 752 passed on the Windows leg) | **Pass** |
