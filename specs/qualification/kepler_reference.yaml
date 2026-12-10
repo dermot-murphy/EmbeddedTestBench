@@ -151,7 +151,7 @@ tests:
       - do: probe.read_word
         with: {address: {param: id_address}}
         expect:
-          - {name: sensor_id_word_kept, equals: {from: id_word}}
+          - {name: sensor_id_word_kept, format: "0x{:08X}", equals: {from: id_word}}
       # Reset halted, then run: reset {halt: false} leaves the core halted on
       # a real J-Link (#177).
       - do: probe.reset

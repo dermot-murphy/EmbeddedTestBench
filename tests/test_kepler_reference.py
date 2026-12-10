@@ -149,6 +149,24 @@ def the_summary(tmp_path):
     return json.loads((folder / "summary.json").read_text(encoding="utf-8")), folder
 
 
+class TestTheIdWordIsReportedInHex:  # pylint: disable=too-few-public-methods
+    """The owner's instruction of 2026-12-10 on #239: an ID is shown in hex in
+    every document. The first reference run's report showed the kept ID word
+    as 2.3335e+09."""
+
+    @pytest.mark.parametrize("spec, name", [
+        ("specs/qualification/kepler_reference.yaml", "sensor_id_word_kept"),
+        ("specs/qualification/qs01b_debug.yaml", "identity_kept"),
+    ])
+    def test_the_expectation_has_a_hex_format(self, spec, name):
+        data = yaml.safe_load((ROOT / spec).read_text(encoding="utf-8"))
+        found = [expectation
+                 for test in data["tests"] for step in test.get("steps", [])
+                 for expectation in step.get("expect", [])
+                 if expectation.get("name") == name]
+        assert found and all(e.get("format") == "0x{:08X}" for e in found)
+
+
 class TestOnTheSimulatedBench:
     def test_the_first_specification_passes_on_its_own(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
