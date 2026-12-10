@@ -155,6 +155,7 @@
 | next | 2026-12-10 | Claude | #471: JLINK-DD-SIM - `set_device_id`; a probe with a `simulated_target` holds that sensor's ID in its UICR. BLE-DD-SIMWORLD - `target_sensor_id`. |
 | next | 2026-12-10 | Claude | #481: CORE-DD-EVENTS - `TEXT_FIELDS` and `as_text`: `ResponseSample.response` logged as text, with `response_hex` beside it. |
 | next | 2026-12-10 | Claude | #481, review round 1 (PR #482): CORE-DD-EVENTS - the revision row moved out of the unit catalogue; how a reader tells text from the hex fallback; `<name>_hex` reserved; C1 controls are not text. |
+| next | 2026-12-10 | Claude | #465: S2LP-DD-KITHOST - `probe` discards what the board sent before `id` and finds the `id` answer anywhere in a line, so the end of ST's banner left in the buffer after flashing does not hide the kit firmware. |
 
 ---
 
@@ -3156,7 +3157,7 @@ talks to either firmware; what differs on the kit firmware is here.
 
 | Unit | Role |
 |---|---|
-| `probe(session)` | Sends `id` and reads lines for up to 1 s. `ok etb-s2lp-kit ...` is the kit firmware's identity; ST's command interpreter answers `no such command`, and its prompt is drained. Nothing else is sent. |
+| `probe(session)` | First drains the lines the board is sending and discards what is left in the receive buffer, a line cut short included (`Transport.discard_input`, which empties a serial port's operating-system buffer too), noting the count in the log. Then sends `id` and reads lines for up to 1 s. `ok etb-s2lp-kit ...` anywhere in a line is the kit firmware's identity, and what came before it is noted in the log: on the first connection after the kit firmware is flashed over ST's, the end of ST's start-up banner can still be in the USB serial buffer and arrive joined to the answer (#465). ST's firmware never sends that text, so it cannot be taken for the kit firmware. ST's command interpreter answers `no such command`, and its prompt is drained. Nothing else is sent. |
 | `KitSession` | A `S2lpSession` (the raw log, line reading, `commands_sent`) with the kit protocol: `ask` (one line out, the answer after `ok`; `err` raises `ProtocolError`; records that arrive first are kept), `read` and `write` in transfers of up to 128, `command`, `shutdown`, `stat`, `rx_start`, `rx_stop` (the records still queued and the counters, kept as `last_counters`), `next_record`. Every write keeps the transport's receive buffer, so records on their way are not dropped. ST's `send`, `execute` and `read_reply` raise `InstrumentError` naming the firmware, so an ST-only method of the driver says why it cannot run. |
 | `parse_identity`, `parse_record`, `KitRecord` | The `id` answer and the `f`/`r` record lines. A line that does not parse is not a record. |
 | `KitFirmwareMixin._choose_session` | Run by `_open` after the session starts. `firmware="st"` skips the probe; `"kit"` makes a board that does not answer as the kit firmware an error; `"auto"` (the default) follows the answer. On the kit firmware the session becomes a `KitSession` that takes over the open log (`S2lpSession.adopt_log`), the line protocol version must be 1 or 2 (`KIT_PROTOCOLS`), and a board left receiving (`stat` running) is stopped. |
