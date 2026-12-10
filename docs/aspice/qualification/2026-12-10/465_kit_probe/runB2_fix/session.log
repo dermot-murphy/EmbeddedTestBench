@@ -1,0 +1,11 @@
+1796942956.587226 # session opened on serial COM4
+1796943128.247611 < S2-LP CLI test application
+1796943128.247611 < {{(halGetResetInfo)} API call... {resetInfo:0000}}
+1796943128.310744 # asking which firmware the board runs
+1796943128.373163 > id
+1796943128.378166 < ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1
+1796943128.378166 > stat
+1796943128.387057 < ok running=0 frames=0 rejects=0 overflows=0 deaf_max_us=0 queued=0 uart_overruns=0
+1796943128.387057 > rd f0 2
+1796943128.390060 < ok 03c1
+1796943128.390060 # session closed
