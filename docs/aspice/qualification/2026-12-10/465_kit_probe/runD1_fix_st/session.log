@@ -1,0 +1,25 @@
+1796943415.327045 # session opened on serial COM4
+1796943415.397408 # asking which firmware the board runs
+1796943415.458407 > id
+1796943415.459407 < id
+1796943415.461407 < no such command
+1796943415.520420 > SdkEvalRfboardIdentification 0
+1796943415.524419 < SdkEvalRfboardIdentification 0
+1796943415.531421 < {{(SdkEvalRfboardIdentification)} API call...}
+1796943415.531421 > S2LPRadioGetXtalFrequency
+1796943415.535419 < S2LPRadioGetXtalFrequency
+1796943415.540415 < {{(S2LPRadioGetXtalFrequency)} API call...{value:02FAEEC9}}
+1796943415.540415 > S2LPGetLibVersion
+1796943415.543414 < S2LPGetLibVersion
+1796943415.548415 < {{(S2LPGetLibVersion)} API call...{value:00010305}}
+1796943415.548415 > S2LPGetVersion
+1796943415.551415 < S2LPGetVersion
+1796943415.555337 < {{(S2LPGetVersion)} API call...{value:03C1}}
+1796943415.555337 > EepromReadPage 0 0 32
+1796943415.558342 < EepromReadPage 0 0 32
+1796943415.562340 < {{(EepromReadPage)} API callback...
+1796943415.576340 < {Data: 0x03,0x04,0x09,0x02,0x02,0x00,0x00,0x00,0x01,0x68,0x00,0x00,0x46,0x19,0x00,0xFF,0xFF,0xFF,0xFF,0xC2,0x32,0x32,0x2D,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00}}
+1796943415.576340 > SdkEvalGetVersion
+1796943415.579336 < >SdkEvalGetVersion
+1796943415.583913 < {{(SdkEvalGetVersion)} API call... {version:80}}
+1796943415.583913 # session closed

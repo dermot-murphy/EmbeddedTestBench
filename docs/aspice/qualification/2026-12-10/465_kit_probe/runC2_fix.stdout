@@ -1,0 +1,8 @@
+{
+  "benchtools_root": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\465-kit-probe-22ed27",
+  "port": "COM4",
+  "started": "2026-12-10T22:55:24+0000",
+  "kit_firmware": true,
+  "id": "ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1",
+  "identity": "STMicroelectronics,S2-LP DK,S2-LP 0xC1,etb-s2lp-kit V1.01.0000,protocol 2"
+}

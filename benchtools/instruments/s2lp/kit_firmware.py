@@ -171,6 +171,14 @@ def parse_identity(line: str) -> Optional[KitIdentity]:
         return None
 
 
+def _find_identity(line: str) -> Optional[KitIdentity]:
+    """The ``id`` answer anywhere in *line*, after whatever came before it (#465)."""
+    index = line.find(_ID_PREFIX)
+    if index < 0:
+        return None
+    return parse_identity(line[index:])
+
+
 def parse_record(line: str) -> Optional[KitRecord]:
     """A record line as a :class:`KitRecord`, or ``None`` if it is not one.
 
@@ -199,18 +207,34 @@ def probe(session: S2lpSession, timeout: float = PROBE_TIMEOUT) -> Optional[KitI
     ``None`` means the board is not running the ETB firmware: ST's answers
     ``no such command``, and its prompt is read and dropped so the next
     command starts clean.
+
+    Whatever the board sent before ``id`` is discarded first, a line cut short
+    included, and the answer is looked for anywhere in a line: on the first
+    connection after the kit firmware is flashed over ST's, the end of ST's
+    start-up banner can still be in the USB serial buffer, and it arrived
+    joined to the answer (``2-LP CLI test apok etb-s2lp-kit ...``, #465).
+    ST's firmware never sends the ETB firmware's ``id`` answer, so finding it
+    inside a line cannot take ST's firmware for the ETB one. ST's refusal is
+    recognised anywhere in a line too, so a banner joined to it does not make
+    the probe wait out *timeout*.
     """
     session.note("asking which firmware the board runs")
+    session.drain()
+    dropped = session.transport.discard_input()
+    if dropped:
+        session.note("discarded %d bytes the board sent before id" % dropped)
     session.write_line("id")
     deadline = time.monotonic() + float(timeout)
     while time.monotonic() < deadline:
         line = session.read_line()
         if line is None:
             continue
-        identity = parse_identity(line)
+        identity = _find_identity(line)
         if identity is not None:
+            if identity.raw != line:
+                session.note("id answer found after %r" % line[:len(line) - len(identity.raw)])
             return identity
-        if line.strip().lower() == "no such command" or line.startswith("err"):
+        if "no such command" in line.lower() or line.startswith("err"):
             break
     session.drain()
     return None
