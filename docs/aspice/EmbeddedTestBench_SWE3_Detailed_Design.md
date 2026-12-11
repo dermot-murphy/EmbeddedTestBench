@@ -157,6 +157,9 @@
 | next | 2026-12-10 | Claude | #481, review round 1 (PR #482): CORE-DD-EVENTS - the revision row moved out of the unit catalogue; how a reader tells text from the hex fallback; `<name>_hex` reserved; C1 controls are not text. |
 | next | 2026-12-10 | Claude | #465: S2LP-DD-KITHOST - `probe` discards what the board sent before `id` and finds the `id` answer anywhere in a line, so the end of ST's banner left in the buffer after flashing does not hide the kit firmware. |
 | next | 2026-12-10 | Claude | #465, local review (pre-push): S2LP-DD-KITHOST - ST's `no such command` recognised anywhere in a line, so a joined banner does not make `probe` wait out its timeout. |
+| next | 2026-12-11 | Claude | #483: S2LP-DD-KITHOST - `probe` ends any partial command line before `id`, and when `id` goes unanswered sends ST's stop character for a board left inside ST's receive or transmit loop (`_stop_a_loop_left_running`); S2LP-DD-SESSION - `execute` matches an interpreter error to its command by ST's echo, and `drain` reads past a blank line. |
+| next | 2026-12-11 | Claude | #483, local review (pre-push): S2LP-DD-SESSION - only the echo of a line the session sent earlier (`LINES_SENT_KEPT`) marks a late answer; a corrupted echo leaves the error the command's, named with the echo. |
+| next | 2026-12-11 | Claude | #483, local review round 2 (pre-push): S2LP-DD-SESSION - an echo of prompts only never matches the empty lines the probe sends. |
 
 ---
 
@@ -2630,6 +2633,24 @@ Commands out, replies in, every line logged.
   the reply's `{{`.
 - **An interpreter error fails at once**, as a `ProtocolError` naming the
   command, rather than as a timeout.
+- **`execute` matches an interpreter error to its command by the echo**
+  (`_read_reply` with the line sent, #483). ST's firmware echoes each line
+  character by character before it answers it (bench, 2026-12-11). An error
+  after the echo of a line this session sent earlier (the last
+  `LINES_SENT_KEPT`, 8, are kept from `send` and `write_line`) is that line's
+  answer, arriving late: it is noted in the log and skipped. An echo that is
+  empty once its prompts are removed never matches, though the probe's empty
+  lines are among those sent. Any other echo,
+  a corrupted echo of the command included, is no evidence of a late answer,
+  so the error stays the command's. An error after an echo of the command cut
+  short or joined to other characters is raised with the echo in the message
+  (`the board echoed 'dkEvalRfboardIdentification 0', not the line sent`),
+  since the firmware did not receive the command as sent. After the command's
+  own echo, or with no echo at all, the error is raised as before, so a
+  firmware that lacks the command is still reported at once.
+- **`drain` reads past a blank line.** ST's firmware echoes a line end as a
+  blank line and sends the answer to the line after it, so a drain that took
+  a blank line for silence left the answer to be read later (#483).
 - **`execute` takes only its own command's reply.** A send interrupted by a stop
   acknowledges *after* the stop does; that stale reply is skipped and kept in
   `unclaimed` rather than taken as the next command's answer.
@@ -3158,7 +3179,7 @@ talks to either firmware; what differs on the kit firmware is here.
 
 | Unit | Role |
 |---|---|
-| `probe(session)` | First drains the lines the board is sending and discards what is left in the receive buffer, a line cut short included (`Transport.discard_input`, which empties a serial port's operating-system buffer too), noting the count in the log. Then sends `id` and reads lines for up to 1 s. `ok etb-s2lp-kit ...` anywhere in a line is the kit firmware's identity, and what came before it is noted in the log: on the first connection after the kit firmware is flashed over ST's, the end of ST's start-up banner can still be in the USB serial buffer and arrive joined to the answer (#465). ST's firmware never sends that text, so it cannot be taken for the kit firmware. ST's command interpreter answers `no such command`, recognised anywhere in a line as well, so a joined banner does not make the probe wait out its 1 s; its prompt is then drained. Nothing else is sent. |
+| `probe(session)` | First drains the lines the board is sending, then sends a line end and drains its answer, so `id` starts a line of its own: a partial command line an earlier session left on the board (#483) would otherwise join it, and the kit firmware would answer `err unknown command` and be taken for ST's. Both firmwares answer an empty line with nothing; ST's answers a partial one `no such command` after a blank echo line, which the drain reads past. Then it discards what is left in the receive buffer, a line cut short included (`Transport.discard_input`, which empties a serial port's operating-system buffer too), noting the count in the log. Then sends `id` and reads lines for up to 1 s. `ok etb-s2lp-kit ...` anywhere in a line is the kit firmware's identity, and what came before it is noted in the log: on the first connection after the kit firmware is flashed over ST's, the end of ST's start-up banner can still be in the USB serial buffer and arrive joined to the answer (#465). ST's firmware never sends that text, so it cannot be taken for the kit firmware. ST's command interpreter answers `no such command`, recognised anywhere in a line as well, so a joined banner does not make the probe wait out its 1 s; its prompt is then drained. When neither answer comes within the 1 s, the board may be inside ST's receive or transmit loop, left running by an earlier session: there ST's firmware reads the port only for its stop character `S` and drops everything else, `id` included. Seen on the bench (#483): taken for an idle board, the `S` of the next command, `SdkEvalRfboardIdentification`, stopped the loop and the rest was refused as `no such command`. So `_stop_a_loop_left_running` sends `S` (straight to the transport, as the session may be a `KitSession` from an earlier connection) and waits up to 1 s for `StopCmd`, noting either outcome; with no acknowledgement it ends the line the `S` was left in. The board is then taken for ST's firmware, as before: a board that is really silent fails at its first ST command, with a timeout. Nothing is retried. |
 | `KitSession` | A `S2lpSession` (the raw log, line reading, `commands_sent`) with the kit protocol: `ask` (one line out, the answer after `ok`; `err` raises `ProtocolError`; records that arrive first are kept), `read` and `write` in transfers of up to 128, `command`, `shutdown`, `stat`, `rx_start`, `rx_stop` (the records still queued and the counters, kept as `last_counters`), `next_record`. Every write keeps the transport's receive buffer, so records on their way are not dropped. ST's `send`, `execute` and `read_reply` raise `InstrumentError` naming the firmware, so an ST-only method of the driver says why it cannot run. |
 | `parse_identity`, `parse_record`, `KitRecord` | The `id` answer and the `f`/`r` record lines. A line that does not parse is not a record. |
 | `KitFirmwareMixin._choose_session` | Run by `_open` after the session starts. `firmware="st"` skips the probe; `"kit"` makes a board that does not answer as the kit firmware an error; `"auto"` (the default) follows the answer. On the kit firmware the session becomes a `KitSession` that takes over the open log (`S2lpSession.adopt_log`), the line protocol version must be 1 or 2 (`KIT_PROTOCOLS`), and a board left receiving (`stat` running) is stopped. |

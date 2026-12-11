@@ -46,8 +46,9 @@ from dataclasses import dataclass, field
 from typing import Callable, Deque, Dict, List, Optional, Sequence, Tuple
 
 from ...core.errors import InstrumentError, ProtocolError, TransportTimeoutError
+from .constants import STOP_CHARACTER
 from .registers import BY_ADDRESS
-from .session import S2lpSession
+from .session import STOP_ACK, S2lpSession
 
 __all__ = [
     "KIT_FIRMWARE_NAME",
@@ -217,14 +218,34 @@ def probe(session: S2lpSession, timeout: float = PROBE_TIMEOUT) -> Optional[KitI
     inside a line cannot take ST's firmware for the ETB one. ST's refusal is
     recognised anywhere in a line too, so a banner joined to it does not make
     the probe wait out *timeout*.
+
+    Two states an earlier session can leave the board in are dealt with
+    before the board is trusted to answer (#483):
+
+    - **A partial command line**, sent with no line end. A line end is sent
+      before ``id``, so ``id`` starts a line of its own. Both firmwares answer
+      an empty line with nothing; a partial line is answered and drained.
+    - **ST's receive or transmit loop, left running.** Inside it ST's firmware
+      reads the port only for its stop character ``S`` and drops everything
+      else, ``id`` included. Taken for silence, the board was once believed
+      idle, and the ``S`` of the next command, ``SdkEvalRfboardIdentification``,
+      stopped the loop, leaving ``dkEvalRfboardIdentification 0`` to be refused
+      as ``no such command``. So when ``id`` gets no answer, the stop
+      character is sent (:func:`_stop_a_loop_left_running`). The board is
+      then taken for ST's firmware, as before: a board that is really silent
+      fails at its first ST command with a timeout.
     """
     session.note("asking which firmware the board runs")
+    session.drain()
+    session.note("ending any partial command line the board holds")
+    session.write_line("")
     session.drain()
     dropped = session.transport.discard_input()
     if dropped:
         session.note("discarded %d bytes the board sent before id" % dropped)
     session.write_line("id")
     deadline = time.monotonic() + float(timeout)
+    answered = False
     while time.monotonic() < deadline:
         line = session.read_line()
         if line is None:
@@ -235,9 +256,36 @@ def probe(session: S2lpSession, timeout: float = PROBE_TIMEOUT) -> Optional[KitI
                 session.note("id answer found after %r" % line[:len(line) - len(identity.raw)])
             return identity
         if "no such command" in line.lower() or line.startswith("err"):
+            answered = True
             break
+    if not answered:
+        _stop_a_loop_left_running(session, timeout)
     session.drain()
     return None
+
+
+def _stop_a_loop_left_running(session: S2lpSession, timeout: float) -> None:
+    """Send ST's stop character after ``id`` went unanswered, and say what came of it.
+
+    Written to the transport directly, not through :meth:`S2lpSession.stop`,
+    because the session may be a :class:`KitSession` from an earlier
+    connection, which refuses ST's commands. ST's acknowledgement is
+    ``{{(StopCmd)} API call...}``; anything else is kept in the log only. With
+    no acknowledgement the ``S`` is left in ST's command line, so the line is
+    ended and its ``no such command`` drained.
+    """
+    session.note("no answer to id: sending ST's stop character S, in case the board "
+                 "was left inside ST's receive or transmit loop")
+    session.transport.write(STOP_CHARACTER, append_terminator=False, keep_buffer=True)
+    deadline = time.monotonic() + float(timeout)
+    while time.monotonic() < deadline:
+        line = session.read_line()
+        if line is not None and "(" + STOP_ACK + ")" in line:
+            session.note("ST's firmware acknowledged the stop: the board was inside "
+                         "a loop an earlier session left running")
+            return
+    session.note("no acknowledgement of the stop: ending the line it was left in")
+    session.write_line("")
 
 
 class KitSession(S2lpSession):

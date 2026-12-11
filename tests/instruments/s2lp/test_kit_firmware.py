@@ -88,6 +88,55 @@ class _Prefixed:  # pylint: disable=too-few-public-methods  # a responder needs 
         return answer
 
 
+class _LeftReceiving:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """ST's firmware left inside its receive loop by an earlier session (#483).
+
+    As on the bench on 2026-12-11: inside the loop the firmware reads the port
+    only for ``S``. Anything else is dropped. The ``S`` ends the loop with
+    ``StopCmd``, and the rest of the line it came in goes to the command line.
+    """
+
+    def __init__(self, board) -> None:
+        self.board = board
+        self.receiving = True
+        self.dropped = []
+
+    def respond(self, message: bytes):
+        if not self.receiving:
+            return self.board.respond(message)
+        if not message.startswith(b"S"):
+            self.dropped.append(message)
+            return None
+        self.receiving = False
+        answer = b"{{(StopCmd)} API call...}\r\n>"
+        rest = message[1:].strip()
+        if rest:
+            answer += rest + b"\r\nno such command\r\n>"
+        return answer
+
+
+class _Partial:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """*board*, whose command line holds *text* an earlier session sent with no line end."""
+
+    def __init__(self, board, text: str) -> None:
+        self.board = board
+        self.pending = text.encode("ascii")
+
+    def respond(self, message: bytes):
+        message, self.pending = self.pending + message, b""
+        return self.board.respond(message)
+
+
+class _Silent:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """A board that answers nothing at all."""
+
+    def __init__(self) -> None:
+        self.received = []
+
+    def respond(self, message: bytes) -> None:
+        self.received.append(message)
+
+
 def _kit(simulated, **kwargs) -> S2lpDevkit:
     instrument = S2lpDevkit(MockTransport(responder=simulated), **kwargs)
     instrument.initialise()
@@ -248,6 +297,63 @@ class TestChoosingTheFirmware:
         identity = kit_firmware.probe(session, timeout=1.0)
         assert identity is not None and identity.version == "V1.01.0000"
         assert identity.raw == "ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1"
+
+    def test_st_firmware_left_inside_its_receive_loop_is_stopped(self, tmp_path):
+        # #483, reproduced on the bench on 2026-12-11: the loop dropped id, and
+        # the S of SdkEvalRfboardIdentification stopped it, leaving the rest to
+        # be refused as "no such command".
+        path = tmp_path / "kit.log"
+        simulator = SimulatedS2lp()
+        board = _LeftReceiving(simulator)
+        radio = S2lpDevkit(MockTransport(responder=board))
+        radio.session.log_to(str(path))
+        radio.initialise()
+        try:
+            assert not radio.kit_firmware
+            assert board.dropped == [b"\n", b"id\n"]
+            assert simulator.command_log[0].startswith("SdkEvalRfboardIdentification")
+            assert radio.identify().firmware
+        finally:
+            radio.close()
+        text = path.read_text(encoding="utf-8")
+        assert "no answer to id: sending ST's stop character S" in text
+        assert "ST's firmware acknowledged the stop" in text
+
+    def test_the_kit_firmware_with_a_partial_line_left_is_still_found(self, tmp_path):
+        # Without the line end first, "xid" is answered "err unknown command"
+        # and the kit firmware is taken for ST's (#483).
+        path = tmp_path / "kit.log"
+        board = SimulatedKitFirmware()
+        radio = S2lpDevkit(MockTransport(responder=_Partial(board, "x")))
+        radio.session.log_to(str(path))
+        radio.initialise()
+        try:
+            assert radio.kit_firmware
+            assert board.command_log[:2] == ["x", "id"]
+        finally:
+            radio.close()
+        text = path.read_text(encoding="utf-8")
+        assert "ending any partial command line the board holds" in text
+
+    def test_st_firmware_with_a_partial_line_left_is_still_st(self):
+        simulator = SimulatedS2lp()
+        radio = S2lpDevkit(MockTransport(responder=_Partial(simulator, "abc")))
+        radio.initialise()
+        try:
+            assert not radio.kit_firmware
+            assert simulator.command_log[:2] == ["abc", "id"]
+            assert simulator.command_log[2].startswith("SdkEvalRfboardIdentification")
+        finally:
+            radio.close()
+
+    def test_a_silent_board_gets_the_stop_then_a_line_end_and_no_retry(self):
+        board = _Silent()
+        session = S2lpSession(MockTransport(responder=board))
+        session.start()
+        started = time.monotonic()
+        assert kit_firmware.probe(session, timeout=0.3) is None
+        assert time.monotonic() - started < 2.0
+        assert board.received == [b"\n", b"id\n", b"S", b"\n"]
 
     def test_the_session_log_carries_on(self, board, tmp_path):
         path = tmp_path / "kit.log"
