@@ -9,6 +9,7 @@ Traces to: S2LP-FR-001 .. S2LP-FR-004, S2LP-FR-045, SWE4-UT-S2LPSESSION.
 from __future__ import annotations
 
 import pathlib
+import time
 
 import pytest
 
@@ -299,6 +300,22 @@ class TestMatchingAnErrorToItsCommand:
         with pytest.raises(ProtocolError, match="rejected SdkEvalRfboardIdentification: "
                            "no such command .the board echoed '%s'" % echo):
             session.execute("SdkEvalRfboardIdentification", 0)
+
+    @pytest.mark.parametrize("prompts", ["> >", ">  >"])
+    def test_an_echo_of_prompts_only_is_not_the_empty_line_sent(self, prompts):
+        """The probe sends empty lines, so ``""`` is among the lines sent; an
+        echo that is only prompts must not match it and hide the command's
+        refusal (local review F3)."""
+        transport = MockTransport(responder=Scripted(
+            "", prompts + "\r\nno such command\r\n>"))
+        session = S2lpSession(transport, timeout=5.0)
+        session.start()
+        session.write_line("")
+        started = time.monotonic()
+        with pytest.raises(ProtocolError,
+                           match="rejected SdkEvalRfboardIdentification: no such command"):
+            session.execute("SdkEvalRfboardIdentification", 0)
+        assert time.monotonic() - started < 1.0
 
     def test_an_echo_joined_to_a_partial_line_is_named_in_the_error(self):
         transport = MockTransport(responder=Scripted(

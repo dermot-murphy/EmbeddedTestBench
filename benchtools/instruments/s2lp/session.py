@@ -460,7 +460,7 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         if not sent or echo is None:
             return False
         text = _echo_text(echo)
-        return text != sent and text in self._lines_sent
+        return bool(text) and text != sent and text in self._lines_sent
 
     def _drain(self) -> None:
         """Discard whatever the board says, until it says nothing for :data:`READ_POLL`.

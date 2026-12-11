@@ -159,6 +159,7 @@
 | next | 2026-12-10 | Claude | #465, local review (pre-push): S2LP-DD-KITHOST - ST's `no such command` recognised anywhere in a line, so a joined banner does not make `probe` wait out its timeout. |
 | next | 2026-12-11 | Claude | #483: S2LP-DD-KITHOST - `probe` ends any partial command line before `id`, and when `id` goes unanswered sends ST's stop character for a board left inside ST's receive or transmit loop (`_stop_a_loop_left_running`); S2LP-DD-SESSION - `execute` matches an interpreter error to its command by ST's echo, and `drain` reads past a blank line. |
 | next | 2026-12-11 | Claude | #483, local review (pre-push): S2LP-DD-SESSION - only the echo of a line the session sent earlier (`LINES_SENT_KEPT`) marks a late answer; a corrupted echo leaves the error the command's, named with the echo. |
+| next | 2026-12-11 | Claude | #483, local review round 2 (pre-push): S2LP-DD-SESSION - an echo of prompts only never matches the empty lines the probe sends. |
 
 ---
 
@@ -2637,7 +2638,9 @@ Commands out, replies in, every line logged.
   character by character before it answers it (bench, 2026-12-11). An error
   after the echo of a line this session sent earlier (the last
   `LINES_SENT_KEPT`, 8, are kept from `send` and `write_line`) is that line's
-  answer, arriving late: it is noted in the log and skipped. Any other echo,
+  answer, arriving late: it is noted in the log and skipped. An echo that is
+  empty once its prompts are removed never matches, though the probe's empty
+  lines are among those sent. Any other echo,
   a corrupted echo of the command included, is no evidence of a late answer,
   so the error stays the command's. An error after an echo of the command cut
   short or joined to other characters is raised with the echo in the message
