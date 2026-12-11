@@ -133,9 +133,8 @@ class _Silent:  # pylint: disable=too-few-public-methods  # a responder needs on
     def __init__(self) -> None:
         self.received = []
 
-    def respond(self, message: bytes):
+    def respond(self, message: bytes) -> None:
         self.received.append(message)
-        return None
 
 
 def _kit(simulated, **kwargs) -> S2lpDevkit:
@@ -333,7 +332,8 @@ class TestChoosingTheFirmware:
             assert board.command_log[:2] == ["x", "id"]
         finally:
             radio.close()
-        assert "ending any partial command line the board holds" in             path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8")
+        assert "ending any partial command line the board holds" in text
 
     def test_st_firmware_with_a_partial_line_left_is_still_st(self):
         simulator = SimulatedS2lp()
