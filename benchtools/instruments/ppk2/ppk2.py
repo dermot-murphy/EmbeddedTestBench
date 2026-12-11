@@ -410,7 +410,9 @@ class Ppk2(Instrument):  # pylint: disable=too-many-instance-attributes
 
         Switching on is refused until the mode is known, and, in source
         mode, until the voltage is known and within :attr:`voltage_limit`.
-        Switching off is never refused.
+        Switching off is never refused. The power lasts only while the
+        kit's port is open: closing it takes the kit off USB and cuts the
+        power (#480).
         """
         state = bool(on)
         if state and self._mode is None:

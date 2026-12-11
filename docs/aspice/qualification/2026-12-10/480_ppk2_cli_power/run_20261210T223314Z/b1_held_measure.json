@@ -1,0 +1,39 @@
+{
+  "info_before": {
+    "model": "Power Profiler Kit II",
+    "resource": "COM5",
+    "hardware": 59726,
+    "calibrated": 0,
+    "mode": "source",
+    "volts": 3.3,
+    "voltage_limit": 3.3,
+    "powered": null,
+    "spike_filter": true,
+    "sample_rate": 100000
+  },
+  "power_on": true,
+  "measure": {
+    "mode": "source",
+    "volts": 3.3,
+    "samples": 3000000,
+    "duration": 30.000000000000004,
+    "average": 4.10789398022384e-08,
+    "peak": 4.80542279974725e-07,
+    "minimum": -4.378507824160526e-07,
+    "charge": 1.232368194067152e-06,
+    "lost": 0
+  },
+  "power_off": false,
+  "info_after": {
+    "model": "Power Profiler Kit II",
+    "resource": "COM5",
+    "hardware": 59726,
+    "calibrated": 0,
+    "mode": "source",
+    "volts": 3.3,
+    "voltage_limit": 3.3,
+    "powered": false,
+    "spike_filter": true,
+    "sample_rate": 100000
+  }
+}

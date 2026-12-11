@@ -155,6 +155,7 @@
 | next | 2026-12-10 | Claude | #471: JLINK-DD-SIM - `set_device_id`; a probe with a `simulated_target` holds that sensor's ID in its UICR. BLE-DD-SIMWORLD - `target_sensor_id`. |
 | next | 2026-12-10 | Claude | #481: CORE-DD-EVENTS - `TEXT_FIELDS` and `as_text`: `ResponseSample.response` logged as text, with `response_hex` beside it. |
 | next | 2026-12-10 | Claude | #481, review round 1 (PR #482): CORE-DD-EVENTS - the revision row moved out of the unit catalogue; how a reader tells text from the hex fallback; `<name>_hex` reserved; C1 controls are not text. |
+| next | 2026-12-10 | Claude | #480: PPK-DD-CLI - `power on` adds `note` (`POWER_ON_NOTE`) to its output, and its help says the same: the DUT power lasts only while the command holds the kit's port, and is cut when it exits; to power and measure together, hold one `Ppk2` open in one script or run a specification. |
 
 ---
 
@@ -4463,8 +4464,12 @@ default resource. `list` prints `find_ppk2_ports()` without opening a kit.
 pulse listed; otherwise only the figures) and `--csv` (`time_s`, `current_a`,
 `logic` per sample). `mode`, `voltage` and `power` set the kit; `voltage` and
 `power on` exit 2 before opening anything without `--voltage-limit`, since
-the command line reads no bench file. The result is printed as JSON and also
-written to `--json`. Exit status 0; 1 when the connection fails or the driver
+the command line reads no bench file. `power on` adds `note`
+(`POWER_ON_NOTE`): the DUT power lasts only while the command holds the kit's
+port, and is cut when the command exits and the port closes (#480); the
+`power` help and the epilog say the same, and point to one `Ppk2` held open in
+one script, or a specification, to power and measure together. The result is
+printed as JSON and also written to `--json`. Exit status 0; 1 when the connection fails or the driver
 raises `BenchToolsError` or `ValueError`; 2 for a missing voltage limit.
 
 ### 5.11A SHAKER — `benchtools.instruments.shaker`
