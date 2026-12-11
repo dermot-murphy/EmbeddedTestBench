@@ -247,11 +247,13 @@ class TestMatchingAnErrorToItsCommand:
         """``id``'s refusal arriving after the probe gave up is not taken for
         the next command's."""
         transport = MockTransport(responder=Scripted(
+            "",
             "id\r\nno such command\r\n>S2LPGetVersion\r\n"
             "{{(S2LPGetVersion)} API call...{value:03C1}}\r\n>"))
         session = S2lpSession(transport, timeout=1.0)
         session.log_to(str(tmp_path / "s.log"))
         session.start()
+        session.write_line("id")
         assert session.execute("S2LPGetVersion").hex_number("value") == 0x03C1
         session.close()
         assert "'no such command' answers 'id', sent before S2LPGetVersion: skipped" in \
@@ -261,9 +263,10 @@ class TestMatchingAnErrorToItsCommand:
         """A firmware that really lacks the command is not hidden: its echo is
         the command, so the refusal is the command's, after a late one is skipped."""
         transport = MockTransport(responder=Scripted(
-            "id\r\nno such command\r\n>S2LPGetVersion\r\nno such command\r\n>"))
+            "", "id\r\nno such command\r\n>S2LPGetVersion\r\nno such command\r\n>"))
         session = S2lpSession(transport, timeout=5.0)
         session.start()
+        session.write_line("id")
         with pytest.raises(ProtocolError,
                            match=r"rejected S2LPGetVersion: no such command$"):
             session.execute("S2LPGetVersion")
@@ -279,6 +282,22 @@ class TestMatchingAnErrorToItsCommand:
         with pytest.raises(ProtocolError, match=r"rejected SdkEvalRfboardIdentification: "
                            r"no such command \(the board echoed "
                            r"'dkEvalRfboardIdentification 0'"):
+            session.execute("SdkEvalRfboardIdentification", 0)
+
+    @pytest.mark.parametrize("echo", [
+        "SdkEvalRfboardIdentifcation 0",        # a character lost mid-line
+        "SdkEvalRfboardIdentificatiom 0",       # a character changed
+        "id",                                   # a line this session never sent
+    ])
+    def test_an_error_after_an_echo_of_no_line_sent_is_the_command_s(self, echo):
+        """Only the echo of a line this session sent earlier marks a late
+        answer. Any other, a corrupted echo of the command included, leaves the
+        refusal the command's: raised at once and naming the echo, not a timeout."""
+        transport = MockTransport(responder=Scripted(echo + "\r\nno such command\r\n>"))
+        session = S2lpSession(transport, timeout=5.0)
+        session.start()
+        with pytest.raises(ProtocolError, match="rejected SdkEvalRfboardIdentification: "
+                           "no such command .the board echoed '%s'" % echo):
             session.execute("SdkEvalRfboardIdentification", 0)
 
     def test_an_echo_joined_to_a_partial_line_is_named_in_the_error(self):

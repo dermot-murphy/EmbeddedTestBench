@@ -158,6 +158,7 @@
 | next | 2026-12-10 | Claude | #465: S2LP-DD-KITHOST - `probe` discards what the board sent before `id` and finds the `id` answer anywhere in a line, so the end of ST's banner left in the buffer after flashing does not hide the kit firmware. |
 | next | 2026-12-10 | Claude | #465, local review (pre-push): S2LP-DD-KITHOST - ST's `no such command` recognised anywhere in a line, so a joined banner does not make `probe` wait out its timeout. |
 | next | 2026-12-11 | Claude | #483: S2LP-DD-KITHOST - `probe` ends any partial command line before `id`, and when `id` goes unanswered sends ST's stop character for a board left inside ST's receive or transmit loop (`_stop_a_loop_left_running`); S2LP-DD-SESSION - `execute` matches an interpreter error to its command by ST's echo, and `drain` reads past a blank line. |
+| next | 2026-12-11 | Claude | #483, local review (pre-push): S2LP-DD-SESSION - only the echo of a line the session sent earlier (`LINES_SENT_KEPT`) marks a late answer; a corrupted echo leaves the error the command's, named with the echo. |
 
 ---
 
@@ -2634,8 +2635,11 @@ Commands out, replies in, every line logged.
 - **`execute` matches an interpreter error to its command by the echo**
   (`_read_reply` with the line sent, #483). ST's firmware echoes each line
   character by character before it answers it (bench, 2026-12-11). An error
-  after the echo of a different line is that line's answer, arriving late: it
-  is noted in the log and skipped. An error after an echo of the command cut
+  after the echo of a line this session sent earlier (the last
+  `LINES_SENT_KEPT`, 8, are kept from `send` and `write_line`) is that line's
+  answer, arriving late: it is noted in the log and skipped. Any other echo,
+  a corrupted echo of the command included, is no evidence of a late answer,
+  so the error stays the command's. An error after an echo of the command cut
   short or joined to other characters is raised with the echo in the message
   (`the board echoed 'dkEvalRfboardIdentification 0', not the line sent`),
   since the firmware did not receive the command as sent. After the command's

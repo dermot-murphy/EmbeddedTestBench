@@ -126,9 +126,9 @@ What the driver relies on, each one learned from the kit or from a defect:
    echoes as a blank line, and the answer follows it. An empty line is
    answered with nothing; a line with anything on it that is not a command,
    with `no such command`. So the echo says which line an error answers: the
-   session skips an error that follows the echo of a different line (a late
-   answer) and names the echo in the error when it is the command cut short or
-   joined to something else.
+   session skips an error that follows the echo of a line it sent earlier (a
+   late answer), and names the echo in the error when it is anything other
+   than the command: cut short, corrupted, or joined to something else.
 7. **The board timer is in microseconds.** It advanced 2,041,139 counts in
    2,043 ms of host time. It is 32 bits wide and wraps every 71.6 minutes.
 

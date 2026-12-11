@@ -43,6 +43,9 @@ from .protocol import Reply, firmware_error, format_command, parse_reply
 #: unbounded list grows by one line per command for the life of the session.
 UNCLAIMED_LIMIT = 200
 
+#: How many of the last lines sent are kept, to recognise a late answer to one.
+LINES_SENT_KEPT = 8
+
 #: Seconds each read waits for a line before the session checks its deadline.
 #: Fixed, so the port is configured once rather than on every read.
 READ_POLL = 0.05
@@ -98,6 +101,10 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         #: Whether the last :meth:`stop` was acknowledged with ``StopCmd``, so a
         #: loop really was running and has ended (#299).
         self.last_stop_acknowledged = False
+        #: The last lines sent, most recent last: an interpreter error after
+        #: the echo of one of them, other than the command's, is that line's
+        #: late answer (#483).
+        self._lines_sent: Deque[str] = deque(maxlen=LINES_SENT_KEPT)
 
     # ------------------------------------------------------------------
     @property
@@ -193,6 +200,7 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         the board is not dropped by a write (#84).
         """
         self.commands_sent += 1
+        self._lines_sent.append(line)
         self._logger.debug(">> %s", line)
         self._write_log(">", line)
         self._transport.write(line.encode("ascii"), keep_buffer=True)
@@ -212,6 +220,7 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         """Format and send one command, without waiting for its reply."""
         line = format_command(name, *arguments)
         self.commands_sent += 1
+        self._lines_sent.append(line)
         self._logger.debug(">> %s", line)
         self._write_log(">", line)
         self._transport.write(line.encode("ascii"))
@@ -255,7 +264,7 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
 
         ST's firmware echoes each line character by character before it
         answers it (bench, 2026-12-11, #483). An interpreter error that follows
-        the echo of a different line is that line's answer, arriving late: it
+        the echo of a line sent earlier is that line's answer, arriving late: it
         is logged and skipped. One that follows an echo of *sent* cut short, or
         joined to other characters, is raised with the echo in the message,
         since the firmware did not receive the command as sent. With no echo
@@ -307,7 +316,7 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
                     continue
                 error = firmware_error(line)
                 if error:
-                    if _answers_an_earlier_line(echo, sent):
+                    if self._answers_an_earlier_line(echo, sent):
                         self._write_log("#", "%r answers %r, sent before %s: skipped"
                                         % (error, echo, command or "the command"))
                         echo = None
@@ -441,6 +450,18 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         self._write_log("<", text)
         return text
 
+    def _answers_an_earlier_line(self, echo: Optional[str], sent: str) -> bool:
+        """Whether an error after *echo* answers a line sent before *sent* (#483).
+
+        True only when the echo is exactly one of the lines this session sent
+        earlier, and not *sent*. Any other echo, a corrupted one included, is
+        not evidence of a late answer, so the error stays the command's.
+        """
+        if not sent or echo is None:
+            return False
+        text = _echo_text(echo)
+        return text != sent and text in self._lines_sent
+
     def _drain(self) -> None:
         """Discard whatever the board says, until it says nothing for :data:`READ_POLL`.
 
@@ -454,19 +475,6 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
 def _echo_text(line: str) -> str:
     """An echoed line without the prompts the firmware printed before it."""
     return line.lstrip(PROMPT + " ").strip()
-
-
-def _answers_an_earlier_line(echo: Optional[str], sent: str) -> bool:
-    """Whether an error after *echo* answers a line other than *sent* (#483).
-
-    True only when the echo is of something else altogether: neither *sent*,
-    nor part of it, nor *sent* joined to characters before it.
-    """
-    if not sent or echo is None:
-        return False
-    text = _echo_text(echo)
-    return bool(text) and not (sent.startswith(text) or sent.endswith(text)
-                               or text.endswith(sent))
 
 
 def _echo_note(echo: Optional[str], sent: str) -> str:
