@@ -1199,9 +1199,13 @@ The Nordic Power Profiler Kit II (driver `ppk2`, alias `ppk` on the shipped
 benches, event name `PPK`) measures the current a device draws. Every public
 method of its driver is a step; `specs/ppk2.yaml` is a worked example. The
 bench option `voltage_limit` caps the voltage a step may set: a step asking
-for more is an error, and nothing is sent. Put `ppk.power_off` in the
-specification's `teardown`: the kit keeps its DUT power on after the run
-closes its port.
+for more is an error, and nothing is sent. The run holds the kit's port from
+start to end, so a device switched on by `ppk.power_on` stays powered for
+every later step. The power lasts only while the port is open: it is cut when
+the run closes the port, and `benchtools ppk2 power on` on the command line
+cuts it when that command exits (#480). Put `ppk.power_off` in the
+specification's `teardown`, so the device is switched off however the run
+ended, rather than left to the port closing.
 
 | Step | `measure` | Value |
 |---|---|---|

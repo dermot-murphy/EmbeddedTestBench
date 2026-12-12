@@ -160,6 +160,7 @@
 | next | 2026-12-11 | Claude | #483: S2LP-DD-KITHOST - `probe` ends any partial command line before `id`, and when `id` goes unanswered sends ST's stop character for a board left inside ST's receive or transmit loop (`_stop_a_loop_left_running`); S2LP-DD-SESSION - `execute` matches an interpreter error to its command by ST's echo, and `drain` reads past a blank line. |
 | next | 2026-12-11 | Claude | #483, local review (pre-push): S2LP-DD-SESSION - only the echo of a line the session sent earlier (`LINES_SENT_KEPT`) marks a late answer; a corrupted echo leaves the error the command's, named with the echo. |
 | next | 2026-12-11 | Claude | #483, local review round 2 (pre-push): S2LP-DD-SESSION - an echo of prompts only never matches the empty lines the probe sends. |
+| next | 2026-12-12 | Claude | #480: PPK-DD-CLI - `power on` adds `note` (`POWER_ON_NOTE`) to its output, and its help says the same: the DUT power lasts only while the command holds the kit's port, and is cut when it exits; to power and measure together, hold one `Ppk2` open in one script or run a specification. |
 
 ---
 
@@ -4486,9 +4487,14 @@ default resource. `list` prints `find_ppk2_ports()` without opening a kit.
 pulse listed; otherwise only the figures) and `--csv` (`time_s`, `current_a`,
 `logic` per sample). `mode`, `voltage` and `power` set the kit; `voltage` and
 `power on` exit 2 before opening anything without `--voltage-limit`, since
-the command line reads no bench file. The result is printed as JSON and also
-written to `--json`. Exit status 0; 1 when the connection fails or the driver
-raises `BenchToolsError` or `ValueError`; 2 for a missing voltage limit.
+the command line reads no bench file. `power on` adds `note`
+(`POWER_ON_NOTE`): the DUT power lasts only while the command holds the kit's
+port, and is cut when the command exits and the port closes (#480); the
+`power` help and the epilog say the same, and point to one `Ppk2` held open in
+one script, or a specification, to power and measure together. The result is
+printed as JSON and also written to `--json`. Exit status 0; 1 when the
+connection fails or the driver raises `BenchToolsError` or `ValueError`; 2 for
+a missing voltage limit.
 
 ### 5.11A SHAKER — `benchtools.instruments.shaker`
 

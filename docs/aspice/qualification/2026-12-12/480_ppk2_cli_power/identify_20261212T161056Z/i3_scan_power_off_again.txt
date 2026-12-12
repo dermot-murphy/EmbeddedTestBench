@@ -1,0 +1,58 @@
+$ benchtools ble -r COM10 scan --duration 30
+exit 0
+{
+  "count": 5,
+  "duration_s": 30.0,
+  "sensors": [
+    {
+      "address": "69:98:16:39:16:BB",
+      "address_type": 2,
+      "index": 0,
+      "manufacturer_id": 76,
+      "name": "",
+      "rssi": -78,
+      "scan_response": "",
+      "seen": 40
+    },
+    {
+      "address": "D6:54:41:24:95:52",
+      "address_type": 1,
+      "index": 1,
+      "manufacturer_id": null,
+      "name": "KAPPA_5BD456",
+      "rssi": -53,
+      "scan_response": "",
+      "seen": 24
+    },
+    {
+      "address": "FE:1C:34:B2:58:90",
+      "address_type": 1,
+      "index": 2,
+      "manufacturer_id": 40936,
+      "name": "SENS-G3-3045",
+      "rssi": -73,
+      "scan_response": "",
+      "seen": 5
+    },
+    {
+      "address": "E4:69:B9:0F:6B:3C",
+      "address_type": 1,
+      "index": 3,
+      "manufacturer_id": null,
+      "name": "KAPPA_5C314E_V11.05.0000X",
+      "rssi": -65,
+      "scan_response": "",
+      "seen": 10
+    },
+    {
+      "address": "71:F5:B3:77:F4:D4",
+      "address_type": 2,
+      "index": 4,
+      "manufacturer_id": 76,
+      "name": "",
+      "rssi": -82,
+      "scan_response": "",
+      "seen": 1
+    }
+  ]
+}

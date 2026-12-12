@@ -1,0 +1,34 @@
+{
+  "info": {
+    "model": "Power Profiler Kit II",
+    "resource": "COM5",
+    "hardware": 59726,
+    "calibrated": 0,
+    "mode": "source",
+    "volts": 3.3,
+    "voltage_limit": 3.3,
+    "powered": null,
+    "spike_filter": true,
+    "sample_rate": 100000
+  },
+  "off_1": {
+    "KAPPA_5BD456": 23,
+    "": 3,
+    "KAPPA_5C314E_V11.05.0000X": 10,
+    "SENS-G3-3045": 3
+  },
+  "on_current_A": 8.495583893067002e-08,
+  "on": {
+    "KAPPA_5C314E_V11.05.0000X": 13,
+    "KAPPA_5BD456": 23,
+    "SENS-G3-3045": 8,
+    "": 16
+  },
+  "off_2": {
+    "": 1,
+    "SENS-G3-3045": 5,
+    "KAPPA_5BD456": 22,
+    "KAPPA_5C314E_V11.05.0000X": 10
+  },
+  "only_while_on": []
+}

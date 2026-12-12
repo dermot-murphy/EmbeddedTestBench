@@ -18,6 +18,19 @@ wired to it before using them. ``voltage`` and ``power on`` need
 ``--voltage-limit``, because the command line reads no bench file; the
 kit may have been left at a higher voltage.
 
+``power on`` lasts only while this command holds the kit's port. When the
+command exits, the port closes, the kit drops off USB and its DUT power is
+cut (#480). To power a device and measure or scan it together, hold one
+``Ppk2`` open in one script, or run a specification: the runner holds the port
+for the whole run::
+
+    with Ppk2.connect("COM5", voltage_limit=3.3) as ppk:
+        ppk.set_mode("source")
+        ppk.set_voltage(3.3)
+        ppk.power_on()
+        result = ppk.measure(30.0)
+        ppk.power_off()
+
 Traces to: PPK-FR-011, PPK-DD-CLI.
 """
 
@@ -37,6 +50,11 @@ from .ppk2 import Ppk2, find_ppk2_ports
 _EXIT_OK = 0
 _EXIT_ERROR = 1
 _EXIT_USAGE = 2
+
+#: Printed with ``power on``: the power does not outlive the command (#480).
+POWER_ON_NOTE = ("The DUT power stays on only while this command holds the kit's port: "
+                 "it is cut when the command exits. To power and measure together, hold "
+                 "one Ppk2 open in one script, or run a specification.")
 
 
 def _emit(payload: object, path: Optional[str]) -> None:
@@ -85,8 +103,10 @@ def _cmd_voltage(kit: Ppk2, args: argparse.Namespace) -> int:
 
 
 def _cmd_power(kit: Ppk2, args: argparse.Namespace) -> int:
-    _emit({"powered": kit.power(args.state == "on"), "mode": kit.mode, "volts": kit.volts},
-          args.json)
+    payload = {"powered": kit.power(args.state == "on"), "mode": kit.mode, "volts": kit.volts}
+    if args.state == "on":
+        payload["note"] = POWER_ON_NOTE
+    _emit(payload, args.json)
     return _EXIT_OK
 
 
@@ -96,7 +116,10 @@ def build_parser() -> argparse.ArgumentParser:
         prog="benchtools ppk2",
         description="Measure current with a Nordic Power Profiler Kit II.",
         epilog="Use --resource sim:// (the default) to run against the simulator. "
-               "mode, voltage and power change what the kit supplies.",
+               "mode, voltage and power change what the kit supplies. "
+               "power on lasts only while the command holds the kit's port: the "
+               "DUT power is cut when it exits. To power and measure together, hold "
+               "one Ppk2 open in one script, or run a specification.",
     )
     parser.add_argument("-r", "--resource", default="sim://",
                         help="ppk2:// (the only kit), ppk2://<serial number>, a port "
@@ -139,7 +162,12 @@ def build_parser() -> argparse.ArgumentParser:
     voltage.add_argument("volts", type=float)
     voltage.set_defaults(handler=_cmd_voltage)
 
-    power = commands.add_parser("power", help="switch the DUT power on or off")
+    power = commands.add_parser(
+        "power", help="switch the DUT power on or off; on lasts only until the command exits",
+        description="Switch the DUT power on or off. The power is on only while this "
+                    "command holds the kit's port: when it exits, the port closes and "
+                    "the DUT power is cut. To power and measure together, hold one Ppk2 "
+                    "open in one script, or run a specification.")
     power.add_argument("state", choices=("on", "off"))
     power.set_defaults(handler=_cmd_power)
     return parser

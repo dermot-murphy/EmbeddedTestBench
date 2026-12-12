@@ -1,0 +1,7 @@
+started 2026-12-12T16:12:51
+$ benchtools ble -r COM10 scan --duration 30 --name 5C1712
+{
+  "count": 0,
+  "duration_s": 30.0,
+  "sensors": []
+}

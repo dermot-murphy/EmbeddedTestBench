@@ -130,5 +130,7 @@ tests:
 
 teardown:
   # The DUT power goes off however the run ended - aborted, errored, or with
-  # only some test cases selected. The kit keeps it on after its port closes.
+  # only some test cases selected. The run holds the kit's port throughout,
+  # so the power stays on from ppk.power_on to here. Closing the port also
+  # cuts it (#480), but the specification switches it off itself.
   - do: ppk.power_off

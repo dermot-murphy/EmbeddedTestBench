@@ -9,7 +9,9 @@ the other instruments' notes (`docs/dmm/TTi1604_Notes.md`,
 The bench's kit is a **Nordic Power Profiler Kit II**, USB serial number
 `D527E1DA8DBA`, hardware number 59726, on COM5. Its bench entry is `ppk` in
 `benches/bench_pc.yaml`, opened as `ppk2://D527E1DA8DBA`. As of 2026-11-14
-nothing is wired to its VOUT, VIN, GND or logic inputs (the owner).
+nothing is wired to its VOUT, VIN, GND or logic inputs (the owner). By
+2026-12-10 sensor 5C1712 was wired to its VOUT and GND, and on 2026-12-12 it
+was there for the #480 check (§4A).
 
 ---
 
@@ -18,7 +20,8 @@ nothing is wired to its VOUT, VIN, GND or logic inputs (the owner).
 | Source | What it establishes | How it was read |
 |---|---|---|
 | Nordic's Power Profiler app, `NordicSemiconductor/pc-nrfconnect-ppk` on GitHub: `src/constants.ts`, `src/device/serialDevice.ts`, `src/device/abstractDevice.ts`, `src/actions/deviceActions.ts`, `worker/serialDevice.js` | The opcodes, the metadata text and how it is parsed, the sample word, the calibration formula and its defaults, the spike filter, the sample counter, the line rate, the regulator command, the modes | Read 2026-11-14. Licence: Nordic's own 4-clause licence. The facts were written down here and in `constants.py` and `protocol.py`; no code was copied (AD-31) |
-| The bench's kit, 2026-11-14 | The metadata text; that it answers its metadata once per open; that it goes off USB when its port closes and keeps its settings; the stream rate; the mode and voltage taking effect | Measured (§4) |
+| The bench's kit, 2026-11-14 | The metadata text; that it answers its metadata once per open; that it goes off USB when its port closes and keeps its mode and voltage; the stream rate; the mode and voltage taking effect | Measured (§4) |
+| The bench's kit, 2026-12-12 | That closing its port cuts the DUT power, and that the power stays on while one process holds the port | Measured with 5C1712 wired (§4A, #480) |
 | `ppk2-api` (IRNAS, GPL-2.0) | Nothing: not used, not copied | Its licence was read so that AD-31 could say why it is not a dependency |
 
 ---
@@ -115,7 +118,8 @@ With nothing wired. The script and its record are in
   it sets itself from then on.
 - **Closing the port takes the kit off USB** for about 0.7 s while it
   enumerates again. Its settings are kept: a voltage set before closing was
-  still set after. The driver waits up to 3 s for a kit or port that is not
+  still set after. The DUT power is not kept: it is cut when the port closes
+  (§4A). The driver waits up to 3 s for a kit or port that is not
   there yet. (The record's "as found" step shows 1.8 V because a check just
   before it, made to find this out, left the kit at 1.8 V.)
 - **The stream.** 10 000, 100 000 and 500 000 samples for 0.1, 1.0 and 5.0 s,
@@ -128,6 +132,28 @@ With nothing wired. The script and its record are in
   output's capacitance charging.
 - **The logic inputs** read 255, all high, with nothing connected.
 - The kit was left as found: source mode, 4.0 V, DUT power off.
+
+---
+
+## 4A. The DUT power and the port, 2026-12-12 (#480)
+
+With sensor 5C1712 wired to VOUT and GND, source mode, 3.3 V. The record is in
+`docs/aspice/qualification/2026-12-12/480_ppk2_cli_power/`.
+
+- **The DUT power lasts only while the port is open.** `benchtools ppk2
+  power on` reports `"powered": true`, but when the command exits its port
+  closes, the kit goes off USB and the DUT power is cut. A `measure` in a
+  later command read 0.074 µA on average, the kit's noise, and a 30 s scan did
+  not see the sensor.
+- **Held open in one process, it stays on.** One `Ppk2`, switched on and
+  measured for 30 s in the same process, read 423 µA on average and a 16.9 mA
+  peak from the sensor's boot, and a scan run meanwhile saw 5C1712 9 times.
+- So the command line cannot leave the kit powering a device. Power and
+  measure in one process: a script holding one `Ppk2` (§6), or a
+  specification, whose run holds the port from start to end.
+- The kit cannot report its DUT power. With no load, on and off read alike
+  (under 0.1 µA), so a current through a device is the only proof that the
+  power is on.
 
 ---
 
@@ -156,6 +182,32 @@ python -m benchtools ppk2 -r ppk2:// measure --duration 2 --threshold 0.001 --cs
 `mode`, `voltage` and `power` change what the kit supplies: read what is wired
 to it first. `voltage` and `power on` need `--voltage-limit`, because the
 command line reads no bench file and the kit may have been left at a higher
-voltage (it was found at 4.0 V). The kit keeps its DUT power on after its port
-closes, so a specification switches it off in its `teardown`. `specs/ppk2.yaml` is a worked specification, and
-`docs/Bench_Runner_Guide.md` §5.6 lists the values a step reads.
+voltage (it was found at 4.0 V).
+
+**`power on` lasts only while the command runs.** The command holds the kit's
+port while it runs; when it exits, the port closes, the kit goes off USB and
+the DUT power is cut (§4A, #480). Its output says so in `note`. A `measure`
+or a scan in a later command therefore finds the device unpowered. To power a
+device and measure or scan it together, keep the port open in one process:
+
+- **A script holding one `Ppk2`**, with the scan or anything else run while it
+  is open:
+
+  ```python
+  from benchtools.instruments.ppk2 import Ppk2
+
+  with Ppk2.connect("COM5", voltage_limit=3.3) as ppk:
+      ppk.set_mode("source")    # switches the DUT power off first
+      ppk.set_voltage(3.3)
+      ppk.power_on()
+      result = ppk.measure(30.0)
+      print(result.summary())
+      ppk.power_off()
+  ```
+
+- **A specification**, run with `python -m benchtools run`: the runner opens
+  the kit once and holds its port for the whole run. `specs/ppk2.yaml` is a
+  worked specification, and `docs/Bench_Runner_Guide.md` §5.6 lists the values
+  a step reads. It switches the power off in its `teardown`, so the device is
+  off at the end however the run ended, rather than left to the port
+  closing.
