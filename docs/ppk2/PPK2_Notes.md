@@ -19,7 +19,7 @@ nothing is wired to its VOUT, VIN, GND or logic inputs (the owner).
 |---|---|---|
 | Nordic's Power Profiler app, `NordicSemiconductor/pc-nrfconnect-ppk` on GitHub: `src/constants.ts`, `src/device/serialDevice.ts`, `src/device/abstractDevice.ts`, `src/actions/deviceActions.ts`, `worker/serialDevice.js` | The opcodes, the metadata text and how it is parsed, the sample word, the calibration formula and its defaults, the spike filter, the sample counter, the line rate, the regulator command, the modes | Read 2026-11-14. Licence: Nordic's own 4-clause licence. The facts were written down here and in `constants.py` and `protocol.py`; no code was copied (AD-31) |
 | The bench's kit, 2026-11-14 | The metadata text; that it answers its metadata once per open; that it goes off USB when its port closes and keeps its mode and voltage; the stream rate; the mode and voltage taking effect | Measured (§4) |
-| The bench's kit, 2026-12-10 | That closing its port cuts the DUT power, and that the power stays on while one process holds the port | Measured with 5C1712 wired, by another session (§4A, #480) |
+| The bench's kit, 2026-12-12 | That closing its port cuts the DUT power, and that the power stays on while one process holds the port | Measured with 5C1712 wired (§4A, #480) |
 | `ppk2-api` (IRNAS, GPL-2.0) | Nothing: not used, not copied | Its licence was read so that AD-31 could say why it is not a dependency |
 
 ---
@@ -133,22 +133,25 @@ With nothing wired. The script and its record are in
 
 ---
 
-## 4A. The DUT power and the port (#480)
+## 4A. The DUT power and the port, 2026-12-12 (#480)
 
-On 2026-12-10 another session found that `benchtools ppk2 power on` reports
-`"powered": true`, but when the command exits, its port closes, the kit goes
-off USB and the DUT power is cut. A later `measure` read the kit's noise, and
-sensor 5C1712, wired to VOUT and GND, was not seen advertising. One `Ppk2`
-held open in one process, switched on and measured for 60 s while a BLE scan
-ran, read 124.8 µA on average, and 5C1712 was seen (#480).
+With sensor 5C1712 wired to VOUT and GND, source mode, 3.3 V. The record is in
+`docs/aspice/qualification/2026-12-12/480_ppk2_cli_power/`.
 
-The check made for #480 on 2026-12-10 was inconclusive: 5C1712 was not fed by
-the kit then. Its record is in
-`docs/aspice/qualification/2026-12-10/480_ppk2_cli_power/`.
-
-So the command line cannot leave the kit powering a device. Power and
-measure in one process: a script holding one `Ppk2` (§6), or a specification,
-whose run holds the port from start to end.
+- **The DUT power lasts only while the port is open.** `benchtools ppk2
+  power on` reports `"powered": true`, but when the command exits its port
+  closes, the kit goes off USB and the DUT power is cut. A `measure` in a
+  later command read 0.074 µA on average, the kit's noise, and a 30 s scan did
+  not see the sensor.
+- **Held open in one process, it stays on.** One `Ppk2`, switched on and
+  measured for 30 s in the same process, read 423 µA on average and a 16.9 mA
+  peak from the sensor's boot, and a scan run meanwhile saw 5C1712 9 times.
+- So the command line cannot leave the kit powering a device. Power and
+  measure in one process: a script holding one `Ppk2` (§6), or a
+  specification, whose run holds the port from start to end.
+- The kit cannot report its DUT power. With no load, on and off read alike
+  (under 0.1 µA), so a current through a device is the only proof that the
+  power is on.
 
 ---
 
