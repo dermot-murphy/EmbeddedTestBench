@@ -25,6 +25,8 @@ cut (#480). To power a device and measure or scan it together, hold one
 for the whole run::
 
     with Ppk2.connect("COM5", voltage_limit=3.3) as ppk:
+        ppk.set_mode("source")
+        ppk.set_voltage(3.3)
         ppk.power_on()
         result = ppk.measure(30.0)
         ppk.power_off()

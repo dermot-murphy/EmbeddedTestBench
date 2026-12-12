@@ -9,7 +9,9 @@ the other instruments' notes (`docs/dmm/TTi1604_Notes.md`,
 The bench's kit is a **Nordic Power Profiler Kit II**, USB serial number
 `D527E1DA8DBA`, hardware number 59726, on COM5. Its bench entry is `ppk` in
 `benches/bench_pc.yaml`, opened as `ppk2://D527E1DA8DBA`. As of 2026-11-14
-nothing is wired to its VOUT, VIN, GND or logic inputs (the owner).
+nothing is wired to its VOUT, VIN, GND or logic inputs (the owner). By
+2026-12-10 sensor 5C1712 was wired to its VOUT and GND, and on 2026-12-12 it
+was there for the #480 check (§4A).
 
 ---
 
@@ -195,6 +197,8 @@ device and measure or scan it together, keep the port open in one process:
   from benchtools.instruments.ppk2 import Ppk2
 
   with Ppk2.connect("COM5", voltage_limit=3.3) as ppk:
+      ppk.set_mode("source")    # switches the DUT power off first
+      ppk.set_voltage(3.3)
       ppk.power_on()
       result = ppk.measure(30.0)
       print(result.summary())

@@ -182,7 +182,7 @@
 | next | 2026-12-11 | Claude | #483: SWE4-UT-S2LPKITHOST 65 -> 69 cases: ST's firmware left inside its receive loop, a partial command line left on the kit firmware and on ST's, and a silent board; SWE4-UT-S2LPSESSION 22 -> 28 cases: an interpreter error matched to its command by ST's echo (5) and a drain reading past a blank line. |
 | next | 2026-12-11 | Claude | #483, local review (pre-push): SWE4-UT-S2LPSESSION 28 -> 31 cases: an echo corrupted mid-line, changed, or of a line never sent leaves the refusal the command's, named with the echo. |
 | next | 2026-12-11 | Claude | #483, local review round 2 (pre-push): SWE4-UT-S2LPSESSION 31 -> 33 cases: an echo of prompts only does not hide the command's refusal. |
-| next | 2026-12-10 | Claude | #480: SWE4-UT-PPKCLI (15 cases) covers the `note` that `power on` prints and the `power` help, both saying the DUT power lasts only while the command holds the kit's port. |
+| next | 2026-12-12 | Claude | #480: SWE4-UT-PPKCLI (15 cases) covers the `note` that `power on` prints and the `power` help, both saying the DUT power lasts only while the command holds the kit's port. |
 
 ---
 

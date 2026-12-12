@@ -39,8 +39,9 @@ The kit as found: source mode, 3.3 V (`a0_info_as_found.txt`).
 | A: `benchtools ppk2 -r COM5 --voltage-limit 3.3 power on` reported `"powered": true` and printed its note (`a1_cli_power_on.txt`); it exited; then a separate `measure` | Average 0.074 µA, peak 0.48 µA: the kit's noise (`a3_cli_measure_after_exit.txt`) | Not seen (`a2_cli_scan_after_exit.txt`) |
 | B: one `Ppk2` held open, `power_on`, `measure` in the same process | Average 423 µA, peak 16.9 mA, 3 000 000 samples, none lost (`b1_held_measure.json`) | Seen 9 times as `KAPPA_5C1712_V11.05.0000X` (`b2_held_scan.txt`) |
 
-Case B's average is above the 124.8 µA of 2026-12-10's 60 s run because these
-30 s start at the sensor's boot.
+Case B's average is above the 124.8 µA that #480's description reports for a
+60 s held-open run on 2026-12-10 (made by another session and relayed in the
+issue, not recorded here), because these 30 s start at the sensor's boot.
 
 The kit was switched off at the end of case B and left in source mode at
 3.3 V (`c0_info_as_left.txt`).
