@@ -5,9 +5,12 @@ Traces to: SWE4-UT-S2LPKITHOST, S2LP-FR-098 .. S2LP-FR-101.
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from benchtools.core.errors import ConfigurationError, InstrumentError, ProtocolError
+from benchtools.core.transport.base import Transport
 from benchtools.core.transport.mock import MockTransport
 from benchtools.instruments.s2lp import (
     KitSession,
@@ -15,11 +18,123 @@ from benchtools.instruments.s2lp import (
     SimulatedKitFirmware,
     SimulatedS2lp,
 )
+from benchtools.instruments.s2lp.session import S2lpSession
 from benchtools.core.errors import TransportTimeoutError
 from benchtools.instruments.s2lp import kit_driver, kit_firmware
 from benchtools.instruments.s2lp.kit_firmware import KitRefusal, parse_identity, parse_record
 
 RSSI, PQI, SQI, AFC = 0xA2, 0x9F, 0xA0, 0x9E
+
+
+#: The end of ST's start-up banner, with no line end, as left in the kit's USB
+#: serial buffer on 2026-12-09 (#465).
+_BANNER = b"2-LP CLI test ap"
+
+
+class _FakeSerial(Transport):
+    """A faked serial port in front of a simulated *board*.
+
+    Like a real one, and unlike :class:`MockTransport`, it never says a reply
+    has ended: bytes with no line end stay in the receive buffer after a read
+    times out. *waiting* is what the board sent before the host opened the
+    port, still in the operating system's buffer.
+    """
+
+    def __init__(self, board, waiting: bytes = b"") -> None:
+        super().__init__(timeout=1.0)
+        self.board = board
+        self.incoming = bytearray(waiting)
+
+    def _open_link(self) -> None:
+        pass
+
+    def _close_link(self) -> None:
+        pass
+
+    def _send(self, data: bytes) -> None:
+        self.incoming.extend(self.board.respond(data) or b"")
+
+    def _recv_chunk(self, max_bytes: int):
+        chunk = bytes(self.incoming[:max_bytes])
+        del self.incoming[:max_bytes]
+        return chunk, False
+
+    def discard_input(self) -> int:
+        dropped = super().discard_input() + len(self.incoming)
+        self.incoming = bytearray()
+        return dropped
+
+
+class _Answer:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """A faked serial port that answers every line with *line*."""
+
+    def __init__(self, line: str) -> None:
+        self.line = line
+
+    def respond(self, _message: bytes):
+        return (self.line + "\r\n").encode("latin-1")
+
+
+class _Prefixed:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """*board*, with the end of ST's banner joined to the front of its ``id`` answer."""
+
+    def __init__(self, board) -> None:
+        self.board = board
+
+    def respond(self, message: bytes):
+        answer = self.board.respond(message)
+        if message.strip() == b"id":
+            return _BANNER + answer
+        return answer
+
+
+class _LeftReceiving:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """ST's firmware left inside its receive loop by an earlier session (#483).
+
+    As on the bench on 2026-12-11: inside the loop the firmware reads the port
+    only for ``S``. Anything else is dropped. The ``S`` ends the loop with
+    ``StopCmd``, and the rest of the line it came in goes to the command line.
+    """
+
+    def __init__(self, board) -> None:
+        self.board = board
+        self.receiving = True
+        self.dropped = []
+
+    def respond(self, message: bytes):
+        if not self.receiving:
+            return self.board.respond(message)
+        if not message.startswith(b"S"):
+            self.dropped.append(message)
+            return None
+        self.receiving = False
+        answer = b"{{(StopCmd)} API call...}\r\n>"
+        rest = message[1:].strip()
+        if rest:
+            answer += rest + b"\r\nno such command\r\n>"
+        return answer
+
+
+class _Partial:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """*board*, whose command line holds *text* an earlier session sent with no line end."""
+
+    def __init__(self, board, text: str) -> None:
+        self.board = board
+        self.pending = text.encode("ascii")
+
+    def respond(self, message: bytes):
+        message, self.pending = self.pending + message, b""
+        return self.board.respond(message)
+
+
+class _Silent:  # pylint: disable=too-few-public-methods  # a responder needs only respond
+    """A board that answers nothing at all."""
+
+    def __init__(self) -> None:
+        self.received = []
+
+    def respond(self, message: bytes) -> None:
+        self.received.append(message)
 
 
 def _kit(simulated, **kwargs) -> S2lpDevkit:
@@ -122,6 +237,123 @@ class TestChoosingTheFirmware:
             assert "rx stop" in board.command_log
         finally:
             radio.close()
+
+    def test_a_banner_left_in_the_buffer_is_discarded_before_id(self, tmp_path):
+        # #465: the end of ST's start-up banner, with no line end, still in the
+        # serial buffer on the first connection after the kit firmware is flashed.
+        path = tmp_path / "kit.log"
+        radio = S2lpDevkit(_FakeSerial(SimulatedKitFirmware(), waiting=_BANNER))
+        radio.session.log_to(str(path))
+        radio.initialise()
+        try:
+            assert radio.kit_firmware and isinstance(radio.session, KitSession)
+            assert radio.identify().firmware == "etb-s2lp-kit V1.01.0000"
+        finally:
+            radio.close()
+        assert "discarded %d bytes the board sent before id" % len(_BANNER) in \
+            path.read_text(encoding="utf-8")
+
+    def test_an_id_answer_after_leading_garbage_is_recognised(self, tmp_path):
+        # The bytes can also arrive after the discard, joined to the answer:
+        # the line seen on the bench on 2026-12-09.
+        path = tmp_path / "kit.log"
+        radio = S2lpDevkit(MockTransport(responder=_Prefixed(SimulatedKitFirmware())))
+        radio.session.log_to(str(path))
+        radio.initialise()
+        try:
+            assert radio.kit_firmware
+            assert radio.session.identity.raw == "ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1"
+            assert (radio.session.identity.protocol, radio.silicon_version) == (2, 0xC1)
+        finally:
+            radio.close()
+        assert "id answer found after '2-LP CLI test ap'" in path.read_text(encoding="utf-8")
+
+    def test_st_firmware_with_a_banner_in_the_buffer_is_still_st(self):
+        simulator = SimulatedS2lp()
+        radio = S2lpDevkit(_FakeSerial(simulator, waiting=_BANNER))
+        radio.initialise()
+        try:
+            assert not radio.kit_firmware
+            assert simulator.command_log[0] == "id"
+            assert simulator.command_log[1].startswith("SdkEvalRfboardIdentification")
+        finally:
+            radio.close()
+
+    def test_st_refusal_after_leading_garbage_ends_the_probe_at_once(self):
+        session = S2lpSession(MockTransport(responder=_Answer("2-LP CLI test apno such command")))
+        session.start()
+        started = time.monotonic()
+        assert kit_firmware.probe(session, timeout=5.0) is None
+        assert time.monotonic() - started < 1.0
+
+    @pytest.mark.parametrize("line", [
+        "ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1",
+        "2-LP CLI test apok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1",
+        "\x00\xffok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1",
+    ])
+    def test_probe_finds_the_answer_anywhere_in_the_line(self, line):
+        session = S2lpSession(MockTransport(responder=_Answer(line)))
+        session.start()
+        identity = kit_firmware.probe(session, timeout=1.0)
+        assert identity is not None and identity.version == "V1.01.0000"
+        assert identity.raw == "ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1"
+
+    def test_st_firmware_left_inside_its_receive_loop_is_stopped(self, tmp_path):
+        # #483, reproduced on the bench on 2026-12-11: the loop dropped id, and
+        # the S of SdkEvalRfboardIdentification stopped it, leaving the rest to
+        # be refused as "no such command".
+        path = tmp_path / "kit.log"
+        simulator = SimulatedS2lp()
+        board = _LeftReceiving(simulator)
+        radio = S2lpDevkit(MockTransport(responder=board))
+        radio.session.log_to(str(path))
+        radio.initialise()
+        try:
+            assert not radio.kit_firmware
+            assert board.dropped == [b"\n", b"id\n"]
+            assert simulator.command_log[0].startswith("SdkEvalRfboardIdentification")
+            assert radio.identify().firmware
+        finally:
+            radio.close()
+        text = path.read_text(encoding="utf-8")
+        assert "no answer to id: sending ST's stop character S" in text
+        assert "ST's firmware acknowledged the stop" in text
+
+    def test_the_kit_firmware_with_a_partial_line_left_is_still_found(self, tmp_path):
+        # Without the line end first, "xid" is answered "err unknown command"
+        # and the kit firmware is taken for ST's (#483).
+        path = tmp_path / "kit.log"
+        board = SimulatedKitFirmware()
+        radio = S2lpDevkit(MockTransport(responder=_Partial(board, "x")))
+        radio.session.log_to(str(path))
+        radio.initialise()
+        try:
+            assert radio.kit_firmware
+            assert board.command_log[:2] == ["x", "id"]
+        finally:
+            radio.close()
+        text = path.read_text(encoding="utf-8")
+        assert "ending any partial command line the board holds" in text
+
+    def test_st_firmware_with_a_partial_line_left_is_still_st(self):
+        simulator = SimulatedS2lp()
+        radio = S2lpDevkit(MockTransport(responder=_Partial(simulator, "abc")))
+        radio.initialise()
+        try:
+            assert not radio.kit_firmware
+            assert simulator.command_log[:2] == ["abc", "id"]
+            assert simulator.command_log[2].startswith("SdkEvalRfboardIdentification")
+        finally:
+            radio.close()
+
+    def test_a_silent_board_gets_the_stop_then_a_line_end_and_no_retry(self):
+        board = _Silent()
+        session = S2lpSession(MockTransport(responder=board))
+        session.start()
+        started = time.monotonic()
+        assert kit_firmware.probe(session, timeout=0.3) is None
+        assert time.monotonic() - started < 2.0
+        assert board.received == [b"\n", b"id\n", b"S", b"\n"]
 
     def test_the_session_log_carries_on(self, board, tmp_path):
         path = tmp_path / "kit.log"

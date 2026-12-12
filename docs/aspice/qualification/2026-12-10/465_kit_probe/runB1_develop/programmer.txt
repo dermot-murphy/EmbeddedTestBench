@@ -1,0 +1,121 @@
+$ C:\ST\STM32CubeIDE_2.1.1\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.400.202601091506\tools\bin\STM32_Programmer_CLI.exe -w C:\Users\dermot.murphy\Documents\bench_backups\s2lp_kit\l053_flash_2026-11-14.bin
+      -------------------------------------------------------------------
+                       STM32CubeProgrammer v2.22.0                  
+      -------------------------------------------------------------------
+
+ST-LINK SN  : 066CFF515055657867182645
+ST-LINK FW  : V2J47M34
+Board       : NUCLEO-L053R8
+Voltage     : 3.27V
+SWD freq    : 4000 KHz
+Connect mode: Under Reset
+Reset mode  : Hardware reset
+Device ID   : 0x417
+Revision ID : Rev X
+Device name : STM32L05x/L06x/L010
+NVM size  : 64 KBytes
+Device type : MCU
+Device CPU  : Cortex-M0+
+BL Version  : 0xC0
+
+
+
+Opening and parsing file: l053_flash_2026-11-14.bin
+
+
+Memory Programming ...
+  File          : l053_flash_2026-11-14.bin
+  Size          : 64.00 KB 
+  Address       : 0x08000000
+
+
+Erasing memory corresponding to segment 0:
+Erasing internal memory sectors [0 511]
+Download in Progress:
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±± 0%
+ÛÛÛ  7%ÛÛÛÛ 14%ÛÛÛ 21%ÛÛÛÛ 28%ÛÛÛ 35%ÛÛÛÛ 42%ÛÛÛ 49%ÛÛÛÛ 56%ÛÛÛ 63%ÛÛÛÛ 70%ÛÛÛ 77%ÛÛÛÛ 84%ÛÛÛ 91%ÛÛÛÛ 98%Û 100%
+
+File download complete
+Time elapsed during download operation: 00:01:16.195
+
+
+
+Verifying...
+
+
+Read progress:
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±± 50%
+ÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛ 100%
+
+Time elapsed during verifying operation: 00:00:09.196
+
+
+Download verified successfully
+
+
+
+MCU Reset
+
+Software reset is performed
+
+$ C:\ST\STM32CubeIDE_2.1.1\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.400.202601091506\tools\bin\STM32_Programmer_CLI.exe -w firmware/s2lp_kit/build/s2lp_kit.bin
+      -------------------------------------------------------------------
+                       STM32CubeProgrammer v2.22.0                  
+      -------------------------------------------------------------------
+
+ST-LINK SN  : 066CFF515055657867182645
+ST-LINK FW  : V2J47M34
+Board       : NUCLEO-L053R8
+Voltage     : 3.27V
+SWD freq    : 4000 KHz
+Connect mode: Under Reset
+Reset mode  : Hardware reset
+Device ID   : 0x417
+Revision ID : Rev X
+Device name : STM32L05x/L06x/L010
+NVM size  : 64 KBytes
+Device type : MCU
+Device CPU  : Cortex-M0+
+BL Version  : 0xC0
+
+
+
+Opening and parsing file: s2lp_kit.bin
+
+
+Memory Programming ...
+  File          : s2lp_kit.bin
+  Size          : 5.25 KB 
+  Address       : 0x08000000
+
+
+Erasing memory corresponding to segment 0:
+Erasing internal memory sectors [0 42]
+Download in Progress:
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±± 0%
+ÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛ 85%ÛÛÛÛÛÛÛÛ 100%
+
+File download complete
+Time elapsed during download operation: 00:00:11.214
+
+
+
+Verifying...
+
+
+File size < 32KB legacy verify will be used
+Read progress:
+±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±±± 50%
+ÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛÛ 100%
+
+Time elapsed during verifying operation: 00:00:00.584
+
+
+Download verified successfully
+
+
+
+MCU Reset
+
+Software reset is performed
+

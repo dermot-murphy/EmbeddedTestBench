@@ -120,7 +120,16 @@ What the driver relies on, each one learned from the kit or from a defect:
    arrives cut short and without its line end, as in
    `SdkEvalRfboardIdo{{(SdkEvalRfboardIdentification)} API call...}`. The
    session splits the line at the reply's `{{`.
-6. **The board timer is in microseconds.** It advanced 2,041,139 counts in
+6. **The echo is sent character by character, as each one arrives**
+   (bench, 2026-12-11, #483: `cli_behaviour.txt` in
+   `docs/aspice/qualification/2026-12-11/483_st_first_command/`). A line end
+   echoes as a blank line, and the answer follows it. An empty line is
+   answered with nothing; a line with anything on it that is not a command,
+   with `no such command`. So the echo says which line an error answers: the
+   session skips an error that follows the echo of a line it sent earlier (a
+   late answer), and names the echo in the error when it is anything other
+   than the command: cut short, corrupted, or joined to something else.
+7. **The board timer is in microseconds.** It advanced 2,041,139 counts in
    2,043 ms of host time. It is 32 bits wide and wraps every 71.6 minutes.
 
 One host-side fault looked like the firmware dropping characters. A stop's
@@ -139,6 +148,14 @@ no terminator: the firmware polls the port for it inside its loops, and answers
 * **An `S` sent to an idle board is not harmless.** It stays in the command
   buffer and turns the next command into `no such command`. The session waits
   for `StopCmd`; if none comes, it ends the line and swallows the error.
+* **A loop left running swallows the next session's first command.** An
+  earlier session that ends while ST's receive or transmit loop runs leaves
+  the board reading the port only for `S`. On the bench (#483), the next
+  connection's `id` was dropped, and the `S` of `SdkEvalRfboardIdentification`
+  stopped the loop, leaving `dkEvalRfboardIdentification 0` to be refused as
+  `no such command`, 5 times in 5. The probe now sends a line end before `id`,
+  and when `id` goes unanswered sends `S` and waits for `StopCmd`; the
+  connection then works.
 * **A stopped send acknowledges after the stop does:**
   `{{(StopCmd)} API call...}` then `{{(S2LPSendNBytes)} API call...}`. The
   session takes only the reply to the command it sent, and keeps any other as
