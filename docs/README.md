@@ -108,11 +108,17 @@ own repository, not here.
 
 | Product | Where its setup lives | Bench it targets |
 |---|---|---|
-| Kepler (Sensoteq Kappa X), the J-Link unit 5C168B (5C1712 until 2026-12-04) and the other bench units | The Kepler project, `innovateuk-sensor`: `software/test/bench/` (bench file `bench_kepler.yaml`, one folder per test, and a `README.md` with the sensor's known behaviour), and the sessions A to C command document in `software/documents/other/` | Release `v0.01.0000`, updated 2026-10-05 (#199) |
+| Kepler (Sensoteq Kappa X), the J-Link unit 5C168B (5C1712 until 2026-12-04) and the other bench units | The Kepler project, `innovateuk-sensor`: `software/test/bench/`, which holds among others the bench file `bench_kepler.yaml`, `etb_env.sh` (the bench release Kepler pins), the units in `bench_units.yaml` and `bench_sensors.md`, one folder per feature under `features/` with its runs, the older per-ticket `tx_*` folders, and a `README.md` with the sensor's known behaviour. The sessions A to C command document of 2026-10 is archived in `software/documents/reviews/archive/` and is not the live setup | The release that `bench_kepler.yaml` names. The Kepler project updates it; it named `v0.03.0000` when checked on 2026-12-12 (#199) |
 
 The Kepler bench file uses the instruments and ports of
 [`benches/bench_pc.yaml`](../benches/bench_pc.yaml). A change to either should
 be checked against the other.
+
+The Kepler project moves to a new bench release on its own schedule, so its
+setup can name an earlier release than the latest. From `v0.05.0000`, each
+release checks the setup itself: the Kepler reference run (RR11 of
+`ETB-SUP8-001 §5.6`, #239) runs a fixed subset of Kepler's automated set on the
+release before it is made.
 
 ## Instrument-specific
 
