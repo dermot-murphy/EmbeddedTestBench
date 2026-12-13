@@ -22,6 +22,7 @@ import re
 import pytest
 
 from benchtools.runner.cli import main as run_main
+from benchtools.simulated import reset_world
 from tests.instruments.nordic_dongle.test_dfu import FIRMWARE, INIT, make_package
 
 yaml = pytest.importorskip("yaml", reason="pyyaml is not installed (it is an optional extra)")
@@ -566,7 +567,16 @@ class TestTheNewSpecificationsOnTheSimulatedBench:
         monkeypatch.chdir(tmp_path)
         assert _run(tmp_path, "qs12b_ppk2_ammeter") == ("ERROR", {})
 
-    def test_qs16b_dfu(self, tmp_path, monkeypatch):
+    @pytest.fixture
+    def fresh_world(self):
+        """The simulated sensors as a new run finds them, before and after: the
+        DFU leaves the simulated 5C1712 in its bootloader otherwise, and a later
+        test finds two sensors (test_kepler_reference.py)."""
+        reset_world()
+        yield
+        reset_world()
+
+    def test_qs16b_dfu(self, tmp_path, monkeypatch, fresh_world):  # pylint: disable=unused-argument
         monkeypatch.chdir(tmp_path)
         package = make_package(tmp_path / "app.zip", [("application", INIT, FIRMWARE)])
         status, cases = _run(tmp_path, "qs16b_ble_dfu", {
@@ -574,7 +584,8 @@ class TestTheNewSpecificationsOnTheSimulatedBench:
             "sensor_name": "KAPPA_5C1712", "sensor_id": "5C1712"})
         assert status == "PASS", cases
 
-    def test_qs16b_stops_before_swdl_when_the_unit_is_another(self, tmp_path, monkeypatch):
+    def test_qs16b_stops_before_swdl_when_the_unit_is_another(self, tmp_path, monkeypatch,
+                                                               fresh_world):  # pylint: disable=unused-argument
         """As shipped it names the J-Link unit; the simulated sensor is 5C1712,
         so setup stops before SESSION SWDL is sent."""
         monkeypatch.chdir(tmp_path)
