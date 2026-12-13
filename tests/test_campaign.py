@@ -293,6 +293,11 @@ class TestTheSensorCommands:
         assert campaign.sensor_problems("x\nECURESET HARD\n", parameters,
                                         file["jlink_unit"]) == []
 
+    def test_a_command_spelt_with_other_whitespace_is_still_seen(self, file):
+        problems = campaign.sensor_problems("SESSION\t SWDL", {"sensor_id": "5C1712"},
+                                            file["jlink_unit"])
+        assert problems and "5C168B" in problems[0]
+
     def test_eol_start_is_never_allowed(self, file):
         assert campaign.sensor_problems("RD EOL START", {"sensor_id": "5C168B"},
                                         file["jlink_unit"])
@@ -344,6 +349,17 @@ class TestTheCommandLineSteps:
     @pytest.mark.parametrize("arguments,approved,refused", [
         (["psu", "-r", "COM11", "set", "1", "--voltage", "3.3", "--current", "0.1"], False, ""),
         (["psu", "-r", "COM11", "set", "2", "--voltage", "5"], False, "outside"),
+        (["psu", "-r", "COM11", "set", "2", "--voltage=5"], False, "outside"),
+        (["psu", "-r", "COM11", "set", "2", "-V5"], False, "outside"),
+        (["psu", "-r", "COM11", "set", "2", "-V", "5"], False, "outside"),
+        (["psu", "-r", "COM11", "set", "1", "-V3.0"], False, ""),
+        (["ble", "-r", "COM10", "cmd", "--addr=D1:8D:3B:4C:19:96", "ECURESET HARD"], False,
+         "not the J-Link unit"),
+        (["ble", "-r", "COM10", "cmd", "--addr=CE:CD:99:EE:91:C1", "ECURESET HARD"], False, ""),
+        (["ble", "-r", "COM10", "cmd", "--addr", "D1:8D:3B:4C:19:96", "ECURESET  HARD"], False,
+         "not the J-Link unit"),
+        (["ble", "-r", "COM10", "cmd", "--addr", "D1:8D:3B:4C:19:96", "ECURESET\tHARD"], False,
+         "not the J-Link unit"),
         (["psu", "-r", "COM11", "set", "1", "--voltage", "3.0", "--on"], False,
          "--psu-output-approved"),
         (["psu", "-r", "COM11", "set", "1", "--voltage", "3.0", "--on"], True, ""),

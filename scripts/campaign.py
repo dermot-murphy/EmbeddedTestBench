@@ -14,26 +14,22 @@ scenario (QS-01 to QS-20): its steps, wiring, needs, day, planned minutes,
 expected results and safety notes. This script runs one item and keeps its
 evidence, writes the run sheets from the file, and judges what a step cannot.
 
-``run`` writes into ``<folder>/<ID>/``: each step's evidence, named by its
-number (``02_qs12_ppk2_load.md``, ``01_cli.txt``), and ``run.json``, the
-record of the run - the item, the git commit and whether the tree was clean,
-each step's command, exit status and the operator's answers. A folder that is
-already there is moved to ``<folder>/attempts/<ID>_<n>/`` first: an attempt is
-kept, never overwritten (specs/qualification/README.md).
+``run`` writes into ``<folder>/<ID>/`` each step's evidence, named by its
+number, and ``run.json`` (the item, the git commit, each step's command, exit
+status and the operator's answers). An earlier attempt is moved to
+``<folder>/attempts/<ID>_<n>/``, never overwritten.
 
 On hardware the run is refused (exit 2) before anything is opened when:
 
 * the item is marked not performed, or is an inspection;
 * a value the item uses is still TBD, or a ``{name}`` has no value;
 * the item needs the owner at the bench and ``--owner-present`` is not given;
-* a specification breaks the owner's supply limits (docs/User_Manual.md
-  §4.3): ``psu.reset``, ``psu.output_off`` or ``psu.set_output`` (each sets a
-  channel to 0 V), a setpoint outside 2.8 to 3.3 V, a raw ``TRACK`` or
-  ``OUT1`` - or closes the output switch, unless the step is marked
-  ``psu_output`` and ``--psu-output-approved`` is given;
-* a specification, or the command document it runs, sends ``ECURESET HARD``,
-  ``SESSION SWDL`` or ``WR MODE`` to a sensor other than the J-Link unit, or
-  sends ``RD EOL START`` at all.
+* a specification or ``benchtools`` command line breaks the owner's supply
+  limits (docs/User_Manual.md §4.3): a channel set to 0 V, a setpoint outside
+  2.8 to 3.3 V, a raw ``TRACK`` or ``OUT1``, or the output switch closed
+  without ``psu_output`` on the step and ``--psu-output-approved``;
+* it sends ``ECURESET HARD``, ``SESSION SWDL`` or ``WR MODE`` to a sensor
+  other than the J-Link unit, or to one it does not name, or ``RD EOL START``.
 
 ``--simulate`` runs every step against ``benches/simulated_bench.yaml`` with
 every resource ``sim://``, the specifications as shipped (the campaign's
@@ -271,7 +267,7 @@ def sensor_problems(text: str, parameters: Dict[str, Any], unit: Dict[str, Any])
     reflash or crash a sensor other than the J-Link unit. Each of
     ``sensor_id``, ``sensor_address`` and ``sensor_name`` given must be the
     unit's; naming none is refused."""
-    upper = text.upper()
+    upper = re.sub(r"\s+", " ", text.upper())
     problems = ["%r is never sent on this bench" % command
                 for command in FORBIDDEN_COMMANDS if command in upper]
     if not any(command in upper for command in UNIT_ONLY_COMMANDS):
@@ -291,9 +287,13 @@ def sensor_problems(text: str, parameters: Dict[str, Any], unit: Dict[str, Any])
 
 
 def _option(arguments: Sequence[str], *names: str) -> Optional[str]:
-    for index, argument in enumerate(arguments[:-1]):
-        if argument in names:
-            return arguments[index + 1]
+    """An option's value as argparse reads it: ``--v 5``, ``--v=5``, ``-V 5``, ``-V5``."""
+    for index, argument in enumerate(arguments):
+        for name in names:
+            if argument == name and index + 1 < len(arguments):
+                return arguments[index + 1]
+            if argument.startswith(name + "=") or (len(name) == 2 and argument[:2] == name):
+                return argument[len(name):].lstrip("=") or None
     return None
 
 
