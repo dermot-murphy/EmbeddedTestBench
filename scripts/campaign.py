@@ -40,7 +40,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import csv
 import datetime
 import importlib
 import importlib.util
@@ -51,9 +50,12 @@ import re
 import shutil
 import subprocess
 import sys
-from xml.etree import ElementTree
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+# pylint: disable-next=wrong-import-position
+from campaign_judges import judge_edges, judge_freq, judge_junit  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGN = ROOT / "specs" / "qualification" / "campaign_v0.05.0000.yaml"
@@ -284,10 +286,15 @@ def sensor_problems(text: str, parameters: Dict[str, Any], unit: Dict[str, Any])
     return problems
 
 
-def _parsed(tool: str, arguments: Sequence[str]) -> Optional[argparse.Namespace]:
+#: The tools whose lines are judged, by module: benchtools.cli's own alias
+#: table maps every name of a tool (``supply``, ``dongle``, ``ppk``) to it.
+_JUDGED = {"benchtools.instruments.gpd3303d.cli": "psu",
+           "benchtools.instruments.nordic_dongle.cli": "ble",
+           "benchtools.instruments.ppk2.cli": "ppk2"}
+
+
+def _parsed(module: str, arguments: Sequence[str]) -> Optional[argparse.Namespace]:
     """The line as the tool's own parser reads it (None if it rejects it)."""
-    module = {"psu": "benchtools.instruments.gpd3303d.cli",
-              "ble": "benchtools.instruments.nordic_dongle.cli"}[tool]
     parser = importlib.import_module(module).build_parser()
     try:
         with contextlib.redirect_stderr(io.StringIO()):
@@ -299,15 +306,23 @@ def _parsed(tool: str, arguments: Sequence[str]) -> Optional[argparse.Namespace]
 def cli_problems(arguments: Sequence[str], unit: Dict[str, Any],
                  output_approved: bool) -> List[str]:
     """Where a ``benchtools`` command line breaks the owner's limits."""
+    from benchtools.cli import _tool_for  # pylint: disable=import-outside-toplevel
     arguments = [str(argument) for argument in arguments]
-    tool = arguments[0] if arguments else ""
-    if tool not in ("psu", "ble"):
+    module = _tool_for(arguments[0]) if arguments else None
+    tool = _JUDGED.get(module or "")
+    if tool is None:
         return []
-    line = _parsed(tool, arguments[1:])
+    line = _parsed(module, arguments[1:])
     if line is None:
-        return ["%s %s: the tool's parser rejects the line" % (tool, " ".join(arguments[1:]))]
+        return ["%s: the tool's parser rejects the line" % " ".join(arguments)]
     problems: List[str] = []
     verb = line.command
+    if tool == "ppk2":
+        limit = line.voltage_limit
+        volts = [v for v in (limit, getattr(line, "volts", None)) if v is not None]
+        problems += ["ppk2 %s V is outside %.1f to %.1f V" % ((v,) + SUPPLY_WINDOW)
+                     for v in volts if not SUPPLY_WINDOW[0] <= v <= SUPPLY_WINDOW[1]]
+        return problems
     if tool == "psu":
         volts = getattr(line, "voltage", None)
         if verb == "set" and volts is not None and not (
@@ -672,92 +687,6 @@ def run_item(item_id: str, options: argparse.Namespace, campaign: Dict[str, Any]
     (folder / "run.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     print("campaign: %s - %s (%s)" % (item_id, record["result"], folder))
     return status
-
-
-# ----------------------------------------------------------------------------
-# Judges: what a step's limit cannot compare
-# ----------------------------------------------------------------------------
-
-def _columns(path: Path) -> Dict[str, List[float]]:
-    with path.open(newline="", encoding="utf-8") as handle:
-        rows = list(csv.reader(handle))
-    header, body = rows[0], rows[1:]
-    return {name: [float(row[i]) for row in body] for i, name in enumerate(header)}
-
-
-def _rising(values: Sequence[float], threshold: float) -> List[int]:
-    return [i for i in range(1, len(values)) if values[i - 1] < threshold <= values[i]]
-
-
-def judge_edges(path: Path, logic: str, analog: str, threshold: float,
-                max_samples: float) -> Tuple[bool, str]:
-    """The first rising logic edge against the analogue crossing nearest it."""
-    columns = _columns(path)
-    logic_edges = _rising(columns[logic], 0.5)
-    analog_edges = _rising(columns[analog], threshold)
-    if not logic_edges or not analog_edges:
-        return False, "no rising edge on %s or %s" % (logic, analog)
-    edge = logic_edges[0]
-    nearest = min(analog_edges, key=lambda i: abs(i - edge))
-    times = columns["time_s"]
-    interval = times[1] - times[0]
-    delay = nearest - edge
-    verdict = abs(delay) <= max_samples
-    return verdict, ("%s rises at sample %d, %s crosses %.3g V at sample %d: %+d samples "
-                     "(%+.3g s), limit %g samples" % (logic, edge, analog, threshold, nearest,
-                                                     delay, delay * interval, max_samples))
-
-
-def judge_freq(path: Path, column: str, nominal: float, tolerance_pct: float) -> Tuple[bool, str]:
-    """The frequency of one column from its rising crossings of its mean."""
-    columns = _columns(path)
-    values, times = columns[column], columns["time_s"]
-    middle = (max(values) + min(values)) / 2.0
-    hysteresis = (max(values) - min(values)) * 0.1
-    crossings, armed = [], False
-    for i, value in enumerate(values):
-        if value < middle - hysteresis:
-            armed = True
-        elif armed and value >= middle:
-            crossings.append(times[i])
-            armed = False
-    if len(crossings) < 3:
-        return False, "%d rising crossings in %s: too few to measure" % (len(crossings), column)
-    frequency = (len(crossings) - 1) / (crossings[-1] - crossings[0])
-    error = abs(frequency - nominal) / nominal * 100.0
-    return error <= tolerance_pct, ("%s: %.6g Hz over %d periods, %.3g %% from %g Hz, limit %g %%"
-                                    % (column, frequency, len(crossings) - 1, error, nominal,
-                                       tolerance_pct))
-
-
-def junit_counts(path: Path) -> Dict[str, int]:
-    """A JUnit file's tests, failures, errors and skipped, summed over its suites."""
-    root = ElementTree.parse(str(path)).getroot()
-    suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
-    return {key: sum(int(suite.get(key, 0)) for suite in suites)
-            for key in ("tests", "failures", "errors", "skipped")}
-
-
-def json_counts(path: Path) -> Dict[str, int]:
-    """The same counts from a run's JSON record."""
-    record = json.loads(path.read_text(encoding="utf-8"))
-    statuses = [case.get("status") for case in record.get("cases") or []]
-    return {"tests": len(statuses), "failures": statuses.count("FAIL"),
-            "errors": statuses.count("ERROR"), "skipped": statuses.count("SKIP")}
-
-
-def judge_junit(path: Path) -> Tuple[bool, str]:
-    """A hardware run's JUnit read as CI reads it, against the run's JSON."""
-    counts = junit_counts(path)
-    sibling = path.with_name(path.name[:-len(".junit.xml")] + ".json")
-    text = "%s: %d tests, %d failures, %d errors, %d skipped" % (
-        path.name, counts["tests"], counts["failures"], counts["errors"], counts["skipped"])
-    if not sibling.is_file():
-        return True, text + "; no JSON beside it to compare"
-    other = json_counts(sibling)
-    if other != counts:
-        return False, text + "; the JSON says %r" % other
-    return True, text + "; the JSON agrees"
 
 
 # ----------------------------------------------------------------------------

@@ -10,6 +10,7 @@ Traces to: SWE4-UT-QUALREC, ETB-SYS4-001 ETB-SIT-16, ETB-SYS2-079.
 
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import pathlib
 
@@ -28,6 +29,7 @@ def _campaign():
 
 
 campaign = _campaign()
+judges = importlib.import_module("campaign_judges")  # on the path campaign.py sets
 JUNITS = sorted(RECORDS.rglob("*.junit.xml"))
 
 
@@ -38,7 +40,7 @@ def test_there_are_records_to_read():
 
 @pytest.mark.parametrize("path", JUNITS, ids=lambda p: p.relative_to(RECORDS).as_posix())
 def test_the_junit_parses_and_agrees_with_its_json(path):
-    counts = campaign.junit_counts(path)
+    counts = judges.junit_counts(path)
     assert counts["tests"] >= counts["failures"] + counts["errors"] + counts["skipped"]
     verdict, text = campaign.judge_junit(path)
     assert verdict, text
@@ -61,5 +63,5 @@ def test_suites_are_summed(tmp_path):
                      '<testsuite tests="2" failures="1" errors="0" skipped="0"/>'
                      '<testsuite tests="3" failures="0" errors="1" skipped="1"/>'
                      '</testsuites>', encoding="utf-8")
-    assert campaign.junit_counts(junit) == {"tests": 5, "failures": 1, "errors": 1,
+    assert judges.junit_counts(junit) == {"tests": 5, "failures": 1, "errors": 1,
                                             "skipped": 1}

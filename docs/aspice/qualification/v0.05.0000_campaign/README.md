@@ -35,7 +35,8 @@ QS-06a still asks for it so that the bench refuses it.
 | [Bench_Preparation.md](Bench_Preparation.md) | What the owner wires before the bench days, and the pending changes to `benches/bench_pc.yaml` and the User Manual |
 | [QS-11_Inspection.md](QS-11_Inspection.md) | QS-11, done at the desk on 2026-12-13 |
 | `specs/qualification/campaign_v0.05.0000.yaml` | The one source of the run sheets: every item's steps, needs, day and minutes |
-| `scripts/campaign.py` | Runs an item, keeps its evidence, refuses a run that breaks the owner's limits; writes the run sheets |
+| `scripts/campaign.py` | Runs an item, keeps its evidence, refuses a run that breaks the owner's limits (the GPD-3303D's and the PPK2's 2.8 to 3.3 V window included, in specifications and in `benchtools` command lines under any of a tool's names); writes the run sheets |
+| `scripts/campaign_judges.py` | The judges: edges and frequency in a PicoScope capture, a JUnit file against its JSON |
 
 The run sheets are generated: change the campaign file, then
 `python scripts/campaign.py sheet SYS.4 --output docs/aspice/qualification/v0.05.0000_campaign/SYS4_Run_Sheet.md`
@@ -108,7 +109,7 @@ specification before running it (`specs/qualification/README.md`).
   branch shows it, and User Manual §4 still records V1.00.0000. QS-10's
   step 1 reads it; give the version the release names with
   `--param pico2_version=...`.
-- `scripts/campaign.py`, and `tests/test_campaign.py` and
+- `scripts/campaign.py` and `scripts/campaign_judges.py`, and `tests/test_campaign.py` and
   `tests/test_qualification_records.py`. The second is ETB-SIT-16's CI half:
   it reads every committed `docs/aspice/qualification/**/*.junit.xml` as CI
   would, and checks it against the JSON beside it.
