@@ -43,6 +43,7 @@
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F19, the §8.2 table of what changed by element, read from `git log v0.03.0000..HEAD`, left two issues out of the dongle row. Read again: #368 changed the header lines of `firmware/nordic_dongle/src/cmd_args.c` and `benchtools/instruments/nordic_dongle/script_run.py` (1c020d5), and #427 changed the trace lines of `cdc_acm` and the simulator's default build date (6536a27). Both are added. The other rows agree with the log. No case or conclusion changes. |
 | next | 2026-12-09 | Claude | #246: §5 - ETB-SIT-25 added, the shaker on ETB-SIF-20 and -21 (ETB-SYS2-066); not performed as an integration case, with the #246 bench check as evidence from another run. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SIT-25 calibrates with the reference and sets open loop with the target; the second check's record added. |
 | next | 2026-12-13 | Claude | #421, preparation only (owner, 2026-12-13: "Prep only now"): §5.1 points to the run sheet for `v0.05.0000`, `docs/aspice/qualification/v0.05.0000_campaign/SYS4_Run_Sheet.md`, written by `scripts/campaign.py` from `specs/qualification/campaign_v0.05.0000.yaml` (steps, wiring, expected results, minutes, safety, and the bench days); `specs/integration/` added for a case's own specification (`sit05_tracking.yaml`, ETB-SIT-05); ETB-SIT-01, -02 and -15 not performed, the TDS3014B not used on this bench, and ETB-SIT-23 not performed, no USB serial device (owner, 2026-12-13). No case performed; ETB-DEV-004 unchanged. |
+| next | 2026-12-13 | Claude | #421, review round 1 (pre-push): §5.1 says which simulated runs end in ERROR, as expected (ETB-SIT-05, ETB-SIT-20). |
 
 ---
 
@@ -161,7 +162,11 @@ that campaign: the TDS3014B is not used on this bench (owner, 2026-12-13:
 "The tds3014b is also unused by kepler"). ETB-SIT-23 is not performed: there
 is no USB serial device on the bench (owner, 2026-12-13: "There is no usb
 serial device or relay.  They are not needed by kepler and not yet
-implemented here.").
+implemented here."). On the simulated bench, ETB-SIT-05's
+`specs/integration/sit05_tracking.yaml` and ETB-SIT-20's PPK2 specifications
+end in ERROR, as expected: the simulated supply is in INDEPENDENT tracking
+with CH2 at 0 V, and the simulated PPK2 draws its own profile
+(ETB-SYS5-001 §5.1).
 
 ### 5.2 Selection and Regression (SYS.4.BP2)
 

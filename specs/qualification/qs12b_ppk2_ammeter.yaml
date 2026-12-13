@@ -21,7 +21,8 @@
 # psu.all_outputs_off, which leaves the setpoints alone.
 #
 # The parameters are those of a 10 kohm load at 3.0 V. On the simulated bench
-# the PPK2 draws its own profile whatever is wired, so this file fails there.
+# it stops in setup with an ERROR and no test run: the simulated supply's CH2
+# setpoint is 0 V, outside the window, so nothing is switched on.
 # scripts/campaign.py runs it on the bench PC with the values of the load
 # wired, and refuses unless --psu-output-approved is given.
 
@@ -57,7 +58,12 @@ setup:
   - do: psu.voltage_setpoint
     with: {channel: 2}
     expect:
-      - {name: ch2_setpoint_in_window, unit: V, min: 2.8, max: 3.3}
+      # The supply reports a setpoint only to 0.1 V (VSET2? included, firmware
+      # V1.09): a reading of 3.3 may be up to 3.35 V, and 2.8 down to 2.75 V.
+      # So the reading must be 2.9 to 3.2, which proves 2.85 to 3.25 V, inside
+      # the owner's 2.8 to 3.3 V. A CH2 set at 3.3 V is refused; the owner
+      # decides whether to change it.
+      - {name: ch2_setpoint_in_window, unit: V, min: 2.9, max: 3.2}
 
 teardown:
   - do: psu.all_outputs_off

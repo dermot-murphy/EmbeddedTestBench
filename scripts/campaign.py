@@ -145,23 +145,21 @@ def check_campaign(campaign: Dict[str, Any]) -> List[str]:
         for need in item.get("needs") or []:
             if need not in known:
                 problems.append("%s needs %s, which is not an item" % (name, need))
-        for step in item.get("steps") or []:
-            try:
-                kind = step_kind(step)
-            except ValueError as error:
-                problems.append("%s: %s" % (name, error))
-                continue
-            if kind == "spec":
-                problems.extend("%s: %s" % (name, p) for p in _check_spec_step(step))
-            if kind == "command" and not any(
-                    tuple(step["command"][:len(allowed)]) == allowed
-                    for allowed in ALLOWED_COMMANDS):
-                problems.append("%s: command %r is not one the campaign may run"
-                                % (name, step["command"][:3]))
+        problems.extend("%s: %s" % (name, p)
+                        for step in item.get("steps") or [] for p in _check_step(step))
     return problems
 
 
-def _check_spec_step(step: Dict[str, Any]) -> List[str]:
+def _check_step(step: Dict[str, Any]) -> List[str]:
+    try:
+        kind = step_kind(step)
+    except ValueError as error:
+        return [str(error)]
+    if kind == "command" and not any(tuple(step["command"][:len(allowed)]) == allowed
+                                     for allowed in ALLOWED_COMMANDS):
+        return ["command %r is not one the campaign may run" % (step["command"][:3],)]
+    if kind != "spec":
+        return []
     path = ROOT / step["spec"]
     if not path.is_file():
         return ["%s does not exist" % step["spec"]]
@@ -249,9 +247,7 @@ def supply_problems(data: Dict[str, Any], parameters: Dict[str, Any],
 def _raw_supply_problems(alias: str, command: Any, parameters: Dict[str, Any]) -> List[str]:
     if isinstance(command, dict) and "param" in command:
         command = str(command.get("format", "{}")).format(parameters.get(command["param"]))
-    # Raw OUT0 opens the one output switch and keeps both setpoints, as
-    # all_outputs_off does, so it is allowed; psu.output_off is refused
-    # because it parks a channel at 0 V.
+    # Raw OUT0 is allowed: like all_outputs_off it keeps the setpoints.
     text = str(command).strip().upper()
     if text.startswith(("TRACK", "OUT1", "*RST")):
         return ["%s.write_raw %r is not allowed on the bench" % (alias, command)]
@@ -271,14 +267,10 @@ def _shown(value: Any) -> str:
 
 
 def sensor_problems(text: str, parameters: Dict[str, Any], unit: Dict[str, Any]) -> List[str]:
-    """Where a specification would reset, reflash or crash a sensor that is
-    not the J-Link unit. *text* is the specification's, with the text of any
-    command document it runs.
-
-    The sensor is named by ``sensor_id``, ``sensor_address`` or
-    ``sensor_name`` (the DFU target, ``KAPPA_<id>``); each one given must be
-    the J-Link unit's, and a run that names none is refused, since it cannot
-    be told which sensor it would reset."""
+    """Where *text* (a specification and its command document) would reset,
+    reflash or crash a sensor other than the J-Link unit. Each of
+    ``sensor_id``, ``sensor_address`` and ``sensor_name`` given must be the
+    unit's; naming none is refused."""
     upper = text.upper()
     problems = ["%r is never sent on this bench" % command
                 for command in FORBIDDEN_COMMANDS if command in upper]
@@ -307,9 +299,7 @@ def _option(arguments: Sequence[str], *names: str) -> Optional[str]:
 
 def cli_problems(arguments: Sequence[str], unit: Dict[str, Any],
                  output_approved: bool) -> List[str]:
-    """Where a ``benchtools`` command line would break the owner's limits:
-    the supply's window and its output switch, and the sensor commands for
-    the J-Link unit only."""
+    """Where a ``benchtools`` command line breaks the owner's limits."""
     arguments = [str(argument) for argument in arguments]
     tool = arguments[0] if arguments else ""
     problems: List[str] = []
@@ -340,8 +330,7 @@ def cli_problems(arguments: Sequence[str], unit: Dict[str, Any],
     return problems
 
 
-#: The programs a ``command`` step may run; anything else is refused by
-#: ``check``, since its effect on the bench cannot be read from the file.
+#: The programs a ``command`` step may run; ``check`` refuses any other.
 ALLOWED_COMMANDS = (("{python}", "{root}/scripts/kepler_reference.py"),
                     ("{python}", "-m", "pytest"),
                     ("gh", "run", "list"))
@@ -876,6 +865,7 @@ def _item_sections(items: Sequence[Dict[str, Any]], values: Dict[str, str]) -> L
     for item in items:
         lines += ["### %s - %s" % (item["id"], item["title"]), ""]
         facts = [("Interface", item.get("interface")),
+                 ("Elements", ", ".join(item.get("elements") or []) or None),
                  ("Requirements", _requirements(item) if item["level"] != "prep" else None),
                  ("Day", item["day"] or None), ("Planned", "%s min" % item["minutes"]
                                                 if item["minutes"] else None),

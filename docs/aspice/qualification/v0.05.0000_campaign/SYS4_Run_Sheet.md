@@ -75,12 +75,17 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 3. Check: The read gives "hex" "005c168b", the J-Link unit 5C168B. If not, stop and tell the owner.
 4. `python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb C:/Users/dermot.murphy/tools/arm-gnu-toolchain-14.2/bin/arm-none-eabi-gdb.exe backup {backups}`
 5. `python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb C:/Users/dermot.murphy/tools/arm-gnu-toolchain-14.2/bin/arm-none-eabi-gdb.exe reset --run`
-6. Check: The backup's directory is named in the JSON printed, and a second copy is kept away from the run's folder.
+6. `python -m benchtools ble -r COM10 cmd --addr CE:CD:99:EE:91:C1 "RD VERSION"`
+7. `python -m benchtools ble -r COM10 cmd --addr CE:CD:99:EE:91:C1 "RD SHA"`
+8. `python -m benchtools ble -r COM10 cmd --addr CE:CD:99:EE:91:C1 "RD ID"`
+9. `python -m benchtools ble -r COM10 cmd --addr CE:CD:99:EE:91:C1 "RD CONFIG"`
+10. Check: The backup's directory is named in the JSON printed, and a second copy is kept away from the run's folder.
 
 **Expected.**
 
 - The UICR word reads 005c168b.
 - A backup directory with the flash and UICR HEX files and a manifest of their SHA-256 values.
+- RD VERSION, RD SHA, RD ID and RD CONFIG recorded, for PREP-RESTORE to compare against.
 
 **Safety.**
 
@@ -133,7 +138,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 4. `python -m benchtools ble -r COM10 cmd --addr CE:CD:99:EE:91:C1 "RD SHA"`
 5. `python -m benchtools ble -r COM10 cmd --addr CE:CD:99:EE:91:C1 "RD ID"`
 6. `python -m benchtools ble -r COM10 cmd --addr CE:CD:99:EE:91:C1 "RD CONFIG"`
-7. Check: The four replies equal those recorded before the first flash of the day.
+7. Check: The four replies equal those PREP-BACKUP recorded before the first flash (its 06_cli.txt to 09_cli.txt).
 
 **Expected.**
 
@@ -151,6 +156,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-02 |
+| Elements | SE-HOST, SE-PSU |
 | Requirements | ETB-SYS2-010, ETB-SYS2-015, ETB-SYS2-020, ETB-SYS2-021 |
 | Day | 1 |
 | Planned | 15 min |
@@ -178,6 +184,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-02 |
+| Elements | SE-HOST, SE-PSU |
 | Requirements | ETB-SYS2-022 |
 | Day | 1 |
 | Planned | 15 min |
@@ -202,6 +209,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-02, ETB-SIF-09 |
+| Elements | SE-PSU, SE-TARGET |
 | Requirements | ETB-SYS2-023, ETB-SYS2-024 |
 | Day | 1 |
 | Planned | 20 min |
@@ -234,6 +242,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-03 |
+| Elements | SE-HOST, SE-PROBE |
 | Requirements | ETB-SYS2-030, ETB-SYS2-031, ETB-SYS2-032, ETB-SYS2-033, ETB-SYS2-034, ETB-SYS2-035 |
 | Day | 1 |
 | Planned | 15 min |
@@ -262,6 +271,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-03, ETB-SIF-08 |
+| Elements | SE-PROBE, SE-TARGET |
 | Requirements | ETB-SYS2-030, ETB-SYS2-031, ETB-SYS2-036 |
 | Day | 1 |
 | Planned | 30 min |
@@ -288,6 +298,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-08 |
+| Elements | SE-PROBE, SE-TARGET |
 | Requirements | ETB-SYS2-048, ETB-SYS2-049, ETB-SYS2-050 |
 | Day | 1 |
 | Planned | 10 min |
@@ -312,6 +323,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-04 |
+| Elements | SE-PROBE, SE-TARGET |
 | Requirements | ETB-SYS2-034 |
 | Day | 1 |
 | Planned | 10 min |
@@ -336,6 +348,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-05 |
+| Elements | SE-HOST, SE-DONGLE |
 | Requirements | ETB-SYS2-040, ETB-SYS2-041, ETB-SYS2-054, ETB-SYS2-055, ETB-SYS2-091 |
 | Day | 1 |
 | Planned | 10 min |
@@ -361,6 +374,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-05 |
+| Elements | SE-HOST, SE-DONGLE |
 | Requirements | ETB-SYS2-042, ETB-SYS2-043 |
 | Day | 1 |
 | Planned | 20 min |
@@ -385,6 +399,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-06 |
+| Elements | SE-HOST, SE-S2LP |
 | Requirements | ETB-SYS2-046, ETB-SYS2-047 |
 | Day | 1 |
 | Planned | 20 min |
@@ -410,6 +425,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-19 |
+| Elements | SE-HOST, SE-S2LP |
 | Requirements | ETB-SYS2-046, ETB-SYS2-047 |
 | Day | 1 |
 | Planned | 20 min |
@@ -438,6 +454,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-12 |
+| Elements | SE-HOST, SE-PSCOPE |
 | Requirements | ETB-SYS2-010, ETB-SYS2-065 |
 | Day | 1 |
 | Planned | 20 min |
@@ -462,6 +479,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-14 |
+| Elements | SE-HOST, SE-PPK |
 | Requirements | ETB-SYS2-010, ETB-SYS2-026 |
 | Day | 1 |
 | Planned | 15 min |
@@ -487,6 +505,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-16 |
+| Elements | SE-HOST, SE-DMM |
 | Requirements | ETB-SYS2-051, ETB-SYS2-052, ETB-SYS2-053 |
 | Day | 1 |
 | Planned | 30 min |
@@ -510,6 +529,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-17 |
+| Elements | SE-HOST, SE-PICO2 |
 | Requirements | ETB-SYS2-017 |
 | Day | 1 |
 | Planned | 20 min |
@@ -534,6 +554,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-07 |
+| Elements | SE-DONGLE, SE-TARGET |
 | Requirements | ETB-SYS2-045, ETB-SYS2-048, ETB-SYS2-049, ETB-SYS2-050, ETB-SYS2-054 |
 | Day | 1 |
 | Planned | 15 min |
@@ -558,6 +579,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-07 |
+| Elements | SE-DONGLE, SE-TARGET |
 | Requirements | ETB-SYS2-036, ETB-SYS2-041 |
 | Day | 1 |
 | Planned | 10 min |
@@ -582,6 +604,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-01 |
+| Elements | SE-HOST, SE-SCOPE |
 | Requirements | ETB-SYS2-010, ETB-SYS2-060 |
 | Not performed | TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler") |
 
@@ -598,6 +621,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-01 |
+| Elements | SE-HOST, SE-SCOPE |
 | Requirements | ETB-SYS2-061, ETB-SYS2-064 |
 | Not performed | TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler") |
 
@@ -614,6 +638,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-10 |
+| Elements | SE-SCOPE, SE-PROBE, SE-TARGET |
 | Requirements | ETB-SYS2-035, ETB-SYS2-062 |
 | Not performed | TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler") |
 
@@ -630,6 +655,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-13 |
+| Elements | SE-PSCOPE, SE-TARGET |
 | Requirements | ETB-SYS2-065 |
 | Day | 2 |
 | Planned | 30 min |
@@ -658,6 +684,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-15 |
+| Elements | SE-PPK, SE-TARGET |
 | Requirements | ETB-SYS2-026 |
 | Day | 2 |
 | Planned | 45 min |
@@ -669,7 +696,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 **Steps.**
 
 1. `python -m benchtools run specs/qualification/qs12_ppk2_load.yaml with volts=3.0, load_ohms=330.0, expected_ua=9091.0, tolerance_ua=182.0, pulse_charge_uc=454.5, pulse_charge_tolerance_uc=9.1`
-2. Check: The TTi 1604 read 9.09 mA within its range's accuracy while the load was on.
+2. Check: The TTi 1604 read 9.09 mA within its range's accuracy while the load was on; record its reading.
 3. Do: For the ammeter half, rewire as Bench_Preparation.md §2.3, only with the owner's word for this run.
 4. `python -m benchtools run specs/qualification/qs12b_ppk2_ammeter.yaml with volts=3.0, expected_ua=9091.0, tolerance_ua=182.0 (needs --psu-output-approved)`
 
@@ -687,6 +714,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-18 |
+| Elements | SE-TARGET, SE-SERIAL, SE-HOST |
 | Requirements | ETB-SYS2-037 |
 | Not performed | no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.") |
 
@@ -703,6 +731,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-20, ETB-SIF-21 |
+| Elements | SE-PICO2, SE-SHAKER, SE-TARGET |
 | Requirements | ETB-SYS2-066 |
 | Day | 2 |
 | Planned | 45 min |
@@ -727,6 +756,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Interface | ETB-SIF-11 |
+| Elements | SE-HOST, CI |
 | Requirements | ETB-SYS2-079 |
 | Day | 2 |
 | Planned | 20 min |
@@ -735,8 +765,8 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 
 **Steps.**
 
-1. `python scripts/campaign.py judge junit ../ETB-SIT-22/02_pico2_test_board.junit.xml`
-2. Check: The record pull request carries this day's JUnit and JSON, and its CI run of tests/test_qualification_records.py passes on them.
+1. `python scripts/campaign.py judge junit {sit22_junit}`
+2. Check: Day 1's record pull request (README, "After each day") is open, and its CI run of tests/test_qualification_records.py passed on day 1's JUnit and JSON files.
 
 **Expected.**
 

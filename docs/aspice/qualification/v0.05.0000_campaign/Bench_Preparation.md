@@ -33,7 +33,7 @@ and it is backed up first.
 | Section | Item of the campaign | Needed by | Parts |
 |---|---|---|---|
 | §2 | PREP-PPK2-LOAD | Day 2 (ETB-SIT-20), day 4 (QS-12) | Resistors 3.3 kΩ (0.25 W), 330 Ω (0.25 W), 33 Ω (1 W); jumper leads; the TTi 1604's mA input |
-| §3 | PREP-PSCOPE | Day 1 (ETB-SIT-17), day 2 (ETB-SIT-18), day 4 (QS-14) | A PicoScope probe for B, a BNC lead from the generator output to C, the MSO logic lead |
+| §3 | PREP-PSCOPE | Day 2 (ETB-SIT-18), day 4 (QS-14) | A PicoScope probe for B, a BNC lead from the generator output to C, the MSO logic lead |
 
 The sections can be done in any order before the day that needs them. Each
 ends with a check that needs no specification.

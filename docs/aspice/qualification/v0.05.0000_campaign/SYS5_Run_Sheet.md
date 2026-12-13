@@ -339,13 +339,16 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 
 1. Do: Fit the 3.3 kohm load.
 2. `python -m benchtools run specs/qualification/qs12_ppk2_load.yaml with volts=3.3, load_ohms=3300.0, expected_ua=1000.0, tolerance_ua=20.0, pulse_charge_uc=50.0, pulse_charge_tolerance_uc=1.0`
-3. Do: Fit the 330 ohm load.
-4. `python -m benchtools run specs/qualification/qs12_ppk2_load.yaml with volts=3.3, load_ohms=330.0, expected_ua=10000.0, tolerance_ua=200.0, pulse_charge_uc=500.0, pulse_charge_tolerance_uc=10.0`
-5. Do: Fit the 33 ohm load (rated 1 W).
-6. `python -m benchtools run specs/qualification/qs12_ppk2_load.yaml with volts=3.3, load_ohms=33.0, expected_ua=100000.0, tolerance_ua=2000.0, pulse_charge_uc=5000.0, pulse_charge_tolerance_uc=100.0`
-7. Do: For the ammeter half, rewire as Bench_Preparation.md §2.3 with the 330 ohm load, only with the owner's word for this run.
-8. `python -m benchtools run specs/qualification/qs12b_ppk2_ammeter.yaml with volts=3.0, expected_ua=9091.0, tolerance_ua=182.0 (needs --psu-output-approved)`
-9. Do: Wire 5C1712 back to VOUT and GND.
+3. Check: The TTi 1604 read 1.00 mA within its range's accuracy while the load was on; record its reading.
+4. Do: Fit the 330 ohm load.
+5. `python -m benchtools run specs/qualification/qs12_ppk2_load.yaml with volts=3.3, load_ohms=330.0, expected_ua=10000.0, tolerance_ua=200.0, pulse_charge_uc=500.0, pulse_charge_tolerance_uc=10.0`
+6. Check: The TTi 1604 read 10.0 mA within its range's accuracy while the load was on; record its reading.
+7. Do: Fit the 33 ohm load (rated 1 W).
+8. `python -m benchtools run specs/qualification/qs12_ppk2_load.yaml with volts=3.3, load_ohms=33.0, expected_ua=100000.0, tolerance_ua=2000.0, pulse_charge_uc=5000.0, pulse_charge_tolerance_uc=100.0`
+9. Check: The TTi 1604 read 100 mA within its range's accuracy while the load was on; record its reading.
+10. Do: For the ammeter half, rewire as Bench_Preparation.md §2.3 with the 330 ohm load, only with the owner's word for this run.
+11. `python -m benchtools run specs/qualification/qs12b_ppk2_ammeter.yaml with volts=3.0, expected_ua=9091.0, tolerance_ua=182.0 (needs --psu-output-approved)`
+12. Do: Wire 5C1712 back to VOUT and GND.
 
 **Expected.**
 
@@ -440,7 +443,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 
 1. `python -m benchtools run specs/qualification/qs16_sensor_ble.yaml with sensor_address=CE:CD:99:EE:91:C1, expected_interval_s=TBD, mean_min_ms=TBD, mean_max_ms=TBD, spread_max_ms=TBD, min_events=TBD`
 2. Do: Run PREP-BACKUP now if today's backup has not been taken.
-3. `python -m benchtools run specs/qualification/qs16b_ble_dfu.yaml with sensor_address=CE:CD:99:EE:91:C1, sensor_name=KAPPA_5C168B, package=TBD-kepler-v11.05.0000-dfu-package, expected_version=TBD`
+3. `python -m benchtools run specs/qualification/qs16b_ble_dfu.yaml with sensor_address=CE:CD:99:EE:91:C1, sensor_name=KAPPA_5C168B, sensor_id=5C168B, package=TBD-kepler-v11.05.0000-dfu-package, expected_version=TBD`
 4. Do: Run PREP-RESTORE now.
 
 **Expected.**

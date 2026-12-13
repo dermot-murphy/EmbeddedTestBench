@@ -138,6 +138,16 @@ class TestTheCampaignFile:
                  if want != set(items[name].get("requirements") or [])}
         assert not wrong
 
+    def test_the_elements_are_the_documents(self, file):
+        """Each SYS.4 case names the elements ETB-SYS4-001 §5 gives it."""
+        sys4 = (ROOT / "docs" / "aspice"
+                / "EmbeddedTestBench_SYS4_System_Integration_Test.md").read_text(encoding="utf-8")
+        items = campaign.items_by_id(file)
+        found = re.findall(r"(?m)^\| (ETB-SIT-\d\d) \|(?:[^|]*\|){2}([^|]*)\|", sys4)
+        assert len(found) == 25
+        for name, text in found:
+            assert items[name]["elements"] == [e.strip() for e in text.split(",")], name
+
     def test_a_requirement_read_as_a_number_is_found(self, file):
         """YAML reads -015 as an octal number; every ID is written out."""
         broken = dict(file, items=[dict(file["items"][6], requirements=[-13])]
@@ -287,13 +297,90 @@ class TestTheSensorCommands:
         assert campaign.sensor_problems("RD EOL START", {"sensor_id": "5C168B"},
                                         file["jlink_unit"])
 
-    def test_qs02_as_shipped_is_refused_and_as_the_campaign_runs_it_is_not(self, file):
+    def test_qs02_as_shipped_and_as_the_campaign_runs_it_names_the_jlink_unit(self, file):
         item = campaign.items_by_id(file)["QS-02"]
         steps = campaign.plan(item, file, {}, simulate=False)
         assert campaign.refusals(item, steps, file, _options()) == []
         shipped = [dict(step, parameters={}) for step in steps]
-        problems = campaign.refusals(item, shipped, file, _options())
+        assert campaign.refusals(item, shipped, file, _options()) == []
+        other = [dict(step, parameters={"sensor_id": "5C1712"}) for step in steps]
+        problems = campaign.refusals(item, other, file, _options())
         assert any("5C1712" in p for p in problems)
+
+    def test_a_reset_that_names_no_sensor_is_refused(self, file):
+        problems = campaign.sensor_problems("ECURESET HARD", {}, file["jlink_unit"])
+        assert problems and "names none" in problems[0]
+
+    @pytest.mark.parametrize("name,allowed", [("KAPPA_5C168B", True),
+                                              ("KAPPA_5C1712", False)])
+    def test_the_dfu_target_name_is_checked(self, file, name, allowed):
+        problems = campaign.sensor_problems("SESSION SWDL", {"sensor_name": name},
+                                            file["jlink_unit"])
+        assert (problems == []) is allowed
+
+    def test_qs16b_as_shipped_names_the_jlink_unit(self, file):
+        item = campaign.items_by_id(file)["QS-16"]
+        steps = campaign.plan(item, file, {"package": "p.zip", "expected_version": "V",
+                                           "expected_interval_s": "2", "mean_min_ms": "1",
+                                           "mean_max_ms": "3", "spread_max_ms": "1",
+                                           "min_events": "1"}, simulate=False)
+        dfu = [step for step in steps if "qs16b" in str(step.get("spec"))]
+        assert dfu
+        other = [dict(step, parameters=dict(step["parameters"], sensor_name="KAPPA_5C1712"))
+                 for step in dfu]
+        problems = campaign.refusals(item, other, file, _options(owner_present=True))
+        assert any("KAPPA_5C1712" in p for p in problems)
+
+
+def test_a_run_from_an_export_says_no_git(monkeypatch, tmp_path):
+    monkeypatch.setattr(campaign, "ROOT", tmp_path)
+    state = campaign.git_state()
+    assert state["commit"] is None and state["note"].startswith("no git")
+
+
+class TestTheCommandLineSteps:
+    """cli steps are held to the same limits as specification steps."""
+
+    @pytest.mark.parametrize("arguments,approved,refused", [
+        (["psu", "-r", "COM11", "set", "1", "--voltage", "3.3", "--current", "0.1"], False, ""),
+        (["psu", "-r", "COM11", "set", "2", "--voltage", "5"], False, "outside"),
+        (["psu", "-r", "COM11", "set", "1", "--voltage", "3.0", "--on"], False,
+         "--psu-output-approved"),
+        (["psu", "-r", "COM11", "set", "1", "--voltage", "3.0", "--on"], True, ""),
+        (["psu", "-r", "COM11", "on"], False, "--psu-output-approved"),
+        (["psu", "-r", "COM11", "off", "2"], False, "parks the channel"),
+        (["psu", "-r", "COM11", "off"], False, ""),
+        (["ble", "-r", "COM10", "cmd", "--addr", "D1:8D:3B:4C:19:96", "ECURESET HARD"], False,
+         "not the J-Link unit"),
+        (["ble", "-r", "COM10", "cmd", "--select", "5C1712", "SESSION SWDL"], False,
+         "not the J-Link unit"),
+        (["ble", "-r", "COM10", "cmd", "ECURESET HARD"], False, "names none"),
+        (["ble", "-r", "COM10", "cmd", "--addr", "CE:CD:99:EE:91:C1", "ECURESET HARD"], False,
+         ""),
+        (["ble", "-r", "COM10", "cmd", "--select", "5C168B", "RD EOL START"], False,
+         "never sent"),
+        (["ble", "-r", "COM10", "cmd", "--addr", "D1:8D:3B:4C:19:96", "RD VERSION"], False, ""),
+    ])
+    def test_the_limits(self, file, arguments, approved, refused):
+        problems = campaign.cli_problems(arguments, file["jlink_unit"], approved)
+        if refused:
+            assert any(refused in p for p in problems), problems
+        else:
+            assert problems == []
+
+    def test_a_cli_step_is_refused_before_anything_runs(self, file):
+        item = {"id": "X", "steps": [{"cli": ["psu", "-r", "{psu}", "set", "2", "--voltage",
+                                              "5"]}]}
+        steps = campaign.plan(item, file, {}, simulate=False)
+        problems = campaign.refusals(item, steps, file, _options())
+        assert any("outside" in p for p in problems)
+
+    def test_a_command_the_campaign_may_not_run_fails_the_check(self, file):
+        broken = dict(file, items=[dict(item) for item in file["items"]])
+        target = [item for item in broken["items"] if item["id"] == "QS-08"][0]
+        target["steps"] = [{"command": ["rm", "-rf", "x"]}]
+        assert any("not one the campaign may run" in p
+                   for p in campaign.check_campaign(broken))
 
 
 class TestRefusedBeforeAnythingRuns:
@@ -377,7 +464,10 @@ class TestASimulatedRun:
             assert (folder / ("02_qs15_pico2_test_board" + suffix)).is_file()
         record = json.loads((folder / "run.json").read_text(encoding="utf-8"))
         assert record["item"] == "QS-15" and record["simulated"] is True
-        assert len(record["git"]["commit"]) == 40
+        if (campaign.ROOT / ".git").exists():
+            assert len(record["git"]["commit"]) == 40
+        else:
+            assert record["git"]["note"].startswith("no git")
         assert [step["ok"] for step in record["steps"]] == [True] * len(record["steps"])
         assert "PASS" in (folder / "03_judge.txt").read_text(encoding="utf-8")
         assert campaign.main(["run", "QS-15", "--out", str(tmp_path), "--simulate"]) == 0
@@ -425,10 +515,8 @@ class TestTheNewSpecificationsOnTheSimulatedBench:
          ["The load draws the current its resistance gives",
           "Pulses marked by logic input D0 have the generator's timing and the load's charge",
           "A voltage above the bench's limit is refused (expected ERROR)"])),
-        # The simulated supply is INDEPENDENT, its output on.
-        ("sit05_tracking", "integration", ("FAIL",
-         ["The supply reports the tracking mode set on its front panel",
-          "The output switch opens from this mode"])),
+        # The simulated supply is INDEPENDENT, its output on: setup stops it.
+        ("sit05_tracking", "integration", ("ERROR", [])),
     ])
     def test_outcome(self, tmp_path, monkeypatch, name, folder, expected):
         status, failing = expected

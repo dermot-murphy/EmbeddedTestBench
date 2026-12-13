@@ -19,8 +19,16 @@
 # CH2 setpoint read before and after, CH1's, and the status word. The value
 # written is in the owner's window, 2.8 to 3.3 V.
 #
-# The simulated supply starts in INDEPENDENT tracking, so on the simulated
-# bench the first test fails and the refusal does not happen.
+# Setup checks the mode and the open output switch, and reads both
+# setpoints against the window, before any test: if any is wrong, the run
+# stops there and the raw CH2 setpoint is never sent. The simulated supply
+# starts in INDEPENDENT tracking, so on the simulated bench the run stops in
+# setup with an ERROR.
+#
+# ETB-SYS2-024 asks for outputs off and setpoints at zero, from any mode.
+# This file checks the outputs-off half in a tracking mode; the setpoints are
+# not zeroed, because the owner's window (2.8 to 3.3 V) forbids it on this
+# bench. QS-03 covers the zeroing in INDEPENDENT mode on the simulated bench.
 
 name: ETB-SIT-05 The supply in a tracking mode (nothing wired)
 description: >
@@ -43,6 +51,21 @@ parameters:
 instruments:
   psu: gpd3303d
 
+setup:
+  - do: psu.status
+    expect:
+      - {name: tracking, measure: tracking, equals: {param: tracking}}
+      - {name: output_off, measure: output, equals: 0}
+  # Read to 0.1 V (firmware V1.09): 2.9 to 3.2 proves 2.85 to 3.25 V.
+  - do: psu.voltage_setpoint
+    with: {channel: 1}
+    expect:
+      - {name: ch1_setpoint_in_window, unit: V, min: 2.9, max: 3.2}
+  - do: psu.voltage_setpoint
+    with: {channel: 2}
+    expect:
+      - {name: ch2_setpoint_in_window, unit: V, min: 2.9, max: 3.2}
+
 teardown:
   - do: psu.all_outputs_off
 
@@ -53,7 +76,6 @@ tests:
       - do: psu.status
         expect:
           - {name: tracking, measure: tracking, equals: {param: tracking}}
-          - {name: output_off, measure: output, equals: 0}
 
   - name: A write to CH2 while tracking is refused by the driver (expected ERROR)
     requirement: ETB-SYS2-023
@@ -82,7 +104,7 @@ tests:
         with: {command: "STATUS?"}
         save: status_after
 
-  - name: The output switch opens from this mode
+  - name: The output switch opens from this mode (the outputs-off half of ETB-SYS2-024)
     requirement: ETB-SYS2-024
     steps:
       - do: psu.all_outputs_off

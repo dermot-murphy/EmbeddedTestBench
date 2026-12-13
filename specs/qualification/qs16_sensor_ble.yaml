@@ -54,7 +54,9 @@ tests:
           expected_interval: {param: expected_interval_s}
         save: profile
         expect:
-          - {name: events_recorded, measure: reports, min: {param: min_events}}
+          # count: the advertising events, the profile's figure to quote;
+          # reports also counts each channel and scan response.
+          - {name: events_recorded, measure: count, min: {param: min_events}}
           - name: mean_interval
             measure: mean_interval_s
             unit: s
@@ -89,7 +91,9 @@ tests:
       - do: compute
         with: {operation: sum, a: {from: profile.missed_events}, b: 0}
         expect:
-          - {name: missed_events, min: 0}
+          # Recorded, not judged: ETB-SYS2-054 asks that missed events are
+          # reported, and sets no limit on how many.
+          - {name: missed_events_recorded, min: 0}
       - do: compute
         with: {operation: sum, a: {from: profile.is_complete}, b: 0}
         expect:

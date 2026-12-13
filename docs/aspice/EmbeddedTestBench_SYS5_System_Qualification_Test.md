@@ -44,7 +44,8 @@
 | next | 2026-12-09 | Claude | #246: QS-19 (the shaker: -066) added; §5.1 and §6 list it. Revised the same day for the owner's two-mode design (the shaker holds one sensor): QS-19 calibrates, then sets open loop and reads the reference against the stated uncertainty. |
 | next | 2026-12-09 | Claude | #239: QS-20 (the Kepler reference run, release record RR11 of ETB-SUP8-001 §5.6) added: `scripts/kepler_reference.py` backs the J-Link sensor up, programs the Kepler firmware named for the release, runs a fixed subset of Kepler's automated set, restores the sensor and checks the restore. It qualifies no system requirement of its own. §4.1 selects it for every release from `v0.05.0000` and no hotfix; §5.1 and §6 list it. |
 | next | 2026-12-09 | Claude | #239, review round 1 (PR #474): QS-20 - the probe's UICR ID and the sensor's `RD ID` are checked before anything is backed up or programmed. |
-| next | 2026-12-13 | Claude | #421, preparation only (owner, 2026-12-13: "Prep only now"): §5.1 lists the hardware specifications written for the `v0.05.0000` campaign (`qs12_ppk2_load.yaml`, `qs12b_ppk2_ammeter.yaml`, `qs14_picoscope.yaml`, `qs15_pico2_test_board.yaml`, `qs16_sensor_ble.yaml`, `qs16b_ble_dfu.yaml`, `qs17_watch_control.yaml`), `qs02_kepler_commands.yaml`'s `sensor_id` parameter, and the SYS.5 run sheet and `scripts/campaign.py`; §6 - QS-11 done at the desk on 2026-12-13 (-013 and -095 met, -093 not met: #489), QS-05 not performed: no independent engineer available (owner, 2026-12-13); QS-04 not performed: TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler"); QS-13 not performed: no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here."); and the simulated outcome of each new specification, pinned in `tests/test_campaign.py`. ETB-DEV-004 unchanged. |
+| next | 2026-12-13 | Claude | #421, preparation only (owner, 2026-12-13: "Prep only now"): §5.1 lists the hardware specifications written for the `v0.05.0000` campaign (`qs12_ppk2_load.yaml`, `qs12b_ppk2_ammeter.yaml`, `qs14_picoscope.yaml`, `qs15_pico2_test_board.yaml`, `qs16_sensor_ble.yaml`, `qs16b_ble_dfu.yaml`, `qs17_watch_control.yaml`), `qs02_kepler_commands.yaml`'s `sensor_id` parameter, and the SYS.5 run sheet and `scripts/campaign.py`; §6 - QS-11 done at the desk on 2026-12-13 (-013 and -095 met, -093 not met: #489), QS-05 not performed: no independent engineer available (owner, 2026-12-13); QS-04 not performed: TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler"); QS-13 not performed: no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here."); §5.1 and §6 point QS-12 and QS-14 to QS-17 to the new specifications and their simulated outcomes, pinned in `tests/test_campaign.py`, and §5.1 states which of them are expected not to pass on the simulated bench. ETB-DEV-004 unchanged. |
+| next | 2026-12-13 | Claude | #421, review round 1 (pre-push): §5 QS-12 to QS-17 name the new specifications; QS-13 not performed; §5.1 lists the specifications expected not to pass on the simulated bench, and why; §6 rows QS-12 and QS-15 to QS-17 point to their simulated outcomes. |
 
 ---
 
@@ -246,8 +247,9 @@ by the traceability check and ETB-RTM-001).
 
 ### QS-12 — Current drawn by the target
 
-Run `specs/ppk2.yaml` with the PPK2 supplying a known load, and in the line of
-an outside supply: the average current over a window, the charge and the pulses,
+Run `specs/qualification/qs12_ppk2_load.yaml` with the PPK2 supplying a known
+load, and `qs12b_ppk2_ammeter.yaml` with the PPK2 in the line of an outside
+supply: the average current over a window, the charge and the pulses,
 against the load's known values; the voltage stays within the bench's
 `voltage_limit`.
 
@@ -255,8 +257,9 @@ against the load's known values; the voltage stays within the bench's
 
 ### QS-13 — A target's serial output
 
-Run `specs/serial_capture.yaml` against a target printing on its UART through a
-USB serial adapter: every line is recorded in the run's evidence, the capture
+Not performed for `v0.05.0000`: there is no USB serial device on the bench
+(owner, 2026-12-13). Where one is fitted, run `specs/serial_capture.yaml`
+against a target printing on its UART through a USB serial adapter: every line is recorded in the run's evidence, the capture
 ends at the expected pattern or at the window, and nothing is written to the
 port.
 
@@ -264,7 +267,7 @@ port.
 
 ### QS-14 — Analogue and logic together
 
-With the PicoScope, capture a target's analogue signal and its logic lines in one
+Run `specs/qualification/qs14_picoscope.yaml`. With the PicoScope, capture a target's analogue signal and its logic lines in one
 acquisition, and relate a logic edge to the analogue waveform on the one time
 base; drive a stated stimulus from the signal generator into the target and
 capture it.
@@ -273,7 +276,7 @@ capture it.
 
 ### QS-15 — The reference test board
 
-Run `specs/pico2_test_board.yaml` against the PICO2 Test Board: its identity,
+Run `specs/qualification/qs15_pico2_test_board.yaml` against the PICO2 Test Board: its identity,
 its firmware version, its temperature against a reference, its LEDs set and read back,
 and its generator's frequency measured by the PicoScope.
 
@@ -281,16 +284,17 @@ and its generator's frequency measured by the PicoScope.
 
 ### QS-16 — Advertising profile and firmware update over BLE
 
-Run `specs/sensor_ble.yaml` against a sensor on air: its advertising profile -
+Run `specs/qualification/qs16_sensor_ble.yaml` against a sensor on air: its advertising profile -
 interval, spread, missed events - against the specified limits. Then update the
-sensor's firmware over BLE from a DFU package through its bootloader, and
-confirm the version it reports afterwards.
+sensor's firmware over BLE from a DFU package through its bootloader
+(`qs16b_ble_dfu.yaml`, the J-Link unit only), and confirm the version it
+reports afterwards.
 
 *Qualifies:* ETB-SYS2-054, -055.
 
 ### QS-17 — Watch, control and warn
 
-Start `specs/bench_self_check.yaml` on real instruments: the safety warning is
+Start `specs/qualification/qs17_watch_control.yaml` on real instruments: the safety warning is
 shown before any instrument opens, and the run does not start without the
 engineer's acknowledgement. Watch the run in the viewer, pause and resume it,
 restart it from a chosen step, and abort it; teardown still runs, and every
@@ -375,6 +379,24 @@ QS-14 (`qs14_picoscope.yaml`), QS-15
 `qs02_kepler_commands.yaml` takes its sensor as the parameter `sensor_id`, so
 that its `ECURESET HARD` goes to the J-Link unit only.
 
+Four of them do not pass on the simulated bench, and are expected not to,
+because the simulator's instruments are not the bench's wiring; the
+hardware run is what judges them. `tests/test_campaign.py` pins each outcome:
+
+- `qs12_ppk2_load.yaml`: ERROR. The simulated PPK2 draws its own profile
+  (20 uA, with a 5 mA pulse of 5 ms every 100 ms), not a resistor's current,
+  and has no limit to refuse 3.4 V against;
+- `qs12b_ppk2_ammeter.yaml`: ERROR in setup. The simulated supply's CH2
+  setpoint is 0 V, outside the window, so nothing is switched on;
+- `qs16b_ble_dfu.yaml` as shipped: ERROR in setup. It names the J-Link unit,
+  and the simulated sensor is 5C1712; with 5C1712's values it passes;
+- `specs/integration/sit05_tracking.yaml` (ETB-SIT-05 and QS-03's tracking
+  half): ERROR in setup. The simulated supply is in INDEPENDENT tracking with
+  its output on.
+
+The simulated run that §4 asks for before a hardware run is these outcomes,
+not a pass.
+
 The [SYS.5 run sheet](qualification/v0.05.0000_campaign/SYS5_Run_Sheet.md)
 gives each scenario's wiring, steps, expected results, planned minutes, bench
 day and safety notes, and `python scripts/campaign.py run <ID> --out <folder>`
@@ -408,12 +430,12 @@ test; that run is not recorded as a scenario result.
 | QS-09 Multimeter | Dry run only | **Fail** (#181) |
 | QS-10 Bench identity | **Pass** | **Pass** |
 | QS-11 Inspection and analysis | Not applicable: an inspection, with no run | Done at the desk on 2026-12-13 for `v0.05.0000` (#421, [record](qualification/v0.05.0000_campaign/QS-11_Inspection.md)): -013 and -095 met; -093 **not met**, five vendor PDF documents tracked under `docs/` (#489). The 2026-10-04 campaign's inspections of -013 and -093 are in ETB-SYS5-002 §7 |
-| QS-12 Current drawn by the target | No scenario result recorded. The suite runs `specs/ppk2.yaml` on the simulated bench (`tests/instruments/ppk2/test_cli.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-12 Current drawn by the target | No scenario result recorded. `qs12_ppk2_load.yaml` and `qs12b_ppk2_ammeter.yaml` end in ERROR on the simulated bench, as expected (§5.1, `tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-13 Serial output | No scenario result recorded. The suite runs `specs/serial_capture.yaml` on the simulated bench (`tests/runner/test_integration_cases.py`) | Not performed: added after the campaign (ETB-DEV-004). For `v0.05.0000`: not performed, no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.") |
 | QS-14 Analogue and logic | No scenario result recorded. `qs14_picoscope.yaml` passes on the simulated bench (`tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
-| QS-15 Reference test board | No scenario result recorded. The suite runs `specs/pico2_test_board.yaml` on the simulated bench (`tests/instruments/pico2_test_board/test_spec.py`) | Not performed: added after the campaign (ETB-DEV-004) |
-| QS-16 Advertising and update over BLE | No scenario result recorded. The suite does not run `specs/sensor_ble.yaml` | Not performed: added after the campaign (ETB-DEV-004) |
-| QS-17 Watch, control and warn | No scenario result recorded. The suite runs `specs/bench_self_check.yaml` on the simulated bench (`tests/runner/test_bench_self_check.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-15 Reference test board | No scenario result recorded. `qs15_pico2_test_board.yaml` passes on the simulated bench (`tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-16 Advertising and update over BLE | No scenario result recorded. `qs16_sensor_ble.yaml` passes on the simulated bench, and `qs16b_ble_dfu.yaml` passes with the simulated sensor's values (`tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-17 Watch, control and warn | No scenario result recorded. `qs17_watch_control.yaml` passes on the simulated bench (`tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-18 A device plugin | No scenario result recorded. The suite runs `specs/kepler_version.yaml` with the Kepler plugin on the simulated bench (`tests/runner/test_kepler_simulated.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-19 The shaker | No scenario result recorded. The suite runs `specs/shaker.yaml` on the simulated bench (`tests/instruments/shaker/test_cli.py`) | Not performed: added after the campaign (#246). The driver's bench check of 2026-12-09 (`docs/aspice/qualification/2026-12-09/246_shaker/`) is evidence from another run, with a Kepler sensor as the reference |
 | QS-20 Kepler reference run | No scenario result recorded. The suite runs `scripts/kepler_reference.py` on the simulated bench with a stand-in for the innovateuk-sensor clone (`tests/test_kepler_reference.py`) | Not performed: added after the campaign (#239). Its first run is RR11 of `v0.05.0000`, on one of #421's bench days |

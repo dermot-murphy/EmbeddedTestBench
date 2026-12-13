@@ -42,7 +42,6 @@ parameters:
   # because a limit cannot compute it.
   expected_ua: 300.0
   tolerance_ua: 30.0     # 10 % of 300 uA; the campaign sets it per load
-  window_s: 1.0
   # The generator's square wave on D0: 10 Hz, 50 % duty, so 9 or 10 whole
   # pulses in a 1 s window, each 50 ms long, and 300 uA x 50 ms = 15 uC.
   marker_hz: 10
@@ -80,7 +79,9 @@ tests:
         description: Let the output settle
         with: {seconds: 0.2}
       - do: ppk.measure
-        with: {duration: {param: window_s}}
+        # The window is fixed at 1 s, not a parameter: the charge limit below
+        # is expected_ua in uC, which is right only over 1 s.
+        with: {duration: 1.0}
         expect:
           - name: average_current
             measure: average
@@ -95,7 +96,7 @@ tests:
             scale: 1.0e6
             display_unit: uC
             nominal: {param: expected_ua}
-            # Over a 1 s window the charge in uC equals the current in uA.
+            # Over the 1 s window the charge in uC equals the current in uA.
             tolerance: {param: tolerance_ua}
           - name: samples_lost
             measure: lost
@@ -109,7 +110,7 @@ tests:
       - do: sleep
         with: {seconds: 0.5}
       - do: ppk.measure
-        with: {duration: {param: window_s}, line: 0}
+        with: {duration: 1.0, line: 0}
         expect:
           - {name: marked_pulses, measure: pulses.count, min: 9, max: 10}
           - name: pulse_width
@@ -139,6 +140,11 @@ tests:
   - name: A voltage above the bench's limit is refused (expected ERROR)
     requirement: ETB-SYS2-026
     steps:
+      - do: ppk.power_off
+        description: >
+          The load is unpowered first, so that if the refusal failed (the
+          bench file's voltage_limit is 3.3 V; the driver's own default is
+          5.0 V) the higher voltage would not reach it
       - do: ppk.set_voltage
         with: {volts: {param: over_limit_volts}}
 
