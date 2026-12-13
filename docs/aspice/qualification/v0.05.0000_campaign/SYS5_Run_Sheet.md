@@ -23,7 +23,7 @@ while an item still holds one. Times are planned minutes, not measured.
 | QS-01b | Debug control and firmware state | 2 | 60 | PREP-BACKUP | yes |
 | QS-02 | BLE command set as a document | 3 | 45 | PREP-RESTORE | - |
 | QS-03 | The supply refuses what it cannot honour | 3 | 30 | - | - |
-| QS-04 | A measurement with the scope | 4 | 45 | PREP-TDS3014B | - |
+| QS-04 | A measurement with the scope | - | - | - | - |
 | QS-05 | Evidence is sufficient to reproduce the run | - | - | - | - |
 | QS-06 | The bench refuses rather than invents | 3 | 30 | - | yes |
 | QS-07 | Sub-GHz link, on ST's firmware and on the kit firmware | 3 | 60 | - | yes |
@@ -32,7 +32,7 @@ while an item still holds one. Times are planned minutes, not measured.
 | QS-10 | Bench identity | 3 | 20 | - | - |
 | QS-11 | Inspection and analysis of the bench as built | - | - | - | - |
 | QS-12 | Current drawn by the target | 4 | 45 | PREP-PPK2-LOAD | yes |
-| QS-13 | A target's serial output | 4 | 30 | PREP-SERIAL | - |
+| QS-13 | A target's serial output | - | - | - | - |
 | QS-14 | Analogue and logic together | 4 | 60 | PREP-PSCOPE | - |
 | QS-15 | The reference test board | 4 | 30 | - | - |
 | QS-16 | Advertising profile and firmware update over BLE | 5 | 60 | PREP-BACKUP | yes |
@@ -41,7 +41,15 @@ while an item still holds one. Times are planned minutes, not measured.
 | QS-19 | The shaker | 5 | 45 | - | yes |
 | QS-20 | The Kepler reference run (release record RR11) | 5 | 60 | - | yes |
 
-Planned in all: 810 minutes (13.5 h).
+Planned in all: 735 minutes (12.2 h).
+
+## Not performed
+
+ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
+
+- **QS-04**: TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler")
+- **QS-05**: no independent engineer available (owner, 2026-12-13)
+- **QS-13**: no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.")
 
 ## Items
 
@@ -152,24 +160,15 @@ Planned in all: 810 minutes (13.5 h).
 | | |
 |---|---|
 | Requirements | ETB-SYS2-060, ETB-SYS2-061, ETB-SYS2-062, ETB-SYS2-063, ETB-SYS2-064 |
-| Day | 4 |
-| Planned | 45 min |
-| Needs | PREP-TDS3014B |
-
-**Wiring and configuration.** As ETB-SIT-01.
-
-**Steps.**
-
-1. `python -m benchtools run specs/qualification/qs04_scope.yaml`
-2. Check: The probe-timing comparison is blocked until decision D3.
+| Not performed | TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler") |
 
 **Expected.**
 
-- The period by the instrument and by the host agree within 1 us and with 1 ms within 10 us; the sine's frequency is 1 kHz within 10 Hz; two channels on one edge within 5 ns.
+- Not performed.
 
 **Safety.**
 
-- None beyond the bench rules.
+- None.
 
 ### QS-05 - Evidence is sufficient to reproduce the run
 
@@ -298,13 +297,12 @@ Planned in all: 810 minutes (13.5 h).
 2. `python -m benchtools run specs/qualification/qs10_bench_identity.yaml --simulate`
 3. `python -m benchtools pscope -r pico://HT415/0202 info`
 4. `python -m benchtools ppk2 -r ppk2://D527E1DA8DBA info`
-5. `python -m benchtools scope -r TBD-tds3014b-address idn`
-6. `python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb C:/Users/dermot.murphy/tools/arm-gnu-toolchain-14.2/bin/arm-none-eabi-gdb.exe info`
-7. `python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb C:/Users/dermot.murphy/tools/arm-gnu-toolchain-14.2/bin/arm-none-eabi-gdb.exe reset --run`
+5. `python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb C:/Users/dermot.murphy/tools/arm-gnu-toolchain-14.2/bin/arm-none-eabi-gdb.exe info`
+6. `python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb C:/Users/dermot.murphy/tools/arm-gnu-toolchain-14.2/bin/arm-none-eabi-gdb.exe reset --run`
 
 **Expected.**
 
-- One report names each instrument's model, serial and firmware; the simulated run's report says it was simulated. The PicoScope, PPK2, TDS3014B and J-Link identities are added by the CLI steps.
+- One report names each instrument's model, serial and firmware; the simulated run's report says it was simulated. The PicoScope, PPK2 and J-Link identities are added by the CLI steps.
 
 **Safety.**
 
@@ -362,23 +360,15 @@ Planned in all: 810 minutes (13.5 h).
 | | |
 |---|---|
 | Requirements | ETB-SYS2-037 |
-| Day | 4 |
-| Planned | 30 min |
-| Needs | PREP-SERIAL |
-
-**Wiring and configuration.** As ETB-SIT-23.
-
-**Steps.**
-
-1. `python -m benchtools run specs/qualification/qs13_serial_capture.yaml with value_pattern=TBD, value_min=TBD, value_max=TBD, end_pattern=TBD, end_value=TBD`
+| Not performed | no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.") |
 
 **Expected.**
 
-- As ETB-SIT-23, against the target decision D2 names.
+- Not performed.
 
 **Safety.**
 
-- As ETB-SIT-23.
+- None.
 
 ### QS-14 - Analogue and logic together
 

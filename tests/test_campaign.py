@@ -69,6 +69,19 @@ class TestTheCampaignFile:
         assert item["not_performed"] == ("no independent engineer available "
                                          "(owner, 2026-12-13)")
 
+    @pytest.mark.parametrize("name", ["ETB-SIT-01", "ETB-SIT-02", "ETB-SIT-15", "QS-04",
+                                      "ETB-SIT-23", "QS-13"])
+    def test_the_tds3014b_and_serial_items_are_not_performed_with_the_owners_words(
+            self, file, name):
+        item = campaign.items_by_id(file)[name]
+        assert "(owner, 2026-12-13: \"" in item["not_performed"]
+        assert not item.get("steps")
+
+    def test_no_step_uses_the_tds3014b_or_a_serial_adapter(self, file):
+        for item in file["items"]:
+            for step in item.get("steps") or []:
+                assert "{scope}" not in str(step) and "{uart}" not in str(step), item["id"]
+
     def test_the_bench_days_are_five(self, file):
         days = {item["day"] for item in file["items"]} - {0}
         assert days == {1, 2, 3, 4, 5}
@@ -287,9 +300,10 @@ class TestRefusedBeforeAnythingRuns:
     @pytest.mark.parametrize("item,reason", [
         ("QS-05", "not performed: no independent engineer available"),
         ("QS-11", "an inspection"),
-        ("PREP-SERIAL", "preparation by hand"),
-        ("QS-13", "still TBD"),
-        ("ETB-SIT-01", "still TBD: TBD-tds3014b-address"),
+        ("PREP-PSCOPE", "preparation by hand"),
+        ("QS-13", "not performed: no USB serial device on the bench"),
+        ("ETB-SIT-01", "not performed: TDS3014B not used on this bench"),
+        ("QS-15", "still TBD: expected_version=TBD-release-pico2-version"),
         ("PREP-BACKUP", "no value for backups"),
         ("ETB-SIT-10", "no value for dongle_manifest"),
         ("NOPE", "not in the campaign"),
@@ -312,7 +326,8 @@ class TestRefusedBeforeAnythingRuns:
             owner_present=True, psu_output_approved=True)) == []
 
     def test_an_instrument_the_bench_lacks(self, file):
-        item = campaign.items_by_id(file)["QS-04"]
+        item = {"id": "X", "steps": [
+            {"spec": "specs/qualification/qs06a_missing_instrument.yaml"}]}
         steps = campaign.plan(item, file, {}, simulate=False)
         problems = campaign.refusals(item, steps, file, _options())
         assert any("needs instrument 'scope'" in p for p in problems)
@@ -328,8 +343,7 @@ class TestRefusedBeforeAnythingRuns:
 
     def test_every_placeholder_is_filled(self, file):
         """{pico2} and {s2lp} carry digits; none may reach a command unfilled."""
-        given = {"backups": "B", "backup": "B", "kepler_clone": "K", "scope": "10.0.0.2",
-                 "uart": "COM20", "dongle_manifest": "M"}
+        given = {"backups": "B", "backup": "B", "kepler_clone": "K", "dongle_manifest": "M"}
         for item in file["items"]:
             for simulate in (False, True):
                 try:
@@ -347,12 +361,12 @@ class TestRefusedBeforeAnythingRuns:
         assert str(SIMULATED) in steps[0]["command"]
 
     def test_a_parameter_given_replaces_a_tbd(self, file):
-        item = campaign.items_by_id(file)["QS-13"]
-        given = {"value_pattern": "^V = ([0-9.]+)$", "value_min": "3.0", "value_max": "3.6",
-                 "end_pattern": "^END (OK)$", "end_value": "OK"}
+        item = campaign.items_by_id(file)["QS-15"]
+        given = {"expected_version": "V1.00.0002", "reference_c": "21.5"}
         steps = campaign.plan(item, file, given, simulate=False)
-        assert steps[0]["parameters"]["value_min"] == 3.0
-        assert steps[0]["parameters"]["value_pattern"] == "^V = ([0-9.]+)$"
+        spec = [step for step in steps if "spec" in step][0]
+        assert spec["parameters"]["reference_c"] == 21.5
+        assert spec["parameters"]["expected_version"] == "V1.00.0002"
 
 
 class TestASimulatedRun:
@@ -403,13 +417,9 @@ class TestTheNewSpecificationsOnTheSimulatedBench:
     simulator's numbers, not the bench's."""
 
     @pytest.mark.parametrize("name,folder,expected", [
-        ("qs13_serial_capture", "qualification", ("PASS", [])),
         ("qs14_picoscope", "qualification", ("PASS", [])),
         ("qs15_pico2_test_board", "qualification", ("PASS", [])),
         ("qs16_sensor_ble", "qualification", ("PASS", [])),
-        # The simulated scope's signal is 1 MHz, not the generator's 1 kHz.
-        ("qs04_scope", "qualification", ("FAIL",
-         ["The period, measured by the instrument and by the host, agree"])),
         # The simulated PPK2 draws its own profile, not a resistor's current.
         ("qs12_ppk2_load", "qualification", ("ERROR",
          ["The load draws the current its resistance gives",

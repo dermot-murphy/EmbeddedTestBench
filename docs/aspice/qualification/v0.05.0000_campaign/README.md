@@ -10,6 +10,22 @@ hardware, and the bench is not wired for it yet.** The owner's decision on
 now, and no bench runs until the owner books at least five bench days.
 ETB-DEV-004 is unchanged by this preparation.
 
+## Not performed
+
+These are not performed in this campaign, for the reasons the owner gave on
+2026-12-13. They are the items ETB-DEV-004 is to be narrowed to; this
+preparation does not change ETB-DEV-004 itself.
+
+| Items | Not performed because |
+|---|---|
+| ETB-SIT-01, ETB-SIT-02, ETB-SIT-15, QS-04 | TDS3014B not used on this bench. The owner: "The tds3014b is also unused by kepler" |
+| ETB-SIT-23, QS-13 | No USB serial device on the bench. The owner: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." |
+| QS-05 | No independent engineer available (owner, 2026-12-13) |
+
+No case or scenario assumes a relay board (#341), so none is marked for it.
+No other case uses the TDS3014B; QS-10 no longer reads its identity, and
+QS-06a still asks for it so that the bench refuses it.
+
 ## Contents
 
 | File | What it is |
@@ -44,8 +60,7 @@ python scripts/campaign.py run QS-12 --out E:/campaign/2026-12-xx --owner-presen
   `<folder>/attempts/<ID>_<n>/`: a failed attempt is kept, never overwritten.
 - `--param name=value` gives a value the item needs: `backups` and `backup`
   for PREP-BACKUP and PREP-RESTORE, `kepler_clone` for QS-20,
-  `dongle_manifest` for ETB-SIT-10, `scope` once the TDS3014B has its
-  address, or a
+  `dongle_manifest` for ETB-SIT-10, or a
   specification parameter such as `expected_ua` for a measured resistor.
 - `--owner-present` and `--psu-output-approved` record the owner's word; they
   are not to be given without it. `--acknowledge` passes a specification's
@@ -57,7 +72,7 @@ python scripts/campaign.py run QS-12 --out E:/campaign/2026-12-xx --owner-presen
 The runner refuses a hardware run (exit 2), before anything is opened, when:
 
 - the item is not performed (QS-05), is an inspection (QS-11) or is
-  preparation by hand (PREP-TDS3014B, PREP-PSCOPE, PREP-PPK2-LOAD, PREP-SERIAL);
+  preparation by hand (PREP-PSCOPE, PREP-PPK2-LOAD);
 - a value it uses is still TBD, or a `{name}` has no value;
 - the item needs the owner at the bench and `--owner-present` is missing;
 - a specification needs an instrument the bench file does not have;
@@ -74,9 +89,8 @@ specification before running it (`specs/qualification/README.md`).
 
 ## What changed in the specifications for this campaign
 
-- New: `qs04_scope.yaml` (QS-04, ETB-SIT-01, -02, -15),
-  `qs12_ppk2_load.yaml` and `qs12b_ppk2_ammeter.yaml` (QS-12, ETB-SIT-20),
-  `qs13_serial_capture.yaml` (QS-13, ETB-SIT-23), `qs14_picoscope.yaml`
+- New: `qs12_ppk2_load.yaml` and `qs12b_ppk2_ammeter.yaml` (QS-12,
+  ETB-SIT-20), `qs14_picoscope.yaml`
   (QS-14, ETB-SIT-17, -18), `qs15_pico2_test_board.yaml` (QS-15),
   `qs16_sensor_ble.yaml` and `qs16b_ble_dfu.yaml` (QS-16),
   `qs17_watch_control.yaml` (QS-17), and `specs/integration/sit05_tracking.yaml`
@@ -98,13 +112,10 @@ specification before running it (`specs/qualification/README.md`).
 | | Decision | Blocks | Until then |
 |---|---|---|---|
 | D1 | The bench days, at least five (MAN3 §8.1) | Everything on hardware | Nothing runs |
-| D2 | Which target and UART the serial adapter is on, and what it prints at start-up | ETB-SIT-23, QS-13 | TBD in the campaign file; refused |
-| D3 | A target signal the J-Link can time and the scope can see | The probe half of ETB-SIT-15 and QS-04 | Recorded as blocked; the scope's own checks run |
-| D4 | Kepler's specified advertising interval, and the limits on it | QS-16, part a | TBD; refused |
-| D5 | The Kepler DFU package for the release (V11.05.0000 or the one named), and the version it reports | QS-16, part b | TBD; refused |
-| D6 | The TDS3014B's network address | ETB-SIT-01, -02, -15, QS-04, QS-10 | TBD; refused |
-| D7 | A reference thermometer and its reading for QS-15 | QS-15 | TBD; refused |
-| D8 | The owner's word for each run that switches the supply's output on | The ammeter half of ETB-SIT-20 and QS-12 | Refused without `--psu-output-approved` |
+| D2 | Kepler's specified advertising interval, and the limits on it | QS-16, part a | TBD; refused |
+| D3 | The Kepler DFU package for the release (V11.05.0000 or the one named), and the version it reports | QS-16, part b | TBD; refused |
+| D4 | A reference thermometer and its reading for QS-15 | QS-15 | TBD; refused |
+| D5 | The owner's word for each run that switches the supply's output on | The ammeter half of ETB-SIT-20 and QS-12 | Refused without `--psu-output-approved` |
 
 Two values come from the release itself rather than from a decision: the
 dongle firmware manifest ETB-SIT-10 compares against (`--param
@@ -124,12 +135,12 @@ and ETB-SYS4-001 §5; the first day of each kind is likely to run over.
 
 | Day | Items | Planned | Before it |
 |---|---|---|---|
-| Before | Bench_Preparation.md §2 to §5 (PPK2 loads, serial adapter, TDS3014B, PicoScope B/C/D0) | owner's time | The parts in Bench_Preparation.md §1 |
-| 1 | PREP-BACKUP; ETB-SIT-03, -04, -05, -06, -07, -08, -09, -10, -11, -14, -24, -17, -19, -21, -22, -12, -13; PREP-RESTORE | 305 min | J-Link unit backed up first; ETB-SIT-05 with the supply unwired |
-| 2 | ETB-SIT-01, -02, -15, -18, -20, -23, -25, -16; QS-01, QS-01b; PREP-RESTORE | 375 min | TDS3014B on the network (D6); PPK2 loads made up; adapter fitted (D2) |
-| 3 | QS-02, -03, -06, -07, -09, -10, -08 | 240 min | SYS.4 passed (the entry criterion of ETB-SYS5-001 §4.1), or the owner's decision to go on |
-| 4 | QS-04, -12, -13, -14, -15, -17, -18 | 285 min | As day 2; reference thermometer (D7) |
-| 5 | QS-16, -19, -20; reruns | 165 min and the rest | D4, D5; the Kepler clone for QS-20 |
+| Before | Bench_Preparation.md §2 and §3 (PPK2 loads, PicoScope B/C/D0) | owner's time | The parts in Bench_Preparation.md §1 |
+| 1 | PREP-BACKUP; ETB-SIT-03, -04, -05, -06, -07, -08, -09, -10, -11, -14, -24, -17, -19, -21, -22, -12, -13; PREP-RESTORE | 325 min | J-Link unit backed up first; ETB-SIT-05 with the supply unwired |
+| 2 | ETB-SIT-18, -20, -25, -16; QS-01, QS-01b (ending with PREP-RESTORE) | 260 min | PPK2 loads made up; PicoScope B/C/D0 wired |
+| 3 | QS-02, -03, -06, -07, -08, -09, -10 | 240 min | SYS.4 passed (the entry criterion of ETB-SYS5-001 §4.1), or the owner's decision to go on |
+| 4 | QS-12, -14, -15, -17, -18 | 210 min | As day 2; reference thermometer (D4) |
+| 5 | QS-16, -19, -20; reruns | 165 min and the rest | D2, D3; the Kepler clone for QS-20 |
 
 The order inside a day follows the wiring:
 
@@ -147,10 +158,10 @@ The order inside a day follows the wiring:
 - **QS-17** runs from the viewer (`benchtools view`) and its steps only read
   instruments, so it can run while the owner watches the control buttons.
 
-The SYS.4 cases add up to 530 minutes with ETB-SIT-25, more than MAN3 §8.1's
-one day of 485 minutes for 24 cases, so SYS.4 takes day 1 and most of day 2.
-QS-01 and QS-01b fill the end of day 2, which leaves day 5 with room for
-reruns.
+The SYS.4 cases performed add up to 435 minutes. With the backup and the
+restore around ETB-SIT-07, they take day 1 and the first half of day 2. QS-01
+and QS-01b fill the end of day 2. Days 4 and 5 are short, which leaves room
+for reruns; the five days could be four if nothing is rerun.
 
 ## After each day
 

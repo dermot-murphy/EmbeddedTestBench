@@ -771,6 +771,12 @@ def sheet(level: str, campaign: Dict[str, Any]) -> str:
             "yes" if item.get("owner_present") else "-"))
     total = sum(int(item["minutes"]) for item in items)
     lines += ["", "Planned in all: %d minutes (%.1f h)." % (total, total / 60.0), ""]
+    skipped = [item for item in items if item.get("not_performed")]
+    if skipped:
+        lines += ["## Not performed", "",
+                  "ETB-DEV-004 is to be narrowed to these; this sheet does not change it.", ""]
+        lines += ["- **%s**: %s" % (item["id"], item["not_performed"]) for item in skipped]
+        lines.append("")
     if level == "SYS.4":
         lines += ["## Preparation items", ""]
         lines += _item_sections(prep, values)

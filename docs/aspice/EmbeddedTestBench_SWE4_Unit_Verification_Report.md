@@ -155,7 +155,7 @@
 | next | 2026-12-10 | Claude | #472: §5 - SWE4-UT-JLINK 144 → 147, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 | next | 2026-12-10 | Claude | #471: §5 - SWE4-UT-JLINK 144 → 147 and SWE4-UT-KEPLERSIM 136 → 143, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
 | next | 2026-12-10 | Claude | #471, merging `develop` after #472 (#479): §5 - SWE4-UT-JLINK 147 → 150 (144, with 3 from `test_simulated_target.py` and 3 from `test_flash_time.py`), pass, from a run of `tests/instruments/jlink/` on this branch on 2026-12-10. |
-| next | 2026-12-13 | Claude | #421: §5 rows for SWE4-UT-CAMPAIGN (81, pass) and SWE4-UT-QUALREC (28, pass), from runs of the two test files on this branch on 2026-12-13 (Windows 10, Python 3.14). The §5 total is still the `v0.04.0000` release run's. |
+| next | 2026-12-13 | Claude | #421: §5 rows for SWE4-UT-CAMPAIGN (87, pass) and SWE4-UT-QUALREC (28, pass), from runs of the two test files on this branch on 2026-12-13 (Windows 10, Python 3.14). The §5 total is still the `v0.04.0000` release run's. |
 
 ---
 
@@ -460,7 +460,7 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-RELREC | `test_release_records.py` | 74 | Pass (#239: run of `tests/test_release_records.py` on the branch, 2026-12-09, 74 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass |
 | SWE4-UT-KEPREF | `test_kepler_reference.py` | 42 | Pass (#239: run of `tests/test_kepler_reference.py` on the branch, 2026-12-10, 42 passed, Windows; not in the `v0.04.0000` total) |
-| SWE4-UT-CAMPAIGN | `test_campaign.py` | 81 | Pass (#421: run of `tests/test_campaign.py` on the branch, 2026-12-13, 81 passed, Windows; not in the `v0.04.0000` total) |
+| SWE4-UT-CAMPAIGN | `test_campaign.py` | 87 | Pass (#421: run of `tests/test_campaign.py` on the branch, 2026-12-13, 87 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-QUALREC | `test_qualification_records.py` | 28 | Pass (#421: run of `tests/test_qualification_records.py` on the branch, 2026-12-13, 28 passed, Windows; not in the `v0.04.0000` total) |
 | SWE4-UT-TRACE | `test_traceability.py` | 51 | Pass |
 | SWE4-UT-SCPI | `core/test_scpi.py` | 28 | Pass |

@@ -3,8 +3,15 @@
 What the owner does to the bench before the campaign's bench days, and the
 changes to `benches/bench_pc.yaml` and `docs/User_Manual.md` that follow.
 Written at the desk on 2026-12-13. **None of it has been done yet.** The bench
-file and the User Manual are not changed by this pull request: §6 and §7 hold
-the text to apply, marked **pending**, once the hardware is in place.
+file and the User Manual are not changed by this pull request: §4 and §5 hold
+the text to apply, marked **pending**, once the wiring is in place.
+
+There is no USB serial adapter and no relay board on this bench, and the
+TDS3014B is not used on it. The owner, 2026-12-13: "There is no usb serial
+device or relay.  They are not needed by kepler and not yet implemented
+here." and "The tds3014b is also unused by kepler". ETB-SIT-01, -02, -15 and
+-23, and QS-04 and QS-13, are therefore not performed, and need no
+preparation.
 
 The bench rules of `docs/User_Manual.md` §4.3 and §8.2 apply throughout. In
 short: the GPD-3303D stays in INDEPENDENT tracking, every setpoint between
@@ -17,20 +24,16 @@ and it is backed up first.
 
 1. What is needed, and when
 2. The PPK2 with a known load (ETB-SIT-20, QS-12)
-3. The USB serial adapter on a target UART (ETB-SIT-23, QS-13)
-4. The TDS3014B (ETB-SIT-01, -02, -15, QS-04)
-5. PicoScope channels B and C and logic input D0 (ETB-SIT-18, QS-14)
-6. Pending: `benches/bench_pc.yaml`
-7. Pending: `docs/User_Manual.md` §4.2 and §8.1
+3. PicoScope channels B and C and logic input D0 (ETB-SIT-18, QS-14)
+4. Pending: `benches/bench_pc.yaml`
+5. Pending: `docs/User_Manual.md` §4.2
 
 ## 1. What is needed, and when
 
 | Section | Item of the campaign | Needed by | Parts |
 |---|---|---|---|
 | §2 | PREP-PPK2-LOAD | Day 2 (ETB-SIT-20), day 4 (QS-12) | Resistors 3.3 kΩ (0.25 W), 330 Ω (0.25 W), 33 Ω (1 W); jumper leads; the TTi 1604's mA input |
-| §3 | PREP-SERIAL | Day 2 (ETB-SIT-23), day 4 (QS-13) | A 3.3 V USB serial adapter (FTDI or CP210x); a target with a UART that prints at start-up (decision D2) |
-| §4 | PREP-TDS3014B | Day 2 (ETB-SIT-01, -02, -15), day 4 (QS-04) | The TDS3014B with its Ethernet card; two 10x probes and a BNC tee or two probe tips on one node |
-| §5 | PREP-PSCOPE | Day 1 (ETB-SIT-17), day 2 (ETB-SIT-18), day 4 (QS-14) | A PicoScope probe for B, a BNC lead from the generator output to C, the MSO logic lead |
+| §3 | PREP-PSCOPE | Day 1 (ETB-SIT-17), day 2 (ETB-SIT-18), day 4 (QS-14) | A PicoScope probe for B, a BNC lead from the generator output to C, the MSO logic lead |
 
 The sections can be done in any order before the day that needs them. Each
 ends with a check that needs no specification.
@@ -86,64 +89,7 @@ GPD-3303D CH1 + ──► PPK2 VIN    PPK2 VOUT ──► 330 Ω ──► GPD-3
 - Afterwards: CH1 unwired, the output switch open, 5C1712 back on the kit's
   VOUT and GND (the last pause of QS-12).
 
-## 3. The USB serial adapter on a target UART (ETB-SIT-23, QS-13)
-
-**Decision D2 (open): which target, and which UART.** The PICO2 Test Board's
-firmware has its UART output switched off, and the Kepler PCB's UART pins are
-not recorded here. The specification captures what the target prints after a
-reset, and its patterns are TBD until the target is named.
-
-```
-Adapter RX  ◄── target UART TX
-Adapter GND ◄── target GND
-Adapter TX      not wired
-Adapter VCC     not wired (the target has its own supply)
-```
-
-1. Use a 3.3 V adapter. A 5 V adapter's RX threshold is wrong for a 3.3 V
-   target and its TX, if it were wired, would overdrive it.
-2. Leave the adapter's TX unwired. The serial capture instrument writes
-   nothing to the line, and an unwired TX makes that true whatever it does.
-3. Plug it in and record its port and USB serial number:
-   `python -m serial.tools.list_ports -v`.
-4. Check: `python -m benchtools serial -r <port> "RD PORT" "RD BAUD" "RD FORMAT"`
-   names the port and the line settings. Set the target's rate with
-   `--baudrate` if it is not 115 200.
-5. Record in the campaign file the target's start-up lines: one line with a
-   value (`value_pattern`, `value_min`, `value_max`) and one that ends the
-   start-up (`end_pattern`, `end_value`). Replace the TBD values in
-   `specs/qualification/campaign_v0.05.0000.yaml` for ETB-SIT-23 and QS-13.
-
-## 4. The TDS3014B (ETB-SIT-01, -02, -15, QS-04)
-
-The driver (`tek3014b`) talks VXI-11 over Ethernet with no VISA install
-(`docs/tek3014b/VISA_Determination_Report.md`). The scope has never been on
-this bench.
-
-1. Fit the Ethernet card (TDS3EM) if it is not fitted, and connect the scope
-   to the bench PC's network.
-2. On the scope: Utility, I/O, Ethernet Network Settings. Give it a fixed
-   address in the bench PC's subnet (or a DHCP reservation), and switch on
-   the instrument's network access. Record the address.
-3. From the bench PC: `ping <address>`, then
-   `python -m benchtools scope -r <address> idn`. Record the model, serial and
-   firmware the reply gives.
-4. Wiring for the campaign:
-   - CH1 and CH2: both on the PICO2 Test Board's GP15 (generator channel 3,
-     3.3 V square), through a BNC tee or two probe tips on one node, ground
-     clips on the Pico's GND. Equal probes, both 10x, compensated.
-   - CH3: the UDA1334A's left output (generator channel 1); the PicoScope's
-     channel A stays on it as well.
-5. Put the address in the campaign file's `resources: scope:` and in
-   `benches/bench_pc.yaml` (§6).
-
-**Decision D3 (open)**: the probe-timing half of ETB-SIT-15 needs a target
-signal that the J-Link can time and the scope can see, for example a GPIO on
-the J-Link unit that its firmware toggles. Until it is named, that half is
-recorded as blocked; the scope's own period, frequency and channel-spread
-checks run.
-
-## 5. PicoScope channels B and C and logic input D0 (ETB-SIT-18, QS-14)
+## 3. PicoScope channels B and C and logic input D0 (ETB-SIT-18, QS-14)
 
 Channel A is wired to the UDA1334A's left output (owner, 2026-11-13). Add:
 
@@ -156,69 +102,39 @@ Channel A is wired to the UDA1334A's left output (owner, 2026-11-13). Add:
 Check: `python -m benchtools pscope -r pico://HT415/0202 info` names the 3405D
 MSO and its serial.
 
-## 6. Pending: `benches/bench_pc.yaml`
+## 4. Pending: `benches/bench_pc.yaml`
 
-**Pending - apply only once §3 and §4 are done and checked**, in its own
-commit on the campaign's record branch, with the port, serial and address read
-on the bench:
+**Pending - apply only once §2 and §3 are done and checked**, in its own
+commit on the campaign's record branch. No instrument is added: the loads are
+wired only for their runs, and the PicoScope keeps its entry. Only the
+comments above the `pscope` and `ppk` entries change, to record what their
+inputs are wired to:
 
 ```yaml
-  # Tektronix TDS3014B over VXI-11 (#421). Address set on the scope's
-  # Utility > I/O menu on <date>; model, serial and firmware from `scope idn`.
-  scope:
-    driver: tek3014b
-    resource: <address>          # TBD, Bench_Preparation.md §4
-    timeout: 15.0
-
-  # USB serial adapter <make>, USB serial <number>, on <target>'s UART TX and
-  # GND, its TX not wired (#421, Bench_Preparation.md §3).
-  uart:
-    driver: serial
-    resource: <COM port>         # TBD
-    timeout: 5.0
-    options:
-      baudrate: 115200           # the target's rate (decision D2)
-      char_format: 8N1
+  # PicoScope 3405D MSO: A on the UDA1334A's left output (owner, 2026-11-13);
+  # B and logic input D0 on the PICO2 Test Board's GP15, C on its own
+  # generator output (#421, Bench_Preparation.md §3).
 ```
 
-and in the header comment's port list:
-
-```
-#   COM<n>  USB serial adapter <make>          <USB serial number>
-#   LAN    Tektronix TDS3014B                 <address>, SN <serial>
-```
-
-and remove the sentence "The Tektronix TDS3014B driver has no unit on this
-bench, so there is no `scope` entry". Once `scope` is there, QS-06a no longer
-has a missing instrument to ask for: the campaign runner refuses it until
-`qs06a_missing_instrument.yaml` asks for one the bench lacks.
-
-## 7. Pending: `docs/User_Manual.md` §4.2 and §8.1
-
-**Pending - apply with §6.** In §4.2's table, add:
-
-```
-| `scope` | Tektronix TDS3014B, SN <serial>, firmware <version> | `<address>` (VXI-11, Ethernet) | — |
-| `uart` | USB serial adapter <make>, 3.3 V, RX on <target>'s UART TX, TX not wired | <COM port> | `<serial>` |
+```yaml
+  # PPK2: VOUT and GND to 5C1712, except during ETB-SIT-20 and QS-12, when a
+  # known load is fitted (#421, Bench_Preparation.md §2); D0 on GP15 for
+  # those runs.
 ```
 
-replace "There is **no oscilloscope** on this bench. A specification that
-needs `scope` stops at connect and names the missing alias (ETB-SYS5-002
-§6.7)." with:
+The sentence "The Tektronix TDS3014B driver has no unit on this bench, so
+there is no `scope` entry" stays: the TDS3014B is not used on this bench
+(owner, 2026-12-13: "The tds3014b is also unused by kepler").
+
+## 5. Pending: `docs/User_Manual.md` §4.2
+
+**Pending - apply with §4.** After the paragraph on the frequency generator,
+add:
 
 ```
-*Note, <date> (#421):* the TDS3014B is on the bench network as `scope`
-(Bench_Preparation.md §4 of the v0.05.0000 campaign); its CH1 and CH2 are on
-GP15 and its CH3 on the DAC's left output. The PicoScope's B and D0 are on
-GP15 and its C on its own generator output. The PPK2's loads and the serial
-adapter are wired only for their runs.
+*Note, <date> (#421):* the PicoScope's B and D0 are on GP15 and its C on its
+own generator output. The PPK2's loads are wired only for their runs
+(ETB-SIT-20, QS-12), with 5C1712 off VOUT meanwhile.
 ```
 
-and in §8.2's list of what must never be done, add:
-
-```
-- Wire the serial adapter's TX to a target. It captures; it never writes.
-```
-
-§8.1 needs no change: it already sends the reader to `benches/bench_pc.yaml`
-and to `docs/tek3014b/`.
+§8.1 and §8.2 need no change.

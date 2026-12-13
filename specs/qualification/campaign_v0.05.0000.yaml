@@ -56,8 +56,6 @@ resources:
   probe: "jlink://"
   pscope: "pico://HT415/0202"
   ppk: "ppk2://D527E1DA8DBA"
-  scope: TBD-tds3014b-address
-  uart: TBD-adapter-port
   gdb: C:/Users/dermot.murphy/tools/arm-gnu-toolchain-14.2/bin/arm-none-eabi-gdb.exe
   device: nRF52840_xxAA
 
@@ -71,9 +69,9 @@ jlink_unit:
 days:
   0: Before the bench days - bench preparation (Bench_Preparation.md), not in the 5 days
   1: SYS.4, part 1 - supply, probe, dongle, S2-LP, PicoScope, PPK2 stream, multimeter, PICO2 Test Board, BLE target; the J-Link unit restored
-  2: SYS.4, part 2 - TDS3014B, PicoScope analogue and logic, PPK2 load, serial capture, shaker, CI; then QS-01 and QS-01b, and the J-Link unit restored
+  2: SYS.4, part 2 - PicoScope analogue and logic, PPK2 load, shaker, CI; then QS-01 and QS-01b, and the J-Link unit restored
   3: SYS.5 - QS-02, QS-03, QS-06, QS-07, QS-09, QS-10, QS-08
-  4: SYS.5 - QS-04, QS-12, QS-13, QS-14, QS-15, QS-17, QS-18
+  4: SYS.5 - QS-12, QS-14, QS-15, QS-17, QS-18
   5: SYS.5 - QS-16, QS-19, QS-20; reruns
 
 items:
@@ -102,23 +100,12 @@ items:
     safety:
       - Owner at the bench. The probe halts the sensor while it reads; the command ends with a reset.
 
-  - id: PREP-TDS3014B
-    level: prep
-    title: Bring the TDS3014B onto the bench network
-    day: 0
-    minutes: 0
-    procedure: Bench_Preparation.md §4
-    expected:
-      - The scope answers `benchtools scope -r <address> idn`; its address is in benches/bench_pc.yaml.
-    safety:
-      - None beyond the bench rules.
-
   - id: PREP-PSCOPE
     level: prep
     title: Wire PicoScope channels B and C and logic input D0
     day: 0
     minutes: 0
-    procedure: Bench_Preparation.md §5
+    procedure: Bench_Preparation.md §3
     expected:
       - B and D0 on GP15, C on the PicoScope's generator output, the logic GND on the Pico's GND.
     safety:
@@ -134,17 +121,6 @@ items:
       - Three resistors (3.3 kohm, 330 ohm, 33 ohm rated 1 W) with their measured values recorded; D0 and the logic GND wired to GP15 and the Pico's GND.
     safety:
       - 5C1712 is unwired from VOUT for the load runs and wired back after.
-
-  - id: PREP-SERIAL
-    level: prep
-    title: Fit the USB serial adapter to the target's UART
-    day: 0
-    minutes: 0
-    procedure: Bench_Preparation.md §3
-    expected:
-      - The adapter's port and USB serial number recorded; RX and GND to the target, TX not wired; the target named (decision D2).
-    safety:
-      - 3.3 V logic levels only.
 
   - id: ETB-SIT-03
     level: SYS.4
@@ -481,59 +457,39 @@ items:
     title: The TDS3014B over VXI-11, its identity, a setting on the front panel
     interface: ETB-SIF-01
     requirements: [ETB-SYS2-010, ETB-SYS2-060]
-    day: 2
-    minutes: 15
-    needs: [PREP-TDS3014B]
-    wiring: The TDS3014B on the bench network (Bench_Preparation.md §4); CH1 and CH2 on GP15 through a tee, CH3 on the UDA1334A's left output.
-    steps:
-      - cli: [scope, -r, "{scope}", idn]
-      - spec: specs/qualification/qs04_scope.yaml
-        tests: [The scope identifies itself and takes its settings]
-      - check: The front panel shows CH3 at 200 mV/div and the trigger at 1.65 V on CH1, rising
+    day: 0
+    minutes: 0
+    not_performed: "TDS3014B not used on this bench (owner, 2026-12-13: \"The tds3014b is also unused by kepler\")"
     expected:
-      - The portmapper answers, the VXI-11 link opens, idn names the TDS3014B with its serial and firmware; the settings show on the front panel.
+      - Not performed.
     safety:
-      - None beyond the bench rules.
+      - None.
 
   - id: ETB-SIT-02
     level: SYS.4
     title: A capture over VXI-11 matches the display in scale and record length
     interface: ETB-SIF-01
     requirements: [ETB-SYS2-061, ETB-SYS2-064]
-    day: 2
-    minutes: 20
-    needs: [PREP-TDS3014B]
-    wiring: As ETB-SIT-01, with GP15 running a 1 kHz square wave.
-    steps:
-      - cli: [pico2, -r, "{pico2}", wr, freq, "3", 1k]
-      - cli: [pico2, -r, "{pico2}", wr, wave, "3", square]
-      - cli: [pico2, -r, "{pico2}", routine, freq, start, "3"]
-      - cli: [scope, -r, "{scope}", capture, -c, "1", --vdiv, "1", --tdiv, "0.0004", --record-length, "10000", --trigger-source, "1", --trigger-level, "1.65", --csv, sit02.csv, --screenshot, sit02.png]
-      - cli: [pico2, -r, "{pico2}", routine, all, abort]
-      - check: The CSV's record length (10 000 points), volts per division and time span agree with the screenshot and the front panel
+    day: 0
+    minutes: 0
+    not_performed: "TDS3014B not used on this bench (owner, 2026-12-13: \"The tds3014b is also unused by kepler\")"
     expected:
-      - The record has 10 000 points over 4 ms; its high and low levels agree with the screen's within a division's tenth.
+      - Not performed.
     safety:
-      - None beyond the bench rules.
+      - None.
 
   - id: ETB-SIT-15
     level: SYS.4
     title: Scope measurements against the probe's timing methods
     interface: ETB-SIF-10
     requirements: [ETB-SYS2-035, ETB-SYS2-062]
-    day: 2
-    minutes: 45
-    needs: [PREP-TDS3014B]
-    wiring: As ETB-SIT-01. The probe's half needs a target signal both see (decision D3), TBD.
-    steps:
-      - spec: specs/qualification/qs04_scope.yaml
-        # The first test sets and displays the channels the others measure.
-        tests: ["The scope identifies itself and takes its settings", "The period, measured by the instrument and by the host, agree", "Two channels on one edge switch within the stated spread"]
-      - check: Blocked until decision D3 names a target signal the J-Link can time and the scope can see
+    day: 0
+    minutes: 0
+    not_performed: "TDS3014B not used on this bench (owner, 2026-12-13: \"The tds3014b is also unused by kepler\")"
     expected:
-      - The scope's two period methods agree within 1 us; the spread of two channels on one edge is within 5 ns. The probe comparison is blocked until D3.
+      - Not performed.
     safety:
-      - None beyond the bench rules.
+      - None.
 
   - id: ETB-SIT-18
     level: SYS.4
@@ -543,7 +499,7 @@ items:
     day: 2
     minutes: 30
     needs: [PREP-PSCOPE]
-    wiring: PicoScope A on the UDA1334A's left output, B and D0 on GP15, C on the PicoScope's generator output (Bench_Preparation.md §5).
+    wiring: PicoScope A on the UDA1334A's left output, B and D0 on GP15, C on the PicoScope's generator output (Bench_Preparation.md §3).
     steps:
       - spec: specs/qualification/qs14_picoscope.yaml
         parameters: {serial: HT415/0202}
@@ -585,19 +541,13 @@ items:
     title: A target's serial output captured through the adapter, nothing written
     interface: ETB-SIF-18
     requirements: [ETB-SYS2-037]
-    day: 2
-    minutes: 15
-    needs: [PREP-SERIAL]
-    wiring: Bench_Preparation.md §3. The adapter's RX and GND on the target's TX and GND; the adapter's TX not wired.
-    steps:
-      - cli: [serial, -r, "{uart}", "RD PORT", "RD BAUD", "RD FORMAT"]
-      - spec: specs/qualification/qs13_serial_capture.yaml
-        parameters: {value_pattern: TBD, value_min: TBD, value_max: TBD, end_pattern: TBD, end_value: TBD}
-      - check: The adapter's TX lamp (if it has one) stayed dark for the whole run
+    day: 0
+    minutes: 0
+    not_performed: "no USB serial device on the bench (owner, 2026-12-13: \"There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.\")"
     expected:
-      - Every line the target printed after its reset is in the event log, in order; the capture ends at the pattern; a capture with no match ends at its window.
+      - Not performed.
     safety:
-      - The adapter's TX is left unwired, so nothing can reach the target.
+      - None.
 
   - id: ETB-SIT-25
     level: SYS.4
@@ -713,17 +663,13 @@ items:
     level: SYS.5
     title: A measurement with the scope
     requirements: [ETB-SYS2-060, ETB-SYS2-061, ETB-SYS2-062, ETB-SYS2-063, ETB-SYS2-064]
-    day: 4
-    minutes: 45
-    needs: [PREP-TDS3014B]
-    wiring: As ETB-SIT-01.
-    steps:
-      - spec: specs/qualification/qs04_scope.yaml
-      - check: The probe-timing comparison is blocked until decision D3
+    day: 0
+    minutes: 0
+    not_performed: "TDS3014B not used on this bench (owner, 2026-12-13: \"The tds3014b is also unused by kepler\")"
     expected:
-      - The period by the instrument and by the host agree within 1 us and with 1 ms within 10 us; the sine's frequency is 1 kHz within 10 Hz; two channels on one edge within 5 ns.
+      - Not performed.
     safety:
-      - None beyond the bench rules.
+      - None.
 
   - id: QS-05
     level: SYS.5
@@ -747,8 +693,9 @@ items:
     wiring: The J-Link on 5C168B (reads only), the dongle, the meter with inputs open.
     steps:
       # expect_missing: the instrument this specification asks for so that
-      # the bench refuses it. Once the TDS3014B has its `scope` entry, the
-      # runner refuses this step until it asks for one the bench lacks.
+      # the bench refuses it. The TDS3014B is not used on this bench (owner,
+      # 2026-12-13); should a `scope` entry ever be added, the runner refuses
+      # this step until it asks for one the bench lacks.
       - spec: specs/qualification/qs06a_missing_instrument.yaml
         expect_missing: scope
       - spec: specs/qualification/qs06b_refusals.yaml
@@ -822,11 +769,10 @@ items:
         simulate: true
       - cli: [pscope, -r, "{pscope}", info]
       - cli: [ppk2, -r, "{ppk}", info]
-      - cli: [scope, -r, "{scope}", idn]
       - cli: [jlink, -r, "{probe}", -d, "{device}", --gdb, "{gdb}", info]
       - cli: [jlink, -r, "{probe}", -d, "{device}", --gdb, "{gdb}", reset, --run]
     expected:
-      - One report names each instrument's model, serial and firmware; the simulated run's report says it was simulated. The PicoScope, PPK2, TDS3014B and J-Link identities are added by the CLI steps.
+      - One report names each instrument's model, serial and firmware; the simulated run's report says it was simulated. The PicoScope, PPK2 and J-Link identities are added by the CLI steps.
     safety:
       - Reads only; reset after the J-Link.
 
@@ -875,17 +821,13 @@ items:
     level: SYS.5
     title: A target's serial output
     requirements: [ETB-SYS2-037]
-    day: 4
-    minutes: 30
-    needs: [PREP-SERIAL]
-    wiring: As ETB-SIT-23.
-    steps:
-      - spec: specs/qualification/qs13_serial_capture.yaml
-        parameters: {value_pattern: TBD, value_min: TBD, value_max: TBD, end_pattern: TBD, end_value: TBD}
+    day: 0
+    minutes: 0
+    not_performed: "no USB serial device on the bench (owner, 2026-12-13: \"There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.\")"
     expected:
-      - As ETB-SIT-23, against the target decision D2 names.
+      - Not performed.
     safety:
-      - As ETB-SIT-23.
+      - None.
 
   - id: QS-14
     level: SYS.5
