@@ -1,0 +1,130 @@
+# QS-04 - A measurement with the TDS3014B (ETB-SYS5-001, #421). Also
+# ETB-SIT-01, -02 and the scope half of -15 (ETB-SYS4-001).
+#
+# Wiring (the campaign's Bench_Preparation.md section 4): CH1 and CH2 on the
+# PICO2 Test Board's GP15 through a BNC tee and two equal leads, so both see
+# the same edge; CH3 on the UDA1334A's left output, the generator's channel 1.
+# The PICO2 Test Board is the source of both signals.
+#
+# The period is measured twice, by the instrument (MEASUrement:IMMed) and by
+# the host from the transferred record, and the two must agree: a record that
+# came back with the wrong scale or length (ETB-SYS2-061, -064) would not. The
+# spread is two channels switching on the same edge, so it is the instrument's
+# channel-to-channel skew, which must be within the stated bound.
+#
+# The comparison with the probe's timing methods, which QS-04 and ETB-SIT-15
+# also name, needs a target signal the J-Link can time and the scope can see.
+# None is wired, so it is not in this file: decision D3 of the campaign README.
+#
+# The parameters are the bench PC's. The simulated TDS3014B shows a 1 MHz
+# signal, so this file fails on the simulated bench on the period and the
+# frequency.
+
+name: QS-04 A measurement with the TDS3014B
+description: >
+  The scope's period of a 1 kHz square wave, measured by the instrument and by
+  the host from the transferred record, agree with each other and with the
+  generator; the frequency of a 1 kHz sine is the generator's; and two channels
+  on one edge switch within the stated spread.
+requirements: [ETB-SYS2-060, ETB-SYS2-061, ETB-SYS2-062, ETB-SYS2-063, ETB-SYS2-064]
+
+parameters:
+  signal_hz: 1000
+  period_ms: 1.0
+  # The bench's acceptance for the PICO2 Test Board's generator, which has no
+  # stated accuracy of its own yet (PICO-OPEN-07).
+  period_tolerance_ms: 0.01
+  frequency_tolerance_hz: 10.0
+  # Instrument against host, on one record of the same signal.
+  method_difference_max_us: 1.0
+  spread_max_ns: 5.0
+  logic_level_v: 1.65
+
+instruments:
+  scope: tek3014b
+  pico2: pico2-test-board
+
+teardown:
+  - do: pico2.abort_all
+
+tests:
+  - name: The scope identifies itself and takes its settings
+    requirement: ETB-SYS2-060
+    steps:
+      - do: pico2.start_freq
+        with: {channel: 3, freq: {param: signal_hz}, wave: square, duty: 50}
+      - do: pico2.start_freq
+        with: {channel: 1, freq: {param: signal_hz}, wave: sine, amp: 100}
+      - do: scope.configure_channel
+        with: {channel: 1, enabled: true, volts_per_div: 1.0, coupling: DC}
+      - do: scope.configure_channel
+        with: {channel: 2, enabled: true, volts_per_div: 1.0, coupling: DC}
+      - do: scope.configure_channel
+        with: {channel: 3, enabled: true, volts_per_div: 0.2, coupling: DC}
+      - do: scope.get_volts_per_div
+        with: {channel: 3}
+        expect:
+          - {name: ch3_scale_read_back, unit: V, nominal: 0.2, tolerance: 0.001}
+      - do: scope.configure_edge_trigger
+        with: {source: 1, level: {param: logic_level_v}, slope: RISE, mode: NORMAL}
+      - do: scope.get_trigger_level
+        expect:
+          - {name: trigger_level_read_back, unit: V, nominal: {param: logic_level_v}, tolerance: 0.05}
+
+  - name: The period, measured by the instrument and by the host, agree
+    requirement: ETB-SYS2-061, ETB-SYS2-063, ETB-SYS2-064
+    steps:
+      - do: scope.set_time_per_div
+        with: {seconds_per_div: 0.0004}
+      - do: scope.measure_period
+        with: {channel: 1}
+        save: period_instrument
+        expect:
+          - name: period_instrument
+            unit: s
+            scale: 1000.0
+            display_unit: ms
+            nominal: {param: period_ms}
+            tolerance: {param: period_tolerance_ms}
+      - do: scope.measure_period_host
+        with: {channel: 1}
+        save: period_host
+        expect:
+          - name: period_host
+            measure: 1.mean
+            unit: s
+            scale: 1000.0
+            display_unit: ms
+            nominal: {param: period_ms}
+            tolerance: {param: period_tolerance_ms}
+          - {name: periods_in_record, measure: 1.count, min: 2}
+      - do: compute
+        with: {operation: absolute_difference, a: {from: period_instrument}, b: {from: period_host.1.mean}}
+        expect:
+          - name: method_difference
+            unit: s
+            scale: 1.0e6
+            display_unit: us
+            max: {param: method_difference_max_us}
+      - do: scope.measure_frequency
+        with: {channel: 3}
+        expect:
+          - name: sine_frequency
+            unit: Hz
+            nominal: {param: signal_hz}
+            tolerance: {param: frequency_tolerance_hz}
+
+  - name: Two channels on one edge switch within the stated spread
+    requirement: ETB-SYS2-062
+    steps:
+      - do: scope.set_time_per_div
+        with: {seconds_per_div: 2.0e-8}
+      - do: scope.measure_channel_spread
+        with: {channels: [1, 2], direction: RISE, absolute_threshold: {param: logic_level_v}}
+        expect:
+          - name: spread
+            measure: 1.spread
+            unit: s
+            scale: 1.0e9
+            display_unit: ns
+            max: {param: spread_max_ns}

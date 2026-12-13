@@ -1,0 +1,99 @@
+# QS-16b - Firmware update over BLE through the bootloader (ETB-SYS5-001,
+# #421).
+#
+# Destructive: the sensor's application is replaced. Only on the J-Link unit
+# (5C168B since 2026-12-04; docs/User_Manual.md section 4.3), only with the
+# owner at the bench, and only after a J-Link backup of its flash and UICR
+# (`benchtools jlink backup`, User Manual section 8.7). The campaign file runs
+# the backup before this file and the restore after it, and the run sheet
+# checks RD VERSION, RD SHA, RD ID and RD CONFIG either side.
+#
+# The sensor is asked into its bootloader with SESSION SWDL, the package is
+# sent by Nordic Secure DFU, and the sensor is found again and asked its
+# version. The retries the transfer needed are recorded; the transfer passes
+# only when the bootloader executed every image.
+#
+# The parameters are the simulated bench's 5C1712. On the bench PC the
+# package is the release's DFU package of Kepler V11.05.0000 for PCB V4X
+# (the same release as QS-20), TBD in the campaign file until the owner names
+# the file (decision D5 of the campaign README).
+
+name: QS-16b Firmware update over BLE
+description: >
+  A sensor asked into its bootloader takes a DFU package over BLE, every image
+  executed, and afterwards reports the version the package carries.
+requirements: [ETB-SYS2-055]
+
+warning: |
+  This specification replaces the sensor's application firmware over BLE.
+  Run it only on the J-Link unit, after a J-Link backup of its flash and UICR,
+  with the owner at the bench. Restore the backup afterwards.
+
+parameters:
+  sensor_address: "D1:8D:3B:4C:19:96"   # the simulated 5C1712
+  sensor_name: KAPPA_5C1712
+  package: TBD.zip
+  # The simulated sensor reports this version before and after: its
+  # bootloader takes the package but does not run it.
+  expected_version: V11.00.0000-95-gc051f3665
+
+instruments:
+  dongle: ble-dongle
+
+setup:
+  - do: dongle.scan
+    with: {duration: 5.0}
+  - do: dongle.select
+    with: {sensor: {param: sensor_address}}
+
+teardown:
+  - do: dongle.close_link
+
+tests:
+  - name: The sensor's version before the update is recorded
+    requirement: ETB-SYS2-055
+    steps:
+      - do: dongle.open_link
+      - do: dongle.command
+        with: {request: "RD VERSION"}
+        save: version_before
+        expect:
+          - name: version_before_read
+            measure: text
+            matches: "ACK RD VERSION = .+"
+            reason: "recorded, not judged: the J-Link unit's firmware changes often"
+
+  - name: The package is sent through the bootloader and every image executed
+    requirement: ETB-SYS2-055
+    steps:
+      - do: dongle.command
+        with: {request: "SESSION SWDL", timeout: 45.0}
+        expect:
+          - {name: bootloader_entered, measure: text, equals: "ACK SESSION SWDL"}
+      - do: dongle.close_link
+      - do: dongle.send_package
+        with: {package: {param: package}, target: {param: sensor_name}}
+        save: dfu
+        expect:
+          - {name: dfu_result, measure: result, equals: Success}
+          - {name: dfu_succeeded, measure: succeeded, equals: 1}
+          - {name: dfu_stage, measure: stage, equals: done}
+          - {name: dfu_retries, measure: retries, min: 0}
+
+  - name: The sensor reports the version the package carries
+    requirement: ETB-SYS2-055
+    steps:
+      - do: sleep
+        description: Let the application start after the bootloader resets
+        with: {seconds: 5.0}
+      - do: dongle.scan
+        with: {duration: 10.0}
+      - do: dongle.select
+        with: {sensor: {param: sensor_address}}
+      - do: dongle.open_link
+      - do: dongle.command
+        with: {request: "RD VERSION"}
+        expect:
+          - name: version_after
+            measure: text
+            equals: {param: expected_version, format: "ACK RD VERSION = {}"}

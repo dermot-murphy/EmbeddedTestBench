@@ -1,0 +1,110 @@
+# QS-12b - Current drawn by a known load, the PPK2 in the line of an outside
+# supply (ETB-SYS5-001, #421). Also ETB-SIT-20, second half.
+#
+# The PPK2 in ammeter mode, between the GPD-3303D's CH1 and the load resistor:
+# CH1 + to the PPK2's VIN, its VOUT to the resistor, the resistor to CH1 -
+# and to the PPK2's GND. The current is CH1's voltage over the resistance.
+#
+# This file closes the supply's output switch. The GPD-3303D has one switch
+# for both channels, so CH2 comes on too, at its own setpoint, and with it
+# the units on CH2: 5C168B, 5C1705, 5C1805 and the gateway 5C4EE7. Under
+# docs/User_Manual.md section 4.3 no output is switched on while any of them
+# is wired, unless the owner says so for that run. Run it only with the
+# owner's word for this run, recorded in its execution record, and with CH1
+# wired to nothing but the PPK2 and the load.
+#
+# The owner's other limits hold throughout: tracking stays INDEPENDENT (the
+# setup stops the run otherwise), both setpoints stay in 2.8 to 3.3 V (the
+# setup reads CH2's and stops the run if it is outside), and psu.reset() is
+# never used. The driver's output_off() is not used either: it parks a
+# channel at 0 V. The output is switched off by opening the switch,
+# psu.all_outputs_off, which leaves the setpoints alone.
+#
+# The parameters are those of a 10 kohm load at 3.0 V. On the simulated bench
+# the PPK2 draws its own profile whatever is wired, so this file fails there.
+# scripts/campaign.py runs it on the bench PC with the values of the load
+# wired, and refuses unless --psu-output-approved is given.
+
+name: QS-12b Current drawn by a known load (PPK2 ammeter mode, GPD-3303D CH1)
+description: >
+  The PPK2 measures, in the line of the GPD-3303D's CH1, the current of a
+  resistor of known value, and reads nothing once the output is off.
+requirements: [ETB-SYS2-026]
+
+warning: |
+  This specification closes the GPD-3303D's output switch. CH1 comes on at
+  2.8 to 3.3 V, and CH2 comes on too, at its own setpoint, powering every unit
+  wired to it. Run it only with the owner's agreement for this run.
+  Check that CH1 is wired to nothing but the PPK2's VIN and the load resistor,
+  and that the supply is in INDEPENDENT tracking.
+
+parameters:
+  volts: 3.0
+  current_limit: 0.15
+  expected_ua: 300.0
+  tolerance_ua: 30.0
+  window_s: 1.0
+
+instruments:
+  ppk: ppk2
+  psu: gpd3303d
+
+setup:
+  - do: psu.status
+    expect:
+      - {name: tracking, measure: tracking, equals: independent}
+      - {name: output_off_at_start, measure: output, equals: 0}
+  - do: psu.voltage_setpoint
+    with: {channel: 2}
+    expect:
+      - {name: ch2_setpoint_in_window, unit: V, min: 2.8, max: 3.3}
+
+teardown:
+  - do: psu.all_outputs_off
+  - do: ppk.power_off
+
+tests:
+  - name: In the line of CH1, the PPK2 reads the load's current
+    requirement: ETB-SYS2-026
+    steps:
+      - do: ppk.set_mode
+        with: {mode: ammeter}
+        expect:
+          - {name: mode, equals: ammeter}
+      - do: ppk.power_on
+        description: Close the PPK2's path from VIN to VOUT
+      - do: psu.configure_channel
+        description: The setpoint and limit only; the output switch is not touched
+        with: {channel: 1, volts: {param: volts}, current_limit: {param: current_limit}}
+        expect:
+          - {name: ch1_setpoint, measure: voltage_setpoint, unit: V, equals: {param: volts}, tolerance: 0.01}
+      - do: psu.all_outputs_on
+        description: The one output switch - CH2 comes on too
+      - do: sleep
+        with: {seconds: 0.5}
+      - do: ppk.measure
+        with: {duration: {param: window_s}}
+        expect:
+          - name: average_current
+            measure: average
+            unit: A
+            scale: 1.0e6
+            display_unit: uA
+            nominal: {param: expected_ua}
+            tolerance: {param: tolerance_ua}
+          - {name: samples_lost, measure: lost, max: 0}
+
+  - name: With the output switch open the PPK2 reads no current
+    requirement: ETB-SYS2-026
+    steps:
+      - do: psu.all_outputs_off
+      - do: sleep
+        with: {seconds: 0.5}
+      - do: ppk.average_current
+        with: {duration: 0.1}
+        expect:
+          - {name: current_off, unit: A, scale: 1.0e6, display_unit: uA, max: 1.0}
+      - do: psu.status
+        expect:
+          - {name: still_independent, measure: tracking, equals: independent}
+          - {name: output_off_at_end, measure: output, equals: 0}

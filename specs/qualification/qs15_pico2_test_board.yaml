@@ -1,0 +1,141 @@
+# QS-15 - The reference test board (ETB-SYS5-001, #421). Also ETB-SIT-22.
+#
+# The PICO2 Test Board on COM14: its name and firmware version against the
+# image ETB-SVD-001 names for the release, its LEDs set and read back, its
+# temperature against a reference thermometer read by the operator at the
+# start of the run, and its generator's frequency measured by the PicoScope
+# on channel A (the UDA1334A's left output).
+#
+# The PicoScope has no frequency step, so the capture is saved to a CSV in
+# the run's folder and `scripts/campaign.py judge freq` measures it there
+# (specs/qualification/campaign_v0.05.0000.yaml, QS-15).
+#
+# The parameters are the simulated bench's. The reference temperature is the
+# operator's reading, given on the command line:
+#   python scripts/campaign.py run QS-15 --out <folder> --param reference_c=<reading>
+
+name: QS-15 The reference test board
+description: >
+  The PICO2 Test Board reports the firmware the release names, switches its
+  LEDs, reads a temperature within the stated difference of a reference, and
+  its generator's output is captured by the PicoScope for its frequency.
+requirements: [ETB-SYS2-017]
+
+parameters:
+  expected_version: V1.00.0002
+  reference_c: 22.0
+  # The difference allowed between the board's SHT30-D and the reference:
+  # the bench's acceptance, for two thermometers side by side in still air,
+  # not a figure from either data sheet.
+  reference_tolerance_c: 2.0
+  generator_hz: 1000
+  sample_interval: 1.0e-6
+  samples: 20000
+  csv: qs15_channel_a.csv
+
+instruments:
+  pico2: pico2-test-board
+  pscope: picoscope3000
+
+teardown:
+  - do: pico2.abort_all
+  - do: pico2.set_led
+    with: {colour: red, lit: false}
+  - do: pico2.set_led
+    with: {colour: yellow, lit: false}
+  - do: pico2.set_led
+    with: {colour: green, lit: false}
+
+tests:
+  - name: The board runs the firmware the release names
+    requirement: ETB-SYS2-017
+    steps:
+      - do: pico2.name
+        expect:
+          - {name: board_name, equals: PICO2 Test Board}
+      - do: pico2.version
+        expect:
+          - {name: board_version, equals: {param: expected_version}}
+
+  - name: Each LED lights, reads back and goes out
+    requirement: ETB-SYS2-017
+    steps:
+      - do: pico2.set_led
+        with: {colour: red, lit: true}
+        expect:
+          - {name: red_lit, equals: 1}
+      - do: pico2.led
+        with: {colour: red}
+        expect:
+          - {name: red_reads_lit, equals: 1}
+      - do: pico2.set_led
+        with: {colour: red, lit: false}
+        expect:
+          - {name: red_out, equals: 0}
+      - do: pico2.set_led
+        with: {colour: yellow, lit: true}
+        expect:
+          - {name: yellow_lit, equals: 1}
+      - do: pico2.led
+        with: {colour: yellow}
+        expect:
+          - {name: yellow_reads_lit, equals: 1}
+      - do: pico2.set_led
+        with: {colour: yellow, lit: false}
+        expect:
+          - {name: yellow_out, equals: 0}
+      - do: pico2.set_led
+        with: {colour: green, lit: true}
+        expect:
+          - {name: green_lit, equals: 1}
+      - do: pico2.led
+        with: {colour: green}
+        expect:
+          - {name: green_reads_lit, equals: 1}
+      - do: pico2.set_led
+        with: {colour: green, lit: false}
+        expect:
+          - {name: green_out, equals: 0}
+
+  - name: The temperature agrees with the reference thermometer
+    requirement: ETB-SYS2-017
+    steps:
+      - do: pico2.temperature
+        expect:
+          - name: temperature
+            unit: degC
+            nominal: {param: reference_c}
+            tolerance: {param: reference_tolerance_c}
+
+  - name: The generator's output on channel A is captured for its frequency
+    requirement: ETB-SYS2-017
+    steps:
+      - do: pico2.start_freq
+        with: {channel: 1, freq: {param: generator_hz}, wave: sine, amp: 100}
+      - do: pico2.freq_status
+        with: {channel: 1}
+        expect:
+          - {name: channel_1_running, measure: status, equals: Running}
+          - {name: channel_1_set, measure: frequency, equals: {param: generator_hz}}
+      - do: pscope.configure_channel
+        with: {channel: A, range_volts: 2.0, coupling: DC}
+      - do: pscope.set_sample_interval
+        with: {seconds: {param: sample_interval}}
+      - do: pscope.set_record_length
+        with: {samples: {param: samples}, pre_trigger: 0.0}
+      - do: pscope.disable_trigger
+      - do: sleep
+        with: {seconds: 0.5}
+      - do: pscope.capture_single
+        with: {channels: [A]}
+        save: records
+        expect:
+          - {name: a_has_signal, measure: 1.peak_to_peak, unit: V, min: 0.1}
+          - {name: a_not_clipped, measure: 1.clipped_sample_count, equals: 0}
+      - do: pscope.save_csv
+        with: {waveforms: {from: records}, path: {param: csv}}
+      - do: pico2.abort_all
+      - do: pico2.freq_status
+        with: {channel: 1}
+        expect:
+          - {name: channel_1_aborted, measure: status, equals: Aborted}

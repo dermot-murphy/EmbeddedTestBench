@@ -1,0 +1,92 @@
+# QS-13 - A target's serial output, captured through a USB serial adapter
+# (ETB-SYS5-001, #421). Also ETB-SIT-23 (ETB-SYS4-001).
+#
+# The adapter's RX and GND are wired to the target's UART TX and GND; its TX
+# is not wired, so nothing can reach the target even if something were sent
+# (docs/aspice/qualification/v0.05.0000_campaign/Bench_Preparation.md
+# section 3). The target is reset or powered after the capture starts, so its
+# start-up lines are what is captured.
+#
+# Which target, and what it prints, is the owner's decision (decision D2 of
+# the campaign README). The parameters here are the simulated device's: it
+# prints "BOOT V1.00.0000", "SELF TEST START", "VBAT = 3.30 V" and
+# "SELF TEST PASS" when a capture starts. scripts/campaign.py refuses a
+# hardware run while the campaign file still marks them TBD.
+
+name: QS-13 A target's serial output
+description: >
+  Every line a target prints after a reset is recorded, a capture ends at the
+  line its pattern names with the value that line carries, a capture with no
+  match ends at its window, and the instrument writes nothing.
+requirements: [ETB-SYS2-037]
+
+parameters:
+  window_ms: 10000
+  short_window_ms: 2000
+  # A line the target prints early, its first group the value checked.
+  value_pattern: "^VBAT = ([0-9.]+) V"
+  value_min: 3.0
+  value_max: 3.6
+  # A line the target prints later, which ends the second capture.
+  end_pattern: "^SELF TEST (PASS|FAIL)$"
+  end_value: PASS
+  # A pattern the target never prints.
+  absent_pattern: "^THIS LINE IS NEVER PRINTED$"
+  min_lines: 2
+
+instruments:
+  uart: serial
+
+teardown:
+  - do: uart.command
+    with: {request: "ROUTINE ABORT ALL"}
+
+tests:
+  - name: The adapter's settings are the bench's
+    requirement: ETB-SYS2-037
+    steps:
+      - do: uart.command
+        with: {request: "RD BAUD"}
+        save: baud
+        expect:
+          - {name: baud_read, measure: ok, equals: 1}
+      - do: uart.command
+        with: {request: "RD FORMAT"}
+        expect:
+          - {name: format_read, measure: ok, equals: 1}
+
+  - name: A capture ends at the pattern and returns its value
+    requirement: ETB-SYS2-037
+    steps:
+      - do: uart.capture
+        description: Reset or power the target once this capture has started
+        with: {window_ms: {param: window_ms}, pattern: {param: value_pattern}}
+        expect:
+          - {name: value_line_seen, measure: matched, equals: 1}
+          - {name: value, measure: value, min: {param: value_min}, max: {param: value_max}}
+          - {name: lines_recorded, measure: count, min: 1}
+          - {name: nothing_dropped, measure: unshown, equals: 0}
+
+  - name: Every line is recorded up to the end of the start-up
+    requirement: ETB-SYS2-037
+    steps:
+      - do: uart.capture
+        description: Reset or power the target once this capture has started
+        with: {window_ms: {param: window_ms}, pattern: {param: end_pattern}}
+        expect:
+          - {name: end_line_seen, measure: matched, equals: 1}
+          - {name: end_value, measure: value, equals: {param: end_value}}
+          - {name: lines_recorded, measure: count, min: {param: min_lines}}
+      - do: uart.command
+        with: {request: "RD COUNT"}
+        expect:
+          - {name: count_reply, measure: ok, equals: 1}
+
+  - name: A capture with no match ends at its window
+    requirement: ETB-SYS2-037
+    steps:
+      - do: uart.capture
+        with: {window_ms: {param: short_window_ms}, pattern: {param: absent_pattern}}
+        expect:
+          - {name: no_match, measure: matched, equals: 0}
+          - {name: ended_complete, measure: status, equals: Complete}

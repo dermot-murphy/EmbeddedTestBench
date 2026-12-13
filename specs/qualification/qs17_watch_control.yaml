@@ -1,0 +1,114 @@
+# QS-17 - Watch, control and warn, on the bench PC (ETB-SYS5-001, #421).
+#
+# specs/bench_self_check.yaml, which QS-17 names, is written for a bench with
+# nothing connected: it switches the supply on at 1 V and puts the meter on a
+# current range, and it declares a TDS3014B. It breaks the supply limits of
+# docs/User_Manual.md section 4.3 while the Kepler units are wired, so this
+# file is the bench PC's form of it. It reads the instruments and drives only
+# the PICO2 Test Board's LEDs: the supply is asked for its status and nothing
+# else, so no output, setpoint or tracking mode changes.
+#
+# The tests are paced with waits so that the operator, watching in
+# `benchtools view`, can pause and resume in the second test, restart from its
+# third step, and abort in the third test. The teardown must still run after
+# the abort: the LEDs go out, and the event log shows it.
+#
+# The warning is the subject of ETB-SYS2-086: it is printed before any
+# instrument opens, and the run waits for the operator to type "yes". The
+# campaign also runs the file with no terminal and no --acknowledge, which must
+# be refused with exit status 3.
+
+name: QS-17 Watch, control and warn (bench PC)
+description: >
+  A warned specification on the real instruments, watched in the viewer:
+  paused and resumed, restarted from a chosen step, and aborted, with its
+  teardown still run and every request in the event log.
+requirements: [ETB-SYS2-085, ETB-SYS2-086]
+
+warning: |
+  QS-17: this run drives the PICO2 Test Board's LEDs and reads the other
+  instruments. It does not switch, set or reset the GPD-3303D.
+  Before answering, check that no other session is using the bench, and that
+  the viewer is open to pause, restart and abort the run as the run sheet says.
+
+parameters:
+  pace_s: 5.0
+
+instruments:
+  psu: gpd3303d
+  pico2: pico2-test-board
+  dongle: ble-dongle
+  pscope: picoscope3000
+  ppk: ppk2
+
+teardown:
+  - do: pico2.set_led
+    with: {colour: red, lit: false}
+  - do: pico2.set_led
+    with: {colour: yellow, lit: false}
+  - do: pico2.set_led
+    with: {colour: green, lit: false}
+
+tests:
+  - name: Every instrument answers without being changed
+    requirement: ETB-SYS2-085
+    steps:
+      - do: psu.status
+        expect:
+          - {name: tracking, measure: tracking, equals: independent}
+      - do: pico2.name
+        expect:
+          - {name: board_name, equals: PICO2 Test Board}
+      - do: dongle.scan
+        with: {duration: 3.0}
+        expect:
+          - {name: sensors_heard, measure: length, min: 1}
+      - do: pscope.unit_info
+        save: pscope_info
+      - do: ppk.info
+        save: ppk_info
+
+  - name: A paced test to pause, resume and restart
+    requirement: ETB-SYS2-085
+    steps:
+      - do: pico2.set_led
+        with: {colour: red, lit: true}
+        expect:
+          - {name: red_lit, equals: 1}
+      - do: sleep
+        description: Pause the run here, wait, then resume it
+        with: {seconds: {param: pace_s}}
+      - do: pico2.set_led
+        description: Restart the run from this step once the test has passed
+        with: {colour: yellow, lit: true}
+        expect:
+          - {name: yellow_lit, equals: 1}
+      - do: sleep
+        with: {seconds: {param: pace_s}}
+      - do: pico2.set_led
+        with: {colour: red, lit: false}
+        expect:
+          - {name: red_out, equals: 0}
+      - do: pico2.set_led
+        with: {colour: yellow, lit: false}
+        expect:
+          - {name: yellow_out, equals: 0}
+
+  - name: A long test to abort
+    requirement: ETB-SYS2-085
+    steps:
+      - do: pico2.set_led
+        with: {colour: green, lit: true}
+        expect:
+          - {name: green_lit, equals: 1}
+      - do: sleep
+        description: Abort the run during this wait; the teardown puts the LED out
+        with: {seconds: {param: pace_s}}
+      - do: sleep
+        with: {seconds: {param: pace_s}}
+      - do: sleep
+        with: {seconds: {param: pace_s}}
+      - do: pico2.set_led
+        with: {colour: green, lit: false}
+        expect:
+          - {name: green_out, equals: 0}
