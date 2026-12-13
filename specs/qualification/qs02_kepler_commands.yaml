@@ -1,14 +1,18 @@
 # QS-02 - BLE command set as a document, on hardware (ETB-SYS5-001, #176).
 #
-# Runs qs02_kepler_commands.md against sensor 5C1712 through the dongle and
-# checks the document's own result. The document holds the steps; this file
+# Runs qs02_kepler_commands.md against the J-Link unit 5C168B through the
+# dongle and checks the document's own result. 5C1712 ran it in the 2026-10-04
+# campaign; it is now on the PPK2, and the document's ECURESET HARD is for the
+# J-Link unit only (#421). The simulated bench's sensor is 5C1712: to run this
+# there, give sensor_id 5C1712 in a copy (scripts/campaign.py run --simulate
+# runs it as shipped, and it stops at the connect). The document holds the steps; this file
 # only runs it and states what a pass means.
 #
 #   python -m benchtools run specs/qualification/qs02_kepler_commands.yaml --bench benches/bench_pc.yaml
 
 name: QS-02 BLE command document (hardware)
 description: >
-  Run the Kepler command document against 5C1712: checked replies, a delay and
+  Run the Kepler command document against the J-Link unit: checked replies, a delay and
   an unchecked command recorded as skipped, per-step timeouts, an unknown
   command, and a reset whose disconnection is timed.
 requirements: [ETB-SYS2-003, ETB-SYS2-042, ETB-SYS2-043, ETB-SYS2-044, ETB-SYS2-073,
@@ -21,8 +25,9 @@ parameters:
   # The document's SENSOR_ID, given to it as a variable so that a campaign can
   # name the J-Link unit (#421): the document resets the sensor with
   # ECURESET HARD, which only the J-Link unit may take (docs/User_Manual.md
-  # section 4.3; 5C168B since 2026-12-04).
-  sensor_id: "5C1712"
+  # section 4.3; 5C168B since 2026-12-04). The default is that unit, so the
+  # file run on its own resets no other sensor.
+  sensor_id: "5C168B"
 
 instruments:
   dongle: ble-dongle

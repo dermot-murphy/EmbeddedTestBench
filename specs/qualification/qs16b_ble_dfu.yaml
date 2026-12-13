@@ -13,8 +13,14 @@
 # version. The retries the transfer needed are recorded; the transfer passes
 # only when the bootloader executed every image.
 #
-# The parameters are the simulated bench's 5C1712. On the bench PC the
-# package is the release's DFU package of Kepler V11.05.0000 for PCB V4X
+# The defaults are the J-Link unit's, so the file run on its own sends
+# SESSION SWDL to no other sensor; setup reads RD ID and stops unless it is
+# sensor_id. sensor_address, sensor_name and sensor_id must name one unit. The
+# simulated bench's sensor is 5C1712 (tests/test_campaign.py gives its values).
+# A sensor left in its bootloader by a failed transfer is not recovered here:
+# the campaign's next step is the J-Link restore (PREP-RESTORE).
+#
+# On the bench PC the package is the release's DFU package of Kepler V11.05.0000 for PCB V4X
 # (the same release as QS-20), TBD in the campaign file until the owner names
 # the file (decision D5 of the campaign README).
 
@@ -30,8 +36,9 @@ warning: |
   with the owner at the bench. Restore the backup afterwards.
 
 parameters:
-  sensor_address: "D1:8D:3B:4C:19:96"   # the simulated 5C1712
-  sensor_name: KAPPA_5C1712
+  sensor_address: "CE:CD:99:EE:91:C1"   # the J-Link unit 5C168B
+  sensor_name: KAPPA_5C168B
+  sensor_id: "5C168B"
   package: TBD.zip
   # The simulated sensor reports this version before and after: its
   # bootloader takes the package but does not run it.
@@ -45,6 +52,13 @@ setup:
     with: {duration: 5.0}
   - do: dongle.select
     with: {sensor: {param: sensor_address}}
+  - do: dongle.open_link
+  - do: dongle.command
+    description: The sensor at the address is the unit named, before anything is sent
+    with: {request: "RD ID"}
+    expect:
+      - {name: sensor_is_the_unit_named, measure: text,
+         equals: {param: sensor_id, format: "ACK RD ID = 0x{}"}}
 
 teardown:
   - do: dongle.close_link
@@ -53,7 +67,6 @@ tests:
   - name: The sensor's version before the update is recorded
     requirement: ETB-SYS2-055
     steps:
-      - do: dongle.open_link
       - do: dongle.command
         with: {request: "RD VERSION"}
         save: version_before
@@ -78,7 +91,9 @@ tests:
           - {name: dfu_result, measure: result, equals: Success}
           - {name: dfu_succeeded, measure: succeeded, equals: 1}
           - {name: dfu_stage, measure: stage, equals: done}
-          - {name: dfu_retries, measure: retries, min: 0}
+          # Recorded, not judged (ETB-SYS2-055 asks that retries are
+          # reported; it sets no limit on them).
+          - {name: dfu_retries_recorded, measure: retries, min: 0}
 
   - name: The sensor reports the version the package carries
     requirement: ETB-SYS2-055

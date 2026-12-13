@@ -153,6 +153,11 @@ def check_campaign(campaign: Dict[str, Any]) -> List[str]:
                 continue
             if kind == "spec":
                 problems.extend("%s: %s" % (name, p) for p in _check_spec_step(step))
+            if kind == "command" and not any(
+                    tuple(step["command"][:len(allowed)]) == allowed
+                    for allowed in ALLOWED_COMMANDS):
+                problems.append("%s: command %r is not one the campaign may run"
+                                % (name, step["command"][:3]))
     return problems
 
 
@@ -244,7 +249,10 @@ def supply_problems(data: Dict[str, Any], parameters: Dict[str, Any],
 def _raw_supply_problems(alias: str, command: Any, parameters: Dict[str, Any]) -> List[str]:
     if isinstance(command, dict) and "param" in command:
         command = str(command.get("format", "{}")).format(parameters.get(command["param"]))
-    text = str(command).upper()
+    # Raw OUT0 opens the one output switch and keeps both setpoints, as
+    # all_outputs_off does, so it is allowed; psu.output_off is refused
+    # because it parks a channel at 0 V.
+    text = str(command).strip().upper()
     if text.startswith(("TRACK", "OUT1", "*RST")):
         return ["%s.write_raw %r is not allowed on the bench" % (alias, command)]
     match = re.match(r"VSET[12]:\s*([0-9.]+)", text)
@@ -253,25 +261,90 @@ def _raw_supply_problems(alias: str, command: Any, parameters: Dict[str, Any]) -
     return []
 
 
+def _unit_names(unit: Dict[str, Any]) -> set:
+    ident = str(unit["id"]).upper()
+    return {ident, "0X%s" % ident, str(unit["address"]).upper(), "KAPPA_%s" % ident}
+
+
+def _shown(value: Any) -> str:
+    return ("0X%06X" % value) if isinstance(value, int) else str(value).strip().upper()
+
+
 def sensor_problems(text: str, parameters: Dict[str, Any], unit: Dict[str, Any]) -> List[str]:
     """Where a specification would reset, reflash or crash a sensor that is
     not the J-Link unit. *text* is the specification's, with the text of any
-    command document it runs."""
+    command document it runs.
+
+    The sensor is named by ``sensor_id``, ``sensor_address`` or
+    ``sensor_name`` (the DFU target, ``KAPPA_<id>``); each one given must be
+    the J-Link unit's, and a run that names none is refused, since it cannot
+    be told which sensor it would reset."""
     upper = text.upper()
     problems = ["%r is never sent on this bench" % command
                 for command in FORBIDDEN_COMMANDS if command in upper]
     if not any(command in upper for command in UNIT_ONLY_COMMANDS):
         return problems
-    allowed = {str(unit["id"]).upper(), str(unit["address"]).upper(),
-               "0X%s" % str(unit["id"]).upper()}
-    for name in ("sensor_id", "sensor_address"):
-        if name in parameters:
-            value = parameters[name]
-            shown = ("0X%06X" % value) if isinstance(value, int) else str(value).upper()
-            if shown not in allowed:
-                problems.append("it resets or reflashes a sensor, and %s is %s, not the J-Link "
-                                "unit %s" % (name, parameters[name], unit["id"]))
+    allowed = _unit_names(unit)
+    named = [name for name in ("sensor_id", "sensor_address", "sensor_name")
+             if parameters.get(name) not in (None, "")]
+    if not named:
+        problems.append("it resets or reflashes a sensor and names none (sensor_id, "
+                        "sensor_address or sensor_name): it cannot be shown to be the J-Link "
+                        "unit %s" % unit["id"])
+    for name in named:
+        if _shown(parameters[name]) not in allowed:
+            problems.append("it resets or reflashes a sensor, and %s is %s, not the J-Link "
+                            "unit %s" % (name, parameters[name], unit["id"]))
     return problems
+
+
+def _option(arguments: Sequence[str], *names: str) -> Optional[str]:
+    for index, argument in enumerate(arguments[:-1]):
+        if argument in names:
+            return arguments[index + 1]
+    return None
+
+
+def cli_problems(arguments: Sequence[str], unit: Dict[str, Any],
+                 output_approved: bool) -> List[str]:
+    """Where a ``benchtools`` command line would break the owner's limits:
+    the supply's window and its output switch, and the sensor commands for
+    the J-Link unit only."""
+    arguments = [str(argument) for argument in arguments]
+    tool = arguments[0] if arguments else ""
+    problems: List[str] = []
+    if tool == "psu":
+        verb = next((a for a in arguments[1:] if a in ("set", "on", "off")), None)
+        volts = _option(arguments, "--voltage", "-V")
+        if verb == "set" and volts is not None and not (
+                SUPPLY_WINDOW[0] <= float(volts) <= SUPPLY_WINDOW[1]):
+            problems.append("psu set %s V is outside %.1f to %.1f V" % ((volts,) + SUPPLY_WINDOW))
+        if (verb == "on" or "--on" in arguments) and not output_approved:
+            problems.append("psu switches the output on; that needs the owner's word for this "
+                            "run (--psu-output-approved)")
+        if verb == "off" and arguments[-1] in ("1", "2"):
+            problems.append("psu off %s parks the channel at 0 V; use psu off with no channel"
+                            % arguments[-1])
+    if tool == "ble":
+        if "--update" in arguments:
+            problems.append("ble firmware --update reflashes the dongle; not in this campaign")
+        verb = next((a for a in arguments[1:] if a in ("cmd", "script")), None)
+        if verb:
+            text = " ".join(arguments)
+            document = arguments[-1]
+            if verb == "script" and Path(document).is_file():
+                text += Path(document).read_text(encoding="utf-8")
+            target = {"sensor_address": _option(arguments, "--addr"),
+                      "sensor_id": _option(arguments, "--select")}
+            problems += sensor_problems(text, {k: v for k, v in target.items() if v}, unit)
+    return problems
+
+
+#: The programs a ``command`` step may run; anything else is refused by
+#: ``check``, since its effect on the bench cannot be read from the file.
+ALLOWED_COMMANDS = (("{python}", "{root}/scripts/kepler_reference.py"),
+                    ("{python}", "-m", "pytest"),
+                    ("gh", "run", "list"))
 
 
 # ----------------------------------------------------------------------------
@@ -289,11 +362,18 @@ def _kepler_reference():
 
 def git_state() -> Dict[str, Any]:
     """The checkout's commit, describe and whether a tracked file changed."""
-    def git(*arguments: str) -> str:
-        completed = subprocess.run(["git", "-C", str(ROOT)] + list(arguments),
-                                   capture_output=True, text=True, check=False)
-        return completed.stdout.strip()
-    return {"commit": git("rev-parse", "HEAD"), "describe": git("describe", "--always", "--tags"),
+    def git(*arguments: str) -> Optional[str]:
+        try:
+            completed = subprocess.run(["git", "-C", str(ROOT)] + list(arguments),
+                                       capture_output=True, text=True, check=False)
+        except OSError:
+            return None
+        return completed.stdout.strip() if completed.returncode == 0 else None
+    commit = git("rev-parse", "HEAD")
+    if not commit:
+        return {"commit": None, "describe": None, "clean": None,
+                "note": "no git: the run is from an export, not a checkout"}
+    return {"commit": commit, "describe": git("describe", "--always", "--tags"),
             "clean": git("status", "--porcelain", "--untracked-files=no") == ""}
 
 
@@ -305,6 +385,8 @@ def _values(campaign: Dict[str, Any], given: Dict[str, str], simulate: bool) -> 
         values.setdefault("backup", "backups")
         values.setdefault("kepler_clone", "kepler-clone")
         values.setdefault("dongle_manifest", str(ROOT / "firmware" / "nordic_dongle" / "_build"))
+        values.setdefault("sit22_junit", str(ROOT / "docs" / "aspice" / "qualification"
+                                             / "2026-10-04" / "qs03.junit.xml"))
     values.update(given)
     values["python"] = sys.executable
     values["root"] = str(ROOT)
@@ -368,6 +450,10 @@ def refusals(item: Dict[str, Any], steps: Sequence[Dict[str, Any]], campaign: Di
     if item.get("owner_present") and not options.owner_present:
         problems.append("%s needs the owner at the bench (--owner-present)" % item["id"])
     for step in steps:
+        if step_kind(step) == "cli":
+            approved = bool(step.get("psu_output")) and options.psu_output_approved
+            problems += ["%s: %s" % (" ".join(step["cli"][:2]), p) for p in
+                         cli_problems(step["cli"], campaign["jlink_unit"], approved)]
         if step_kind(step) != "spec" or step.get("simulate"):
             continue
         path = ROOT / step["spec"]

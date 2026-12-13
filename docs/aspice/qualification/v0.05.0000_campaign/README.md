@@ -97,11 +97,17 @@ specification before running it (`specs/qualification/README.md`).
   (ETB-SIT-05).
 - `qs02_kepler_commands.yaml` takes its sensor as a parameter, `sensor_id`.
   Its command document sends `ECURESET HARD`, which is for the J-Link unit
-  only (User Manual §4.3), and its default, 5C1712, is now on the PPK2. The
-  campaign runs it, QS-07 and QS-18 on 5C168B.
+  only (User Manual §4.3). Its default was 5C1712, which is now on the PPK2;
+  it is now the J-Link unit 5C168B, and the campaign runs it, QS-07 and QS-18
+  on that unit. `qs16b_ble_dfu.yaml` defaults to the J-Link unit too, and
+  reads RD ID in setup before it sends SESSION SWDL.
 - `qs10_bench_identity.yaml` takes the PICO2 Test Board's firmware version
-  as the parameter `pico2_version`, default V1.00.0002. The step had
-  V1.00.0000 written into it, so it would have failed on the board as it is.
+  as the parameter `pico2_version`, default V1.00.0002, the version in the
+  simulator and the board's source. The step had V1.00.0000 written into it.
+  Which version the board runs is **unconfirmed**: no bench read on this
+  branch shows it, and User Manual §4 still records V1.00.0000. QS-10's
+  step 1 reads it; give the version the release names with
+  `--param pico2_version=...`.
 - `scripts/campaign.py`, and `tests/test_campaign.py` and
   `tests/test_qualification_records.py`. The second is ETB-SIT-16's CI half:
   it reads every committed `docs/aspice/qualification/**/*.junit.xml` as CI
@@ -116,6 +122,7 @@ specification before running it (`specs/qualification/README.md`).
 | D3 | The Kepler DFU package for the release (V11.05.0000 or the one named), and the version it reports | QS-16, part b | TBD; refused |
 | D4 | A reference thermometer and its reading for QS-15 | QS-15 | TBD; refused |
 | D5 | The owner's word for each run that switches the supply's output on | The ammeter half of ETB-SIT-20 and QS-12 | Refused without `--psu-output-approved` |
+| D6 | The deviation for the SYS.5 entry criterion: ETB-DEV-004 narrowed, or a new one | Day 3 onwards | Day 3 does not start |
 
 Two values come from the release itself rather than from a decision: the
 dongle firmware manifest ETB-SIT-10 compares against (`--param
@@ -138,7 +145,7 @@ and ETB-SYS4-001 §5; the first day of each kind is likely to run over.
 | Before | Bench_Preparation.md §2 and §3 (PPK2 loads, PicoScope B/C/D0) | owner's time | The parts in Bench_Preparation.md §1 |
 | 1 | PREP-BACKUP; ETB-SIT-03, -04, -05, -06, -07, -08, -09, -10, -11, -14, -24, -17, -19, -21, -22, -12, -13; PREP-RESTORE | 325 min | J-Link unit backed up first; ETB-SIT-05 with the supply unwired |
 | 2 | ETB-SIT-18, -20, -25, -16; QS-01, QS-01b (ending with PREP-RESTORE) | 260 min | PPK2 loads made up; PicoScope B/C/D0 wired |
-| 3 | QS-02, -03, -06, -07, -08, -09, -10 | 240 min | SYS.4 passed (the entry criterion of ETB-SYS5-001 §4.1), or the owner's decision to go on |
+| 3 | QS-02, -03, -06, -07, -08, -09, -10 | 240 min | The entry criterion of ETB-SYS5-001 §8 met, or a deviation recorded first (see below) |
 | 4 | QS-12, -14, -15, -17, -18 | 210 min | As day 2; reference thermometer (D4) |
 | 5 | QS-16, -19, -20; reruns | 165 min and the rest | D2, D3; the Kepler clone for QS-20 |
 
@@ -158,6 +165,16 @@ The order inside a day follows the wiring:
 - **QS-17** runs from the viewer (`benchtools view`) and its steps only read
   instruments, so it can run while the owner watches the control buttons.
 
+### The SYS.5 entry criterion
+
+ETB-SYS5-001 §8 asks that every case in ETB-SYS4-001 §5 is performed and
+passed before the campaign, or that a deviation is recorded first.
+ETB-SIT-01, -02, -15 and -23 are not performed (see "Not performed"), so the
+criterion cannot be met in full. Before day 3, the owner records a deviation:
+ETB-DEV-004 narrowed to the items above, or a new deviation for them. The
+deviation is not made in this preparation; it is decision D6 below. A case of
+days 1 and 2 that fails is added to it, or rerun, before day 3.
+
 The SYS.4 cases performed add up to 435 minutes. With the backup and the
 restore around ETB-SIT-07, they take day 1 and the first half of day 2. QS-01
 and QS-01b fill the end of day 2. Days 4 and 5 are short, which leaves room
@@ -169,7 +186,9 @@ for reruns; the five days could be four if nothing is rerun.
    `docs/aspice/qualification/<date>/` on a record branch, through a pull
    request into `develop`. CI's `tests/test_qualification_records.py` then
    reads its JUnit files (ETB-SIT-16).
-2. Record each case in ETB-SYS4-001 §8.1 and each scenario in ETB-SYS5-002,
+2. Record each case in a new ETB-SYS4-001 §8.3, "Release `v0.05.0000`" (§8.1
+   and §8.2 are the closed reports of earlier releases), and each scenario in
+   ETB-SYS5-002,
    using the execution record of ETB-TMPL-002.
 3. Raise a problem for each failure (`bug` with its `severity:`), and link it
    from the record.

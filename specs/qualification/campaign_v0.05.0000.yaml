@@ -26,8 +26,9 @@
 #
 # A {name} in a step is a resource below, or a value the operator gives with
 # --param name=value: {backups} (where backups are made, outside the run's
-# folder), {backup} (one backup's directory), {kepler_clone} and
-# {dongle_manifest} (the dongle firmware manifest the release names).
+# folder), {backup} (one backup's directory), {kepler_clone},
+# {dongle_manifest} (the dongle firmware manifest the release names) and
+# {sit22_junit} (ETB-SIT-22's JUnit file, for ETB-SIT-16).
 #
 # Keys a step may also carry:
 #   stop_on_failure  the item stops here if this step is not as expected
@@ -93,10 +94,15 @@ items:
         stop_on_failure: true
       - cli: [jlink, -r, "{probe}", -d, "{device}", --gdb, "{gdb}", backup, "{backups}"]
       - cli: [jlink, -r, "{probe}", -d, "{device}", --gdb, "{gdb}", reset, --run]
+      - cli: [ble, -r, "{dongle}", cmd, --addr, "CE:CD:99:EE:91:C1", "RD VERSION"]
+      - cli: [ble, -r, "{dongle}", cmd, --addr, "CE:CD:99:EE:91:C1", "RD SHA"]
+      - cli: [ble, -r, "{dongle}", cmd, --addr, "CE:CD:99:EE:91:C1", "RD ID"]
+      - cli: [ble, -r, "{dongle}", cmd, --addr, "CE:CD:99:EE:91:C1", "RD CONFIG"]
       - check: The backup's directory is named in the JSON printed, and a second copy is kept away from the run's folder
     expected:
       - The UICR word reads 005c168b.
       - A backup directory with the flash and UICR HEX files and a manifest of their SHA-256 values.
+      - RD VERSION, RD SHA, RD ID and RD CONFIG recorded, for PREP-RESTORE to compare against.
     safety:
       - Owner at the bench. The probe halts the sensor while it reads; the command ends with a reset.
 
@@ -441,7 +447,7 @@ items:
       - cli: [ble, -r, "{dongle}", cmd, --addr, "CE:CD:99:EE:91:C1", "RD SHA"]
       - cli: [ble, -r, "{dongle}", cmd, --addr, "CE:CD:99:EE:91:C1", "RD ID"]
       - cli: [ble, -r, "{dongle}", cmd, --addr, "CE:CD:99:EE:91:C1", "RD CONFIG"]
-      - check: The four replies equal those recorded before the first flash of the day
+      - check: The four replies equal those PREP-BACKUP recorded before the first flash (its 06_cli.txt to 09_cli.txt)
     expected:
       - The restore verifies every region against the backup and resets the sensor.
       - RD VERSION, RD SHA, RD ID and RD CONFIG as before the flash.
@@ -575,8 +581,10 @@ items:
     minutes: 20
     wiring: None.
     steps:
-      - judge: [junit, ../ETB-SIT-22/02_pico2_test_board.junit.xml]
-      - check: The record pull request carries this day's JUnit and JSON, and its CI run of tests/test_qualification_records.py passes on them
+      # {sit22_junit}: ETB-SIT-22's JUnit file from day 1's folder, given with
+      # --param sit22_junit=<day 1 folder>/ETB-SIT-22/02_pico2_test_board.junit.xml
+      - judge: [junit, "{sit22_junit}"]
+      - check: Day 1's record pull request (README, "After each day") is open, and its CI run of tests/test_qualification_records.py passed on day 1's JUnit and JSON files
     expected:
       - The judge reads the JUnit of a hardware run (ETB-SIT-22's specification run) and agrees with its JSON; CI does the same for every committed record.
     safety:
@@ -883,7 +891,7 @@ items:
         parameters: {sensor_address: "CE:CD:99:EE:91:C1", expected_interval_s: TBD, mean_min_ms: TBD, mean_max_ms: TBD, spread_max_ms: TBD, min_events: TBD}
       - pause: Run PREP-BACKUP now if today's backup has not been taken
       - spec: specs/qualification/qs16b_ble_dfu.yaml
-        parameters: {sensor_address: "CE:CD:99:EE:91:C1", sensor_name: KAPPA_5C168B, package: TBD-kepler-v11.05.0000-dfu-package, expected_version: TBD}
+        parameters: {sensor_address: "CE:CD:99:EE:91:C1", sensor_name: KAPPA_5C168B, sensor_id: "5C168B", package: TBD-kepler-v11.05.0000-dfu-package, expected_version: TBD}
       - pause: Run PREP-RESTORE now
     expected:
       - The profile within Kepler's specified interval and spread (decision D4), events with RSSI and channel, the capture complete; the package sent, every image executed, the new version reported.

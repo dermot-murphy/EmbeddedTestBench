@@ -446,8 +446,18 @@ class TestTheNewSpecificationsOnTheSimulatedBench:
     def test_qs16b_dfu(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         package = make_package(tmp_path / "app.zip", [("application", INIT, FIRMWARE)])
-        status, cases = _run(tmp_path, "qs16b_ble_dfu", {"package": package})
+        status, cases = _run(tmp_path, "qs16b_ble_dfu", {
+            "package": package, "sensor_address": "D1:8D:3B:4C:19:96",
+            "sensor_name": "KAPPA_5C1712", "sensor_id": "5C1712"})
         assert status == "PASS", cases
+
+    def test_qs16b_stops_before_swdl_when_the_unit_is_another(self, tmp_path, monkeypatch):
+        """As shipped it names the J-Link unit; the simulated sensor is 5C1712,
+        so setup stops before SESSION SWDL is sent."""
+        monkeypatch.chdir(tmp_path)
+        status, cases = _run(tmp_path, "qs16b_ble_dfu", {
+            "sensor_address": "D1:8D:3B:4C:19:96", "package": "none.zip"})
+        assert (status, cases) == ("ERROR", {})
 
     def test_qs17_watch_and_control(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)

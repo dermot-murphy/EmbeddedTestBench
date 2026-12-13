@@ -23,7 +23,7 @@ from by itself. Nothing is written to the sensor's settings.
 
 | Variable  | Default | Note |
 |-----------|---------|------|
-| SENSOR_ID | 5C1712  | The sensor approved for destructive tests |
+| SENSOR_ID | 5C168B  | The J-Link unit, the only sensor approved for destructive tests (5C1712 until 2026-12-04) |
 | SETTLE_MS | 500     | Pause after connecting |
 | REPLY_MS  | 45000   | Kepler sensors can stall for up to 45 s after a write or a reset |
 

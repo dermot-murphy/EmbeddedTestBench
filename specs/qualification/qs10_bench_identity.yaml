@@ -22,7 +22,8 @@ requirements: [ETB-SYS2-010, ETB-SYS2-011, ETB-SYS2-012, ETB-SYS2-014, ETB-SYS2-
 
 parameters:
   # The PICO2 Test Board firmware the release names (#421: it was written into
-  # the step as V1.00.0000, which the board has not run since V1.00.0002).
+  # the step as V1.00.0000). V1.00.0002 is the simulator's and the source's;
+  # what the board runs is unconfirmed until QS-10 reads it.
   pico2_version: V1.00.0002
 
 instruments:
