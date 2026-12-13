@@ -5,6 +5,15 @@ qualification scenarios. They run against `benches/bench_pc.yaml`, the Windows
 bench PC. The results of the 2026-10-04 campaign and their evidence are in
 ETB-SYS5-002 and `docs/aspice/qualification/2026-10-04/`.
 
+**The `v0.05.0000` campaign (#421)** runs the integration cases and these
+scenarios item by item from `campaign_v0.05.0000.yaml`, with
+`python scripts/campaign.py run <ID> --out <folder>`. Its run sheets, bench
+preparation, schedule and open decisions are in
+`docs/aspice/qualification/v0.05.0000_campaign/`. The runner refuses a run
+that breaks the limits below, but it does not replace reading a specification
+before running it. The order in the table below is the 2026-10-04 campaign's;
+the `v0.05.0000` order is the campaign file's.
+
 ## Safety limits, set by the owner
 
 These rules apply while any sensor or the gateway is wired to the

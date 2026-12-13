@@ -44,6 +44,7 @@
 | next | 2026-12-09 | Claude | #246: QS-19 (the shaker: -066) added; §5.1 and §6 list it. Revised the same day for the owner's two-mode design (the shaker holds one sensor): QS-19 calibrates, then sets open loop and reads the reference against the stated uncertainty. |
 | next | 2026-12-09 | Claude | #239: QS-20 (the Kepler reference run, release record RR11 of ETB-SUP8-001 §5.6) added: `scripts/kepler_reference.py` backs the J-Link sensor up, programs the Kepler firmware named for the release, runs a fixed subset of Kepler's automated set, restores the sensor and checks the restore. It qualifies no system requirement of its own. §4.1 selects it for every release from `v0.05.0000` and no hotfix; §5.1 and §6 list it. |
 | next | 2026-12-09 | Claude | #239, review round 1 (PR #474): QS-20 - the probe's UICR ID and the sensor's `RD ID` are checked before anything is backed up or programmed. |
+| next | 2026-12-13 | Claude | #421, preparation only (owner, 2026-12-13: "Prep only now"): §5.1 lists the hardware specifications written for the `v0.05.0000` campaign (`qs04_scope.yaml`, `qs12_ppk2_load.yaml`, `qs12b_ppk2_ammeter.yaml`, `qs13_serial_capture.yaml`, `qs14_picoscope.yaml`, `qs15_pico2_test_board.yaml`, `qs16_sensor_ble.yaml`, `qs16b_ble_dfu.yaml`, `qs17_watch_control.yaml`), `qs02_kepler_commands.yaml`'s `sensor_id` parameter, and the SYS.5 run sheet and `scripts/campaign.py`; §6 - QS-11 done at the desk on 2026-12-13 (-013 and -095 met, -093 not met: #489), QS-05 not performed: no independent engineer available (owner, 2026-12-13), and the simulated outcome of each new specification, pinned in `tests/test_campaign.py`. ETB-DEV-004 unchanged. |
 
 ---
 
@@ -358,14 +359,29 @@ The other scenarios have no file there:
 - QS-08 is the CI workflows in `.github/workflows/`, and QS-09 is the opt-in
   bench test `tests/bench/tti1604`;
 - QS-11 is an inspection and has no specification;
-- QS-12, QS-13, QS-15, QS-16, QS-17, QS-18 and QS-19 name the specification in
-  `specs/` they run, in their sections above;
-- QS-04, QS-05 and QS-14 have no specification yet. QS-04's instrument was
-  out of scope in the 2026-10-04 campaign, QS-05 is a reproduction by another
-  engineer, and QS-14 was added after the campaign.
+- QS-18 and QS-19 name the specification in `specs/` they run, in their
+  sections above;
+- QS-05 is a reproduction by another engineer, and has no specification.
 
-The hardware configurations still missing are to be written before the hardware
-campaign of `v0.05.0000` (ETB-DEV-004).
+For the hardware campaign of `v0.05.0000` (#421) these were added, each
+checked on the simulated bench by `tests/test_campaign.py`: QS-04
+(`qs04_scope.yaml`, the TDS3014B and the PICO2 Test Board's generator), QS-12
+(`qs12_ppk2_load.yaml`, the PPK2 supplying a known resistor with its pulses
+marked on D0, and `qs12b_ppk2_ammeter.yaml`, the PPK2 in GPD-3303D CH1's line),
+QS-13 (`qs13_serial_capture.yaml`), QS-14 (`qs14_picoscope.yaml`), QS-15
+(`qs15_pico2_test_board.yaml`), QS-16 (`qs16_sensor_ble.yaml` and
+`qs16b_ble_dfu.yaml`) and QS-17 (`qs17_watch_control.yaml`).
+`qs02_kepler_commands.yaml` takes its sensor as the parameter `sensor_id`, so
+that its `ECURESET HARD` goes to the J-Link unit only.
+
+The [SYS.5 run sheet](qualification/v0.05.0000_campaign/SYS5_Run_Sheet.md)
+gives each scenario's wiring, steps, expected results, planned minutes, bench
+day and safety notes, and `python scripts/campaign.py run <ID> --out <folder>`
+performs it and keeps its evidence. Both come from
+`specs/qualification/campaign_v0.05.0000.yaml`; the
+[campaign's README](qualification/v0.05.0000_campaign/README.md) holds the
+schedule and the decisions still open. Values the owner has still to decide
+are TBD there, and the runner refuses a hardware run while one is.
 
 ---
 
@@ -383,17 +399,17 @@ test; that run is not recorded as a scenario result.
 | QS-01b Debug control | Expressible; the simulated target has no such symbols | **Fail**, 12 of 13 measurements: #178 |
 | QS-02 BLE command document | **Pass** | **Pass** |
 | QS-03 Supply | **Pass** | **Pass**, independent tracking only, outputs off (owner's limits) |
-| QS-04 Scope measurement | **Pass** | Out of scope: the scope is not yet live |
-| QS-05 Evidence sufficiency | Not applicable | Not performed: needs an engineer who was not present |
+| QS-04 Scope measurement | **Pass**. `qs04_scope.yaml` fails its period test on the simulated bench, whose scope signal is 1 MHz (`tests/test_campaign.py`) | Out of scope: the scope is not yet live |
+| QS-05 Evidence sufficiency | Not applicable | Not performed: needs an engineer who was not present. For `v0.05.0000`: not performed, no independent engineer available (owner, 2026-12-13) |
 | QS-06 Refuse rather than invent | **Pass** | **Pass** |
 | QS-07 Sub-GHz link | **Pass** on ST's firmware. The run on the project's kit firmware (`qs07b_kit_firmware.yaml`, #457) has no recorded result. Its five kit tests passed on kit firmware V1.01.0000 on 2026-12-09, outside the campaign (`qualification/2026-12-09/463_kit_tx/`): partly verified, the radio reported the packet sent, and reception of a kit packet is not shown | **Error** on ST's firmware: receive after transmit (#179). The kit firmware run was added after the campaign and has no result (ETB-DEV-004) |
 | QS-08 Build and standards | **Pass** | **Pass** |
 | QS-09 Multimeter | Dry run only | **Fail** (#181) |
 | QS-10 Bench identity | **Pass** | **Pass** |
-| QS-11 Inspection and analysis | Not applicable: an inspection, with no run | Not performed as a scenario; added after the campaign. The campaign's inspections of -013 and -093 are in ETB-SYS5-002 §7 |
+| QS-11 Inspection and analysis | Not applicable: an inspection, with no run | Done at the desk on 2026-12-13 for `v0.05.0000` (#421, [record](qualification/v0.05.0000_campaign/QS-11_Inspection.md)): -013 and -095 met; -093 **not met**, five vendor PDF documents tracked under `docs/` (#489). The 2026-10-04 campaign's inspections of -013 and -093 are in ETB-SYS5-002 §7 |
 | QS-12 Current drawn by the target | No scenario result recorded. The suite runs `specs/ppk2.yaml` on the simulated bench (`tests/instruments/ppk2/test_cli.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-13 Serial output | No scenario result recorded. The suite runs `specs/serial_capture.yaml` on the simulated bench (`tests/runner/test_integration_cases.py`) | Not performed: added after the campaign (ETB-DEV-004) |
-| QS-14 Analogue and logic | No scenario result recorded; no specification yet | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-14 Analogue and logic | No scenario result recorded. `qs14_picoscope.yaml` passes on the simulated bench (`tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-15 Reference test board | No scenario result recorded. The suite runs `specs/pico2_test_board.yaml` on the simulated bench (`tests/instruments/pico2_test_board/test_spec.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-16 Advertising and update over BLE | No scenario result recorded. The suite does not run `specs/sensor_ble.yaml` | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-17 Watch, control and warn | No scenario result recorded. The suite runs `specs/bench_self_check.yaml` on the simulated bench (`tests/runner/test_bench_self_check.py`) | Not performed: added after the campaign (ETB-DEV-004) |

@@ -42,6 +42,7 @@
 | 0.16 | 2026-12-07 | Claude | #410: §8.2 adds the integration report for `v0.04.0000`: all 24 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004), 17 with evidence from other bench runs and 7 with none, and the elements changed in the release diff. §5 - ETB-SIT-10 cites the #396 check of 2026-11-17. |
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F19, the §8.2 table of what changed by element, read from `git log v0.03.0000..HEAD`, left two issues out of the dongle row. Read again: #368 changed the header lines of `firmware/nordic_dongle/src/cmd_args.c` and `benchtools/instruments/nordic_dongle/script_run.py` (1c020d5), and #427 changed the trace lines of `cdc_acm` and the simulator's default build date (6536a27). Both are added. The other rows agree with the log. No case or conclusion changes. |
 | next | 2026-12-09 | Claude | #246: §5 - ETB-SIT-25 added, the shaker on ETB-SIF-20 and -21 (ETB-SYS2-066); not performed as an integration case, with the #246 bench check as evidence from another run. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SIT-25 calibrates with the reference and sets open loop with the target; the second check's record added. |
+| next | 2026-12-13 | Claude | #421, preparation only (owner, 2026-12-13: "Prep only now"): §5.1 points to the run sheet for `v0.05.0000`, `docs/aspice/qualification/v0.05.0000_campaign/SYS4_Run_Sheet.md`, written by `scripts/campaign.py` from `specs/qualification/campaign_v0.05.0000.yaml` (steps, wiring, expected results, minutes, safety, and the bench days); `specs/integration/` added for a case's own specification (`sit05_tracking.yaml`, ETB-SIT-05). No case performed; ETB-DEV-004 unchanged. |
 
 ---
 
@@ -144,6 +145,18 @@ must show, and the last column says where. That evidence is not the case
 performed: it was gathered for another purpose, against another record. When a
 case is performed, its row is updated and the execution record filed under
 ETB-TMPL-002 §5.
+
+For `v0.05.0000` every case is prepared to be performed (#421): the
+[SYS.4 run sheet](qualification/v0.05.0000_campaign/SYS4_Run_Sheet.md) gives
+each case's wiring and instrument configuration, its steps, the expected
+results, its planned minutes and bench day, and its safety notes, and
+`python scripts/campaign.py run <ID> --out <folder>` performs it and keeps its
+evidence. Both are generated from, or read, one file,
+`specs/qualification/campaign_v0.05.0000.yaml`. A specification written for
+one case only is in `specs/integration/`. The
+[campaign's README](qualification/v0.05.0000_campaign/README.md) holds the
+schedule and the decisions still open. Prepared at the desk on 2026-12-13;
+no case had been performed then.
 
 ### 5.2 Selection and Regression (SYS.4.BP2)
 
