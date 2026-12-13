@@ -20,6 +20,11 @@ description: >
 requirements: [ETB-SYS2-010, ETB-SYS2-011, ETB-SYS2-012, ETB-SYS2-014, ETB-SYS2-015,
                ETB-SYS2-016, ETB-SYS2-070, ETB-SYS2-078, ETB-SYS2-079, ETB-SYS2-084]
 
+parameters:
+  # The PICO2 Test Board firmware the release names (#421: it was written into
+  # the step as V1.00.0000, which the board has not run since V1.00.0002).
+  pico2_version: V1.00.0002
+
 instruments:
   psu: gpd3303d
   dmm: tti1604
@@ -46,4 +51,4 @@ tests:
           - {name: s2lp_registers_read, measure: registers.length, minimum: 100}
       - do: pico2.version
         expect:
-          - {name: pico2_version, equals: V1.00.0000}
+          - {name: pico2_version, equals: {param: pico2_version}}

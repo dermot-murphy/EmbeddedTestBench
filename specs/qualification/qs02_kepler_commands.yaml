@@ -18,6 +18,11 @@ requirements: [ETB-SYS2-003, ETB-SYS2-042, ETB-SYS2-043, ETB-SYS2-044, ETB-SYS2-
 parameters:
   document: specs/qualification/qs02_kepler_commands.md
   document_report: docs/aspice/qualification/2026-10-04/qs02_document_report.md
+  # The document's SENSOR_ID, given to it as a variable so that a campaign can
+  # name the J-Link unit (#421): the document resets the sensor with
+  # ECURESET HARD, which only the J-Link unit may take (docs/User_Manual.md
+  # section 4.3; 5C168B since 2026-12-04).
+  sensor_id: "5C1712"
 
 instruments:
   dongle: ble-dongle
@@ -34,6 +39,7 @@ tests:
           source: {param: document}
           report: {param: document_report}
           timeout: 45.0
+          variables: {SENSOR_ID: {param: sensor_id}}
         save: commands
         expect:
           - {name: steps_failed, measure: failed, equals: 0}
