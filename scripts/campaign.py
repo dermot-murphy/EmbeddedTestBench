@@ -8,21 +8,17 @@
     python scripts/campaign.py sheet SYS.4|SYS.5 [--output FILE]
     python scripts/campaign.py judge edges|freq|junit ...
 
-The campaign file (``specs/qualification/campaign_v0.05.0000.yaml`` by
-default) holds every integration case (ETB-SIT-01 to -25) and qualification
-scenario (QS-01 to QS-20): its steps, wiring, needs, day, planned minutes,
-expected results and safety notes. This script runs one item and keeps its
-evidence, writes the run sheets from the file, and judges what a step cannot.
+The campaign file (``specs/qualification/campaign_v0.05.0000.yaml``) holds
+every case (ETB-SIT-01 to -25) and scenario (QS-01 to QS-20). This script
+runs one item and keeps its evidence, writes the run sheets, and judges what
+a step cannot.
 
-``run`` writes into ``<folder>/<ID>/`` each step's evidence, named by its
-number, and ``run.json`` (the item, the git commit, each step's command, exit
-status and the operator's answers). An earlier attempt is moved to
-``<folder>/attempts/<ID>_<n>/``, never overwritten.
+``run`` writes each step's evidence and ``run.json`` into ``<folder>/<ID>/``;
+an earlier attempt is moved to ``<folder>/attempts/<ID>_<n>/``.
 
 On hardware the run is refused (exit 2) before anything is opened when:
 
-* the item is marked not performed, or is an inspection;
-* a value the item uses is still TBD, or a ``{name}`` has no value;
+* the item is not performed, an inspection, or holds a TBD or unfilled value;
 * the item needs the owner at the bench and ``--owner-present`` is not given;
 * a specification or ``benchtools`` command line breaks the owner's supply
   limits (docs/User_Manual.md §4.3): a channel set to 0 V, a setpoint outside
@@ -31,10 +27,9 @@ On hardware the run is refused (exit 2) before anything is opened when:
 * it sends ``ECURESET HARD``, ``SESSION SWDL`` or ``WR MODE`` to a sensor
   other than the J-Link unit, or to one it does not name, or ``RD EOL START``.
 
-``--simulate`` runs every step against ``benches/simulated_bench.yaml`` with
-every resource ``sim://``, the specifications as shipped (the campaign's
-parameters are for the bench PC), and the operator's checks answered
-"simulated". It exercises the steps, not the hardware.
+``--simulate`` runs every step on ``benches/simulated_bench.yaml``, the
+specifications as shipped, checks answered "simulated": the steps, not the
+hardware.
 
 Exit status: 0 every step did what was expected, 1 one did not, 2 refused.
 
@@ -44,9 +39,12 @@ Traces to: ETB-SYS4-001 §5, ETB-SYS5-001 §5 and §5.1, issue #421.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import datetime
+import importlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -286,15 +284,16 @@ def sensor_problems(text: str, parameters: Dict[str, Any], unit: Dict[str, Any])
     return problems
 
 
-def _option(arguments: Sequence[str], *names: str) -> Optional[str]:
-    """An option's value as argparse reads it: ``--v 5``, ``--v=5``, ``-V 5``, ``-V5``."""
-    for index, argument in enumerate(arguments):
-        for name in names:
-            if argument == name and index + 1 < len(arguments):
-                return arguments[index + 1]
-            if argument.startswith(name + "=") or (len(name) == 2 and argument[:2] == name):
-                return argument[len(name):].lstrip("=") or None
-    return None
+def _parsed(tool: str, arguments: Sequence[str]) -> Optional[argparse.Namespace]:
+    """The line as the tool's own parser reads it (None if it rejects it)."""
+    module = {"psu": "benchtools.instruments.gpd3303d.cli",
+              "ble": "benchtools.instruments.nordic_dongle.cli"}[tool]
+    parser = importlib.import_module(module).build_parser()
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            return parser.parse_args(list(arguments))
+    except SystemExit:
+        return None
 
 
 def cli_problems(arguments: Sequence[str], unit: Dict[str, Any],
@@ -302,31 +301,35 @@ def cli_problems(arguments: Sequence[str], unit: Dict[str, Any],
     """Where a ``benchtools`` command line breaks the owner's limits."""
     arguments = [str(argument) for argument in arguments]
     tool = arguments[0] if arguments else ""
+    if tool not in ("psu", "ble"):
+        return []
+    line = _parsed(tool, arguments[1:])
+    if line is None:
+        return ["%s %s: the tool's parser rejects the line" % (tool, " ".join(arguments[1:]))]
     problems: List[str] = []
+    verb = line.command
     if tool == "psu":
-        verb = next((a for a in arguments[1:] if a in ("set", "on", "off")), None)
-        volts = _option(arguments, "--voltage", "-V")
+        volts = getattr(line, "voltage", None)
         if verb == "set" and volts is not None and not (
-                SUPPLY_WINDOW[0] <= float(volts) <= SUPPLY_WINDOW[1]):
+                SUPPLY_WINDOW[0] <= volts <= SUPPLY_WINDOW[1]):
             problems.append("psu set %s V is outside %.1f to %.1f V" % ((volts,) + SUPPLY_WINDOW))
-        if (verb == "on" or "--on" in arguments) and not output_approved:
+        if (verb == "on" or getattr(line, "on", False)) and not output_approved:
             problems.append("psu switches the output on; that needs the owner's word for this "
                             "run (--psu-output-approved)")
-        if verb == "off" and arguments[-1] in ("1", "2"):
+        if verb == "off" and line.channel is not None:
             problems.append("psu off %s parks the channel at 0 V; use psu off with no channel"
-                            % arguments[-1])
-    if tool == "ble":
-        if "--update" in arguments:
-            problems.append("ble firmware --update reflashes the dongle; not in this campaign")
-        verb = next((a for a in arguments[1:] if a in ("cmd", "script")), None)
-        if verb:
-            text = " ".join(arguments)
-            document = arguments[-1]
-            if verb == "script" and Path(document).is_file():
-                text += Path(document).read_text(encoding="utf-8")
-            target = {"sensor_address": _option(arguments, "--addr"),
-                      "sensor_id": _option(arguments, "--select")}
-            problems += sensor_problems(text, {k: v for k, v in target.items() if v}, unit)
+                            % line.channel)
+        return problems
+    if getattr(line, "update", False):
+        problems.append("ble firmware --update reflashes the dongle; not in this campaign")
+    if verb in ("cmd", "script"):
+        if verb == "script" and not Path(line.document).is_file():
+            return problems + ["ble script: %s is not a file to check" % line.document]
+        text = (Path(line.document).read_text(encoding="utf-8") if verb == "script"
+                else line.text)
+        target = {"sensor_address": getattr(line, "addr", None),
+                  "sensor_id": getattr(line, "select", None)}
+        problems += sensor_problems(text, {k: v for k, v in target.items() if v}, unit)
     return problems
 
 
@@ -524,13 +527,10 @@ _EXPECTED = re.compile(r"\(expected (PASS|FAIL|ERROR|SKIP)\)")
 
 def spec_verdict(record_path: Path, spec_path: Path,
                  selected: Sequence[str] = ()) -> Tuple[bool, str]:
-    """Whether a specification run came out as its tests say it should.
-
-    A test named "... (expected ERROR)" (or FAIL) must end so; every other
-    test must PASS. ``benchtools run`` exits 1 for any FAIL or ERROR, so its
-    exit status cannot tell an expected refusal from a real one: the run's
-    JSON can. A run stopped in setup has no cases; it is as expected only
-    when every test it would have run expects ERROR (QS-06a)."""
+    """Whether a run came out as its tests say: "(expected ERROR)" (or FAIL)
+    must end so, every other test PASS, read from the JSON since
+    ``benchtools run`` exits 1 for either. A run stopped in setup is as
+    expected only when every test expects ERROR (QS-06a)."""
     if not record_path.is_file():
         return False, "no JSON record: %s" % record_path.name
     record = json.loads(record_path.read_text(encoding="utf-8"))
