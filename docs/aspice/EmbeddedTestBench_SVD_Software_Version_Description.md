@@ -80,7 +80,7 @@ a known configuration.
 | ETB-ANA-001 | Embedded Test Bench Repository Analysis Report | 0.12 |
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
 | ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.7 |
-| ETB-SUP8-002 | Embedded Test Bench Configuration Audit and Recovery Check Record | 0.11 |
+| ETB-SUP8-002 | Embedded Test Bench Configuration Audit and Recovery Check Record | 0.12 |
 
 ### 3.3 Scope
 
@@ -224,7 +224,7 @@ the image itself is never copied into this repository.
 | ETB-SUP1-002 | Internal Audit Report — Release v0.03.0000 | 0.6 | Released |
 | ETB-SUP1-003 | Process Quality Assurance Record | 0.7 | Released |
 | ETB-SUP8-001 | Configuration Management Plan | 0.45 | Released |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.11 | Released |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.12 | Released |
 | ETB-SUP9-001 | Problem Resolution Management Plan | 0.19 | Released |
 | ETB-SUP10-001 | Change Request Management Plan | 0.9 | Released |
 | ETB-ACQ4-001 | Supplier Monitoring Plan | 0.23 | Released |

@@ -73,7 +73,7 @@ pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 | ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
 | ETB-SUP1-003 | Process Quality Assurance Record | 0.7 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.11 |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.12 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
 | ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
