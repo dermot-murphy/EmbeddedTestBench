@@ -161,4 +161,4 @@ request.
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
 | ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.9 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |

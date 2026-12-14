@@ -40,6 +40,7 @@
 | 0.14 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5.2, each firmware application row cites its image's manifest, now committed under `docs/aspice/firmware_images/v0.04.0000/`, and the image's sha256; the images row names the artefacts of `firmware.yml` run 47325489781 and their expiry, 2027-03-04; on the owner's decision of 2026-12-07 |
 | 0.15 | 2026-12-14 | Claude | #488: revised for the release baseline `v0.05.0000`, a minor release of `develop` at d267d95, made on the owner's instruction of 2026-12-13 without the hardware campaign of #421. §3.2 adds ETB-SYS2-001, ETB-SUP1-003 and ETB-SUP8-002, which the body cites. §4 identifies the new tag and lists the changes since `v0.04.0000`. §5 brought up to date: package 0.05.0000; S2-LP kit firmware V1.01.0000 with line protocol 2 (#463); the dongle and PICO2 Test Board firmware unchanged; the images and manifests a release keeps under `docs/aspice/firmware_images/v0.05.0000/` (ETB-SUP8-001 §6.1, #454); the Kepler reference run's specifications, run file and script (#239), the shaker and J-Link backup specifications and benches. §6 records CI on `develop` at d267d95, the hardware runs since `v0.04.0000`, and the Kepler reference run (RR11), which replaces the "Kepler regression run" row; that row of the `v0.03.0000` and `v0.04.0000` SVDs was its precursor (ETB-SUP8-001 §5.6). §7 restates the instruments with the owner's statements of 2026-12-13 and 2026-12-14, replaces the regression-run limit with the reference run's, adds ETB-SYS2-093 (#489), drops the Dependabot item (#452 fixed, ETB-DEV-007 closed), and lists the problems and deviations open at release: ETB-DEV-004 extended to `v0.06.0000`. §8 names the new tag. |
 | 0.16 | 2026-12-14 | Claude | #488, local review round 1: §6 the RR11 row gives the dongle firmware the run used; §7 item 2 gives the counts of ETB-SYS5-002 §14.5; §7 item 6 states how this release's RR11 departed from the method it describes |
+| 0.17 | 2026-12-14 | Claude | #488: §5.2, §5.4 and §6 - the release images, their SHA-256 and the `firmware` run 49302290385 on `f040037`, the release branch head, which they are taken from |
 
 ---
 
@@ -55,7 +56,7 @@ a known configuration.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
 | ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.18 |
@@ -79,7 +80,7 @@ a known configuration.
 | ETB-ANA-001 | Embedded Test Bench Repository Analysis Report | 0.12 |
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
 | ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.7 |
-| ETB-SUP8-002 | Embedded Test Bench Configuration Audit and Recovery Check Record | 0.10 |
+| ETB-SUP8-002 | Embedded Test Bench Configuration Audit and Recovery Check Record | 0.11 |
 
 ### 3.3 Scope
 
@@ -181,14 +182,14 @@ d267d95 (`git log --first-parent v0.04.0000..d267d95`).
 
 | Item | Version | Notes |
 |---|---|---|
-| Nordic dongle application | 1.9.1 | `firmware/nordic_dongle/include/firmware_version.h`; host protocol 1.8 (`protocol.h`). Unchanged since `v0.04.0000`. `send_package` needs 1.7.0 or later on the dongle. Image: `docs/aspice/firmware_images/v0.05.0000/nordic_dongle/nordic_dongle_pca10059.hex`, sha256 `<!-- SHA256 nordic_dongle -->`, with its `firmware_manifest.json` |
+| Nordic dongle application | 1.9.1 | `firmware/nordic_dongle/include/firmware_version.h`; host protocol 1.8 (`protocol.h`). Unchanged since `v0.04.0000`. `send_package` needs 1.7.0 or later on the dongle. Image: `docs/aspice/firmware_images/v0.05.0000/nordic_dongle/nordic_dongle_pca10059.hex`, sha256 `e1f75e85759f10bf988499c21bc8e81eb88bc186765edf11b0e525e091d58c84`, with its `firmware_manifest.json` |
 | Dongle target | nRF52840, board PCA10059 | |
 | Dongle platform | nRF5 SDK 17.1.0, S140 SoftDevice 7.2.0 | Vendor-supplied, not redistributed |
-| PICO2 Test Board application | V1.00.0002 | `firmware/pico2_test_board/include/firmware_version.h`; versioned on its own scheme; unchanged since `v0.04.0000`. Its build now writes its manifest (#454). Image: `docs/aspice/firmware_images/v0.05.0000/pico2_test_board/pico2_test_board.uf2`, sha256 `<!-- SHA256 pico2_test_board -->`, with its `firmware_manifest.json` |
+| PICO2 Test Board application | V1.00.0002 | `firmware/pico2_test_board/include/firmware_version.h`; versioned on its own scheme; unchanged since `v0.04.0000`. Its build now writes its manifest (#454). Image: `docs/aspice/firmware_images/v0.05.0000/pico2_test_board/pico2_test_board.uf2`, sha256 `3c53c7d8fd737e7c377a4e1420a390740ebba960016202397de000bc8a67a2bf`, with its `firmware_manifest.json` |
 | Pico target and platform | Raspberry Pi Pico 2 (RP2350), Pico SDK 2.1.1 | `.github/workflows/firmware.yml` |
-| S2-LP kit application | V1.01.0000 | `firmware/s2lp_kit/include/firmware_version.h`; line protocol 2 (`PROTO_VERSION`, `protocol.h`), which adds `tx` (#463); NUCLEO-L053R8 (STM32L053R8, Cortex-M0+) with STEVAL-FKI433V2; no vendor SDK (#84). V1.01.0000 (#463) since `v0.04.0000`; its build now writes its manifest (#454). Image: `docs/aspice/firmware_images/v0.05.0000/s2lp_kit/s2lp_kit.hex`, sha256 `<!-- SHA256 s2lp_kit -->`, with its `firmware_manifest.json` |
+| S2-LP kit application | V1.01.0000 | `firmware/s2lp_kit/include/firmware_version.h`; line protocol 2 (`PROTO_VERSION`, `protocol.h`), which adds `tx` (#463); NUCLEO-L053R8 (STM32L053R8, Cortex-M0+) with STEVAL-FKI433V2; no vendor SDK (#84). V1.01.0000 (#463) since `v0.04.0000`; its build now writes its manifest (#454). Image: `docs/aspice/firmware_images/v0.05.0000/s2lp_kit/s2lp_kit.hex`, sha256 `224068a7904e3c8ebec76fa38a07aced01713fcf92f8b34e4619ee616d9b9b7d`, with its `firmware_manifest.json` |
 | Flash and RAM usage | Recorded by each CI build | ETB-SWE4-002 §7.6 |
-| Dongle DFU package, Pico UF2, S2-LP kit image | Produced by the firmware workflow, kept 90 days; the release keeps its images in the repository | The release images are taken from `firmware.yml` run `<!-- FIRMWARE RUN -->` on the head of `release/v0.05.0000`, and kept with their manifests under `docs/aspice/firmware_images/v0.05.0000/<firmware>/` (ETB-SUP8-001 §6.1, #454). Each manifest gives the version, the build date (the commit's, from `SOURCE_DATE_EPOCH`) and the sha256 above. `v0.04.0000` kept the manifests only |
+| Dongle DFU package, Pico UF2, S2-LP kit image | Produced by the firmware workflow, kept 90 days; the release keeps its images in the repository | The release images are taken from `firmware.yml` run 49302290385 on `f040037`, the head of `release/v0.05.0000`, and kept with their manifests under `docs/aspice/firmware_images/v0.05.0000/<firmware>/` (ETB-SUP8-001 §6.1, #454). Each manifest gives the version, the build date (the commit's, from `SOURCE_DATE_EPOCH`) and the sha256 above. `v0.04.0000` kept the manifests only |
 
 The Kepler sensor firmware used during qualification and by the Kepler
 reference run is not part of this baseline. The manifests under
@@ -222,12 +223,12 @@ the image itself is never copied into this repository.
 | ETB-SUP1-001 | Quality Assurance Plan | 0.13 | Released |
 | ETB-SUP1-002 | Internal Audit Report — Release v0.03.0000 | 0.6 | Released |
 | ETB-SUP1-003 | Process Quality Assurance Record | 0.7 | Released |
-| ETB-SUP8-001 | Configuration Management Plan | 0.44 | Released |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.10 | Released |
+| ETB-SUP8-001 | Configuration Management Plan | 0.45 | Released |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.11 | Released |
 | ETB-SUP9-001 | Problem Resolution Management Plan | 0.19 | Released |
 | ETB-SUP10-001 | Change Request Management Plan | 0.9 | Released |
 | ETB-ACQ4-001 | Supplier Monitoring Plan | 0.23 | Released |
-| ETB-SVD-001 | Software Version Description *(this document)* | 0.16 | Released |
+| ETB-SVD-001 | Software Version Description *(this document)* | 0.17 | Released |
 | ETB-PA2-001 | Process Capability Records — Level 2 | 0.16 | Released |
 | ETB-STD-001 | Industry C Coding Standards — Applicability | 0.10 | Released |
 | ETB-STD-002 | Embedded C Coding Standard | 0.12 | Released |
@@ -323,7 +324,7 @@ same AI model in its `Co-Authored-By` trailer as before, Claude Opus 5.5
 | Tests passing | On d267d95: **5 331** passed and 2 skipped on each of `pytest (3.8)`, `pytest (3.9)` and `pytest (3.12)`; **5 333** passed on `pytest (3.14, Windows)`; none failed (`tests` run 49153803832) |
 | Statement coverage | 95.53 % (3.8, 3.12, and 3.14 on Windows), 95.52 % (3.9), against the 90% gate, in the same run |
 | Requirements without a covering test | 0, enforced by `tests/test_traceability.py` |
-| Firmware build and unit tests | The `firmware` workflow is path-filtered and did not run on d267d95. Its last run on `develop`, 48359489869 on 4a9ab72 (#469), succeeded in all six jobs; no file under `firmware/` and not the workflow changed between 4a9ab72 and d267d95. The run on the release branch head that the release images are taken from: `<!-- FIRMWARE RUN -->` |
+| Firmware build and unit tests | The `firmware` workflow is path-filtered and did not run on d267d95. Its last run on `develop`, 48359489869 on 4a9ab72 (#469), succeeded in all six jobs; no file under `firmware/` and not the workflow changed between 4a9ab72 and d267d95. The run on the release branch head that the release images are taken from: 49302290385 on `f040037`, dispatched by hand on 2026-12-14, succeeded in all six jobs |
 | C coding-standard check | `Embedded C standard` green on d267d95, with CStyleCheck v2.0.0 and Cppcheck 2.13.0, no baseline; the MISRA C:2012 step reports cppcheck exit code 0 for each of `nordic_dongle`, `pico2_test_board` and `s2lp_kit` |
 | Python lint | `pylint` green on d267d95, 0 findings, no baseline |
 | Simulated bench | `Simulated bench` green on d267d95: 9 passed, 0 failed, across `specs/sensor_bringup.yaml` and `specs/sensor_commands.yaml` on `benches/simulated_bench.yaml` |

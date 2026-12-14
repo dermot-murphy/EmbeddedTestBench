@@ -82,8 +82,8 @@ is missing. A hotfix makes no RR11.
 | ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.5 |
 | ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.9 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
 | `specs/qualification/README.md` | Hardware qualification procedure | — |
 

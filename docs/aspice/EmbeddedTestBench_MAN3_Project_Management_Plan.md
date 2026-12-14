@@ -62,7 +62,7 @@ to believe them.
 |---|---|---|
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |

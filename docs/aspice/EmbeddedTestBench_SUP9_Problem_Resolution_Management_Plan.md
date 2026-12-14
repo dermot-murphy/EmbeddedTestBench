@@ -58,13 +58,13 @@ classified, resolved and closed, and what may never be done to make one go away.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 | ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.9 |
 | ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.7 |
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
 | ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 |

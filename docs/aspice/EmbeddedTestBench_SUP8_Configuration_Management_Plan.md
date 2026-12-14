@@ -68,6 +68,7 @@
 | 0.42 | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5.6 - RR11 is checked only once `specs/qualification/kepler_reference.yaml` exists, and the RR11 row says what the run does and that the firmware and the innovateuk-sensor ref are its parameters; the ETB-SVD-001 of each release checked reports it as "Kepler reference run", #325's "Kepler regression run" being its precursor; the `Kepler Reference Run` heading may carry a verdict; the decision cited is #239's of 2026-12-08, not #325. |
 | 0.43 | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5.6 - the wait for the Kepler reference specification is temporary: #239's third pull request replaces it with a fixed first checked version; meanwhile a missing specification fails RR11 once a release from `v0.05.0000` is tagged. |
 | 0.44 | 2026-12-09 | Claude | #239, part 3: §5.6 - RR11 is checked for every release from `v0.05.0000`, and a missing Kepler reference specification fails it; the wait is gone. The RR11 row names `scripts/kepler_reference.py`, its two specifications and its run file, the fixed subset of Kepler's automated set, the J-Link sensor (5C168B since 2026-12-04, #471) and QS-20 of ETB-SYS5-001. Changed together with CLAUDE.md. |
+| 0.45 | 2026-12-14 | Claude | #488: §6.1 - a release's firmware images are stored `-text` (`.gitattributes`), so their bytes and SHA-256 do not change on commit or checkout. |
 
 ---
 
@@ -92,7 +93,7 @@ input to the run is an identified configuration item.
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
 
 ### 3.3 Scope
 
@@ -555,7 +556,9 @@ CI keeps the images and manifests only as workflow artifacts, which expire. So
 a release keeps the images it names in ETB-SVD-001, with their manifests beside
 them, in `docs/aspice/firmware_images/v<version>/<firmware>/`. They are taken
 from the `firmware` run on the release branch's head, and that run is named in
-the release's ETB-SVD-001. `v0.04.0000` kept the manifests only: they were
+the release's ETB-SVD-001. They are stored as built: `.gitattributes` marks
+`docs/aspice/firmware_images/**` `-text`, so the line endings of an Intel HEX
+file, and so its SHA-256, do not change on commit or checkout. `v0.04.0000` kept the manifests only: they were
 written from that run's artifacts after the build (#410), and it kept no
 images.
 

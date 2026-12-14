@@ -34,6 +34,7 @@
 | 0.8 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5 and §5.1, CA5 performed again, against ETB-SVD-001 §5.2 and §5.4, on the release head after the change that commits the manifests of the three released firmware images under `docs/aspice/firmware_images/v0.04.0000/`: Pass, with the two simulated manifests of `benches/simulated/`. It records that F2 found no manifest for the §5.2 images at `df6d184`, where CA5 had been recorded as Pass, where each manifest came from, and that the `built` time of the PICO2 and S2-LP manifests is not verified against the images; on the owner's decision of 2026-12-07 |
 | 0.9 | 2026-12-07 | Claude | #410: §5.3 - RR9, configuration audit CA1 to CA7 on the tag `v0.04.0000` (`31d24bb`): all Pass; CA6 from the required checks of #453 at `29a6659` and the push CI on `31d24bb` and the tag; CA7 read back again, no drift; the back-merge #455, the surviving `main` and `develop`, and the GitHub release. §5.4 - RR10, the first export of the GitHub-only records: directory, counts, `manifest.json` SHA-256, `sha256sum -c` passed. |
 | 0.10 | 2026-12-14 | Claude | #488: §6 - baseline `v0.05.0000`: RR7, configuration audit CA2 to CA4 and CA7 on the release branch head `44f020c`, CA7 read back from the live rulesets, no drift; CA5 and CA6 on the pushed branch; RR8, the recovery check. Review & Approval is now §7. |
+| 0.11 | 2026-12-14 | Claude | #488: §6.1 - CA5 performed on the commit that adds the release images from `firmware` run 49302290385 on `f040037`: each image's SHA-256 equals its manifest's; the images are stored `-text`. |
 
 ---
 
@@ -67,8 +68,8 @@ is the one addition allowed to an entry after it is merged.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
 | ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
 
 ### 3.3 Scope
@@ -479,7 +480,7 @@ covers it.
 | CA2 | Package version is the release's | Pass | `pyproject.toml` line 7 `version = "0.05.0000"`; `benchtools/__init__.py` line 26 `__version__ = "0.05.0000"` |
 | CA3 | ETB-SVD-001 §5.3 lists every controlled document at its version, and no other | Pass | `python scripts/doc_versions.py list`: 44 controlled documents. ETB-SVD-001 §5.3: 44 rows. A script comparing the two found no document missing from §5.3, no extra row, and no version mismatch. `python -m pytest tests/test_traceability.py tests/test_release_records.py`: all passed |
 | CA4 | `scripts/doc_versions.py check` passes | Pass | `python scripts/doc_versions.py check` exit 0, no output. No `next` row in any controlled document at `44f020c`; the one this entry adds is numbered afterwards |
-| CA5 | Firmware images and manifests present, hashes as the manifests | Open at `44f020c` | Performed after the release's `firmware` run on the pushed branch, and recorded below |
+| CA5 | Firmware images and manifests present, hashes as the manifests | Pass, on the commit that adds the images | The images were taken from `firmware` run 49302290385 on `f040037` (pushed 2026-12-14, dispatched by hand; all six jobs succeeded), artifacts `<firmware>-firmware-f0400375405b37b58a7193386537d51325dbd98f`. `docs/aspice/firmware_images/v0.05.0000/`: `nordic_dongle/nordic_dongle_pca10059.hex` `e1f75e85759f10bf988499c21bc8e81eb88bc186765edf11b0e525e091d58c84`, `pico2_test_board/pico2_test_board.uf2` `3c53c7d8fd737e7c377a4e1420a390740ebba960016202397de000bc8a67a2bf`, `s2lp_kit/s2lp_kit.hex` `224068a7904e3c8ebec76fa38a07aced01713fcf92f8b34e4619ee616d9b9b7d`, each with its `firmware_manifest.json`. `sha256sum` of each file, read from `git archive` of the commit's tree (not the Windows working copy), equals its manifest's `sha256` and ETB-SVD-001 §5.2. The HEX files have CRLF line endings as built; `.gitattributes` now marks `docs/aspice/firmware_images/**` `-text`, so `git` stores and checks them out unchanged (`git ls-files --eol`: `i/crlf w/crlf attr/-text`). Without it, `core.autocrlf` would have stored them with LF and the hashes would not match on a Linux checkout |
 | CA6 | Required checks passed on the release pull request | Open at `44f020c` | Performed on the head of the release pull request, and recorded below |
 | CA7 | Repository settings as ETB-SUP8-001 §5.5 | Pass | See the read-back below. No drift since the `v0.04.0000` read-back (§5.1) |
 

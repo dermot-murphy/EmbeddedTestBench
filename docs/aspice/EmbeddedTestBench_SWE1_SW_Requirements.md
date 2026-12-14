@@ -180,7 +180,7 @@ Requirements Analysis**.
 | ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.127 |
 | ETB-SWE4-001 | Embedded Test Bench Software Unit Verification | 1.149 |
 | ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.118 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
 | ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.5 |
 
 ### 3.3 Scope
