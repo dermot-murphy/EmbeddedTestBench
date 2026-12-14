@@ -40,6 +40,7 @@
 | 0.14 | 2026-12-02 | Claude | #380: §6 - the ETB-SIF-15 row moved into number order. §6.1 - SE-DMM, SE-PICO2 and SE-SERIAL added to the containerisation. §7 - the allocation restated requirement by requirement, the same as ETB-RTM-001 §24, which disagreed with it for many requirements (for example -002, -048 to -050, -077, -092, -093); a test now checks that the two agree. ETB-SYS2-002 is also allocated to SE-TARGET. |
 | 0.15 | 2026-12-09 | Claude | #463: §6, ETB-SIF-19 - the kit line protocol is at version 2, which adds single-packet transmit (`tx`); the host speaks versions 1 and 2. |
 | 0.16 | 2026-12-09 | Claude | #246: §5.1 adds SE-SHAKER, the exciter and its reference accelerometer; §6 adds ETB-SIF-20 (generator channel to exciter) and ETB-SIF-21 (exciter to target); §6.1 notes it; §7 allocates ETB-SYS2-066. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SE-SHAKER and ETB-SIF-21 say the exciter holds the reference or the target, not both. |
+| next | 2026-12-14 | Claude | #489: ETB-SAD-06 and the constraint C-LIC are narrowed to ST source (SLA0072), as ETB-SYS2-093 now allows other vendor material, listed in ETB-ACQ4-001 §4.6. |
 
 ---
 
@@ -82,7 +83,7 @@ Embedded Test Bench supplies, and the target under test as the bench sees it.
 | ETB-SAD-03 | The bench should containerise | ETB-SYS2-090 | Transports are network links where the instrument allows it; USB-bound elements are the ones that constrain this |
 | ETB-SAD-04 | Timing must be attributable | ETB-SYS2-043, ETB-SYS2-077 | Measurement is done as close to the event as the hardware allows, and the method's resolution travels with the number |
 | ETB-SAD-05 | A tool must not make a claim it cannot support | ETB-SYS2-003, ETB-SYS2-004, ETB-SYS2-016 | Failure and error are distinct; simulation is disclosed; unsatisfiable requests are refused |
-| ETB-SAD-06 | No vendor source may be vendored | ETB-ACQ4-001 §4.2 | The S2-LP element is a host driver over a vendor firmware interface, not a firmware element |
+| ETB-SAD-06 | No ST source may be vendored (SLA0072) | ETB-ACQ4-001 §4.2; ETB-SYS2-093 | The S2-LP element is a host driver over a vendor firmware interface, not a firmware element |
 
 ---
 
@@ -375,7 +376,7 @@ architectural drivers in §4:
 | C-CONT: the host can run in a container | ETB-SAD-03 |
 | C-TIME: timing is attributable to its source, with its resolution | ETB-SAD-04 |
 | C-HONEST: no claim the bench cannot support | ETB-SAD-05 |
-| C-LIC: no vendor source vendored | ETB-SAD-06 |
+| C-LIC: no ST source vendored | ETB-SAD-06 |
 
 | Decision | Alternatives considered | How they compare | Chosen because |
 |---|---|---|---|
