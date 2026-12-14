@@ -78,7 +78,7 @@ They live in ETB-SWE1-001, and §14 traces down to them.
 | ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.118 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
-| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.6 |
+| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.7 |
 
 ### 3.3 Scope
 

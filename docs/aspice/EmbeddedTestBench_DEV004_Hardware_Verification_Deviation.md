@@ -30,6 +30,7 @@
 | 0.4 | 2026-12-04 | Claude | #445: §5 - 17 of the 24 integration cases have evidence from other bench runs, not 18 (ETB-SIT-23). |
 | 0.5 | 2026-12-14 | Claude | #488: extended to `v0.06.0000` at the `v0.05.0000` release review (RR4, ETB-MAN3-002 §7.8), on the owner's decision of 2026-12-13. §3 Disposition and Decided by; §4 the extension, and the owner's statements of 2026-12-13 that the bench will have no USB serial adapter, relay board or TDS3014B, so ETB-SIT-01, -02, -15, -23, QS-04 and QS-13 cannot be performed on it; §7 item 4 cannot be met as written for those instruments, the owner's decision open. |
 | 0.6 | 2026-12-14 | Claude | #488: §7 - closure items 1, 2 and 4 narrowed to the instruments the bench has, on the owner's instruction of 2026-12-14: "Narrow ETB-DEV-004 §7 as needed". ETB-SIT-01, -02, -15, -23 and ETB-SYS2-037, -060 to -064 no longer hold the deviation open; item 3 has each release's reports name them as not performed. §3 Decided by. |
+| 0.7 | 2026-12-14 | Claude | #488, local review round 4: §4 - the statement on §7 item 4 is put in the past, with a pointer to the narrowing. |
 
 ---
 
@@ -87,7 +88,8 @@ run (RR11, QS-20) is recorded in ETB-SYS5-002 and is not a case performed.
 not yet implemented here." and "The tds3014b is also unused by kepler". So
 ETB-SIT-23 and QS-13 (the USB serial adapter) and ETB-SIT-01, -02 and -15 and
 QS-04 (the TDS3014B) cannot be performed on this bench, and the condition of
-§7 item 4 cannot be met as written for those two instruments. The J-Link was
+§7 item 4 could not be met as it was then written for those two instruments;
+on 2026-12-14 §7 was narrowed to the instruments the bench has (§7). The J-Link was
 also not on the bench on 2026-12-14 (owner: "The jlink is not present").
 
 What is done instead is the documentation that lets the hardware execution be

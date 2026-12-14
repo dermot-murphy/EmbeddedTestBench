@@ -80,8 +80,8 @@ is missing. A hotfix makes no RR11.
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
 | ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.6 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.11 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.7 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.12 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 | ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |

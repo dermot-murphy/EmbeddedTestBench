@@ -69,8 +69,8 @@ to believe them.
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.6 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.11 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.7 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.12 |
 
 ### 3.3 Scope
 

@@ -157,8 +157,8 @@ request.
 | ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.122 |
 | ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.19 |
 | ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.6 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.7 |
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.11 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.12 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |

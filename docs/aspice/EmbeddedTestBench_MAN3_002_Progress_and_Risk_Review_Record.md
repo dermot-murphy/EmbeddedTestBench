@@ -35,6 +35,7 @@
 | 0.9 | 2026-12-14 | Claude | #488, local review round 1: §7.8 records the owner's decisions of 2026-12-14 on how RR11 was made, as a departure from ETB-SUP8-001 §5.6 accepted for this release; §7.9 adds the decision on the RR11 method |
 | 0.10 | 2026-12-14 | Claude | #488: §7.5 and §7.9 - ETB-DEV-004 §7 narrowed to the instruments the bench has, on the owner's instruction of 2026-12-14. |
 | 0.11 | 2026-12-14 | Claude | #488: §7.8 and §7.9 - the owner's decision of 2026-12-14 that RR11 is made by supply and BLE DFU; the change is #491. |
+| 0.12 | 2026-12-14 | Claude | #488, local review round 4: §7.5, §7.7 and §7.8 - the ETB-DEV-004 §7 narrowing of 2026-12-14 stated where the text still read as an open decision. |
 
 ---
 
@@ -61,7 +62,7 @@ pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
 | ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.3 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.6 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.7 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
 | ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 |
@@ -562,7 +563,7 @@ ETB-MAN3-001 §7.2 evaluated again, for `v0.06.0000`, which now holds #421.
 
 | Aspect | Evaluation at this review |
 |---|---|
-| Technical | Not feasible as ETB-DEV-004 §7 item 4 is written. The owner said on 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." and "The tds3014b is also unused by kepler". ETB-SIT-23 and QS-13 need the USB serial adapter; ETB-SIT-01, -02 and -15 and QS-04 need the TDS3014B. The J-Link, which ETB-SIT-06 to -09 and -12 need, was not on the bench on 2026-12-14 |
+| Technical | Not feasible as ETB-DEV-004 §7 item 4 was written on 2026-12-13. The owner said on 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." and "The tds3014b is also unused by kepler". ETB-SIT-23 and QS-13 need the USB serial adapter; ETB-SIT-01, -02 and -15 and QS-04 need the TDS3014B. The J-Link, which ETB-SIT-06 to -09 and -12 need, was not on the bench on 2026-12-14 |
 | Resources | At least 5 bench days (ETB-MAN3-001 §8.1); none booked |
 | Schedule | No date: the due point is the next minor release (owner, 2026-12-13) |
 | Risks | ETB-RISK-001, ETB-RISK-010 (§7.7) |
@@ -593,7 +594,7 @@ the review.
 | ETB-RISK-007 | Not observed as written | P2 | I3 | 6 | None | Yes | None |
 | ETB-RISK-008 | No | P3 | I3 | 9 | None | Yes, mitigated | None |
 | ETB-RISK-009 | No: manifests are now written for every firmware build (#454) | P2 | I3 | 6 | None | Yes, mitigated | None |
-| ETB-RISK-010 | **Yes, again.** The TDS3014B, a USB serial adapter and the relay board are not on the bench, and the owner says Kepler does not need them (§7.5). The J-Link was not on the bench on 2026-12-14, so RR11 was made by supply and BLE DFU instead (ETB-SYS5-002) | P3 | I2 | 6 | None | Yes: no bench result is claimed for those instruments | The owner's decision on ETB-DEV-004 §7 item 4 (§7.9) |
+| ETB-RISK-010 | **Yes, again.** The TDS3014B, a USB serial adapter and the relay board are not on the bench, and the owner says Kepler does not need them (§7.5). The J-Link was not on the bench on 2026-12-14, so RR11 was made by supply and BLE DFU instead (ETB-SYS5-002) | P3 | I2 | 6 | None | Yes: no bench result is claimed for those instruments | None. ETB-DEV-004 §7 narrowed, owner 2026-12-14 (§7.9). RR11 method: #491 |
 | ETB-RISK-011 | No. #452 closed: the Dependabot ignore of CStyleCheck is lifted (run 48025272163) | P2 | I1 | 2 | None | Yes | None |
 | ETB-RISK-012 | Not observed | P2 | I2 | 4 | None | Yes | None |
 | ETB-RISK-013 | No record of the viewer run with `--bind` in the period | P2 | I3 | 6 | None | Yes | None |
@@ -616,7 +617,7 @@ ETB-RISK-005, whose trigger fired.
 | ETB-DEV-001, AI authorship | Confirmed | Unchanged: a test tool, not delivered software. §7.6 finds no pattern a missing skill would explain |
 | ETB-DEV-002, reviewer and approver the same person | Confirmed | The team is still one person |
 | ETB-DEV-003, QA independence | Confirmed | Neither closing condition has happened |
-| ETB-DEV-004, hardware verification deferred | **Extended** to `v0.06.0000`, on the owner's decision of 2026-12-13: "Release v0.05.0000 now", with the new due point "v0.06.0000", tied to the next minor release rather than a date | Integration: 25 cases, 0 performed; 19 with evidence from other bench runs, 6 with none (ETB-SYS4-001 §8.3). Qualification (ETB-SYS5-002, the `v0.05.0000` summary): no campaign in this release, the RR11 run only; of 74 requirements, 42 qualified and 4 partly qualified by the 2026-10-04 campaign, 28 never qualified even in part, 17 with no hardware qualification result of any kind. ETB-SYS2-093 is no longer counted qualified while #489 is open. Its §7 item 4 cannot be met on this bench as written: the owner said on 2026-12-13, "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." (ETB-SIT-23, QS-13), and "The tds3014b is also unused by kepler" (ETB-SIT-01, -02, -15, QS-04). The document is revised in this pull request |
+| ETB-DEV-004, hardware verification deferred | **Extended** to `v0.06.0000`, on the owner's decision of 2026-12-13: "Release v0.05.0000 now", with the new due point "v0.06.0000", tied to the next minor release rather than a date | Integration: 25 cases, 0 performed; 19 with evidence from other bench runs, 6 with none (ETB-SYS4-001 §8.3). Qualification (ETB-SYS5-002, the `v0.05.0000` summary): no campaign in this release, the RR11 run only; of 74 requirements, 42 qualified and 4 partly qualified by the 2026-10-04 campaign, 28 never qualified even in part, 17 with no hardware qualification result of any kind. ETB-SYS2-093 is no longer counted qualified while #489 is open. Its §7 item 4 could not be met on this bench as it was written: the owner said on 2026-12-13, "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." (ETB-SIT-23, QS-13), and "The tds3014b is also unused by kepler" (ETB-SIT-01, -02, -15, QS-04). On 2026-12-14 §7 was narrowed to the instruments the bench has (owner: "Narrow ETB-DEV-004 §7 as needed"): the USB serial adapter and TDS3014B cases and requirements are excepted (§7.5). The document is revised in this pull request |
 | RR11 made other than as ETB-SUP8-001 §5.6 defines it | **Accepted for this release only**, on the owner's decisions of 2026-12-14, given when the J-Link was not on the bench: "Use the psu and dfu.  The jlink is not present"; "Automatic psu control plus dfu"; "5C168B, leave on V11.05.0000"; and, after run 1 failed OT-F-04e, "Change the mode on tge gateway to normal using wr mode normal   on completion of the test restore using wr mode test". No DEV record is raised: it is one release's record, not a standing departure | The firmware went by BLE DFU with GPD-3303D CH2 on, not by the J-Link; no backup, restore or restore check; 5C168B left on V11.05.0000 (it held V11.05.0000-258-G2E6B4622B); the gateway 5C4EE7, 5C1805 and 5C1705 powered; dongle on 1.8.0. `session_f_h_k.md` passed on a second attempt with the gateway in NORMAL mode, then restored to TEST. ETB-SYS5-002 §14.6. `scripts/kepler_reference.py` still needs the J-Link. The owner decided on 2026-12-14: "Use the supply and dfu method"; the change is #491, on `develop` (§7.9) |
 | ETB-DEV-005, partial verification cases | Confirmed for ETB-IT-03 and ETB-IT-16 | 2 of 16 integration cases partial, 0 of 22 qualification cases (ETB-SWE5-001 §6, ETB-SWE6-001 §5). Both are bench limits |
 | ETB-DEV-006 | Closed at `v0.04.0000` | — |
