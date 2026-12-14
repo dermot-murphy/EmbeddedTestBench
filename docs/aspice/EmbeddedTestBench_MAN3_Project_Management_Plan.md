@@ -40,6 +40,7 @@
 | 0.14 | 2026-12-04 | Claude | #449: §7.1 - `v0.04.0000` also holds #447 and #449, as GitHub milestone 1 does. |
 | 0.15 | 2026-12-07 | Claude | #410, review round 1 (PR #453), F5: revised at the `v0.04.0000` release review, as §10.2 requires (ETB-MAN3-002 §6.3, §6.5). §8.1 - `v0.05.0000` estimates about 20 pull requests and 5 hours of the owner's review, not about 10 and 3 hours, since `v0.04.0000` needed 42 against about 20; the three instruments are a precondition of the bench days that use them, and also come before ETB-SIT-20 and -23. §7.2 - `v0.05.0000` evaluated again on 2026-12-07: no bench days booked, about 6 weeks left, ETB-RISK-010 fired; feasible only if the bench days are booked and the instruments brought onto the bench. §3.2 adds ETB-DEV-004 and ETB-MAN3-002. |
 | next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-01 - §7 adds the `v0.04.0000` row to the release-to-milestone table: milestone 1 delivered; M5 and M6 not met at the release (ETB-MAN3-002 §6.1). |
+| next | 2026-12-14 | Claude | #488: §7.1 - `v0.05.0000` released early, on the owner's instruction of 2026-12-13, without #421; the hardware qualification and M6 move to `v0.06.0000`, with no date. §7.2 - the evaluation for `v0.06.0000` is ETB-MAN3-002 §7.5. |
 
 ---
 
@@ -227,7 +228,8 @@ milestone, and the issues it needs are assigned to it.
 | Target | Date | Contents | GitHub milestone |
 |---|---|---|---|
 | `v0.04.0000` | 2026-12-08 | Audit findings #362 to #379 closed; #382, #384, #385, #387; the release itself and the first export of the GitHub-only records (#410); the QA non-conformance #419 and its findings #427 to #430; #420, #423, #425, #431, #432, #433; the pre-release audit #444 and its fixes #445, #446, #447 and #449. The re-audit (#380) and M5 follow the release, on its tag (ETB-MAN3-002 §5.3) | 1, "v0.04.0000 — audit findings closed" |
-| `v0.05.0000` | 2027-01-19 | SYS.4 integration cases and SYS.5 qualification performed on the bench (#421); M6 | 2, "v0.05.0000 — hardware qualification" |
+| `v0.05.0000` | 2026-12-14 | Released early, on the owner's instruction of 2026-12-13 ("Release v0.05.0000 now"), without #421: the work merged since `v0.04.0000`, and the first Kepler reference run as RR11 (#239, #488). Planned as 2027-01-19 with the hardware qualification (ETB-MAN3-002 §7) | 2, "v0.05.0000 — hardware qualification" |
+| `v0.06.0000` | The next minor release; no date (owner, 2026-12-13) | SYS.4 integration cases and SYS.5 qualification performed on the bench (#421); M6. ETB-DEV-004 runs until it | None yet |
 
 Progress against the schedule is checked at each release review (§10.2). It is
 also checked when a milestone's due date is a week or less away and its release
@@ -240,7 +242,11 @@ and the schedule in this section is revised.
 
 Evaluated on 2026-11-17 for the two targets above. It is evaluated again at each
 release review. The `v0.05.0000` column was evaluated again on 2026-12-07, at
-the `v0.04.0000` release review (ETB-MAN3-002 §6.5).
+the `v0.04.0000` release review (ETB-MAN3-002 §6.5). At the `v0.05.0000`
+release review its hardware work moved to `v0.06.0000`, and the evaluation of
+it there is ETB-MAN3-002 §7.5: feasible only for the cases and scenarios whose
+instruments are on the bench, because the owner said on 2026-12-13 that the
+bench will have no USB serial adapter, relay board or TDS3014B.
 
 | Aspect | `v0.04.0000` | `v0.05.0000` |
 |---|---|---|

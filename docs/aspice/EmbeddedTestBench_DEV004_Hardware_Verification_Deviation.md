@@ -28,6 +28,7 @@
 | 0.2 | 2026-12-02 | Claude | #380: §3 - the clauses add GP 2.1.4 (no bench time for SYS.4) and the entry criterion of ETB-SYS5-001 §8, which this deviation also covers; the owner's decision of 2026-12-02 that the gaps it covers are rated F in the re-audit, with this deviation as the evidence. §4 - 73 requirements, not 67, and the nine never qualified on hardware; the bench time and the entry criterion. |
 | 0.3 | 2026-12-03 | Claude | #423: §3 and §4 - GP 2.1.4 is widened, on the owner's decision of 2026-12-03 (#380), to the three instruments not available on the bench for every process: the PPK2 with a load, a USB serial adapter, and the TDS3014B. §7 - their availability is a closure condition. Review round 1 (PR #424): §5 and §6 - the justification and a compensating measure for the three instruments; §3 - the disposition names #421. |
 | 0.4 | 2026-12-04 | Claude | #445: §5 - 17 of the 24 integration cases have evidence from other bench runs, not 18 (ETB-SIT-23). |
+| next | 2026-12-14 | Claude | #488: extended to `v0.06.0000` at the `v0.05.0000` release review (RR4, ETB-MAN3-002 §7.8), on the owner's decision of 2026-12-13. §3 Disposition and Decided by; §4 the extension, and the owner's statements of 2026-12-13 that the bench will have no USB serial adapter, relay board or TDS3014B, so ETB-SIT-01, -02, -15, -23, QS-04 and QS-13 cannot be performed on it; §7 item 4 cannot be met as written for those instruments, the owner's decision open. |
 
 ---
 
@@ -39,8 +40,8 @@
 | **Severity** | SEV-2 Major, because a system requirement may be released without a hardware result |
 | **Standard Clause** | ASPICE PAM v4.0: SYS.4.BP3 (integrate and perform integration verification), SYS.4.BP5 (summarise and communicate results), SYS.5.BP3 (perform verification of the integrated system), SYS.5.BP5 (summarise and communicate results), and GP 2.1.4 (resources for the performance of the process), since no bench time is allocated to SYS.4 for `v0.04.0000` (ETB-MAN3-001 §8.1), and, for every process in scope, since three instruments the release supports are not available on the bench (§4). Also the entry criterion of ETB-SYS5-001 §8: system qualification starts only when every integration case has been performed and passed |
 | **Affected Work Products** | ETB-SYS4-001, ETB-SYS5-001, ETB-SYS5-002, ETB-MAN3-001 §7.2 |
-| **Disposition** | **Accepted, time-limited**: until the release `v0.05.0000`, planned for 2027-01-19 (ETB-MAN3-001 §7.1). The cases, the requalification and wiring the three instruments are #421 |
-| **Decided by** | The owner, 2026-11-17, recorded on #380; widened to the instruments on 2026-12-03 (#380, #423) |
+| **Disposition** | **Accepted, time-limited**: until the release `v0.06.0000`, the next minor release, with no date (ETB-MAN3-001 §7.1). Extended at the `v0.05.0000` release review (ETB-MAN3-002 §7.8); it was until `v0.05.0000`, planned for 2027-01-19. The cases, the requalification and wiring the instruments are #421 |
+| **Decided by** | The owner, 2026-11-17, recorded on #380; widened to the instruments on 2026-12-03 (#380, #423); extended to `v0.06.0000` on 2026-12-13 (#488) |
 | **Rating in the re-audit** | F. By the owner's decision of 2026-12-02 (#380), a gap this deviation covers is rated F in the re-audit of #380, and this deviation, not a performance record, is the evidence for that rating |
 
 ---
@@ -72,6 +73,21 @@ For the release after `v0.03.0000` (`v0.04.0000`):
   when every integration case has been performed and passed. With no case
   performed, the criterion cannot be met for `v0.04.0000`; this deviation is
   the record the criterion asks for when it is not met.
+
+**Extended at `v0.05.0000`.** The owner instructed on 2026-12-13: "Release
+v0.05.0000 now", without the hardware work of #421, and set the new due point
+as "v0.06.0000", tied to the next minor release rather than a date (#488). For
+`v0.05.0000` the non-conformance is as above: no integration case performed
+(ETB-SYS4-001 §8.3), no qualification campaign; the release's Kepler reference
+run (RR11, QS-20) is recorded in ETB-SYS5-002 and is not a case performed.
+
+**Instruments this bench will not have.** The owner said on 2026-12-13:
+"There is no usb serial device or relay.  They are not needed by kepler and
+not yet implemented here." and "The tds3014b is also unused by kepler". So
+ETB-SIT-23 and QS-13 (the USB serial adapter) and ETB-SIT-01, -02 and -15 and
+QS-04 (the TDS3014B) cannot be performed on this bench, and the condition of
+§7 item 4 cannot be met as written for those two instruments. The J-Link was
+also not on the bench on 2026-12-14 (owner: "The jlink is not present").
 
 What is done instead is the documentation that lets the hardware execution be
 done and recorded properly: cases, traces, resources, selection rules, and a
@@ -137,6 +153,12 @@ This deviation is closed when, for one release:
 If `v0.05.0000` slips, this deviation is reviewed at the release review
 (ETB-MAN3-001 §10.2), and either extended with a new date or the gap raised as
 a problem.
+
+At the `v0.05.0000` release review it was extended to `v0.06.0000` (§3, §4;
+ETB-MAN3-002 §7.8). Item 4 cannot be met on this bench for the USB serial
+adapter and the TDS3014B (§4). Whether it is narrowed to the instruments the
+bench has, or the instruments are brought, is the owner's decision, open at
+this review (ETB-MAN3-002 §7.9).
 
 ---
 
