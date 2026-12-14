@@ -1,0 +1,9 @@
+{
+  "version": "1.9.1",
+  "built": "2026-12-14T13:53:11Z",
+  "protocol": "1.8",
+  "model": "PCA10059",
+  "hex": "nordic_dongle_pca10059.hex",
+  "package": "nordic_dongle_dfu.zip",
+  "sha256": "e1f75e85759f10bf988499c21bc8e81eb88bc186765edf11b0e525e091d58c84"
+}

@@ -1,0 +1,72 @@
+# RR11 of v0.05.0000 (#488), attempt 2 of the item session_f_h_k: on the
+# owner's instruction of 2026-12-14, "Change the mode on tge gateway to normal
+# using wr mode normal   on completion of the test restore using wr mode test".
+# Supply on (CH1 0 V, CH2 3.3 V), then the test gateway 5C4EE7 to NORMAL.
+name: RR11 attempt 2 - supply on, gateway 5C4EE7 to NORMAL
+description: Power CH2 and put the test gateway into NORMAL mode so that it does not answer a sync.
+warning: |
+  THIS TEST SWITCHES THE GPD-3303D'S OUTPUT ON, WITH CHANNEL 2 AT 3.3 V, AND
+  CHANGES THE MODE OF THE TEST GATEWAY 5C4EE7 (WR MODE NORMAL; it resets).
+parameters:
+  gateway_address: "C9:91:37:E4:C7:36"
+  reply_timeout_s: 45.0
+  scan_s: 20.0
+  connect_s: 60.0
+  boot_s: 15.0
+plugins:
+  - U:/GitHub/EmbeddedTestBench/.claude/worktrees/release-v0-05-0000-3d1be8/plugins/kepler
+instruments:
+  dongle: ble-dongle
+  psu: gpd3303d
+setup:
+  - do: psu.status
+    expect:
+      - {name: tracking_independent, measure: tracking, equals: independent}
+  - do: psu.output_off
+    with: {channel: 1}
+  - do: psu.set_voltage
+    with: {channel: 2, volts: 3.3}
+  - do: psu.output_on
+    with: {channel: 2}
+  - do: sleep
+    with: {seconds: {param: boot_s}}
+  - do: dongle.start_log
+    with: {path: ble_session.log}
+tests:
+  - name: The gateway is put into NORMAL mode
+    steps:
+      - do: dongle.scan
+        with: {duration: {param: scan_s}}
+      - do: dongle.select
+        with: {sensor: {param: gateway_address}}
+      - do: dongle.open_link
+        with: {connect_timeout: {param: connect_s}}
+      - do: dongle.command
+        with: {request: "RD ID", timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: gateway_id, measure: value, equals: "0x5C4EE7"}
+      - do: dongle.command
+        with: {request: "RD MODE", timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: gateway_mode_before, measure: text, matches: '\S.*', reason: "recorded"}
+      - do: dongle.command
+        with: {request: "WR MODE NORMAL", timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: mode_normal_written, measure: text, equals: "ACK wr mode NORMAL"}
+      - do: dongle.close_link
+      - do: sleep
+        with: {seconds: 20.0}
+      - do: dongle.scan
+        with: {duration: {param: scan_s}}
+      - do: dongle.select
+        with: {sensor: {param: gateway_address}}
+      - do: dongle.open_link
+        with: {connect_timeout: {param: connect_s}}
+      - do: dongle.command
+        with: {request: "RD MODE", timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: gateway_mode_normal, measure: text, equals: "ACK rd mode = NORMAL"}
+      - do: dongle.close_link
+teardown:
+  - do: dongle.close_link
+  - do: dongle.stop_log

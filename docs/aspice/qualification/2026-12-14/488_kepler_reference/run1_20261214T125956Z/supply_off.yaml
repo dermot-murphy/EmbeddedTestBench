@@ -1,0 +1,14 @@
+# The Kepler reference run for v0.05.0000 (#488, RR11), last step: the
+# GPD-3303D output switched off, as it was before the run.
+name: Kepler reference run (DFU) - supply off
+description: Open the GPD-3303D's output switch and check it is open, tracking independent.
+instruments:
+  psu: gpd3303d
+tests:
+  - name: The supply's output is off, tracking independent
+    steps:
+      - do: psu.all_outputs_off
+      - do: psu.status
+        expect:
+          - {name: output_off, measure: output, equals: 0}
+          - {name: still_independent, measure: tracking, equals: independent}

@@ -66,10 +66,10 @@ sends (`TRACK<n>`, `SAV<n>`, `RCL<n>`, `BAUD<n>`), and the front panel itself.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.49 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.127 |
 | ETB-SWE3-002 | GPD-3303D Driver Design and Lessons Learned | 0.6 |
 | — | GW Instek GPD-X303S Series User Manual, remote-control chapter | Manufacturer's |
 | — | `docs/psu/GPD3303D_Notes.md` — usage notes for the driver | — |

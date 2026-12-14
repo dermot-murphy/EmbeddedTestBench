@@ -1,0 +1,368 @@
+{
+  "suite": "Kepler reference run (DFU) - reference application, version",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.05.0000",
+  "benchtools_ref": "d62a424d0675caef4745d4f39f0e181fa20af1d6",
+  "benchtools_dirty": false,
+  "requires": {
+    "specification": ">=0.05.0000"
+  },
+  "spec_source": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\release-v0-05-0000-3d1be8\\results\\kepler_reference\\20261214T125956Z\\kepler_reference_dfu.yaml",
+  "parameters": {
+    "sensor_address": "CE:CD:99:EE:91:C1",
+    "dfu_target": "KAPPA_5C168B",
+    "rd_id": "0x5C168B",
+    "supply_channel": 2,
+    "supply_v": 3.3,
+    "off_channel": 1,
+    "reference_version": "V11.05.0000",
+    "package": "U:/PrivateWork/Sensoteq/Kepler/reference_images/V11.05.0000/KAPPAX_APP_SDK17_PCB_V4X_RELEASE_OTA.zip",
+    "reply_timeout_s": 45.0,
+    "scan_s": 20.0,
+    "connect_s": 60.0,
+    "boot_s": 15.0,
+    "dfu_timeout_s": 240.0,
+    "dfu_scan_s": 10.0
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "PASS",
+  "started": "2026-12-14T12:59:58+00:00",
+  "finished": "2026-12-14T13:03:00+00:00",
+  "duration_s": 182.197189,
+  "totals": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "psu": {
+      "driver": "Gpd3303D",
+      "resource": "COM11",
+      "event": "PSU",
+      "manufacturer": "GW INSTEK",
+      "model": "GPD-3303D",
+      "serial_number": "GER916893",
+      "firmware": "V1.09",
+      "identity": "GW INSTEK,GPD-3303D,SN:GER916893,V1.09"
+    },
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=317513413214 dropped=0"
+    }
+  },
+  "plugins": [
+    {
+      "name": "kepler",
+      "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\release-v0-05-0000-3d1be8\\plugins\\kepler",
+      "ref": "d62a424d0675caef4745d4f39f0e181fa20af1d6",
+      "dirty": false
+    }
+  ],
+  "requirements": [],
+  "requirements_verified": {},
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "The supply is on, CH2 at 3.3 V, independent tracking",
+      "status": "PASS",
+      "requirement": "",
+      "duration_s": 0.426045,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "psu.read_channel",
+          "status": "PASS",
+          "duration_s": 0.425297,
+          "error": "",
+          "measurements": [
+            {
+              "name": "ch2_output_voltage",
+              "value": 3.2,
+              "unit": "V",
+              "limit": "= 3.3 +/- 0.1",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "ch2_output_current",
+              "value": 0.01,
+              "unit": "A",
+              "limit": ">= 0",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The sensor's version, SHA, ID, configuration and bootloader before",
+      "status": "PASS",
+      "requirement": "",
+      "duration_s": 1.50473,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 1.205251,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.061631,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_version",
+              "value": "V11.05.0000-258-G2E6B4622B",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.058866,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_sha",
+              "value": "2E6B4622B",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.06005,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_config",
+              "value": "FACTORY",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.060122,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_bootloader_v2",
+              "value": "ACK rd version-dfu = V2.00.0000",
+              "unit": "",
+              "limit": "= \"ACK rd version-dfu = V2.00.0000\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.056091,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    },
+    {
+      "name": "The reference application is sent by BLE DFU",
+      "status": "PASS",
+      "requirement": "",
+      "duration_s": 114.970021,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 1.660934,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.062466,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.056957,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.send_package",
+          "status": "PASS",
+          "duration_s": 98.187425,
+          "error": "",
+          "measurements": [
+            {
+              "name": "application",
+              "value": "Success",
+              "unit": "",
+              "limit": "= \"Success\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "done",
+              "value": "done",
+              "unit": "",
+              "limit": "= \"done\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "sleep",
+          "status": "PASS",
+          "duration_s": 15.000905,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    },
+    {
+      "name": "The sensor runs the reference version, with its own ID",
+      "status": "PASS",
+      "requirement": "",
+      "duration_s": 28.084307,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.scan",
+          "status": "PASS",
+          "duration_s": 20.012247,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.select",
+          "status": "PASS",
+          "duration_s": 0.003208,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 7.198117,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.572663,
+          "error": "",
+          "measurements": [
+            {
+              "name": "id_unchanged",
+              "value": "0x5C168B",
+              "unit": "",
+              "limit": "= \"0x5C168B\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059923,
+          "error": "",
+          "measurements": [
+            {
+              "name": "reference_version",
+              "value": "V11.05.0000",
+              "unit": "",
+              "limit": "= \"V11.05.0000\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.0596,
+          "error": "",
+          "measurements": [
+            {
+              "name": "after_sha",
+              "value": "533434BB2",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.060042,
+          "error": "",
+          "measurements": [
+            {
+              "name": "bootloader_v2",
+              "value": "ACK rd version-dfu = V2.00.0000",
+              "unit": "",
+              "limit": "= \"ACK rd version-dfu = V2.00.0000\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059454,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.05648,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    }
+  ]
+}

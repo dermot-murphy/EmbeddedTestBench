@@ -1,0 +1,636 @@
+{
+  "suite": "TX-988 routine START refusals are NACKs",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.05.0000",
+  "benchtools_ref": "d62a424d0675caef4745d4f39f0e181fa20af1d6",
+  "benchtools_dirty": false,
+  "requires": {},
+  "spec_source": "U:\\GitHub\\EmbeddedTestBench_Kepler\\innovateuk-sensor-V11.05.0000\\software\\test\\bench\\tx_988_routine_start_refusals_nack\\tx_988_routine_start_refusals_nack.yaml",
+  "parameters": {
+    "sensor_address": "CE:CD:99:EE:91:C1",
+    "boot_s": 10.0,
+    "reset_drop_s": 6.0,
+    "scan_s": 20.0,
+    "connect_s": 60.0,
+    "reply_timeout_s": 45.0,
+    "frame_window_s": 1.5,
+    "capture_end_s": 3.0,
+    "runspd_end_s": 10.0
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "PASS",
+  "started": "2026-12-14T13:28:42+00:00",
+  "finished": "2026-12-14T13:29:48+00:00",
+  "duration_s": 65.219124,
+  "totals": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=319222365810 dropped=0"
+    }
+  },
+  "plugins": [],
+  "requirements": [
+    "SR-222",
+    "SR-223",
+    "OT-A-07",
+    "OT-A-08",
+    "OT-A-09",
+    "OT-C-09",
+    "OT-C-10"
+  ],
+  "requirements_verified": {
+    "SR-222": "PASS",
+    "SR-223": "PASS"
+  },
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "1 Bad parameters answer NACK BAD PARAM and start nothing",
+      "status": "PASS",
+      "requirement": "SR-222",
+      "duration_s": 2.15976,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.57341,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_missing_nack",
+              "value": "NACK routine assist BAD PARAM",
+              "unit": "",
+              "limit": "= \"NACK routine assist BAD PARAM\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "assist_missing_one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.045885,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_interval_low_nack",
+              "value": "NACK routine assist BAD PARAM",
+              "unit": "",
+              "limit": "= \"NACK routine assist BAD PARAM\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059044,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_missing_nack",
+              "value": "NACK rd eol BAD PARAM",
+              "unit": "",
+              "limit": "= \"NACK rd eol BAD PARAM\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059807,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_period_high_nack",
+              "value": "NACK rd eol BAD PARAM",
+              "unit": "",
+              "limit": "= \"NACK rd eol BAD PARAM\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.060137,
+          "error": "",
+          "measurements": [
+            {
+              "name": "livedata_missing_nack",
+              "value": "NACK routine livedata BAD PARAM",
+              "unit": "",
+              "limit": "= \"NACK routine livedata BAD PARAM\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.061757,
+          "error": "",
+          "measurements": [
+            {
+              "name": "livedata_odr_low_nack",
+              "value": "NACK routine livedata BAD PARAM",
+              "unit": "",
+              "limit": "= \"NACK routine livedata BAD PARAM\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.057582,
+          "error": "",
+          "measurements": [
+            {
+              "name": "screen_rate_nack",
+              "value": "NACK routine screen BAD PARAM",
+              "unit": "",
+              "limit": "= \"NACK routine screen BAD PARAM\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.058308,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_not_started",
+              "value": "NACK routine assist NOT STARTED",
+              "unit": "",
+              "limit": "= \"NACK routine assist NOT STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.060418,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_not_started",
+              "value": "NACK rd eol NOT STARTED",
+              "unit": "",
+              "limit": "= \"NACK rd eol NOT STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059627,
+          "error": "",
+          "measurements": [
+            {
+              "name": "livedata_not_started",
+              "value": "NACK routine livedata NOT STARTED",
+              "unit": "",
+              "limit": "= \"NACK routine livedata NOT STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059367,
+          "error": "",
+          "measurements": [
+            {
+              "name": "screen_not_started",
+              "value": "NACK routine screen NOT STARTED",
+              "unit": "",
+              "limit": "= \"NACK routine screen NOT STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 While Install Assist runs the other starts answer NACK with the reason",
+      "status": "PASS",
+      "requirement": "SR-223",
+      "duration_s": 2.33913,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059553,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_started",
+              "value": "ACK routine assist = STARTED",
+              "unit": "",
+              "limit": "= \"ACK routine assist = STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.923812,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_again_nack",
+              "value": "NACK routine assist ALREADY RUNNING",
+              "unit": "",
+              "limit": "= \"NACK routine assist ALREADY RUNNING\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "assist_again_one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.054857,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_during_assist_nack",
+              "value": "NACK rd eol INSTALL ASSIST ACTIVE",
+              "unit": "",
+              "limit": "= \"NACK rd eol INSTALL ASSIST ACTIVE\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.060144,
+          "error": "",
+          "measurements": [
+            {
+              "name": "screen_during_assist_nack",
+              "value": "NACK routine screen INSTALL ASSIST ACTIVE",
+              "unit": "",
+              "limit": "= \"NACK routine screen INSTALL ASSIST ACTIVE\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059145,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_still_running",
+              "value": "ACK routine assist = RUNNING",
+              "unit": "",
+              "limit": "= \"ACK routine assist = RUNNING\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.05979,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_stopped_reply",
+              "value": "ACK routine stop = ALL STOPPED",
+              "unit": "",
+              "limit": "= \"ACK routine stop = ALL STOPPED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059938,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_stopped",
+              "value": "ACK routine assist = STOPPED",
+              "unit": "",
+              "limit": "= \"ACK routine assist = STOPPED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059743,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_refusal_started_nothing",
+              "value": "NACK rd eol NOT STARTED",
+              "unit": "",
+              "limit": "= \"NACK rd eol NOT STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 While the EOL RF test runs the other starts answer NACK with the reason",
+      "status": "PASS",
+      "requirement": "SR-223",
+      "duration_s": 1.920885,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059854,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_started",
+              "value": "ACK rd eol = RF TESTING STARTED",
+              "unit": "",
+              "limit": "= \"ACK rd eol = RF TESTING STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059489,
+          "error": "",
+          "measurements": [
+            {
+              "name": "assist_during_eol_nack",
+              "value": "NACK routine assist EOL ACTIVE",
+              "unit": "",
+              "limit": "= \"NACK routine assist EOL ACTIVE\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059806,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_again_nack",
+              "value": "NACK rd eol ALREADY RUNNING",
+              "unit": "",
+              "limit": "= \"NACK rd eol ALREADY RUNNING\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.575156,
+          "error": "",
+          "measurements": [
+            {
+              "name": "screen_during_eol_nack",
+              "value": "NACK routine screen EOL ACTIVE",
+              "unit": "",
+              "limit": "= \"NACK routine screen EOL ACTIVE\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "screen_during_eol_one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.044367,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_stopped_reply",
+              "value": "ACK routine stop = ALL STOPPED",
+              "unit": "",
+              "limit": "= \"ACK routine stop = ALL STOPPED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.058928,
+          "error": "",
+          "measurements": [
+            {
+              "name": "eol_stopped",
+              "value": "ACK rd eol = RF TEST STOPPED",
+              "unit": "",
+              "limit": "= \"ACK rd eol = RF TEST STOPPED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.060327,
+          "error": "",
+          "measurements": [
+            {
+              "name": "screen_refusals_started_nothing",
+              "value": "NACK routine screen NOT STARTED",
+              "unit": "",
+              "limit": "= \"NACK routine screen NOT STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 Accepted LiveData and Running Speed starts still answer ACK STARTED",
+      "status": "PASS",
+      "requirement": "SR-223",
+      "duration_s": 13.289798,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059277,
+          "error": "",
+          "measurements": [
+            {
+              "name": "livedata_started",
+              "value": "ACK routine livedata = STARTED",
+              "unit": "",
+              "limit": "= \"ACK routine livedata = STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "sleep",
+          "status": "PASS",
+          "duration_s": 3.000308,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.058397,
+          "error": "",
+          "measurements": [
+            {
+              "name": "livedata_complete",
+              "value": "ACK routine livedata = COMPLETE",
+              "unit": "",
+              "limit": "= \"ACK routine livedata = COMPLETE\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059307,
+          "error": "",
+          "measurements": [
+            {
+              "name": "hold_released",
+              "value": "ACK wr abort",
+              "unit": "",
+              "limit": "= \"ACK wr abort\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.062075,
+          "error": "",
+          "measurements": [
+            {
+              "name": "runspd_started",
+              "value": "ACK routine runspd = STARTED",
+              "unit": "",
+              "limit": "= \"ACK routine runspd = STARTED\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "sleep",
+          "status": "PASS",
+          "duration_s": 10.001202,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.045746,
+          "error": "",
+          "measurements": [
+            {
+              "name": "runspd_complete",
+              "value": "ACK routine runspd = COMPLETE",
+              "unit": "",
+              "limit": "= \"ACK routine runspd = COMPLETE\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

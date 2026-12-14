@@ -11,3 +11,8 @@ docs/**/*.md merge=etb-history
 # line endings must not change on checkout.
 benches/calibration/*.json -text
 docs/aspice/qualification/**/*calibration.json -text
+
+# A release's firmware image is identified by the SHA-256 of its bytes in its
+# manifest (ETB-SUP8-001 §6.1, CA5), so it is stored as built (the Intel HEX
+# files have CRLF line endings) and its line endings must not change (#488).
+docs/aspice/firmware_images/** -text

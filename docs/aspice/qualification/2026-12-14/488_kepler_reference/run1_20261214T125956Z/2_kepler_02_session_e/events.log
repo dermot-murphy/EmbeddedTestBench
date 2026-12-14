@@ -1,0 +1,175 @@
+time	event	step	data	result
+2026-12-14 13:11:27.468	CONNECT	Setup/S-1	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 13.930 s	SKIP
+2026-12-14 13:11:27.489	DELAY	Setup/S-2	500 ms	SKIP
+2026-12-14 13:11:28.001	TX	Setup/S-3	RD VERSION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:28.550	RX	Setup/S-3	ACK rd version = V11.05.0000 (34.470 ms, dongle clock)	PASS
+2026-12-14 13:11:28.565	TX	Setup/S-4	RD SHA (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:29.124	RX	Setup/S-4	ACK rd sha = 533434BB2 (41.068 ms, dongle clock)	PASS
+2026-12-14 13:11:29.140	TX	Setup/S-5	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:29.901	RX	Setup/S-5	ACK routine config = FACTORY (244.590 ms, dongle clock)	PASS
+2026-12-14 13:11:29.917	TX	E - Persistence (OT-E-01, OT-E-02)/E-01a	WR FRAMES-PER-PACKET 4 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:30.678	RX	E - Persistence (OT-E-01, OT-E-02)/E-01a	ACK wr frames-per-packet 4 Frames (248.300 ms, dongle clock)	PASS
+2026-12-14 13:11:30.693	TX	E - Persistence (OT-E-01, OT-E-02)/E-01b	ECURESET HARD (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:11:30.827	DISCONNECT	E - Persistence (OT-E-01, OT-E-02)/E-01b	sensor dropped the link 132.382 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:11:30.827	DELAY	E - Persistence (OT-E-01, OT-E-02)/E-01c	2000 ms	SKIP
+2026-12-14 13:11:46.400	CONNECT	E - Persistence (OT-E-01, OT-E-02)/E-01d	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 13.573 s	SKIP
+2026-12-14 13:11:46.417	TX	E - Persistence (OT-E-01, OT-E-02)/E-01e	RD FRAMES-PER-PACKET (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:47.631	RX	E - Persistence (OT-E-01, OT-E-02)/E-01e	ACK rd frames-per-packet = 4 Frames (701.842 ms, dongle clock)	PASS
+2026-12-14 13:11:47.647	TX	E - Persistence (OT-E-01, OT-E-02)/E-02a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:47.904	RX	E - Persistence (OT-E-01, OT-E-02)/E-02a	ACK routine config = FACTORY (251.061 ms, dongle clock)	PASS
+2026-12-14 13:11:47.928	TX	E - Persistence (OT-E-01, OT-E-02)/E-02b	ECURESET HARD (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:11:48.110	DISCONNECT	E - Persistence (OT-E-01, OT-E-02)/E-02b	sensor dropped the link 180.714 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:11:48.110	DELAY	E - Persistence (OT-E-01, OT-E-02)/E-02c	2000 ms	SKIP
+2026-12-14 13:12:03.696	CONNECT	E - Persistence (OT-E-01, OT-E-02)/E-02d	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 13.585 s	SKIP
+2026-12-14 13:12:03.718	TX	E - Persistence (OT-E-01, OT-E-02)/E-02e	RD FRAMES-PER-PACKET (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:12:04.753	RX	E - Persistence (OT-E-01, OT-E-02)/E-02e	ACK rd frames-per-packet = 3 Frames (516.635 ms, dongle clock)	PASS
+2026-12-14 13:12:04.769	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03a	WR IGNORE-DURATION 30 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:12:05.020	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03a	ACK wr ignore-duration 30 Sec (245.778 ms, dongle clock)	PASS
+2026-12-14 13:12:05.035	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03w	45000 ms	SKIP
+2026-12-14 13:12:50.045	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03b	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:12:50.107	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03b	ACK rd phase = DETECT (57.942 ms, dongle clock)	PASS
+2026-12-14 13:12:50.122	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03c	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:12:50.167	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03c	ACK wr abort (40.800 ms, dongle clock)	PASS
+2026-12-14 13:12:50.184	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03d	28500 ms	SKIP
+2026-12-14 13:13:18.703	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03e	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:13:18.756	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03e	ACK rd phase = IGNORE (49.335 ms, dongle clock)	PASS
+2026-12-14 13:13:18.780	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03f	3000 ms	SKIP
+2026-12-14 13:13:21.791	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03g	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:13:21.846	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-03g	ACK rd phase = DETECT (50.502 ms, dongle clock)	PASS
+2026-12-14 13:13:21.869	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09a	100 ms	SKIP
+2026-12-14 13:13:21.991	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09b	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:13:22.055	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09b	ACK wr abort (60.037 ms, dongle clock)	PASS
+2026-12-14 13:13:22.070	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09c	28500 ms	SKIP
+2026-12-14 13:13:50.591	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09d	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:13:50.645	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09d	ACK rd phase = IGNORE (49.475 ms, dongle clock)	PASS
+2026-12-14 13:13:50.668	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09e	3000 ms	SKIP
+2026-12-14 13:13:53.694	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09f	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:13:53.735	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09f	ACK rd phase = DETECT (36.580 ms, dongle clock)	PASS
+2026-12-14 13:13:53.756	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09g	4000 ms	SKIP
+2026-12-14 13:13:57.775	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09h	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:13:57.814	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09h	ACK wr abort (35.188 ms, dongle clock)	PASS
+2026-12-14 13:13:57.837	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09i	28500 ms	SKIP
+2026-12-14 13:14:26.360	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09j	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:14:26.403	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09j	ACK rd phase = IGNORE (39.235 ms, dongle clock)	PASS
+2026-12-14 13:14:26.421	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09k	3000 ms	SKIP
+2026-12-14 13:14:29.437	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09l	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:14:29.494	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09l	ACK rd phase = DETECT (51.827 ms, dongle clock)	PASS
+2026-12-14 13:14:29.515	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09m	7000 ms	SKIP
+2026-12-14 13:14:36.535	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09n	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:14:36.572	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09n	ACK wr abort (33.687 ms, dongle clock)	PASS
+2026-12-14 13:14:36.596	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09o	28500 ms	SKIP
+2026-12-14 13:15:05.109	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09p	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:15:05.162	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09p	ACK rd phase = IGNORE (48.565 ms, dongle clock)	PASS
+2026-12-14 13:15:05.183	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09q	3000 ms	SKIP
+2026-12-14 13:15:08.196	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09r	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:15:08.251	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-09r	ACK rd phase = DETECT (51.123 ms, dongle clock)	PASS
+2026-12-14 13:15:08.273	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10a	WR IGNORE-DURATION 10 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:15:08.522	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10a	ACK wr ignore-duration 10 Sec (243.867 ms, dongle clock)	PASS
+2026-12-14 13:15:08.547	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10b	45000 ms	SKIP
+2026-12-14 13:15:53.567	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10c	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:15:53.610	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10c	ACK rd phase = DETECT (38.868 ms, dongle clock)	PASS
+2026-12-14 13:15:53.629	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10d	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:15:53.670	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10d	ACK wr abort (36.822 ms, dongle clock)	PASS
+2026-12-14 13:15:53.691	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10e	8500 ms	SKIP
+2026-12-14 13:16:02.203	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10f	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:16:02.249	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10f	ACK rd phase = IGNORE (42.017 ms, dongle clock)	PASS
+2026-12-14 13:16:02.266	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10g	3000 ms	SKIP
+2026-12-14 13:16:05.280	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10h	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:16:05.339	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10h	ACK rd phase = DETECT (55.378 ms, dongle clock)	PASS
+2026-12-14 13:16:05.359	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10i	WR IGNORE-DURATION 60 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:16:05.610	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10i	ACK wr ignore-duration 60 Sec (246.166 ms, dongle clock)	PASS
+2026-12-14 13:16:05.636	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10j	45000 ms	SKIP
+2026-12-14 13:16:50.648	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10k	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:16:50.698	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10k	ACK rd phase = DETECT (45.048 ms, dongle clock)	PASS
+2026-12-14 13:16:50.711	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10l	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:16:50.757	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10l	ACK wr abort (42.829 ms, dongle clock)	PASS
+2026-12-14 13:16:50.772	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10m	58500 ms	SKIP
+2026-12-14 13:17:49.285	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10n	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:17:49.345	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10n	ACK rd phase = IGNORE (55.968 ms, dongle clock)	PASS
+2026-12-14 13:17:49.362	DELAY	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10o	3000 ms	SKIP
+2026-12-14 13:17:52.377	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10p	RD PHASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:17:52.435	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10p	ACK rd phase = DETECT (53.905 ms, dongle clock)	PASS
+2026-12-14 13:17:52.455	TX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10q	WR IGNORE-DURATION 10 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:17:52.706	RX	E - IGNORE duration (OT-E-03, OT-E-09, OT-E-10)/E-10q	ACK wr ignore-duration 10 Sec (245.079 ms, dongle clock)	PASS
+2026-12-14 13:17:52.719	TX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23a	WR MODE TEST (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:17:53.062	DISCONNECT	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23a	sensor dropped the link 341.918 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:17:53.062	DELAY	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23b	15000 ms	SKIP
+2026-12-14 13:18:18.786	CONNECT	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23c	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 10.723 s	SKIP
+2026-12-14 13:18:18.807	TX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23d	RD MODE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:18:18.849	RX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23d	ACK rd mode = TEST (37.684 ms, dongle clock)	PASS
+2026-12-14 13:18:18.868	TX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23e	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:18:19.427	RX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23e	NACK wr abort NOT IN NORMAL MODE (36.259 ms, dongle clock)	PASS
+2026-12-14 13:18:19.442	TX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23f	WR TRIGGER (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:18:20.023	RX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23f	NACK wr trigger NOT IN NORMAL MODE (61.972 ms, dongle clock)	PASS
+2026-12-14 13:18:20.039	TX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23g	ROUTINE SYNC START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:18:20.589	RX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23g	NACK routine sync NOT IN NORMAL MODE (34.679 ms, dongle clock)	PASS
+2026-12-14 13:18:20.604	TX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23h	WR MODE NORMAL (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:18:20.945	DISCONNECT	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23h	sensor dropped the link 339.629 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:18:20.945	DELAY	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23i	15000 ms	SKIP
+2026-12-14 13:18:50.705	CONNECT	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23j	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 14.760 s	SKIP
+2026-12-14 13:18:50.728	TX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23k	RD MODE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:18:51.308	RX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23k	ACK rd mode = NORMAL (575.562 ms, dongle clock)	PASS
+2026-12-14 13:18:51.322	TX	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23l	ECURESET HARD (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:18:51.455	DISCONNECT	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23l	sensor dropped the link 131.028 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:18:51.455	DELAY	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23m	2000 ms	SKIP
+2026-12-14 13:19:07.032	CONNECT	E - NORMAL-mode gate and hard reset (OT-E-23)/E-23n	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 13.577 s	SKIP
+2026-12-14 13:19:07.050	TX	E - ROPING mode reports itself (OT-E-06)/E-06a	WR MODE ROPING (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:19:08.082	DISCONNECT	E - ROPING mode reports itself (OT-E-06)/E-06a	sensor dropped the link 1030.658 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:19:08.082	DELAY	E - ROPING mode reports itself (OT-E-06)/E-06b	15000 ms	SKIP
+2026-12-14 13:19:37.840	CONNECT	E - ROPING mode reports itself (OT-E-06)/E-06c	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 14.758 s	SKIP
+2026-12-14 13:19:37.866	TX	E - ROPING mode reports itself (OT-E-06)/E-06d	RD MODE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:19:38.411	RX	E - ROPING mode reports itself (OT-E-06)/E-06d	ACK rd mode = ROPING (32.640 ms, dongle clock)	PASS
+2026-12-14 13:19:38.426	TX	E - ROPING mode reports itself (OT-E-06)/E-06e	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:19:38.473	RX	E - ROPING mode reports itself (OT-E-06)/E-06e	ACK rd config = ROPING (42.577 ms, dongle clock)	PASS
+2026-12-14 13:19:38.489	TX	E - ROPING mode reports itself (OT-E-06)/E-06f	WR MODE NORMAL (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:19:38.830	DISCONNECT	E - ROPING mode reports itself (OT-E-06)/E-06f	sensor dropped the link 339.429 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:19:38.830	DELAY	E - ROPING mode reports itself (OT-E-06)/E-06g	15000 ms	SKIP
+2026-12-14 13:20:08.599	CONNECT	E - ROPING mode reports itself (OT-E-06)/E-06h	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 14.768 s	SKIP
+2026-12-14 13:20:08.623	TX	E - ROPING mode reports itself (OT-E-06)/E-06i	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:08.872	RX	E - ROPING mode reports itself (OT-E-06)/E-06i	ACK routine config = FACTORY (243.718 ms, dongle clock)	PASS
+2026-12-14 13:20:08.892	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29a	ROUTINE CONFIG START BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:09.142	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29a	ACK routine config = BATTERY (243.993 ms, dongle clock)	PASS
+2026-12-14 13:20:09.161	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29b	WR FFT-ENABLE ON (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:09.412	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29b	ACK wr fft-enable ENABLE (245.730 ms, dongle clock)	PASS
+2026-12-14 13:20:09.433	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29c	WR FFT-TX-PERIOD 20 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:09.682	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29c	ACK wr fft-tx-period 20 Sec (243.943 ms, dongle clock)	PASS
+2026-12-14 13:20:09.700	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29d	WR FFT-ODR 800 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:16.611	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29d	ACK wr fft-odr 800 Hz (6906.855 ms, dongle clock)	PASS
+2026-12-14 13:20:16.627	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29e	WR FFT-SAMPLES 512 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:16.882	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29e	ACK wr fft-samples 512 Samples (249.549 ms, dongle clock)	PASS
+2026-12-14 13:20:16.897	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29f	WR FFT-SCALING LOWEST (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:17.151	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29f	ACK wr fft-scaling LOWEST (249.553 ms, dongle clock)	PASS
+2026-12-14 13:20:17.174	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29g	WR FFT-FIRST-BIN 5 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:17.421	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29g	ACK wr fft-first-bin 5 Bins (242.988 ms, dongle clock)	PASS
+2026-12-14 13:20:17.432	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29h	WR FFT-LAST-BIN 100 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:17.481	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29h	NACK INVALID COMMAND (44.907 ms, dongle clock)	PASS
+2026-12-14 13:20:17.499	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29i	WR FFT-AXIS 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:18.255	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29i	ACK wr fft-axis 2 (247.585 ms, dongle clock)	PASS
+2026-12-14 13:20:18.271	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29j	WR SHORT-CAPTURE 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:18.531	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29j	ACK wr short-capture 1 (255.705 ms, dongle clock)	PASS
+2026-12-14 13:20:18.549	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29k	WR FFT-MACHINE-OFF-COUNT 6 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:18.801	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29k	ACK wr fft-machine-off-count 6 (247.740 ms, dongle clock)	PASS
+2026-12-14 13:20:18.827	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29l	WR CONFIG-FRAME-ENABLE DISABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:19.102	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29l	ACK wr config-frame-enable DISABLE (268.766 ms, dongle clock)	PASS
+2026-12-14 13:20:19.116	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29m	WR LISTEN-ENABLE FALSE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:19.371	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29m	ACK wr listen-enable DISABLE (250.474 ms, dongle clock)	PASS
+2026-12-14 13:20:19.392	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29n	WR TWFA-ENABLE OFF (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:19.641	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29n	ACK wr twfa-enable DISABLE (244.458 ms, dongle clock)	PASS
+2026-12-14 13:20:19.654	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29o	WR TWFB-ENABLE OFF (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:19.911	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29o	ACK wr twfb-enable DISABLE (252.454 ms, dongle clock)	PASS
+2026-12-14 13:20:19.927	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29p	WR DETECT-COUNT 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:20.181	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29p	ACK wr detect-count 1 Ticks (249.240 ms, dongle clock)	PASS
+2026-12-14 13:20:20.199	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29q	WR DETECT-PERIOD 20 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:20:20.451	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29q	ACK wr detect-period 20 Sec/Tick (247.212 ms, dongle clock)	PASS
+2026-12-14 13:20:20.470	DELAY	E - Roping parameter set from BATTERY (OT-E-29)/E-29w	45000 ms	SKIP
+2026-12-14 13:21:05.494	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29r	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:05.539	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29r	ACK rd config = CUSTOM (41.312 ms, dongle clock)	PASS
+2026-12-14 13:21:05.555	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29s	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:05.599	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29s	ACK rd fft-axis = Z-AXIS (40.016 ms, dongle clock)	PASS
+2026-12-14 13:21:05.616	TX	E - Roping parameter set from BATTERY (OT-E-29)/E-29t	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:05.869	RX	E - Roping parameter set from BATTERY (OT-E-29)/E-29t	ACK routine config = FACTORY (248.093 ms, dongle clock)	PASS
+2026-12-14 13:21:05.892	TX	Restore/Z-1	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:06.169	RX	Restore/Z-1	ACK routine config = FACTORY (271.967 ms, dongle clock)	PASS
+2026-12-14 13:21:06.184	TX	Restore/Z-2	RD MODE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:06.229	RX	Restore/Z-2	ACK rd mode = NORMAL (40.943 ms, dongle clock)	PASS
+2026-12-14 13:21:06.287	DISCONNECT	Restore/Z-3	link closed by the dongle	SKIP

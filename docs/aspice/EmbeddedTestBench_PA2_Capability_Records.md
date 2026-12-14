@@ -38,8 +38,8 @@
 | 0.12 | 2026-12-04 | Claude | #445: §8 - the Deviations row lists ETB-DEV-005 and SWE.5, SWE.6. |
 | 0.13 | 2026-12-04 | Claude | #449: §8 - the Deviations row lists ETB-DEV-006 and SUP.9. |
 | 0.14 | 2026-12-07 | Claude | #410: §8 - the Deviations row lists ETB-DEV-007 and ACQ.4, SUP.10. |
-| next | 2026-12-07 | Claude | #380: final ratings from the re-audit of `v0.04.0000` (ETB-SUP1-002 §10). Every generic practice rated F for every process, GP 2.1.4 by ETB-DEV-004 for SYS.4, SYS.5 and SWE.1 to SWE.6; text that described the earlier weaknesses brought up to date. §7 gives the earlier and the final rating per practice, and §7.1 the final ratings per process: PA 1.1, PA 2.1 and PA 2.2 F, CL2 for all 17, on the owner's rules (deviations count as F; C1 to C4), with the deviation basis for SYS.4, SYS.5 and ACQ.4. §7.2 lists what remains. §3.1 and §3.2 cite ETB-SUP1-002 and the deviations. |
-| next | 2026-12-07 | Claude | #380, review round 1 (PR #459): F1 - §7.1's heading and text say that the ratings are those of the tag except SUP.9, which was at CL1 at the tag (BP2 L) and is at CL2 from 2026-12-07, after the tag, on the cause records; the SUP.9 row and the overall statement say 16 of 17 at the tag. F2 - §7.1 points to ETB-SUP1-002 §10.10 for the records made after the tag that are credited. F3 - GP 2.2.4 names the RR1 sample of 42 pull requests (#361 and #378 to #451) and counts #453 and #455 separately. |
+| 0.15 | 2026-12-07 | Claude | #380: final ratings from the re-audit of `v0.04.0000` (ETB-SUP1-002 §10). Every generic practice rated F for every process, GP 2.1.4 by ETB-DEV-004 for SYS.4, SYS.5 and SWE.1 to SWE.6; text that described the earlier weaknesses brought up to date. §7 gives the earlier and the final rating per practice, and §7.1 the final ratings per process: PA 1.1, PA 2.1 and PA 2.2 F, CL2 for all 17, on the owner's rules (deviations count as F; C1 to C4), with the deviation basis for SYS.4, SYS.5 and ACQ.4. §7.2 lists what remains. §3.1 and §3.2 cite ETB-SUP1-002 and the deviations. |
+| 0.16 | 2026-12-07 | Claude | #380, review round 1 (PR #459): F1 - §7.1's heading and text say that the ratings are those of the tag except SUP.9, which was at CL1 at the tag (BP2 L) and is at CL2 from 2026-12-07, after the tag, on the cause records; the SUP.9 row and the overall statement say 16 of 17 at the tag. F2 - §7.1 points to ETB-SUP1-002 §10.10 for the records made after the tag that are credited. F3 - GP 2.2.4 names the RR1 sample of 42 pull requests (#361 and #378 to #451) and counts #453 and #455 separately. |
 
 ---
 
@@ -66,13 +66,13 @@ documents the final ratings of §7 rest on:
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP1-002 | Internal Audit Report — Releases v0.03.0000 and v0.04.0000 | 0.3 |
+| ETB-SUP1-002 | Internal Audit Report — Releases v0.03.0000 and v0.04.0000 | 0.6 |
 | ETB-DEV-003 | Deviation Record — Independence of Quality Assurance | 0.3 |
-| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.7 |
 | ETB-DEV-005 | Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
-| ETB-DEV-007 | Deviation Record — Dependabot Still Ignores CStyleCheck | 0.2 |
-| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.7 |
+| ETB-DEV-007 | Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 |
+| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.12 |
 
 ### 3.3 Scope
 

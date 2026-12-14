@@ -46,7 +46,7 @@
 | 0.20 | 2026-12-04 | Claude | #427: §4.4 - the bench-PC installation is dated 2026-11-17, apart from the reading of the terms on 2026-11-18; the copyright row says what `ps3000apg.en-15` §1.2 says; the 6000A and 4000A sources are recorded as not identified, and the outcome rests on the first two sources only (#407 review F1 to F3). |
 | 0.21 | 2026-12-04 | Claude | #425: §7 item 6 - the dongle's X-macro exclusion is lifted: its error type is `protocol_error_t`, with members `PROTOCOL_ERROR_*` and the table `PROTOCOL_ERROR_TABLE`, so `.cstylecheck-dongle-exclusions.yml` is removed. |
 | 0.22 | 2026-12-07 | Claude | #410: §6 - the Dependabot run of 2026-12-07 still logged the CStyleCheck ignore; ETB-DEV-007 accepts it for `v0.04.0000`, and #452 investigates. |
-| next | 2026-12-08 | Claude | #452: §6 - the CStyleCheck ignore lifted on 2026-12-08 by re-opening #222, the remedy Dependabot named when it set the ignore; the Dependabot run of 2026-12-08 (run 48025272163) holds no ignore condition. ETB-DEV-007 is closed. |
+| 0.23 | 2026-12-08 | Claude | #452: §6 - the CStyleCheck ignore lifted on 2026-12-08 by re-opening #222, the remedy Dependabot named when it set the ignore; the Dependabot run of 2026-12-08 (run 48025272163) holds no ignore condition. ETB-DEV-007 is closed. |
 
 ---
 
@@ -69,11 +69,11 @@ not apply and are recorded as not applicable in §9 rather than invented.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
 
 ### 3.3 Scope
 

@@ -67,12 +67,12 @@
 | 0.41 | 2026-12-04 | Claude | #427: §7.0 and §7 - AD-33 (the dongle reports dropped lines in the stream) and AD-34 (`monitor()` flushes GDB's register cache after every command), the #396 decisions, recorded with their alternatives (#405 review F8). §8.9 rule 5 - the run-state records were checked against the simulated GDB only, not on hardware (#405 review F9). |
 | 0.42 | 2026-12-04 | Claude | #427, review round 1 (PR #440): AD-34 is decided by C5 alone; C9 removed. |
 | 0.43 | 2026-12-04 | Claude | #428: AD-34 consequences and §8.9 rule J1 - `monitor()` refuses `go` and `g`, rather than leaving `is_halted` True while the core runs (#405 review F4). |
-| next | 2026-12-09 | Claude | #239: §10 - a specification or bench file can state the `benchtools` versions it accepts (`requires`), and every report names the version that made the run. |
-| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §10 - the reports also name the git commit of a `benchtools` checkout and the `requires` stated. |
-| next | 2026-12-09 | Claude | #239: the J-Link `backup` step's timeout, 180.0 s as flash and restore. |
-| next | 2026-12-09 | Claude | #463: AD-32 extended - the kit firmware also sends single packets (`tx`, line protocol 2), polled so the receive interrupt is untouched, and the driver's `transmit` uses it; its trace SWE4-UT-S2LPKITFW 33, SWE4-UT-S2LPKITHOST 48 and `463_kit_tx/`. §8.11: `tx.c` and `cmd.c` in the source list, protocol 1 or 2 accepted, the transmit states, and its timing. |
-| next | 2026-12-09 | Claude | #463, review round 1 (pre-push): AD-32 - the send leaves the register setup as it was (packet length restored; refused in shutdown and out of READY); the transmit state diagram and the timing row (the 4 s floor, the resynchronisation on `id`); traces 37 and 58. |
-| next | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SHAKER-ARC-001 restated; AD-36 added (two modes; open loop in use from a calibration with its uncertainty). Review round 1 (pre-push): AD-35 - the reference interface as a versioned `typing.Protocol`, checked on opening, and `traceable` in `describe()`; AD-36 - the uncertainty by Student's t, `max_uncertainty_pct`, mains, traceability, the exciter required. Owner's approval with changes (2026-12-09): AD-36 - every frequency within the bench's limits accepted, interpolated log-log between calibrated frequencies and extrapolated beyond, with an across-frequency term in the expected deviation; the uncertainty ceiling and mains are warnings; `expect`. |
+| 0.44 | 2026-12-09 | Claude | #239: §10 - a specification or bench file can state the `benchtools` versions it accepts (`requires`), and every report names the version that made the run. |
+| 0.45 | 2026-12-09 | Claude | #239, review round 1 (pre-push): §10 - the reports also name the git commit of a `benchtools` checkout and the `requires` stated. |
+| 0.46 | 2026-12-09 | Claude | #239: the J-Link `backup` step's timeout, 180.0 s as flash and restore. |
+| 0.47 | 2026-12-09 | Claude | #463: AD-32 extended - the kit firmware also sends single packets (`tx`, line protocol 2), polled so the receive interrupt is untouched, and the driver's `transmit` uses it; its trace SWE4-UT-S2LPKITFW 33, SWE4-UT-S2LPKITHOST 48 and `463_kit_tx/`. §8.11: `tx.c` and `cmd.c` in the source list, protocol 1 or 2 accepted, the transmit states, and its timing. |
+| 0.48 | 2026-12-09 | Claude | #463, review round 1 (pre-push): AD-32 - the send leaves the register setup as it was (packet length restored; refused in shutdown and out of READY); the transmit state diagram and the timing row (the 4 s floor, the resynchronisation on `id`); traces 37 and 58. |
+| 0.49 | 2026-12-09 | Claude | #246: SHAKER-ARC-001 added, the shaker - an exciter on a PICO2 Test Board generator channel, regulated on a reference accelerometer that a device plugin provides; §7.0 and §7 AD-35 (the reference comes from a plugin hook; the loop regulates the tone); §9 resource rows; §10 the generator-to-exciter link. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SHAKER-ARC-001 restated; AD-36 added (two modes; open loop in use from a calibration with its uncertainty). Review round 1 (pre-push): AD-35 - the reference interface as a versioned `typing.Protocol`, checked on opening, and `traceable` in `describe()`; AD-36 - the uncertainty by Student's t, `max_uncertainty_pct`, mains, traceability, the exciter required. Owner's approval with changes (2026-12-09): AD-36 - every frequency within the bench's limits accepted, interpolated log-log between calibrated frequencies and extrapolated beyond, with an across-frequency term in the expected deviation; the uncertainty ceiling and mains are warnings; `expect`. |
 
 ---
 
@@ -88,11 +88,11 @@ This document satisfies **Automotive SPICE® PAM v4.0, SWE.2 — Software Archit
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.49 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.127 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.118 |
 
 ---
 

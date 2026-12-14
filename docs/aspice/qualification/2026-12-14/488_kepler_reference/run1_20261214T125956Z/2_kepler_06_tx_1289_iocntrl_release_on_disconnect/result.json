@@ -1,0 +1,268 @@
+{
+  "suite": "TX-1289 IOCNTRL LED override released on BLE disconnect",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.05.0000",
+  "benchtools_ref": "d62a424d0675caef4745d4f39f0e181fa20af1d6",
+  "benchtools_dirty": false,
+  "requires": {},
+  "spec_source": "U:\\GitHub\\EmbeddedTestBench_Kepler\\innovateuk-sensor-V11.05.0000\\software\\test\\bench\\tx_1289_iocntrl_release_on_disconnect\\tx_1289_iocntrl_release_on_disconnect.yaml",
+  "parameters": {
+    "sensor_address": "CE:CD:99:EE:91:C1",
+    "scan_s": 20.0,
+    "connect_s": 60.0,
+    "reconnect_gap_s": 5.0,
+    "reply_timeout_s": 45.0,
+    "frame_window_s": 1.5
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "PASS",
+  "started": "2026-12-14T13:29:49+00:00",
+  "finished": "2026-12-14T13:30:39+00:00",
+  "duration_s": 49.203911,
+  "totals": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=319289089878 dropped=0"
+    }
+  },
+  "plugins": [],
+  "requirements": [
+    "SR-239"
+  ],
+  "requirements_verified": {
+    "SR-239": "PASS"
+  },
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "1 Within one connection the override holds until RELEASE",
+      "status": "PASS",
+      "requirement": "SR-239",
+      "duration_s": 3.13248,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.575722,
+          "error": "",
+          "measurements": [
+            {
+              "name": "ack_on",
+              "value": "ACK iocntrl INDICATION ON",
+              "unit": "",
+              "limit": "= \"ACK iocntrl INDICATION ON\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.55608,
+          "error": "",
+          "measurements": [
+            {
+              "name": "ack_release_while_held",
+              "value": "ACK iocntrl INDICATION RELEASE",
+              "unit": "",
+              "limit": "= \"ACK iocntrl INDICATION RELEASE\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 A disconnection releases an IOCNTRL LED ON",
+      "status": "PASS",
+      "requirement": "SR-239",
+      "duration_s": 8.677246,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.555319,
+          "error": "",
+          "measurements": [
+            {
+              "name": "ack_on",
+              "value": "ACK iocntrl INDICATION ON",
+              "unit": "",
+              "limit": "= \"ACK iocntrl INDICATION ON\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.048001,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "sleep",
+          "status": "PASS",
+          "duration_s": 5.000237,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 0.498876,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.573204,
+          "error": "",
+          "measurements": [
+            {
+              "name": "released_by_disconnect",
+              "value": "NACK iocntrl INDICATION RELEASE LED was not under IOCNTRL",
+              "unit": "",
+              "limit": "= \"NACK iocntrl INDICATION RELEASE LED was not under IOCNTRL\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 A disconnection releases an IOCNTRL LED OFF",
+      "status": "PASS",
+      "requirement": "SR-239",
+      "duration_s": 8.689287,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.563155,
+          "error": "",
+          "measurements": [
+            {
+              "name": "ack_off",
+              "value": "ACK iocntrl INDICATION OFF",
+              "unit": "",
+              "limit": "= \"ACK iocntrl INDICATION OFF\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.041957,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "sleep",
+          "status": "PASS",
+          "duration_s": 5.000387,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 0.503816,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.577796,
+          "error": "",
+          "measurements": [
+            {
+              "name": "released_by_disconnect",
+              "value": "NACK iocntrl INDICATION RELEASE LED was not under IOCNTRL",
+              "unit": "",
+              "limit": "= \"NACK iocntrl INDICATION RELEASE LED was not under IOCNTRL\"",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "one_frame",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

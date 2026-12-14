@@ -32,7 +32,10 @@
 | 0.6 | 2026-12-07 | Claude | #410: §5 - baseline `v0.04.0000`: RR7, configuration audit CA2 to CA7 on the release branch head `df6d184`, CA7 read back from the live rulesets, no drift; RR8, recovery check. Review & Approval renumbered §6. |
 | 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F1, F8 - §5.1 CA6 performed on `2983e0a`, the head of #453, from its check runs: all 8 checks required on `main` passed, with run and job IDs; §5 says which commit each check was made on, and that only CA1 waits for the tag (RR9). `do_not_enforce_on_create` was found against ETB-SUP8-001 0.38 and is recorded by 0.39 on this branch, the version §3.2 cites. |
 | 0.8 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5 and §5.1, CA5 performed again, against ETB-SVD-001 §5.2 and §5.4, on the release head after the change that commits the manifests of the three released firmware images under `docs/aspice/firmware_images/v0.04.0000/`: Pass, with the two simulated manifests of `benches/simulated/`. It records that F2 found no manifest for the §5.2 images at `df6d184`, where CA5 had been recorded as Pass, where each manifest came from, and that the `built` time of the PICO2 and S2-LP manifests is not verified against the images; on the owner's decision of 2026-12-07 |
-| next | 2026-12-07 | Claude | #410: §5.3 - RR9, configuration audit CA1 to CA7 on the tag `v0.04.0000` (`31d24bb`): all Pass; CA6 from the required checks of #453 at `29a6659` and the push CI on `31d24bb` and the tag; CA7 read back again, no drift; the back-merge #455, the surviving `main` and `develop`, and the GitHub release. §5.4 - RR10, the first export of the GitHub-only records: directory, counts, `manifest.json` SHA-256, `sha256sum -c` passed. |
+| 0.9 | 2026-12-07 | Claude | #410: §5.3 - RR9, configuration audit CA1 to CA7 on the tag `v0.04.0000` (`31d24bb`): all Pass; CA6 from the required checks of #453 at `29a6659` and the push CI on `31d24bb` and the tag; CA7 read back again, no drift; the back-merge #455, the surviving `main` and `develop`, and the GitHub release. §5.4 - RR10, the first export of the GitHub-only records: directory, counts, `manifest.json` SHA-256, `sha256sum -c` passed. |
+| 0.10 | 2026-12-14 | Claude | #488: §6 - baseline `v0.05.0000`: RR7, configuration audit CA2 to CA4 and CA7 on the release branch head `44f020c`, CA7 read back from the live rulesets, no drift; CA5 and CA6 on the pushed branch; RR8, the recovery check. Review & Approval is now §7. |
+| 0.11 | 2026-12-14 | Claude | #488: §6.1 - CA5 performed on the commit that adds the release images from `firmware` run 49302290385 on `f040037`: each image's SHA-256 equals its manifest's; the images are stored `-text`. |
+| 0.12 | 2026-12-14 | Claude | #488: §6.1 - CA6 performed on `929cc2f`, the head of #492: all 22 check runs success, the 8 required on `main` named with their run ids. |
 
 ---
 
@@ -66,9 +69,9 @@ is the one addition allowed to an entry after it is merged.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
-| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
+| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
 
 ### 3.3 Scope
 
@@ -453,7 +456,82 @@ was not checked.
 
 ---
 
-## 6. Review & Approval
+## 6. Baseline `v0.05.0000`
+
+Performed 2026-12-14 by Claude, during #488, on the bench PC, on the release
+branch `release/v0.05.0000` before its pull request into `main` (ETB-SUP8-001
+§5.6, RR7 and RR8).
+
+CA2 to CA4 and CA7 were performed on
+`44f020caf6476707b3ca635240da5aaf7da10673` (`44f020c`, "#488: number the
+revision rows for v0.05.0000"), the local branch head when the audit ran. It
+was not yet pushed: no `release/v0.05.0000` existed on GitHub. CA5 needs the
+release's firmware images, taken from a `firmware` run on the pushed release
+branch (ETB-SUP8-001 §6.1), and CA6 needs the release pull request's checks;
+both are performed on the pushed branch and recorded below when done. Only CA1
+waits for the tag, and is done in RR9. Anything committed after the commit
+each check names is not covered by that check; the audit on the tag (RR9)
+covers it.
+
+### 6.1 Configuration Audit
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| CA1 | Tag annotated, on the release merge commit | Not done here | The tag `v0.05.0000` does not exist yet (`git tag -l 'v*'` ends at `v0.04.0000`). Done in RR9 |
+| CA2 | Package version is the release's | Pass | `pyproject.toml` line 7 `version = "0.05.0000"`; `benchtools/__init__.py` line 26 `__version__ = "0.05.0000"` |
+| CA3 | ETB-SVD-001 §5.3 lists every controlled document at its version, and no other | Pass | `python scripts/doc_versions.py list`: 44 controlled documents. ETB-SVD-001 §5.3: 44 rows. A script comparing the two found no document missing from §5.3, no extra row, and no version mismatch. `python -m pytest tests/test_traceability.py tests/test_release_records.py`: all passed |
+| CA4 | `scripts/doc_versions.py check` passes | Pass | `python scripts/doc_versions.py check` exit 0, no output. No `next` row in any controlled document at `44f020c`; the one this entry adds is numbered afterwards |
+| CA5 | Firmware images and manifests present, hashes as the manifests | Pass, on the commit that adds the images | The images were taken from `firmware` run 49302290385 on `f040037` (pushed 2026-12-14, dispatched by hand; all six jobs succeeded), artifacts `<firmware>-firmware-f0400375405b37b58a7193386537d51325dbd98f`. `docs/aspice/firmware_images/v0.05.0000/`: `nordic_dongle/nordic_dongle_pca10059.hex` `e1f75e85759f10bf988499c21bc8e81eb88bc186765edf11b0e525e091d58c84`, `pico2_test_board/pico2_test_board.uf2` `3c53c7d8fd737e7c377a4e1420a390740ebba960016202397de000bc8a67a2bf`, `s2lp_kit/s2lp_kit.hex` `224068a7904e3c8ebec76fa38a07aced01713fcf92f8b34e4619ee616d9b9b7d`, each with its `firmware_manifest.json`. `sha256sum` of each file, read from `git archive` of the commit's tree (not the Windows working copy), equals its manifest's `sha256` and ETB-SVD-001 §5.2. The HEX files have CRLF line endings as built; `.gitattributes` now marks `docs/aspice/firmware_images/**` `-text`, so `git` stores and checks them out unchanged (`git ls-files --eol`: `i/crlf w/crlf attr/-text`). Without it, `core.autocrlf` would have stored them with LF and the hashes would not match on a Linux checkout |
+| CA6 | Required checks passed on the release pull request | Pass, on `929cc2f`, the head of #492 | `gh api .../commits/929cc2fd287e753b4085af1c60f1e252c6106a8c/check-runs`, 2026-12-14: 22 check runs, all `completed` and `success`, none failed or pending. The 8 checks required on `main` (CA7), from the pull request's runs: `pytest (3.8)` 151701927712, `pytest (3.9)` 151701927736, `pytest (3.12)` 151701927651, `pytest (3.14, Windows)` 151701927222, `pylint` 151701927876, `Embedded C standard` 151701927104, `Simulated bench` 151701926392, `Release records` 151701926915. The other 14 are the push runs of the same checks and the `firmware` workflow's 7 jobs (`CI image`, three unit test jobs, three builds), all success. The QA review of the same head is https://github.com/dermot-murphy/EmbeddedTestBench/pull/492#pullrequestreview-6332252485. The commit that records this entry changes this document only; its checks are on #492, and the audit on the tag (RR9) covers it |
+| CA7 | Repository settings as ETB-SUP8-001 §5.5 | Pass | See the read-back below. No drift since the `v0.04.0000` read-back (§5.1) |
+
+CA7 read-back, 2026-12-14, with `gh api repos/dermot-murphy/EmbeddedTestBench/rulesets`
+and `.../rulesets/<id>`, compared item by item with ETB-SUP8-001 §5.5 at
+`44f020c`:
+
+| Item | Read back | §5.5 | Match |
+|---|---|---|---|
+| Rulesets present | 3: 24468152, 24492273, 28658633, all `active` | The same three | Yes |
+| 24468152 "Protect main and develop" | `branch`; include `refs/heads/main`, `refs/heads/develop`, no exclude; no bypass actors; rules `deletion`, `non_fast_forward`; required checks `pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`, strict false, `do_not_enforce_on_create` true; pull request with 0 approvals, `allowed_merge_methods` `["merge"]`, the other options as at `v0.04.0000`; no linear history rule; `updated_at` 2026-11-18T11:54:26Z | The same | Yes |
+| 28658633 "Release records on main" | `branch`; include `refs/heads/main` only; no bypass actors; required check `Release records`; strict false; `do_not_enforce_on_create` true; `updated_at` 2026-12-03T13:10:18Z | The same | Yes |
+| 24492273 "Protect release tags" | `tag`; include `refs/tags/v*`; no bypass actors; rules `deletion` and `update`; `updated_at` 2026-10-05T09:16:29Z | Deletion and update blocked | Yes |
+| Effective rules, `.../rules/branches/main` | The 7 checks and `Release records`: 8; deletion, non-fast-forward, pull request | 8 checks on `main` | Yes |
+| Effective rules, `.../rules/branches/develop` | The 7 checks; deletion, non-fast-forward, pull request | 7 checks on `develop` | Yes |
+| Classic branch protection | `main` and `develop`: "Branch not protected" | Not used | Yes |
+| Merge methods | `allow_merge_commit` true, `allow_squash_merge` false, `allow_rebase_merge` false | On / off / off | Yes |
+| Automatic head-branch deletion; auto-merge | `delete_branch_on_merge` true; `allow_auto_merge` false | On; off | Yes |
+| Security | `secret_scanning` and `secret_scanning_push_protection` enabled; `dependabot_security_updates` enabled; `.../vulnerability-alerts` HTTP 204; `.../automated-security-fixes` enabled | On | Yes |
+| Actions | `allowed_actions` `selected`: GitHub-owned, `carlosperate/arm-none-eabi-gcc-action@*`, `dermot-murphy/*`; `default_workflow_permissions` `read`; `can_approve_pull_request_reviews` false | The same | Yes |
+| Repository | Description and 8 topics set; `has_discussions` false; `has_wiki` true; homepage `https://dermot-murphy.github.io/EmbeddedTestBench/` | The same | Yes |
+| Pages | Source `gh-pages`, path `/`, `build_type` `legacy`, `https_enforced` true | The same | Yes |
+| Secrets | `WIKI_TOKEN` only | `WIKI_TOKEN` | Yes |
+
+### 6.2 Recovery Check
+
+ETB-SUP8-001 §10, performed 2026-12-14 from 13:46:23Z to 13:46:39Z (16 s, to
+the deletion of the clone), on the bench PC, in a new empty directory under
+the session's temporary directory, outside the repository. The directory and
+everything cloned into it were deleted at the end (`rm -rf`; `ls` then reported
+it absent).
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| R1 | A fresh mirror clones and is complete | Pass | `git clone --mirror https://github.com/dermot-murphy/EmbeddedTestBench.git` (2.6 s); `git fsck --full` exit 0 (1.9 s); `git count-objects -vH`: 11900 objects in 1 pack, 19.56 MiB |
+| R2 | Every release tag's tree is the same as in the working clone | Pass | `<tag>^{tree}` identical in the mirror and in `U:\GitHub\EmbeddedTestBench` for `v0.01.0000`, `v0.01.0001`, `v0.02.0000`, `v0.02.0001`, `v0.02.0002`, `v0.03.0000` and `v0.04.0000` (`774e5a1ae30c52b4e1dfdc07c9ba070b7946547e`) |
+| R3 | `develop` and `main` at the commits GitHub shows | Pass | `develop` `d267d959518960d45e2ac96feb67d9091b457648` and `main` `31d24bbe05c2cd804ff67aab97083d701a5c7842`, the same in the mirror, in `origin/` and from `gh api .../branches/<b>`. The release branch was not yet pushed, so it is not in the mirror |
+| R4 | A working tree restored from the mirror at the latest tag is usable | Pass | `git clone` from the mirror, `git checkout v0.04.0000` (HEAD `31d24bb`), `python scripts/doc_versions.py check` exit 0, `git status --porcelain` empty |
+| R5 | Generated outputs can be fetched | Pass | Wiki: `git clone https://github.com/dermot-murphy/EmbeddedTestBench.wiki.git`, 63 entries, last commit `b5473a5` 2026-12-07T21:28:28Z "Regenerate the wiki from main at 31d24bb". `refs/heads/gh-pages` in the mirror and by `git ls-remote` at `cb237c5821baca8c2c232479378bb74534740020`, "Regenerate the home page from main at 31d24bb" |
+
+The wiki and `gh-pages` were last generated from `main` at the `v0.04.0000`
+merge, as expected: `main` has not changed since.
+
+The GitHub-only records are not in a clone. Their export for this baseline,
+RR10, needs the tag, and is recorded under `Export of the GitHub-only Records`
+after it (§3.1).
+
+---
+
+## 7. Review & Approval
 
 Review and approval of this document are not entered in this table. They are
 given by the merge of the pull request that last changed the document, and that

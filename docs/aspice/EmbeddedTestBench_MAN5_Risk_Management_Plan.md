@@ -42,9 +42,10 @@
 | 0.16 | 2026-12-04 | Claude | #445: §6 - ETB-RISK-011's status records the move to CStyleCheck v2.0.0 (#420). |
 | 0.17 | 2026-12-07 | Claude | #410: §6 - the `v0.04.0000` risk review (ETB-MAN3-002 §6.7): ETB-RISK-010's trigger fired (the TDS3014B, a PPK2 load and a USB serial adapter not on the bench for milestone 1), P2 to P3, exposure 6; ETB-RISK-001's status names #421, since #363 closed with ETB-DEV-004. |
 | 0.18 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F6 - §6, ETB-RISK-010: at exposure 6 the treatment is Mitigate, not Accept and monitor (§5). No bench result is claimed for a capability whose instrument is not on the bench and checked (ETB-DEV-004 §6), and the three instruments are a precondition of the #421 bench days that use them. §3.2 adds ETB-DEV-004 and ETB-MAN3-002, which §6 cites. |
-| next | 2026-12-07 | Claude | #410: §6 - ETB-RISK-016's treatment cites the first export of the GitHub-only records, of `v0.04.0000`, made 2026-12-07 into `U:\GitHub\EmbeddedTestBench_Export\v0.04.0000`, with its `manifest.json` SHA-256 and the `sha256sum -c` result (ETB-SUP8-002 §5.4); status stays Open, because the export is held only on the bench PC. |
-| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-04 - §4: a risk materialises when its consequence occurs, not when its trigger fires. §6, ETB-RISK-010: the fired trigger is not a materialised risk, so no problem is raised; why, and that the work is tracked on the change request #421; a blocked #421 bench day would be raised as a problem. ETB-MAN3-002 §6.7, a dated record, is not changed. |
-| next | 2026-12-07 | Claude | #380, review round 1 (PR #459): F6 - the #380 revision row moved below the #410 row, which reached `develop` first (#456), so the newest row is last; §6, the ETB-RISK-013 row moved into numeric order, between ETB-RISK-012 and ETB-RISK-014, content unchanged. |
+| 0.19 | 2026-12-07 | Claude | #410: §6 - ETB-RISK-016's treatment cites the first export of the GitHub-only records, of `v0.04.0000`, made 2026-12-07 into `U:\GitHub\EmbeddedTestBench_Export\v0.04.0000`, with its `manifest.json` SHA-256 and the `sha256sum -c` result (ETB-SUP8-002 §5.4); status stays Open, because the export is held only on the bench PC. |
+| 0.20 | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-04 - §4: a risk materialises when its consequence occurs, not when its trigger fires. §6, ETB-RISK-010: the fired trigger is not a materialised risk, so no problem is raised; why, and that the work is tracked on the change request #421; a blocked #421 bench day would be raised as a problem. ETB-MAN3-002 §6.7, a dated record, is not changed. |
+| 0.21 | 2026-12-07 | Claude | #380, review round 1 (PR #459): F6 - the #380 revision row moved below the #410 row, which reached `develop` first (#456), so the newest row is last; §6, the ETB-RISK-013 row moved into numeric order, between ETB-RISK-012 and ETB-RISK-014, content unchanged. |
+| 0.22 | 2026-12-14 | Claude | #488: ETB-RISK-005's trigger fired (#489), at the risk review of `v0.05.0000` (ETB-MAN3-002 §7.7). |
 
 ---
 
@@ -63,14 +64,14 @@ challenge and nobody should believe. Most of the register below is about that.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.7 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.12 |
 
 ### 3.3 Scope
 
@@ -135,7 +136,7 @@ records it and the action it leads to.
 | ETB-RISK-002 | A vendor changes an instrument's command set or response format in a firmware revision, and the driver silently misparses | P2 | I3 | 6 | **Mitigate.** Instrument identity is queried and recorded in every report; ETB-ACQ4-001 §5 requires the tested firmware revision to be recorded per instrument | A report shows an instrument revision not previously recorded | Open |
 | ETB-RISK-003 | Documents and code drift apart, so the documents describe a system that no longer exists | P3 | I2 | 6 | **Mitigate.** `tests/test_traceability.py` fails the build if code cites an undeclared requirement or a declared requirement is untested or absent from ETB-RTM-001 | The traceability check is skipped, marked xfail, or weakened | Open |
 | ETB-RISK-004 | The author is a model with no memory between sessions; knowledge not written down is lost | P3 | I2 | 6 | **Mitigate.** ETB-DEV-001 §5; every decision that matters is written into a document in the change that acts on it | A change is made whose reason exists only in conversation | Open |
-| ETB-RISK-005 | Vendor licence terms (e.g. ST SLA0072) are breached by vendoring source or reproducing vendor prose | P2 | I3 | 6 | **Avoid.** No vendor source is vendored. The S2-LP register map records facts — addresses, widths, reset values — not vendor text (S2LP-NFR-002). ETB-ACQ4-001 §4 lists each supplier's terms | A file appears containing vendor-supplied source or documentation text | Open |
+| ETB-RISK-005 | Vendor licence terms (e.g. ST SLA0072) are breached by vendoring source or reproducing vendor prose | P2 | I3 | 6 | **Avoid.** No vendor source is vendored. The S2-LP register map records facts — addresses, widths, reset values — not vendor text (S2LP-NFR-002). ETB-ACQ4-001 §4 lists each supplier's terms | A file appears containing vendor-supplied source or documentation text | **Trigger fired** — five vendor PDF documents tracked under `docs/` (#489, found 2026-12-13; the release review of `v0.05.0000`, ETB-MAN3-002 §7.7). Open |
 | ETB-RISK-006 | An unpinned Python or toolchain dependency resolves to an incompatible version and the build breaks or, worse, behaves differently | P3 | I2 | 6 | **Mitigate.** Build-critical tools are pinned (`nrfutil==6.1.7`); CI pins the Python version; a resolver surprise is a problem under ETB-SUP9-001 | CI fails on a revision that previously passed, with no source change | Mitigated |
 | ETB-RISK-007 | A test asserts the simulator's behaviour rather than the driver's, so it passes whatever the driver does | P2 | I3 | 6 | **Mitigate.** ETB-TMPL-001 §6.4 check T5; simulators are written from instrument documentation, tests from the requirements | A test fails when the simulator changes but the driver does not | Open |
 | ETB-RISK-008 | A power supply setpoint is accepted by the driver but silently discarded by the instrument (tracking modes on the GPD-3303D) and the operator believes the rail is set | P3 | I3 | 9 | **Mitigate.** Per-channel writes are refused while tracking is active; `read` reports tracking state and a warning | A report shows a channel setpoint with tracking active | Mitigated |
