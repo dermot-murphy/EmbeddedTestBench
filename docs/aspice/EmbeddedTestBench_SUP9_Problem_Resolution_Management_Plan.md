@@ -478,7 +478,7 @@ resolution of §5.1 was not exercised.
 prepared for #421: five vendor PDF documents are tracked under `docs/`,
 against ETB-SYS2-093. QS-11 cannot pass ETB-SYS2-093 while they are tracked.
 It is not fixed in this release: a release branch carries fixes only, and
-the fix needs a decision on what replaces the files. It stays with #421.
+the fix needs a decision on what replaces the files. It is open for a later release.
 
 **Causes not stated as such.** Seven of the nine problems closed in the period
 were closed with no comment stating the cause (§7, Analysed): #457, #458,
