@@ -46,6 +46,7 @@
 | 0.20 | 2026-12-09 | Claude | #463: ETB-SYS2-047 - the project's kit firmware also transmits single packets, from its line protocol 2. §15.1, the §9 group, re-analysed; §15.2 adds the impact row. |
 | 0.21 | 2026-12-09 | Claude | #463, review round 1 (pre-push): §15.1 - the kit transmit on hardware is partly verified: the radio reported each packet sent; reception of a kit packet is not shown. |
 | 0.22 | 2026-12-09 | Claude | #246: ETB-SYS2-066 added (§10), the shaker: a stated vibration, regulated to a velocity RMS on a reference accelerometer, within limits from the bench; §4 gains the exciter and the reference accelerometer; §14 STK-26; §15.1 §10 group and §15.2 impact rows. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SYS2-066 now sets the velocity open loop from a calibration made with the reference, stating its uncertainty. |
+| next | 2026-12-14 | Claude | #489: ETB-SYS2-093 revised on the owner's instruction of 2026-12-14: vendor-supplied source or documentation may be held in the repository, each item listed in ETB-ACQ4-001 §4.6, with its issue and source where they are known. It was that none shall be incorporated. §15.1 and §15.2 record the change's analysis and impact. |
 
 ---
 
@@ -283,7 +284,7 @@ The impacts of the requirements added since `v0.01.0000` are recorded in §15.2.
 | ETB-SYS2-090 | The host software shall run on Windows and on Linux, and the whole bench shall be capable of running inside a container where the instrument links are network links. | A | `v0.01.0000` |
 | ETB-SYS2-091 | The dongle firmware shall build from a clean checkout in continuous integration, and its flash and RAM usage shall be recorded. | T | `v0.01.0000` |
 | ETB-SYS2-092 | C source in this project shall conform to ETB-STD-002 and ETB-STY-001, checked mechanically on every push. | T | `v0.01.0000` |
-| ETB-SYS2-093 | No vendor-supplied source or documentation text shall be incorporated into this repository; vendor devices shall be described by independently recorded facts. | I | `v0.01.0000` |
+| ETB-SYS2-093 | Vendor-supplied source or documentation may be held in this repository. Each item held shall be listed in ETB-ACQ4-001 §4.6 with its supplier, its title, its path in the repository and, where they are known, its issue and where it is published. (Revised by #489: it was that no vendor-supplied source or documentation text shall be incorporated into this repository.) | I | `v0.01.0000` |
 | ETB-SYS2-094 | The system shall fail loudly on a request it cannot satisfy, with a message naming what was asked and why it could not be done. | T | `v0.01.0000` |
 | ETB-SYS2-095 | Every system requirement in this document shall be traceable to at least one software requirement or firmware element, and to at least one test. | A | `v0.01.0000` |
 
@@ -348,6 +349,9 @@ Analysed 2026-11-17 (#365), group by group, against the stakeholder needs
 (ETB-SWE1-001 §4), the qualification record (ETB-SYS5-002) and the code. A group
 is analysed again when a requirement in it changes. The five requirements #364
 added (-018, -054, -055, -085, -086) were analysed on 2026-12-02 (#380).
+ETB-SYS2-093, changed by #489, was analysed again on 2026-12-14: correct
+against what the repository holds, feasible (ETB-ACQ4-001 §4.6 lists the six
+vendor files) and verifiable by inspection (QS-11).
 
 | Group | Correct | Feasible | Verifiable | Findings |
 |---|---|---|---|---|
@@ -381,6 +385,7 @@ The impact of each requirement added or changed since `v0.01.0000`.
 | ETB-SYS2-066 | Added, #246 | New external entities: the exciter, driven from a PICO2 Test Board generator channel, and the reference accelerometer on it | ETB-SIF-20 (generator channel to exciter); the reference is read over an existing interface (ETB-SIF-05, -07 for the Kepler reference) |
 | ETB-SYS2-047 | Changed, #365: the S2-LP kit runs ST's CLI firmware or this project's own kit firmware (#84), and the bench identifies which | None new: the S2-LP kit is already in the context; the bench may also load the project's firmware onto it, and reads which firmware runs over the same USB serial link | ETB-SIF-06, and ETB-SIF-19 added for the project's firmware |
 | ETB-SYS2-047 | Changed, #463: the project's kit firmware also transmits single packets, from line protocol 2 (firmware V1.01.0000) | None new: the kit already transmits on ST's firmware, on the band and at the power the host's register setup gives; on the project's firmware it now does so too. A kit on firmware V1.00 (protocol 1) still cannot transmit, and the bench says so by name | ETB-SIF-19, line protocol 2 |
+| ETB-SYS2-093 | Changed, #489: vendor-supplied source or documentation may be held in the repository, each item listed in ETB-ACQ4-001 §4.6 | None: no external entity or actor is added | None |
 
 ---
 

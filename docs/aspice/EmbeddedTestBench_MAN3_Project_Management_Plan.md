@@ -41,6 +41,7 @@
 | 0.15 | 2026-12-07 | Claude | #410, review round 1 (PR #453), F5: revised at the `v0.04.0000` release review, as §10.2 requires (ETB-MAN3-002 §6.3, §6.5). §8.1 - `v0.05.0000` estimates about 20 pull requests and 5 hours of the owner's review, not about 10 and 3 hours, since `v0.04.0000` needed 42 against about 20; the three instruments are a precondition of the bench days that use them, and also come before ETB-SIT-20 and -23. §7.2 - `v0.05.0000` evaluated again on 2026-12-07: no bench days booked, about 6 weeks left, ETB-RISK-010 fired; feasible only if the bench days are booked and the instruments brought onto the bench. §3.2 adds ETB-DEV-004 and ETB-MAN3-002. |
 | 0.16 | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-01 - §7 adds the `v0.04.0000` row to the release-to-milestone table: milestone 1 delivered; M5 and M6 not met at the release (ETB-MAN3-002 §6.1). |
 | 0.17 | 2026-12-14 | Claude | #488: §7.1 - `v0.05.0000` released early, on the owner's instruction of 2026-12-13, without #421; the hardware qualification and M6 move to `v0.06.0000`, with no date. §7.2 - the evaluation for `v0.06.0000` is ETB-MAN3-002 §7.5. |
+| next | 2026-12-14 | Claude | #489: §9.1 - the commitment not to reproduce vendor material is narrowed to ST (SLA0072), and vendor material held is listed with its supplier and source (ETB-ACQ4-001 §4.6, ETB-SYS2-093). |
 
 ---
 
@@ -316,7 +317,8 @@ commitment is added here in the change that makes it.
 |---|---|---|
 | A product project uses the bench only from a release on `main`, never from `develop` | The Kepler project (innovateuk-sensor) | `CLAUDE.md`, Releases and hotfixes; ETB-SUP8-001 §5.6 |
 | The Kepler plugin and the simulated Kepler sensor stay in this repository while the move is paused | The Kepler project | #197, comment of 2026-11-15; #240 |
-| No vendor source or documentation prose is reproduced | Every vendor | ETB-ACQ4-001 §4.2; ETB-RISK-005 |
+| No ST source or documentation prose is reproduced | STMicroelectronics (SLA0072) | ETB-ACQ4-001 §4.2; ETB-RISK-005 |
+| Vendor material held in the repository is listed with its supplier, and where it is published if known | Every vendor | ETB-ACQ4-001 §4.6; ETB-SYS2-093 (#489) |
 
 Decisions between the owner and the sessions are recorded where they are acted
 on: on the issue (ETB-SUP10-001 §5, step 3), or in the pull request (GP 2.1.6).
