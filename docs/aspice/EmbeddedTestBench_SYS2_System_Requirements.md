@@ -46,6 +46,7 @@
 | 0.20 | 2026-12-09 | Claude | #463: ETB-SYS2-047 - the project's kit firmware also transmits single packets, from its line protocol 2. §15.1, the §9 group, re-analysed; §15.2 adds the impact row. |
 | 0.21 | 2026-12-09 | Claude | #463, review round 1 (pre-push): §15.1 - the kit transmit on hardware is partly verified: the radio reported each packet sent; reception of a kit packet is not shown. |
 | 0.22 | 2026-12-09 | Claude | #246: ETB-SYS2-066 added (§10), the shaker: a stated vibration, regulated to a velocity RMS on a reference accelerometer, within limits from the bench; §4 gains the exciter and the reference accelerometer; §14 STK-26; §15.1 §10 group and §15.2 impact rows. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SYS2-066 now sets the velocity open loop from a calibration made with the reference, stating its uncertainty. |
+| next | 2026-12-14 | Claude | #489: ETB-SYS2-093 revised on the owner's instruction of 2026-12-14: vendor-supplied source or documentation may be held in the repository, each item listed in ETB-ACQ4-001 §4.6. It was that none shall be incorporated. |
 
 ---
 
@@ -283,7 +284,7 @@ The impacts of the requirements added since `v0.01.0000` are recorded in §15.2.
 | ETB-SYS2-090 | The host software shall run on Windows and on Linux, and the whole bench shall be capable of running inside a container where the instrument links are network links. | A | `v0.01.0000` |
 | ETB-SYS2-091 | The dongle firmware shall build from a clean checkout in continuous integration, and its flash and RAM usage shall be recorded. | T | `v0.01.0000` |
 | ETB-SYS2-092 | C source in this project shall conform to ETB-STD-002 and ETB-STY-001, checked mechanically on every push. | T | `v0.01.0000` |
-| ETB-SYS2-093 | No vendor-supplied source or documentation text shall be incorporated into this repository; vendor devices shall be described by independently recorded facts. | I | `v0.01.0000` |
+| ETB-SYS2-093 | Vendor-supplied source or documentation may be held in this repository. Each item held shall be listed in ETB-ACQ4-001 §4.6 with its supplier, its title and issue, where it is published and its path in the repository. (Revised by #489: it was that no vendor-supplied source or documentation text shall be incorporated into this repository.) | I | `v0.01.0000` |
 | ETB-SYS2-094 | The system shall fail loudly on a request it cannot satisfy, with a message naming what was asked and why it could not be done. | T | `v0.01.0000` |
 | ETB-SYS2-095 | Every system requirement in this document shall be traceable to at least one software requirement or firmware element, and to at least one test. | A | `v0.01.0000` |
 

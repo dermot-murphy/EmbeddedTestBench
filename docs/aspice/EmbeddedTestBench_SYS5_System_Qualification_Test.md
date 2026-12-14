@@ -45,6 +45,7 @@
 | 0.19 | 2026-12-09 | Claude | #239: QS-20 (the Kepler reference run, release record RR11 of ETB-SUP8-001 §5.6) added: `scripts/kepler_reference.py` backs the J-Link sensor up, programs the Kepler firmware named for the release, runs a fixed subset of Kepler's automated set, restores the sensor and checks the restore. It qualifies no system requirement of its own. §4.1 selects it for every release from `v0.05.0000` and no hotfix; §5.1 and §6 list it. |
 | 0.20 | 2026-12-09 | Claude | #239, review round 1 (PR #474): QS-20 - the probe's UICR ID and the sensor's `RD ID` are checked before anything is backed up or programmed. |
 | 0.21 | 2026-12-14 | Claude | #488: §4.1, §6 and §8 - the qualification claim and the hardware campaign move to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13; QS-20's first run was on 2026-12-10, its first as a release record is RR11 of `v0.05.0000`. |
+| next | 2026-12-14 | Claude | #489: QS-11 inspects ETB-SYS2-093 as revised: every vendor file in the repository is listed in ETB-ACQ4-001 §4.6, and no ST source or documentation text is in it. |
 
 ---
 
@@ -237,8 +238,9 @@ same specification again on the simulated bench.
 
 Inspect the repository and the simulators for the requirements a run cannot
 show: the simulators model behaviour, not replies (ETB-SYS2-013, against
-ETB-TMPL-001 T5 and the simulators' state); no vendor source or documentation
-text is in the repository (ETB-SYS2-093, against ETB-ACQ4-001 §4.2); every
+ETB-TMPL-001 T5 and the simulators' state); every vendor file in the
+repository is listed in ETB-ACQ4-001 §4.6 and no ST source or documentation
+text is in it (ETB-SYS2-093, against ETB-ACQ4-001 §4.2 and §4.6); every
 system requirement traces to software requirements and to a test (ETB-SYS2-095,
 by the traceability check and ETB-RTM-001).
 
