@@ -318,7 +318,7 @@ commitment is added here in the change that makes it.
 | A product project uses the bench only from a release on `main`, never from `develop` | The Kepler project (innovateuk-sensor) | `CLAUDE.md`, Releases and hotfixes; ETB-SUP8-001 §5.6 |
 | The Kepler plugin and the simulated Kepler sensor stay in this repository while the move is paused | The Kepler project | #197, comment of 2026-11-15; #240 |
 | No ST source or documentation prose is reproduced | STMicroelectronics (SLA0072) | ETB-ACQ4-001 §4.2; ETB-RISK-005 |
-| Vendor material held in the repository is listed with its supplier and where it is published | Every vendor | ETB-ACQ4-001 §4.6; ETB-SYS2-093 (#489) |
+| Vendor material held in the repository is listed with its supplier, and where it is published if known | Every vendor | ETB-ACQ4-001 §4.6; ETB-SYS2-093 (#489) |
 
 Decisions between the owner and the sessions are recorded where they are acted
 on: on the issue (ETB-SUP10-001 §5, step 3), or in the pull request (GP 2.1.6).
