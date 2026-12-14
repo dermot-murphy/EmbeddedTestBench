@@ -36,7 +36,7 @@
 | 0.10 | 2026-12-14 | Claude | #488: §6 - baseline `v0.05.0000`: RR7, configuration audit CA2 to CA4 and CA7 on the release branch head `44f020c`, CA7 read back from the live rulesets, no drift; CA5 and CA6 on the pushed branch; RR8, the recovery check. Review & Approval is now §7. |
 | 0.11 | 2026-12-14 | Claude | #488: §6.1 - CA5 performed on the commit that adds the release images from `firmware` run 49302290385 on `f040037`: each image's SHA-256 equals its manifest's; the images are stored `-text`. |
 | 0.12 | 2026-12-14 | Claude | #488: §6.1 - CA6 performed on `929cc2f`, the head of #492: all 22 check runs success, the 8 required on `main` named with their run ids. |
-| next | 2026-12-14 | Claude | #488: §6.3 - RR9, configuration audit CA1 to CA7 on the tag `v0.05.0000` (`45746b7`): all Pass; CA6 from the push CI on the merge commit and the tag; the back-merge #493 and the GitHub release. §6.4 - RR10, the export of the GitHub-only records to `U:\GitHub\EmbeddedTestBench_Export\v0.05.0000`, `sha256sum -c` all OK. |
+| next | 2026-12-14 | Claude | #488: §6.3 - RR9, configuration audit CA1 to CA7 on the tag `v0.05.0000` (`45746b7`): all Pass; CA6 from the push CI on the merge commit and the tag; the back-merge #493 and the GitHub release. §6.4 - RR10, the export of the GitHub-only records to `U:\GitHub\EmbeddedTestBench_Export\v0.05.0000`, `sha256sum -c` all OK; the export of record was made after the back-merge, and a first run, made before the release was published, is kept aside. |
 
 ---
 
@@ -548,7 +548,7 @@ firmware images (CA5), and the CA6 entry.
 
 | # | Check | Result | Evidence |
 |---|---|---|---|
-| CA1 | Tag annotated, on the release merge commit | Pass | `git cat-file -t v0.05.0000` is `tag`; the tag object is `344f04b7c15bffd7c3b06ce8559e533f85a9e11e`, tagger Dermot Murphy, 2026-12-14T15:00:07Z. `v0.05.0000^{commit}` is `45746b7c4d78acf265ea745b97eebf4ca35f7699`, "Release v0.05.0000 (#488) (#492)", parents `31d24bb` (`main` at `v0.04.0000`) and `7bfec84` (the head of #492). `gh pr view 492`: merged 2026-12-14T14:59:43Z into `main` from `release/v0.05.0000`, merge commit `45746b7`; the commit body is "Merged by Claude Code on the owner's instruction (2026-12-14)." `git ls-remote origin` gives the same tag object and commit, and `refs/heads/main` at `45746b7`. Ruleset 24492273 "Protect release tags", read back: `active`, include `refs/tags/v*`, no bypass actors, rules `deletion` and `update`, `updated_at` 2026-10-05T10:16:29+01:00 |
+| CA1 | Tag annotated, on the release merge commit | Pass | `git cat-file -t v0.05.0000` is `tag`; the tag object is `344f04b7c15bffd7c3b06ce8559e533f85a9e11e`, tagger Dermot Murphy, 2026-12-14T15:00:07Z. `v0.05.0000^{commit}` is `45746b7c4d78acf265ea745b97eebf4ca35f7699`, "Release v0.05.0000 (#488) (#492)", parents `31d24bb` (`main` at `v0.04.0000`) and `7bfec84` (the head of #492). `gh pr view 492`: merged 2026-12-14T14:59:43Z into `main` from `release/v0.05.0000`, merge commit `45746b7`; the commit body is "Merged by Claude Code on the owner's instruction (2026-12-14)." `git ls-remote origin` gives the same tag object and commit, and `refs/heads/main` at `45746b7`. Ruleset 24492273 "Protect release tags", read back: `active`, include `refs/tags/v*`, no bypass actors, rules `deletion` and `update`, `updated_at` 2026-10-05T09:16:29Z |
 | CA2 | Package version is the tag's | Pass | `pyproject.toml` line 7 `version = "0.05.0000"`; `benchtools/__init__.py` line 26 `__version__ = "0.05.0000"` |
 | CA3 | ETB-SVD-001 §5.3 lists every controlled document at its version, and no other | Pass | `python scripts/doc_versions.py list`: 44 controlled documents. ETB-SVD-001 §5.3 at the tag: 44 rows. A script comparing the two found no document missing from §5.3, no extra row, and no version mismatch |
 | CA4 | `scripts/doc_versions.py check` passes at the tag | Pass | Exit 0, no output. No `next` row in any document under `docs/` at the tag. Also at the tag: `python -m pytest tests/test_traceability.py tests/test_release_records.py`, 126 passed; `python scripts/release_records.py check --branch release/v0.05.0000`, exit 0, "Release records present for release v0.05.0000."; `git status --porcelain` empty |
@@ -599,13 +599,14 @@ was not inspected in this audit.
 
 ### 6.4 Export of the GitHub-only Records
 
-RR10 (ETB-SUP8-001 §5.6 and §10). The export was made on the bench PC with
+RR10 (ETB-SUP8-001 §5.6 and §10). The export of record was made on the bench
+PC after the back-merge, with
 
 ```sh
 python scripts/export_github_records.py U:\GitHub\EmbeddedTestBench_Export\v0.05.0000 --ref v0.05.0000
 ```
 
-Its manifest gives `exported_at` 2026-12-14T15:00:36Z, `ref` `v0.05.0000`,
+Its manifest gives `exported_at` 2026-12-14T15:17:42Z, `ref` `v0.05.0000`,
 `commit` `45746b7c4d78acf265ea745b97eebf4ca35f7699` (the tag's commit),
 repository `dermot-murphy/EmbeddedTestBench`, and `gh version 2.92.0
 (2026-04-28)`.
@@ -613,7 +614,7 @@ repository `dermot-murphy/EmbeddedTestBench`, and `gh version 2.92.0
 | Item | Value |
 |---|---|
 | Directory | `U:\GitHub\EmbeddedTestBench_Export\v0.05.0000`, on the bench PC |
-| SHA-256 of `manifest.json` | `2f0a1dd507ed0d4e67197fd7c5437b4b9e8b858e7f5cc304021b5cf173ee9930` |
+| SHA-256 of `manifest.json` | `9d591f1338e0b702e51012b109e6692c1ea0463699ad49893c3478d91240acc6` |
 | `sha256sum -c SHA256SUMS` | Run 2026-12-14 in that directory: 7 files, all `OK`, exit 0. The 7 are the 6 record files below and `manifest.json` |
 
 | File | Records, from `manifest.json` |
@@ -621,9 +622,9 @@ repository `dermot-murphy/EmbeddedTestBench`, and `gh version 2.92.0
 | `issues.json` | 492 |
 | `pull_requests.json` | 262 |
 | `issue_comments.json` | 632 |
-| `issue_events.json` | 2404 |
+| `issue_events.json` | 2407 |
 | `milestones.json` | 2 |
-| `releases.json` | 7 |
+| `releases.json` | 8 |
 
 What the counts cover, read from the files on 2026-12-14:
 
@@ -632,16 +633,21 @@ What the counts cover, read from the files on 2026-12-14:
   and GitHub answers 404 for it (`gh api .../issues/218`).
 - `pull_requests.json` embeds each pull request's reviews, review threads
   with their comments and resolution, and the check results of its commits.
-  Across the 262 pull requests: 359 reviews, 176 review threads with 258
+  Across the 262 pull requests: 360 reviews, 176 review threads with 258
   comments, and 254 pull requests with check results.
-- `releases.json`: 7 releases, `v0.01.0000` to `v0.04.0000`. The release
-  `v0.05.0000` is not in it: the export ran at 15:00:36Z, while the release was
-  published at 15:01:22Z. It is in the next
-  release's export.
-- The export was taken while the back-merge #493 was open: it is in it as
-  `OPEN`, with no merge commit and no review. Its
-  merge is recorded above (§6.3). #492 is in it as `MERGED`, merge commit
-  `45746b7`, with 2 reviews.
+- `releases.json`: 8 releases, `v0.01.0000` to `v0.05.0000`.
+- #492 is in it as `MERGED`, merge commit `45746b7`, with 2 reviews; the
+  back-merge #493 as `MERGED`, merge commit `a8b5c8c`, with its review.
+
+**A first run, superseded.** The export was first run at
+2026-12-14T15:00:36Z, before the GitHub release `v0.05.0000` was published
+(15:01:22Z) and while #493 was open with no review. So it held 7 releases and
+#493 as `OPEN`. The QA reviewer found the gap before this record was pushed,
+and the export was run again as above. The first run is kept beside it,
+moved aside unchanged, in
+`U:\GitHub\EmbeddedTestBench_Export\v0.05.0000_first_150036Z`: `manifest.json`
+SHA-256 `2f0a1dd507ed0d4e67197fd7c5437b4b9e8b858e7f5cc304021b5cf173ee9930`,
+`sha256sum -c` 7 `OK`; counts 492, 262, 632, 2404, 2 and 7.
 
 Not exported, as ETB-SUP8-001 §10 says: CI logs. The export holds each pull
 request's check results instead. The wiki and `gh-pages` are fetched by the

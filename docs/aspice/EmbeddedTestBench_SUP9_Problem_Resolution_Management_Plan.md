@@ -466,7 +466,7 @@ read from GitHub.
 | Time to close | 3 h 39 min (#481) to 47 h 37 min (#480); median 13 h 57 min (#452); all 9 within 48 h |
 | By kind (the 10 in the table) | Functional 4, Document 2, Test 2, Process 1, Configuration 1 |
 | By element (the 10) | S2-LP kit driver 2, J-Link driver 1, runner event log 1, PPK2 CLI and notes 1, bench documents and specifications 1, qualification scenarios 1, traceability tests 1, Dependabot configuration 1, tracked vendor documents 1 |
-| Cause not stated as such on the issue | 7 of the 9 closed: #457, #458, #465, #471, #472, #480, #481 |
+| Cause not stated as such on the issue | 7 of the 9 closed: #457, #458, #465, #471, #472, #480, #481 (at the release; recorded after closure on 2026-12-14, see the addition below) |
 
 **No S1 problem occurred in the period.** No issue labelled `severity: S1` was
 raised, and no `severity: S1` label was added to any issue. The urgent
