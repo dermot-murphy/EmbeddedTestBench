@@ -44,6 +44,7 @@
 | 1.16 | 2026-12-10 | Claude | #471: §3.1, §4.2 - the J-Link moved to 5C168B on 2026-12-04; the approval for destructive tests goes with the J-Link unit, by role (owner, 2026-12-10). The campaign's record is unchanged. |
 | 1.17 | 2026-12-14 | Claude | #488: §14 adds the qualification summary for `v0.05.0000` (ETB-SYS5-001 §4.1). No scenario is run on hardware but QS-20, the Kepler reference run (§14.6, RR11): ETB-DEV-004 is extended to `v0.06.0000` (owner, 2026-12-13). It records the simulated runs, the requirements and elements changed since `v0.04.0000`, and the ten bench runs since, as evidence. QS-04 and QS-13 cannot be run on this bench (owner, 2026-12-13). It counts the 74 requirements: 42 qualified and 4 partly qualified by results carried from the 2026-10-04 campaign (ETB-SYS2-093 no longer counted qualified: #489), 18 assessed and not qualified, 10 never assessed (ETB-SYS2-066 added); none has a hardware result for the release. Review & Approval is now §15. |
 | 1.18 | 2026-12-14 | Claude | #488, local review round 1: §14.3 excludes this release's RR11 folder from its list; §14.6 gives the dongle firmware, the other sensors CH2 powered, and that accepting attempt 2 is the record's judgement |
+| 1.19 | 2026-12-14 | Claude | #488: §14.4 - ETB-DEV-004 §7 is narrowed to the instruments the bench has (owner, 2026-12-14). |
 
 ---
 
@@ -79,8 +80,8 @@ is missing. A hotfix makes no RR11.
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
 | ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.5 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.9 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.6 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.11 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 | ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
@@ -844,8 +845,9 @@ So QS-13 (ETB-SYS2-037, serial capture) and QS-04 (ETB-SYS2-060 to -064, the
 TDS3014B) cannot be run on this bench. Nor can the integration cases on those
 instruments, ETB-SIT-23 and ETB-SIT-01, -02 and -15 (ETB-SYS4-001 §8.3). Their
 requirements stay among the 74, counted in §14.5 as never assessed (-037) and
-out of scope (-060 to -064). ETB-DEV-004 §7 item 4 makes the presence of both
-instruments on the bench a condition of closing the deviation.
+out of scope (-060 to -064). On 2026-12-14 the owner instructed: "Narrow ETB-DEV-004 §7 as needed" (#488). ETB-DEV-004 §7 no longer needs either instrument
+to close: these cases and requirements are excepted, and each release's
+reports name them as not performed.
 
 ### 14.5 The 74 Requirements at `v0.05.0000`
 

@@ -29,6 +29,7 @@
 | 0.3 | 2026-12-03 | Claude | #423: §3 and §4 - GP 2.1.4 is widened, on the owner's decision of 2026-12-03 (#380), to the three instruments not available on the bench for every process: the PPK2 with a load, a USB serial adapter, and the TDS3014B. §7 - their availability is a closure condition. Review round 1 (PR #424): §5 and §6 - the justification and a compensating measure for the three instruments; §3 - the disposition names #421. |
 | 0.4 | 2026-12-04 | Claude | #445: §5 - 17 of the 24 integration cases have evidence from other bench runs, not 18 (ETB-SIT-23). |
 | 0.5 | 2026-12-14 | Claude | #488: extended to `v0.06.0000` at the `v0.05.0000` release review (RR4, ETB-MAN3-002 §7.8), on the owner's decision of 2026-12-13. §3 Disposition and Decided by; §4 the extension, and the owner's statements of 2026-12-13 that the bench will have no USB serial adapter, relay board or TDS3014B, so ETB-SIT-01, -02, -15, -23, QS-04 and QS-13 cannot be performed on it; §7 item 4 cannot be met as written for those instruments, the owner's decision open. |
+| 0.6 | 2026-12-14 | Claude | #488: §7 - closure items 1, 2 and 4 narrowed to the instruments the bench has, on the owner's instruction of 2026-12-14: "Narrow ETB-DEV-004 §7 as needed". ETB-SIT-01, -02, -15, -23 and ETB-SYS2-037, -060 to -064 no longer hold the deviation open; item 3 has each release's reports name them as not performed. §3 Decided by. |
 
 ---
 
@@ -41,7 +42,7 @@
 | **Standard Clause** | ASPICE PAM v4.0: SYS.4.BP3 (integrate and perform integration verification), SYS.4.BP5 (summarise and communicate results), SYS.5.BP3 (perform verification of the integrated system), SYS.5.BP5 (summarise and communicate results), and GP 2.1.4 (resources for the performance of the process), since no bench time is allocated to SYS.4 for `v0.04.0000` (ETB-MAN3-001 §8.1), and, for every process in scope, since three instruments the release supports are not available on the bench (§4). Also the entry criterion of ETB-SYS5-001 §8: system qualification starts only when every integration case has been performed and passed |
 | **Affected Work Products** | ETB-SYS4-001, ETB-SYS5-001, ETB-SYS5-002, ETB-MAN3-001 §7.2 |
 | **Disposition** | **Accepted, time-limited**: until the release `v0.06.0000`, the next minor release, with no date (ETB-MAN3-001 §7.1). Extended at the `v0.05.0000` release review (ETB-MAN3-002 §7.8); it was until `v0.05.0000`, planned for 2027-01-19. The cases, the requalification and wiring the instruments are #421 |
-| **Decided by** | The owner, 2026-11-17, recorded on #380; widened to the instruments on 2026-12-03 (#380, #423); extended to `v0.06.0000` on 2026-12-13 (#488) |
+| **Decided by** | The owner, 2026-11-17, recorded on #380; widened to the instruments on 2026-12-03 (#380, #423); extended to `v0.06.0000` on 2026-12-13 (#488); §7 narrowed to the instruments the bench has on 2026-12-14 (#488) |
 | **Rating in the re-audit** | F. By the owner's decision of 2026-12-02 (#380), a gap this deviation covers is rated F in the re-audit of #380, and this deviation, not a performance record, is the evidence for that rating |
 
 ---
@@ -142,23 +143,28 @@ checked on the bench (2026-11-13, 2026-11-14). Wiring them is part of the
 
 This deviation is closed when, for one release:
 
-1. every case in ETB-SYS4-001 §5 that its instruments allow has been performed
-   on the bench, with an execution record;
+1. every case in ETB-SYS4-001 §5 has been performed on the bench, with an
+   execution record, except ETB-SIT-01, -02, -15 and -23, which need an
+   instrument this bench does not have (§4);
 2. every system requirement has been qualified on hardware for that release,
-   with its records in this repository;
-3. both are summarised in that release's reports;
-4. the PPK2 with a load, a USB serial adapter and the TDS3014B are on the
-   bench and used by the cases that need them.
+   with its records in this repository, except ETB-SYS2-037 (QS-13, the USB
+   serial adapter) and ETB-SYS2-060 to -064 (QS-04, the TDS3014B);
+3. both are summarised in that release's reports, which name the cases and
+   requirements excepted in items 1 and 2 as not performed for want of their
+   instrument, with no result claimed for them;
+4. the PPK2 with a load is on the bench and used by the cases that need it.
 
 If `v0.05.0000` slips, this deviation is reviewed at the release review
 (ETB-MAN3-001 §10.2), and either extended with a new date or the gap raised as
 a problem.
 
 At the `v0.05.0000` release review it was extended to `v0.06.0000` (§3, §4;
-ETB-MAN3-002 §7.8). Item 4 cannot be met on this bench for the USB serial
-adapter and the TDS3014B (§4). Whether it is narrowed to the instruments the
-bench has, or the instruments are brought, is the owner's decision, open at
-this review (ETB-MAN3-002 §7.9).
+ETB-MAN3-002 §7.8). Item 4 could not be met on this bench for the USB serial
+adapter and the TDS3014B (§4). On 2026-12-14 the owner instructed: "Narrow ETB-DEV-004 §7 as needed" (#488). Items 1, 2 and 4 were narrowed to the instruments the bench has:
+the cases and requirements that need the USB serial adapter or the TDS3014B no
+longer hold this deviation open. They are not performed and not qualified, and
+each release's reports say so (item 3). If either instrument is brought to the
+bench, they are performed then, and recorded.
 
 ---
 
@@ -185,5 +191,5 @@ request.
 |---|---|---|
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.18 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.19 |
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |

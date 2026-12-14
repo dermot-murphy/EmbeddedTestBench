@@ -59,7 +59,7 @@ a known configuration.
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.18 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.19 |
 | ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
 | ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.16 |
@@ -67,14 +67,14 @@ a known configuration.
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
 | ETB-STD-001 | Embedded Test Bench Industry C Coding Standards — Applicability | 0.10 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.5 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.6 |
 | ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 |
 | ETB-DEV-001 | Embedded Test Bench Deviation Record — AI Authorship of Work Products | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
 | ETB-DEV-003 | Embedded Test Bench Deviation Record — Independence of Quality Assurance | 0.3 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.9 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.11 |
 | ETB-SUP1-002 | Embedded Test Bench Internal Audit Report — Release v0.03.0000 | 0.6 |
 | ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
 | ETB-ANA-001 | Embedded Test Bench Repository Analysis Report | 0.12 |
@@ -205,7 +205,7 @@ the image itself is never copied into this repository.
 | ETB-SYS3-001 | System Architecture | 0.16 | Released |
 | ETB-SYS4-001 | System Integration & Integration Test | 0.20 | Released |
 | ETB-SYS5-001 | System Qualification Test | 0.21 | Released |
-| ETB-SYS5-002 | System Qualification Test Report | 1.18 | Released |
+| ETB-SYS5-002 | System Qualification Test Report | 1.19 | Released |
 | ETB-SWE1-001 | Software Requirements Specification | 1.96 | Released |
 | ETB-SWE2-001 | Software Architecture Description | 0.49 | Released |
 | ETB-SWE3-001 | Software Detailed Design | 1.127 | Released |
@@ -218,7 +218,7 @@ the image itself is never copied into this repository.
 | ETB-IF-002 | PicoScope 3000D Driver Interface and Dependencies | 0.4 | Released |
 | ETB-RTM-001 | Requirements Traceability Matrix | 1.118 | Released |
 | ETB-MAN3-001 | Project Management Plan | 0.17 | Released |
-| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.9 | Released |
+| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.11 | Released |
 | ETB-MAN5-001 | Risk Management Plan | 0.22 | Released |
 | ETB-SUP1-001 | Quality Assurance Plan | 0.13 | Released |
 | ETB-SUP1-002 | Internal Audit Report — Release v0.03.0000 | 0.6 | Released |
@@ -237,7 +237,7 @@ the image itself is never copied into this repository.
 | ETB-DEV-001 | Deviation Record — AI Authorship of Work Products | 0.7 | Released |
 | ETB-DEV-002 | Deviation Record — Reviewer Independence | 0.7 | Released |
 | ETB-DEV-003 | Deviation Record — Independence of Quality Assurance | 0.3 | Released |
-| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.5 | Released |
+| ETB-DEV-004 | Deviation Record — System Integration and Qualification on Hardware | 0.6 | Released |
 | ETB-DEV-005 | Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 | Released |
 | ETB-DEV-006 | Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 | Released |
 | ETB-DEV-007 | Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 | Released |

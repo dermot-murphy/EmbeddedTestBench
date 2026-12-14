@@ -558,9 +558,9 @@ them, in `docs/aspice/firmware_images/v<version>/<firmware>/`. They are taken
 from the `firmware` run on the release branch's head, and that run is named in
 the release's ETB-SVD-001. They are stored as built: `.gitattributes` marks
 `docs/aspice/firmware_images/**` `-text`, so the line endings of an Intel HEX
-file, and so its SHA-256, do not change on commit or checkout. `v0.04.0000` kept the manifests only: they were
-written from that run's artifacts after the build (#410), and it kept no
-images.
+file, and so its SHA-256, do not change on commit or checkout. `v0.04.0000`
+kept the manifests only: they were written from that run's artifacts after the
+build (#410), and it kept no images.
 
 ---
 
