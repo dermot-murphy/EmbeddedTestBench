@@ -42,6 +42,7 @@
 | 0.16 | 2026-12-07 | Claude | #410: §9.1 `v0.04.0000` - #403 is counted (15 problems, S4 3), after the `bug` label was added on the owner's instruction of 2026-12-07 (ETB-SUP1-003 §5.2, F3). |
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F13, §9.1 `v0.04.0000` gave the end of the period as 2026-12-07 19:28 UTC, when the record was read, but counts #403, labelled `bug` at 19:43:24 UTC. The `bug` issues were read again from GitHub at 2026-12-07 20:23 UTC, with the same result (15 raised, 14 closed, #452 open, 54 in all), and that is now the time given. F14, #403 is added to the problems that give no cause as such, as its row says. F15, §3.2 adds the documents §9.1 cites: ETB-SUP1-003, ETB-MAN3-001, ETB-SVD-001, ETB-DEV-005, ETB-DEV-006, ETB-DEV-007, ETB-SWE3-001 and ETB-DOCK-001. |
 | next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-13 - §9.1 `v0.04.0000`, a dated addition to the release record, not a rewrite of it: the causes of #396, #403, #445 and #446 were recorded on the issues after closure on 2026-12-07, on the owner's instruction, after the re-audit found them missing; "Causes recorded late" says so, and each of the four rows gives its cause, marked as recorded after closure. |
+| next | 2026-12-14 | Claude | #488: §9.1 - the problem trend analysis of `v0.05.0000` (RR5): 9 problems raised, none S1 or S2; #489 open; 7 closed with no cause stated as such. |
 
 ---
 
@@ -441,6 +442,86 @@ not the cause, so the release records did not find the gap.
 | #445 | S4 | Document | 18 documentation items across SWE, SYS, MAN and SUP documents | 2026-12-04 | 2026-12-04 | Not stated as such: the items show figures and references left stale by later changes, a blank line in a table since #342, and a review finding not carried into a ticket. Cause recorded on the issue after closure, 2026-12-07: no mechanical check tied a figure, reference or table to its source; #447 added those checks. | #448 |
 | #446 | S3 | Process | SUP.9 and SUP.10 records | 2026-12-04 | 2026-12-04 | Not stated as such: S2 alerts not performed, causes not recorded, and labels and change request fields missing. Worked on GitHub only. Cause recorded on the issue after closure, 2026-12-07: the rules in force from the 2026-12-03 cut-off were in the plans but not in the steps the sessions followed, and no check or QA criterion looked for them (RR1's PQ7 checks the label, not the cause or the alert). | none (GitHub records) |
 | #452 | S3 | Process | Dependabot ignore for `dermot-murphy/CStyleCheck` | 2026-12-07 | open | Not yet known; under investigation (ETB-DEV-007). | open |
+
+#### Release `v0.05.0000` (2026-12-14, #488)
+
+**Period and source.** From the tag `v0.04.0000` (2026-12-07 21:28:00 UTC) to
+2026-12-14, when the record was read. The problems are the issues labelled
+`bug` that were raised or closed in the period:
+`gh issue list --state all --label bug`, filtered on `createdAt` and
+`closedAt`. Nine were raised in the period. One raised before the tag, #452,
+was closed in it. None raised before the tag is open. With the 54 of
+`v0.04.0000`, the repository holds 63 `bug` issues. #199 (raised 2026-10-05,
+labelled `hardware`, closed 2026-12-13 by PR #486) describes a problem but has
+no `bug` label; it was raised before #389 defined a problem as a `bug` issue
+(§6), so it is not counted (RR1, ETB-SUP1-003 §6, observation). Times are UTC,
+read from GitHub.
+
+| Measure | Count |
+|---|---|
+| Raised | 9: S1 0, S2 0, S3 4, S4 5 |
+| Closed | 9, #452 among them: S1 0, S2 0, S3 4, S4 5 |
+| Open at release | 1: #489 (S3) |
+| Time to close | 3 h 39 min (#481) to 47 h 37 min (#480); median 13 h 57 min (#452); all 9 within 48 h |
+| By kind (the 10 in the table) | Functional 4, Document 2, Test 2, Process 1, Configuration 1 |
+| By element (the 10) | S2-LP kit driver 2, J-Link driver 1, runner event log 1, PPK2 CLI and notes 1, bench documents and specifications 1, qualification scenarios 1, traceability tests 1, Dependabot configuration 1, tracked vendor documents 1 |
+| Cause not stated as such on the issue | 7 of the 9 closed: #457, #458, #465, #471, #472, #480, #481 |
+
+**No S1 problem occurred in the period.** No issue labelled `severity: S1` was
+raised, and no `severity: S1` label was added to any issue. The urgent
+resolution of §5.1 was not exercised.
+
+**The S2 alerts of §5.2.** No S2 problem was raised in the period, and no
+`severity: S2` label was added, so no alert fell due.
+
+**The open problem.** #489, raised 2026-12-13 by the QS-11 inspection
+prepared for #421: five vendor PDF documents are tracked under `docs/`,
+against ETB-SYS2-093. QS-11 cannot pass ETB-SYS2-093 while they are tracked.
+It is not fixed in this release: a release branch carries fixes only, and
+the fix needs a decision on what replaces the files. It stays with #421.
+
+**Causes not stated as such.** Seven of the nine problems closed in the period
+were closed with no comment stating the cause (§7, Analysed): #457, #458,
+#465, #471, #472, #480 and #481. Each issue's Problem section and its fixing
+pull request show what was wrong, and the table gives that, marked "not stated
+as such". #452 and #483 state their cause in a comment. This is the gap that
+`v0.04.0000`'s re-audit found (AUD-v0.04-13) recurring: RR1's PQ7 checks the
+`severity:` label, not the cause, so no release record or check finds it
+before the release.
+
+**Patterns.**
+
+1. **Facts about the bench not kept current.** #471: the J-Link moved from
+   5C1712 to 5C168B on 2026-12-04 (Kepler TX-1255), and the documents and
+   specifications still named 5C1712, until a hardware run for #239 read the
+   probe's UICR on 2026-12-09. #480: the PPK2 notes said the kit keeps its DUT
+   power after the port closes, which a run on 2026-12-10 showed to be wrong.
+   Both are ETB-RISK-004: a fact recorded once and not checked against the
+   instrument again. Both were found by checking the instrument, as
+   `docs/User_Manual.md` §8.3 asks.
+2. **Serial state left by an earlier session.** #465 (ST's banner left in the
+   USB buffer) and #483 (the board left inside ST's receive loop) are the same
+   failure: the S2-LP kit probe assumed a clean port. Each was reproduced on the
+   bench and fixed at its cause (PRs #484, #485).
+3. **Gaps found by the re-audit of `v0.04.0000`.** #457 and #458 are findings
+   AUD-v0.04-06 and AUD-v0.04-09 of #380, raised as problems the day of the
+   release and fixed the next day.
+4. **Evidence that is correct but hard to read.** #472 (a per-image flash time
+   that left out the programming) and #481 (BLE replies logged as hex) changed
+   no result; each made the evidence harder to check.
+
+| Problem | Severity | Kind | Element | Raised | Closed | Cause | Fixed by |
+|---|---|---|---|---|---|---|---|
+| #452 | S3 | Process | Dependabot ignore for `dermot-murphy/CStyleCheck` | 2026-12-07 | 2026-12-08 | Likely, not verified by GitHub (comment of 2026-12-08): `@dependabot unignore` acts on the current pull request of a grouped update, and #222 was neither grouped nor open when #420 posted it. | #464 |
+| #457 | S3 | Test | ETB-SYS5-001 QS-07 | 2026-12-07 | 2026-12-08 | Not stated as such: #365 changed ETB-SYS2-047 without updating QS-07, the only scenario tracing to it. | #461 |
+| #458 | S4 | Test | tests/test_traceability.py | 2026-12-07 | 2026-12-08 | Not stated as such: the checks took their file list from `git ls-files`, which fails on a tree with no `.git`. | #460 |
+| #465 | S4 | Functional | benchtools/instruments/s2lp/kit_firmware.py (probe) | 2026-12-09 | 2026-12-11 | Not stated as such: ST's banner left in the USB buffer joined the answer to `id`, and the probe read the first line as the whole answer. | #484 |
+| #471 | S3 | Document | Bench documents and specifications naming the J-Link sensor | 2026-12-09 | 2026-12-10 | Not stated as such: the J-Link's move to 5C168B on 2026-12-04 (Kepler TX-1255) was not carried into this repository. | #478 |
+| #472 | S4 | Functional | benchtools/instruments/jlink (gdb backend flash log) | 2026-12-09 | 2026-12-10 | Not stated as such: the time logged was GDB's `load` only; the GDB Server programs the flash after it returns. | #479 |
+| #480 | S3 | Document | docs/ppk2 and the `ppk2 power on` help | 2026-12-10 | 2026-12-12 | Not stated as such: the notes stated that the kit keeps DUT power after its port closes, without a check; it drops off USB and cuts the power. | #487 |
+| #481 | S4 | Functional | benchtools/core/events.py (`jsonable`) | 2026-12-10 | 2026-12-10 | Not stated as such: every `bytes` value was written as hex, the BLE reply text included. | #482 |
+| #483 | S4 | Functional | benchtools/instruments/s2lp/kit_firmware.py (probe) | 2026-12-10 | 2026-12-11 | An earlier session left the board inside ST's receive loop, which reads the port only for `S`; the probe heard nothing for `id` (comment of 2026-12-11). | #485 |
+| #489 | S3 | Configuration | Vendor PDF documents under docs/dmm/reference and docs/pico2_test_board/datasheets | 2026-12-13 | open | Not yet stated; found by the QS-11 inspection for #421. | open |
 
 ---
 
