@@ -29,6 +29,7 @@
 | 0.3 | 2026-11-17 | Claude | #373, review round 2 (PR #390): §3.1 names PQ1 to PQ9. Audit 1 predates PQ9, which is n/a for it. |
 | 0.4 | 2026-12-04 | Claude | #445: §3.1 - each entry uses the PQ criteria in force at the time: PQ1 to PQ9 up to `v0.03.0000`, PQ1 to PQ10 from #423. |
 | 0.5 | 2026-12-07 | Claude | #410: §5 - Audit 2, release `v0.04.0000` (RR1): the process QA audit and QA summary made by the PR Review session, entered unchanged from its comment on #410 (2026-12-07, at release head 0c93644). Review & Approval is now §6. A note below §5.4 records that F3 was closed on 2026-12-07. |
+| next | 2026-12-14 | Claude | #488: §6 - Audit 3, release `v0.05.0000` (RR1): the process QA audit and QA summary made by the PR Review session on 2026-12-13, at release head 6f4a123, entered unchanged from its comment on #488 (issuecomment-7679633008). Review & Approval is now §7. |
 
 ---
 
@@ -284,7 +285,110 @@ The QA summary for the release (SUP.1.BP5). The measures are taken on `develop` 
 
 ---
 
-## 6. Review & Approval
+## 6. Audit 3: Release `v0.05.0000`
+
+Performed 2026-12-13 by the *PR Review* session, on the release branch `release/v0.05.0000` at `6f4a123` (`develop` at `d267d95` plus the version bump).
+
+**Sample.** Every pull request merged into `develop` or `main` after the tag `v0.04.0000` (`31d24bb`, 2026-12-07T21:28:00Z), up to and including `d267d95`: 24 pull requests, #455, #456, #459 to #462, #464, #466 to #470, #473 to #479, #482 and #484 to #487. The list was taken from the GitHub API (merged pull requests with `mergedAt` after the tag). The release session's list named 21 of them; it left out #455 (the back-merge of `v0.04.0000`), #456 (RR9 and RR10 for `v0.04.0000`) and #459 (the re-audit of `v0.04.0000`), all three merged into `develop` after the tag. #453, the `v0.04.0000` release pull request into `main`, merged one second after the tag and belongs to that release; it is not in the sample.
+
+**Criteria.** PQ1 to PQ10. Every pull request in the sample was merged after #424, so each criterion applies, except PQ8 and PQ9, which are for the release only: n/a for each pull request into `develop`, and rated for the release in §6.3. PQ7 applies to a problem raised after #389 and to a change request raised from 2026-12-03 (ETB-SUP10-001 §5); an earlier issue is n/a for it, or is rated on its own record where it meets the rule anyway.
+
+**Evidence.** For each pull request:
+
+- GraphQL `pullRequest`: base, head, `mergedAt`, merge commit and its parents and message, labels, reviews (with `commit` and body), review threads, commits;
+- `commits/<head>/check-runs?per_page=100` on the head commit: every run, not only the newest per name, against the required checks of ETB-SUP8-001 §5.5;
+- the named issue: state, close events, labels, labelled-event timeline, comments;
+- the diff of each merge commit against its first parent, for each controlled document it changes (a file with "Document ID" and "Revision History"), read for an added history row;
+- `scripts/doc_versions.py check` run on a `git archive` export of each merge commit's `docs/` and `scripts/`. A deliberately out-of-order history (rows 0.1 and 0.2 of ETB-SUP1-003 swapped, on an export of `d267d95`) was used to confirm that the check fails when it should: "version 0.1 does not follow 0.2", exit code 1;
+- for a change request, the time of its first push, taken from the first workflow run on its branch (`actions/runs?branch=`), against the times of the impact analysis and the approval comments on the issue.
+
+### 6.1 Results
+
+| PR | Merged | Issue | PQ1 base | PQ2 merge | PQ3 checks | PQ4 QA review | PQ5 issue | PQ6 rows | PQ7 labels | PQ8 | PQ9 | PQ10 PR labels |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| #486 | 2026-12-13 | #199 | Pass | Pass, note | Pass | Pass, 1 round | Pass | n/a, no controlled document | n/a, issue raised before #389 (O3) | n/a | n/a | Pass |
+| #487 | 2026-12-12 | #480 | Pass | Pass, note | Pass | Pass, 1 round | Pass | Pass | Pass, S3 | n/a | n/a | Pass |
+| #485 | 2026-12-11 | #483 | Pass | Pass, note | Pass | Pass, 1 round | Pass | Pass | Pass, S4 | n/a | n/a | Pass |
+| #484 | 2026-12-11 | #465 | Pass | Pass, note | Pass | Pass, 1 round | Pass | Pass | Pass, S4 | n/a | n/a | Pass |
+| #482 | 2026-12-10 | #481 | Pass | Pass, note | Pass | Pass, 2 rounds (O1) | Pass | Pass | Pass, S4 and CR (O5) | n/a | n/a | Pass |
+| #479 | 2026-12-10 | #472 | Pass | Pass, note | Pass | Pass, 3 rounds | Pass | Pass | Pass, S4 | n/a | n/a | Pass |
+| #478 | 2026-12-10 | #471 | Pass | Pass, note | Pass | Pass, 6 rounds | Pass | Pass | Pass, S3 | n/a | n/a | Pass |
+| #477 | 2026-12-10 | #239 | Pass | Pass, note | Pass | Pass, 3 rounds | Pass | Pass | Pass, CR (O4) | n/a | n/a | Pass |
+| #476 | 2026-12-10 | #239 | Pass | Pass, note | Pass | Pass, 1 round | Pass (O2) | n/a, no controlled document | Pass, CR (O4) | n/a | n/a | Pass |
+| #475 | 2026-12-10 | #239 | Pass | Pass, note | Pass | Pass, 3 rounds | Pass (O2) | Pass | Pass, CR (O4) | n/a | n/a | Pass |
+| #474 | 2026-12-10 | #239 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass | Pass | Pass, CR (O4) | n/a | n/a | Pass |
+| #473 | 2026-12-09 | #239 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass (O2) | Pass | Pass, CR (O4) | n/a | n/a | Pass |
+| #470 | 2026-12-09 | #246 | Pass | Pass, note | Pass | Pass, 1 round | Pass | Pass | Pass, CR (O4, O7) | n/a | n/a | Pass |
+| #469 | 2026-12-09 | #463 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass | Pass | Pass, CR | n/a | n/a | Pass |
+| #468 | 2026-12-09 | #239 | Pass | Pass, note | Pass | Pass, 3 rounds | Pass | Pass | Pass, CR (O4) | n/a | n/a | Pass |
+| #467 | 2026-12-09 | #239 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass | Pass | Pass, CR (O4) | n/a | n/a | Pass |
+| #466 | 2026-12-09 | #239 | Pass | Pass, note | Pass | Pass, 1 round | Pass | Pass | Pass, CR (O4) | n/a | n/a | Pass |
+| #464 | 2026-12-08 | #452 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass | Pass | Pass, S3 | n/a | n/a | Pass |
+| #462 | 2026-12-08 | #454 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass | Pass | Pass, CR (O6) | n/a | n/a | Pass |
+| #461 | 2026-12-08 | #457 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass | Pass | Pass, S3 | n/a | n/a | Pass |
+| #460 | 2026-12-08 | #458 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass | Pass | Pass, S4 | n/a | n/a | Pass |
+| #459 | 2026-12-07 | #380 | Pass | Pass, note | Pass | Pass, 2 rounds | Pass | Pass | n/a, change request raised before 2026-12-03 (§5.2 O6) | n/a | n/a | Pass |
+| #456 | 2026-12-07 | #410 | Pass | Pass, note | Pass | Pass, 1 round | Pass | Pass | n/a, not a problem or a change request | n/a | n/a | Pass |
+| #455 | 2026-12-07 | #410 | Pass, back-merge | Pass, note | Pass | Pass, 1 round | Pass | Pass | n/a, not a problem or a change request | n/a | n/a | Pass |
+
+"Rounds" counts the QA reviews with the `claude-auto-review` marker posted before the merge. "CR" is a change request; S1 to S4 is the problem's `severity:` label.
+
+How to read the columns:
+
+- **PQ1:** all 24 target `develop`. #455 is the back-merge of `v0.04.0000` from `main` (ETB-SUP8-001 §5.6).
+- **PQ2:** every merge commit has two parents and carries the note "Merged by Claude Code on the owner's instruction". All 24 merges were Claude's, on instruction.
+- **PQ3:** on each head commit, every check run ended in success, skipped or neutral, and each of the seven required checks (`pytest (3.8)`, `pytest (3.9)`, `pytest (3.12)`, `pytest (3.14, Windows)`, `pylint`, `Embedded C standard`, `Simulated bench`) has a successful run that completed before the merge: 24 of 24.
+- **PQ4:** the last QA review of each pull request is on its merged head and carries the marker: 24 of 24. No QA review was posted after a merge. Each finding raised in a posted round was fixed or answered, and the last round says so; see O1.
+- **PQ5:** each named issue was closed after the merge, with a comment that names the pull request; see O2. #410 was closed after #456, the second of its two pull requests. #239 was closed after #477, the last of its eight. #199, closed on 2026-10-05 and reopened the same day, was closed again after #486.
+- **PQ6:** every controlled document changed by a merge gained a history row in that merge (22 merges, 1 to 44 documents each; #476 and #486 change none: #486 changes only `docs/README.md`, which is not a controlled document), and `scripts/doc_versions.py check` passes on every merge commit.
+- **PQ7:** see O3 to O7. Every problem raised in the period (#452, #457, #458, #465, #471, #472, #480, #481, #483) carries `bug` and exactly one `severity:` label, set when it was raised. Every change request raised from 2026-12-03 (#454, #463, #481) has its impact analysis and the owner's approval, quoted with its date, on the issue before the first push. #239 and #246 were raised before the cut-off, but each was labelled `change-request` and given its impact analysis and approval before its first pull request was pushed, so they are rated on that record.
+- **PQ10:** each pull request carries exactly its issue's labels: 24 of 24.
+
+### 6.2 Non-conformances
+
+None. No pull request in the sample fails a criterion.
+
+Observations, with no issue raised:
+
+- **O1.** #482: finding F1 (Major, a revision row placed in the §4 table of ETB-SWE4-001) was raised as a review thread in round 1, fixed in `5244663`, and confirmed fixed by round 2 on the merged head. Its review thread was left unresolved, as with #395 in §5.2 O2.
+- **O2.** #239's closing comment (2026-12-10) names every pull request, but not the merge commits of #473, #475 and #476; #477's merge commit appears as `develop` at `d149bf5`. The merge commits of #466 to #468 are named in the progress comment of 2026-12-09, and #474's in the comment of 2026-12-10 08:05. The closing comment also has two slips: it says the `requires` work was "Done in part 2 (#469)" where it was part 1, #466, and its list reads "Parts 1 and 2: #466 to #469", where #469 is #463's pull request. The record is complete across the issue's comments, so PQ5 passes.
+- **O3.** #199 is headed "Problem" but carries only `hardware`, no `bug` or `severity:` label. It was raised on 2026-10-05, before #389, so PQ7 is n/a for it. #486 carries the same single label, so PQ10 passes.
+- **O4.** #239 (raised 2026-10-07) and #246 (raised 2026-10-07) predate the change-request cut-off of 2026-12-03. #239 was labelled `change-request` on 2026-12-08 06:55, with its impact analysis then and the owner's approval at 07:09; its first pull request branch was pushed on 2026-12-09 14:43. #246 was labelled on 2026-12-09 15:05, with its impact analysis then and the owner's approval at 15:49 and 15:52; its branch was first pushed at 18:44.
+- **O5.** #481 was raised as a problem (`bug`, `severity: S4`) and became a change request as well, because the fix changes CORE-FR-064. Impact analysis 2026-12-10 21:19:36, owner's approval and `change-request` label 21:28:56, first push 21:29:05: nine seconds inside the rule.
+- **O6.** #454: owner's approval 2026-12-08 06:16:22, first push 06:16:44: 22 seconds inside the rule.
+- **O7.** #470: the QA review notes that the branch's first six commits (14:21 to 15:04Z on 2026-12-09) predate #246's impact analysis. They were local and never pushed before the approval, so the rule, which is about the first push, is met.
+
+**Open non-conformances carried forward from Audit 2 (§5.2).** None: F1 and F2 were closed in §5.2, and F3 by the note in §5.4.
+
+### 6.3 The Release Criteria
+
+| # | Criterion | Result | Evidence |
+|---|---|---|---|
+| PQ8 | The configuration audit and recovery check are recorded before the merge into `main` | **Not yet recorded**; due before the merge | ETB-SUP8-002 on `release/v0.05.0000` at `6f4a123` ends with the `v0.04.0000` baseline (§5). The `Release records` check, required on `main`, fails the release pull request until the entry is there. To be checked again in the QA review of the release pull request |
+| PQ9 | This audit is recorded in ETB-SUP1-003, and the entry matches what the QA reviewer posted | **Pending** | The posted result is on #488. The QA review of the release pull request compares the ETB-SUP1-003 entry with it |
+
+### 6.4 QA Summary: `v0.05.0000`
+
+The QA summary for the release (SUP.1.BP5). The measures are taken on `develop` at `d267d95`; the release branch adds only the version bump (`6f4a123`).
+
+| Objective (ETB-SUP1-001 §4) | Target | Result | Evidence |
+|---|---|---|---|
+| ETB-QA-001 The suite passes | Every change | Pass: 5 331 passed, 2 skipped (4 750 at `v0.04.0000`) | `tests.yml` run 49153803832, `pytest (3.12)` on `d267d95`; the 3.8, 3.9 and 3.14 (Windows) legs passed in the same run. Each of the 24 pull requests had the required pytest legs green before its merge (PQ3) |
+| ETB-QA-002 Statement coverage | ≥ 90 % | 95.53 % (95.36 % at `v0.04.0000`) | As above |
+| ETB-QA-003 Documents and code agree | Every change | Pass | `tests/test_traceability.py` in the same run. `scripts/doc_versions.py check` passes on every merge commit (PQ6) |
+| ETB-QA-004 Every requirement verified | No requirement without a test | Pass for the traceability check, which fails a requirement with no covering test | Same run. Whether the system requirements are qualified on hardware is RR2's measure, from ETB-SYS5-002 and ETB-DEV-004; this audit did not check it. #421, the SYS.4 and SYS.5 hardware campaign, is not in this release on the owner's decision of 2026-12-13, and ETB-DEV-004 is extended to `v0.06.0000` |
+| ETB-QA-005 Firmware builds | Every push | Pass | `firmware.yml` run 48359489869 on `4a9ab72` (#469), the last `develop` merge that changed `firmware/`; nothing under `firmware/` changed from there to `d267d95` |
+| ETB-QA-006 C conforms to the standard | Every push | Pass | `style.yml` run 49153803908 on `d267d95`; each cppcheck MISRA step reports exit code 0 |
+| ETB-QA-007 Nothing unconfirmed presented as confirmed | No exceptions | Met: all 24 pull requests had a QA review on their merged head before the merge, which applied C6 | QA reviews on each pull request |
+| ETB-QA-008 Suite and lint where they block a merge | Every push | Pass; pylint 0 findings | `lint.yml` run 49153804005 on `d267d95` |
+
+**Process QA result.** 24 pull requests were checked against PQ1 to PQ10. There were no non-conformances, and seven observations. PQ8 is not yet recorded and PQ9 is pending; both are checked again in the QA review of the release pull request. RR11, the Kepler reference run, is checked by `scripts/release_records.py` from this release and is still to be done on the branch.
+
+**Open non-conformances carried forward from Audit 2 (§5.2).** None.
+
+---
+
+## 7. Review & Approval
 
 Review and approval of this document are not entered in this table. They are
 given by the merge of the pull request that last changed the document, and that
