@@ -73,7 +73,7 @@ not apply and are recorded as not applicable in §9 rather than invented.
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
 
 ### 3.3 Scope
 

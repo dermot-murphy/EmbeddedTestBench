@@ -92,7 +92,7 @@ input to the run is an identified configuration item.
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
 
 ### 3.3 Scope
 

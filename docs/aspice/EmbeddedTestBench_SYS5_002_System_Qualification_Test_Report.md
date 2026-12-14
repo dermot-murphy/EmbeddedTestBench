@@ -43,6 +43,7 @@
 | 1.15 | 2026-12-09 | Claude | #239, part 3: §3.1 - RR11 is checked for every release from `v0.05.0000`, with no wait for the specification; it records the run of `scripts/kepler_reference.py` (QS-20) on the J-Link sensor (5C168B since 2026-12-04, #471), with each item of the Kepler subset. |
 | 1.16 | 2026-12-10 | Claude | #471: §3.1, §4.2 - the J-Link moved to 5C168B on 2026-12-04; the approval for destructive tests goes with the J-Link unit, by role (owner, 2026-12-10). The campaign's record is unchanged. |
 | 1.17 | 2026-12-14 | Claude | #488: §14 adds the qualification summary for `v0.05.0000` (ETB-SYS5-001 §4.1). No scenario is run on hardware but QS-20, the Kepler reference run (§14.6, RR11): ETB-DEV-004 is extended to `v0.06.0000` (owner, 2026-12-13). It records the simulated runs, the requirements and elements changed since `v0.04.0000`, and the ten bench runs since, as evidence. QS-04 and QS-13 cannot be run on this bench (owner, 2026-12-13). It counts the 74 requirements: 42 qualified and 4 partly qualified by results carried from the 2026-10-04 campaign (ETB-SYS2-093 no longer counted qualified: #489), 18 assessed and not qualified, 10 never assessed (ETB-SYS2-066 added); none has a hardware result for the release. Review & Approval is now §15. |
+| 1.18 | 2026-12-14 | Claude | #488, local review round 1: §14.3 excludes this release's RR11 folder from its list; §14.6 gives the dongle firmware, the other sensors CH2 powered, and that accepting attempt 2 is the record's judgement |
 
 ---
 
@@ -79,9 +80,9 @@ is missing. A hotfix makes no RR11.
 | ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.5 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.8 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.9 |
 | ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
 | `specs/qualification/README.md` | Hardware qualification procedure | — |
@@ -809,8 +810,8 @@ dongle firmware 1.4.0), not of `v0.05.0000`.
 These runs were made to check new drivers or defect fixes, not as qualification
 scenarios. They are evidence for the requirements named, not a qualification of
 them (ETB-DEV-004 §6 item 2). They are every folder under
-`docs/aspice/qualification/` dated after 2026-12-07; none is dated 2026-12-08 or
-later than 2026-12-12.
+`docs/aspice/qualification/` dated after 2026-12-07, other than this release's
+RR11 folder (§14.6); none is dated 2026-12-08 or later than 2026-12-12.
 
 | Date | Folder | What ran | Requirements it bears on |
 |---|---|---|---|
@@ -898,6 +899,7 @@ restore check, and the sensor stays on V11.05.0000.
 | innovateuk-sensor | `Sensoteq/innovateuk-sensor` at V11.05.0000, commit `533434bb2ccc8b9d043af479c97b66f8dd50276a`, clean |
 | Kepler plugin | `plugins/kepler` of this repository at d62a424 |
 | `benchtools` | 0.05.0000 at d62a424, the release branch |
+| Dongle | PCA10059 on COM10, firmware 1.8.0: not the release's 1.9.1 (ETB-SVD-001 §5.2), as for the runs in §14.3 |
 | Sensor | 5C168B (`CE:CD:99:EE:91:C1`), on GPD-3303D CH2, no J-Link. Before: V11.05.0000-258-G2E6B4622B, `RD SHA` 2E6B4622B, FACTORY, bootloader V2.00.0000. After: V11.05.0000, `RD SHA` 533434BB2, ID 0x5C168B, bootloader V2.00.0000 |
 | Restore check | None: no J-Link and no backup; the owner chose to leave the sensor on V11.05.0000 |
 
@@ -915,7 +917,8 @@ restore check, and the sensor stays on V11.05.0000.
 **Run 1's failure.** OT-F-04 checks a coordinated sync with no gateway
 answering. The run file chose it because, with the supply off, the gateway on
 CH2 is off; this method switched CH2 on, so the test gateway, in TEST mode,
-was powered. On the owner's instruction ("Change the mode on tge gateway to
+was powered, and so were the sensors 5C1805 and 5C1705: the run file's "no
+other sensor" did not hold for them either. On the owner's instruction ("Change the mode on tge gateway to
 normal using wr mode normal   on completion of the test restore using wr mode
 test"), attempt 2 put the gateway into NORMAL mode, ran the item alone, and
 restored TEST mode (`RD MODE` TEST read back). The item passed. The failure is
@@ -925,7 +928,12 @@ sensor or the bench. Both attempts are kept.
 **Verdict.** PASS: every item of the subset passed on the release's
 firmware, `session_f_h_k.md` on its second attempt with the gateway out of
 TEST mode. The record differs from §5.6 in the method above, and has no
-restore check.
+restore check. SYS5-001 states no rule for a second attempt; accepting
+attempt 2 as the verdict is this record's judgement, not the owner's. The
+owner instructed the attempt and has not stated that it settles the verdict;
+the merge of the release pull request is the owner's review of it
+(ETB-SUP8-001 §5.7). The departure from §5.6 is in the deviation review,
+ETB-MAN3-002 §7.8.
 
 ### 14.7 Release Verdict
 

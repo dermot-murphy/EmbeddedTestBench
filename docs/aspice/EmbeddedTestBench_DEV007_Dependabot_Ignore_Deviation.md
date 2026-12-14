@@ -147,5 +147,5 @@ request.
 | ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
 | ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.16 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.8 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.9 |
 | ETB-SUP1-002 | Embedded Test Bench Internal Audit Report — Release v0.03.0000 | 0.6 |

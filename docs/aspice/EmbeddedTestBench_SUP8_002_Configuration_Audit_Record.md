@@ -68,7 +68,7 @@ is the one addition allowed to an entry after it is merged.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
 | ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
 
 ### 3.3 Scope

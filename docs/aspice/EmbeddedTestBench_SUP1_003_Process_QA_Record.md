@@ -30,6 +30,7 @@
 | 0.4 | 2026-12-04 | Claude | #445: §3.1 - each entry uses the PQ criteria in force at the time: PQ1 to PQ9 up to `v0.03.0000`, PQ1 to PQ10 from #423. |
 | 0.5 | 2026-12-07 | Claude | #410: §5 - Audit 2, release `v0.04.0000` (RR1): the process QA audit and QA summary made by the PR Review session, entered unchanged from its comment on #410 (2026-12-07, at release head 0c93644). Review & Approval is now §6. A note below §5.4 records that F3 was closed on 2026-12-07. |
 | 0.6 | 2026-12-14 | Claude | #488: §6 - Audit 3, release `v0.05.0000` (RR1): the process QA audit and QA summary made by the PR Review session on 2026-12-13, at release head 6f4a123, entered unchanged from its comment on #488 (issuecomment-7679633008). Review & Approval is now §7. |
+| 0.7 | 2026-12-14 | Claude | #488, local review round 1: §6.4 notes, below the audit as posted, that RR11 was made after it, other than as ETB-SUP8-001 §5.6 defines it |
 
 ---
 
@@ -383,6 +384,8 @@ The QA summary for the release (SUP.1.BP5). The measures are taken on `develop` 
 | ETB-QA-008 Suite and lint where they block a merge | Every push | Pass; pylint 0 findings | `lint.yml` run 49153804005 on `d267d95` |
 
 **Process QA result.** 24 pull requests were checked against PQ1 to PQ10. There were no non-conformances, and seven observations. PQ8 is not yet recorded and PQ9 is pending; both are checked again in the QA review of the release pull request. RR11, the Kepler reference run, is checked by `scripts/release_records.py` from this release and is still to be done on the branch.
+
+*Added by the release session on 2026-12-14, after this audit; the text above is the audit as posted.* RR11 was made on 2026-12-14 other than as ETB-SUP8-001 §5.6 defines it: by supply and BLE DFU, with no J-Link, backup or restore check, on the owner's decisions of that day (ETB-SYS5-002 §14.6; ETB-MAN3-002 §7.8). QA sees it in the review of the release pull request.
 
 **Open non-conformances carried forward from Audit 2 (§5.2).** None.
 

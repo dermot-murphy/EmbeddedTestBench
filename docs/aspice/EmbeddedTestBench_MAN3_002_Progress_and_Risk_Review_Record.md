@@ -32,6 +32,7 @@
 | 0.6 | 2026-12-07 | Claude | #410: §6 - the release progress review of `v0.04.0000` (RR2), with the §4.1 process objectives measured for all 17 processes, its risk review (RR3, §6.7) and its deviation review (RR4, §6.8): ETB-DEV-006 closed, the others confirmed. Review & Approval is now §7. |
 | 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F3 - §6.3 counts 14 closed `bug` issues, not 13, as ETB-SUP9-001 §9.1 does (#403 was labelled at 19:43Z). F4 - §6.8, ETB-DEV-004 row: the 73 requirements as 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29. F5 - §6.3 and §6.9: ETB-MAN3-001 §7.2 and §8.1 are revised in this pull request, as its §10.2 requires. F6 - §6.7: ETB-RISK-010's treatment changed to Mitigate, as ETB-MAN5-001 §5 requires at exposure 6. F10 - §6.1: milestone counts are of issues only; the 3 pull requests of milestone 1 are left out. F12 - §3.2 lists every document §6 cites by ID. |
 | 0.8 | 2026-12-14 | Claude | #488: §7 - the release progress review of `v0.05.0000` (RR2), released early on the owner's instruction of 2026-12-13 without #421; its risk review (RR3, §7.7: ETB-RISK-005's trigger fired, #489) and deviation review (RR4, §7.8: ETB-DEV-004 extended to `v0.06.0000`, with the owner's statements on the instruments the bench will not have). Review & Approval is now §8. |
+| 0.9 | 2026-12-14 | Claude | #488, local review round 1: §7.8 records the owner's decisions of 2026-12-14 on how RR11 was made, as a departure from ETB-SUP8-001 §5.6 accepted for this release; §7.9 adds the decision on the RR11 method |
 
 ---
 
@@ -67,12 +68,12 @@ pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 | ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.118 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
-| ETB-SUP1-003 | Process Quality Assurance Record | 0.6 |
+| ETB-SUP1-003 | Process Quality Assurance Record | 0.7 |
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
 | ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.10 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.16 |
 | ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
 | ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
 | ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
@@ -80,7 +81,7 @@ pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
 | ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.17 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.18 |
 
 ### 3.3 Scope
 
@@ -614,6 +615,7 @@ ETB-RISK-005, whose trigger fired.
 | ETB-DEV-002, reviewer and approver the same person | Confirmed | The team is still one person |
 | ETB-DEV-003, QA independence | Confirmed | Neither closing condition has happened |
 | ETB-DEV-004, hardware verification deferred | **Extended** to `v0.06.0000`, on the owner's decision of 2026-12-13: "Release v0.05.0000 now", with the new due point "v0.06.0000", tied to the next minor release rather than a date | Integration: 25 cases, 0 performed; 19 with evidence from other bench runs, 6 with none (ETB-SYS4-001 §8.3). Qualification (ETB-SYS5-002, the `v0.05.0000` summary): no campaign in this release, the RR11 run only; of 74 requirements, 42 qualified and 4 partly qualified by the 2026-10-04 campaign, 28 never qualified even in part, 17 with no hardware qualification result of any kind. ETB-SYS2-093 is no longer counted qualified while #489 is open. Its §7 item 4 cannot be met on this bench as written: the owner said on 2026-12-13, "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." (ETB-SIT-23, QS-13), and "The tds3014b is also unused by kepler" (ETB-SIT-01, -02, -15, QS-04). The document is revised in this pull request |
+| RR11 made other than as ETB-SUP8-001 §5.6 defines it | **Accepted for this release only**, on the owner's decisions of 2026-12-14, given when the J-Link was not on the bench: "Use the psu and dfu.  The jlink is not present"; "Automatic psu control plus dfu"; "5C168B, leave on V11.05.0000"; and, after run 1 failed OT-F-04e, "Change the mode on tge gateway to normal using wr mode normal   on completion of the test restore using wr mode test". No DEV record is raised: it is one release's record, not a standing departure | The firmware went by BLE DFU with GPD-3303D CH2 on, not by the J-Link; no backup, restore or restore check; 5C168B left on V11.05.0000 (it held V11.05.0000-258-G2E6B4622B); the gateway 5C4EE7, 5C1805 and 5C1705 powered; dongle on 1.8.0. `session_f_h_k.md` passed on a second attempt with the gateway in NORMAL mode, then restored to TEST. ETB-SYS5-002 §14.6. `scripts/kepler_reference.py` still needs the J-Link; whether it gains a DFU path is the owner's decision (§7.9) |
 | ETB-DEV-005, partial verification cases | Confirmed for ETB-IT-03 and ETB-IT-16 | 2 of 16 integration cases partial, 0 of 22 qualification cases (ETB-SWE5-001 §6, ETB-SWE6-001 §5). Both are bench limits |
 | ETB-DEV-006 | Closed at `v0.04.0000` | — |
 | ETB-DEV-007, Dependabot ignore of CStyleCheck | Closed on 2026-12-08 with #452 | The Dependabot run of 2026-12-08 (run 48025272163) holds no ignore for CStyleCheck |
@@ -629,6 +631,7 @@ ETB-RISK-005, whose trigger fired.
 | Move #421 to a `v0.06.0000` milestone, and close GitHub milestones 1 and 2 when this release is tagged | The owner (GitHub settings) |
 | State the cause on #457, #458, #465, #471, #472, #480 and #481, after closure, if the owner so decides; and a check that a `bug` issue states its cause before it closes | The owner; ETB-SUP9-001 §6 |
 | Remove or replace the vendor documents under `docs/` | #489 |
+| Decide whether the RR11 run gains a method without the J-Link (supply and BLE DFU), or the J-Link stays required on the bench for each release | The owner |
 
 The actions of the `v0.04.0000` review (§6.9): #410 and #452 are closed; the
 ETB-RISK-016 treatment cites the first export (PR #456); #380 is closed; #421

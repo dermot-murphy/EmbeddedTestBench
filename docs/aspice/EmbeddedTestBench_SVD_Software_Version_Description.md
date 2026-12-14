@@ -39,6 +39,7 @@
 | 0.13 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F9, ETB-DEV-006 was closed at the release review (RR4, ETB-MAN3-002 §6.8), so it is not open at release as the 0.12 row and the §7.2 heading said: §7.2 is renamed "Problems and Deviations at Release", states that ETB-DEV-006 is closed and the other six deviations are open, and shows ETB-DEV-006 as closed. F11, §3.2 adds the documents the body cites that it left out: ETB-DEV-001, ETB-DEV-002, ETB-DEV-003, ETB-DEV-005, ETB-DEV-006, ETB-MAN3-002, ETB-SUP1-002, ETB-SWE5-001 and ETB-ANA-001. §7.1 item 4 also names the TDS3014B as not live on the bench, as ETB-DEV-004 §6 item 5 cites it. |
 | 0.14 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5.2, each firmware application row cites its image's manifest, now committed under `docs/aspice/firmware_images/v0.04.0000/`, and the image's sha256; the images row names the artefacts of `firmware.yml` run 47325489781 and their expiry, 2027-03-04; on the owner's decision of 2026-12-07 |
 | 0.15 | 2026-12-14 | Claude | #488: revised for the release baseline `v0.05.0000`, a minor release of `develop` at d267d95, made on the owner's instruction of 2026-12-13 without the hardware campaign of #421. §3.2 adds ETB-SYS2-001, ETB-SUP1-003 and ETB-SUP8-002, which the body cites. §4 identifies the new tag and lists the changes since `v0.04.0000`. §5 brought up to date: package 0.05.0000; S2-LP kit firmware V1.01.0000 with line protocol 2 (#463); the dongle and PICO2 Test Board firmware unchanged; the images and manifests a release keeps under `docs/aspice/firmware_images/v0.05.0000/` (ETB-SUP8-001 §6.1, #454); the Kepler reference run's specifications, run file and script (#239), the shaker and J-Link backup specifications and benches. §6 records CI on `develop` at d267d95, the hardware runs since `v0.04.0000`, and the Kepler reference run (RR11), which replaces the "Kepler regression run" row; that row of the `v0.03.0000` and `v0.04.0000` SVDs was its precursor (ETB-SUP8-001 §5.6). §7 restates the instruments with the owner's statements of 2026-12-13 and 2026-12-14, replaces the regression-run limit with the reference run's, adds ETB-SYS2-093 (#489), drops the Dependabot item (#452 fixed, ETB-DEV-007 closed), and lists the problems and deviations open at release: ETB-DEV-004 extended to `v0.06.0000`. §8 names the new tag. |
+| 0.16 | 2026-12-14 | Claude | #488, local review round 1: §6 the RR11 row gives the dongle firmware the run used; §7 item 2 gives the counts of ETB-SYS5-002 §14.5; §7 item 6 states how this release's RR11 departed from the method it describes |
 
 ---
 
@@ -57,7 +58,7 @@ a known configuration.
 | ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
 | ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.17 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.18 |
 | ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
 | ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
 | ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.16 |
@@ -72,12 +73,12 @@ a known configuration.
 | ETB-DEV-003 | Embedded Test Bench Deviation Record — Independence of Quality Assurance | 0.3 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.8 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.9 |
 | ETB-SUP1-002 | Embedded Test Bench Internal Audit Report — Release v0.03.0000 | 0.6 |
 | ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
 | ETB-ANA-001 | Embedded Test Bench Repository Analysis Report | 0.12 |
 | ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
-| ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.6 |
+| ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.7 |
 | ETB-SUP8-002 | Embedded Test Bench Configuration Audit and Recovery Check Record | 0.10 |
 
 ### 3.3 Scope
@@ -203,7 +204,7 @@ the image itself is never copied into this repository.
 | ETB-SYS3-001 | System Architecture | 0.16 | Released |
 | ETB-SYS4-001 | System Integration & Integration Test | 0.20 | Released |
 | ETB-SYS5-001 | System Qualification Test | 0.21 | Released |
-| ETB-SYS5-002 | System Qualification Test Report | 1.17 | Released |
+| ETB-SYS5-002 | System Qualification Test Report | 1.18 | Released |
 | ETB-SWE1-001 | Software Requirements Specification | 1.96 | Released |
 | ETB-SWE2-001 | Software Architecture Description | 0.49 | Released |
 | ETB-SWE3-001 | Software Detailed Design | 1.127 | Released |
@@ -216,17 +217,17 @@ the image itself is never copied into this repository.
 | ETB-IF-002 | PicoScope 3000D Driver Interface and Dependencies | 0.4 | Released |
 | ETB-RTM-001 | Requirements Traceability Matrix | 1.118 | Released |
 | ETB-MAN3-001 | Project Management Plan | 0.17 | Released |
-| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.8 | Released |
+| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.9 | Released |
 | ETB-MAN5-001 | Risk Management Plan | 0.22 | Released |
 | ETB-SUP1-001 | Quality Assurance Plan | 0.13 | Released |
 | ETB-SUP1-002 | Internal Audit Report — Release v0.03.0000 | 0.6 | Released |
-| ETB-SUP1-003 | Process Quality Assurance Record | 0.6 | Released |
+| ETB-SUP1-003 | Process Quality Assurance Record | 0.7 | Released |
 | ETB-SUP8-001 | Configuration Management Plan | 0.44 | Released |
 | ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.10 | Released |
 | ETB-SUP9-001 | Problem Resolution Management Plan | 0.19 | Released |
 | ETB-SUP10-001 | Change Request Management Plan | 0.9 | Released |
 | ETB-ACQ4-001 | Supplier Monitoring Plan | 0.23 | Released |
-| ETB-SVD-001 | Software Version Description *(this document)* | 0.15 | Released |
+| ETB-SVD-001 | Software Version Description *(this document)* | 0.16 | Released |
 | ETB-PA2-001 | Process Capability Records — Level 2 | 0.16 | Released |
 | ETB-STD-001 | Industry C Coding Standards — Applicability | 0.10 | Released |
 | ETB-STD-002 | Embedded C Coding Standard | 0.12 | Released |
@@ -326,7 +327,7 @@ same AI model in its `Co-Authored-By` trailer as before, Claude Opus 5.5
 | C coding-standard check | `Embedded C standard` green on d267d95, with CStyleCheck v2.0.0 and Cppcheck 2.13.0, no baseline; the MISRA C:2012 step reports cppcheck exit code 0 for each of `nordic_dongle`, `pico2_test_board` and `s2lp_kit` |
 | Python lint | `pylint` green on d267d95, 0 findings, no baseline |
 | Simulated bench | `Simulated bench` green on d267d95: 9 passed, 0 failed, across `specs/sensor_bringup.yaml` and `specs/sensor_commands.yaml` on `benches/simulated_bench.yaml` |
-| Kepler reference run | PASS on 2026-12-14, on 5C168B with Kepler V11.05.0000, by supply and BLE DFU because the J-Link was not on the bench, with no restore check; `session_f_h_k.md` passed on its second attempt, with the test gateway out of TEST mode. Recorded in ETB-SYS5-002, ``Qualification Summary for `v0.05.0000` ``, under `Kepler Reference Run` (release record RR11 of ETB-SUP8-001 §5.6; QS-20 of ETB-SYS5-001) |
+| Kepler reference run | PASS on 2026-12-14, on 5C168B with Kepler V11.05.0000, by supply and BLE DFU because the J-Link was not on the bench, with no restore check, and with the dongle on firmware 1.8.0, not the release's 1.9.1; `session_f_h_k.md` passed on its second attempt, with the test gateway out of TEST mode. Recorded in ETB-SYS5-002, ``Qualification Summary for `v0.05.0000` ``, under `Kepler Reference Run` (release record RR11 of ETB-SUP8-001 §5.6; QS-20 of ETB-SYS5-001) |
 | System qualification on hardware | Not rerun for this release: #421 is not in it, on the owner's decision of 2026-12-13 (#488). The campaign of record is 2026-10-04: **44 of 64** system requirements then qualified (ETB-SYS5-002 §7.1). Against the **74** at `v0.05.0000` (the 73 of ETB-SYS5-002 §13.3 and ETB-SYS2-066, the shaker, added by #246): 43 qualified and 4 partly qualified by results carried from that campaign, 17 not qualified, and 10 added since and never assessed. ETB-SYS2-093, counted as qualified from that campaign, was found not met at a desk inspection on 2026-12-13 (#489, §7.1 item 12). Deferred to the next release by ETB-DEV-004, extended to `v0.06.0000` |
 | System integration | None of the 25 cases of ETB-SYS4-001 §5 (ETB-SIT-25, the shaker, added by #246) has been performed as an integration case (ETB-DEV-004) |
 | Hardware runs of changes since `v0.04.0000` | Under `docs/aspice/qualification/`: the J-Link backup and restore on 5C168B, PASS 4 of 4 on each of the `gdb` and `segger` backends (`2026-12-09/239_jlink_backup_restore/`); the S2-LP kit firmware V1.01.0000 transmitting, 5 of 5 on a review-round build with the same image hashes as CI's, reception of a kit packet not shown (`2026-12-09/463_kit_tx/`); the shaker checks and calibration sweep against Kepler sensor 5C314E, not traceable to a national standard (`2026-12-09/246_shaker*/`); the first Kepler reference run on 5C168B with Kepler V11.05.0000, run 1 FAIL with nothing programmed (fixed by #475), run 2 PASS (`2026-12-10/239_kepler_reference/`); the UICR guard and the flash time on 5C1712 (`2026-12-10/471_472_bench/`); the S2-LP kit probe fixes (`2026-12-10/465_kit_probe/`, `2026-12-11/483_st_first_command/`); the PPK2's DUT power on 5C1712 (`2026-12-12/480_ppk2_cli_power/`). None is an integration case or a qualification scenario run for this release |
@@ -351,11 +352,11 @@ ETB-SUP8-001 §5.6, the document version numbers and this document
 | # | Limitation | Reference |
 |---|---|---|
 | 1 | #178 (J-Link), #179 (S2-LP receive after a transmit) and #181 (TTi 1604 frequency and ohms) are fixed, and the runs in ETB-SYS5-002 §12.2 exercised the fixes, but QS-01b, QS-07 and QS-09 have not been rerun, so ETB-SYS2-004, -031, -046, -051 and -053 are still recorded as not qualified. They are requalified with #421, in the next release | ETB-SYS5-002 §7.1, §12.3; ETB-DEV-004 |
-| 2 | System qualification is incomplete: of 74 system requirements, 43 are qualified and 4 partly qualified by results carried from the 2026-10-04 campaign, 17 are not qualified, and 10 added since have never been assessed. No requirement has a hardware qualification result for this release: the Kepler reference run (QS-20) qualifies no system requirement of its own. The features added since `v0.01.0000` are verified by unit tests and the hardware runs in §6, not by a qualification run | ETB-SYS5-002 §13.3; ETB-SYS5-001 QS-20; ETB-DEV-004; #421 |
+| 2 | System qualification is incomplete: of 74 system requirements, 42 are qualified and 4 partly qualified by results carried from the 2026-10-04 campaign, 18 are assessed and not qualified, and 10 have never been assessed; ETB-SYS2-093 is no longer counted qualified while #489 is open. No requirement has a hardware qualification result for this release: the Kepler reference run (QS-20) qualifies no system requirement of its own. The features added since `v0.01.0000` are verified by unit tests and the hardware runs in §6, not by a qualification run | ETB-SYS5-002 §14.5; ETB-SYS5-001 QS-20; ETB-DEV-004; #421 |
 | 3 | None of the 25 system integration cases of ETB-SYS4-001 has been performed as an integration case | ETB-SYS4-001 §5, §8.2; ETB-DEV-004; #421 |
 | 4 | Instruments, as the record and the owner state them. The PicoScope 3405D MSO (#200) was checked on the bench on 2026-11-13, channel A against the PICO2 Test Board's generator; its digital channels, digital trigger and signal generator are not yet confirmed (PSCOPE-OPEN-01 to -05). The Nordic PPK2 (#342) was checked on 2026-11-14 with nothing wired to it; on 2026-12-12 it powered sensor 5C1712 and measured its current while one process held it open (#480), but a current through a known load is not yet shown (PPK-OPEN-01 to -03, #344). The serial capture instrument (#247) has never been run on hardware, and there is no USB serial device or relay board on the bench; the owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." The relay board driver is #341. The Tektronix TDS3014B is not used on the bench, and its driver is verified against a simulator only; the owner, 2026-12-13: "The tds3014b is also unused by kepler". The J-Link: the owner, 2026-12-14: "The jlink is not present". Each driver is otherwise verified by unit tests against simulators | ETB-SWE4-002 §13C, §13D; ETB-SYS5-002 §3.3, §12.1; ETB-DEV-004 §4; #421 |
 | 5 | The Kepler plugin interface is in transition. The plugin loads from this repository's `plugins/kepler`; loading it from an innovateuk-sensor checkout is not yet shown on the bench (#238). The legacy Kepler names still load, with a deprecation warning, until #240 removes them; #240 is paused on the owner's decision of 2026-11-15. Kepler as a product that uses the bench, and as a simulated instrument within it, is #197. Kepler's specifications do not yet use the frame measures of #243 | #197, #238, #240, #243 |
-| 6 | The Kepler reference run (RR11) uses one sensor, the bench's J-Link unit (5C168B), one Kepler firmware named for the release, and a fixed subset of Kepler's automated set that runs on the RELEASE image with that unit alone: no DEBUG build, RTT or test hook, no other sensor and no supply switched. What it leaves out, and why, is in `specs/qualification/README.md` | #239; `specs/qualification/kepler_reference_run.yaml`; §6 |
+| 6 | The Kepler reference run (RR11) uses one sensor, the bench's J-Link unit (5C168B), one Kepler firmware named for the release, and a fixed subset of Kepler's automated set that runs on the RELEASE image with that unit alone: no DEBUG build, RTT or test hook, no other sensor and no supply switched. What it leaves out, and why, is in `specs/qualification/README.md`. For `v0.05.0000` it was not made that way: the J-Link was not on the bench, so the firmware went by BLE DFU with GPD-3303D CH2 switched on at 3.3 V, which also powered 5C1805, 5C1705 and the test gateway 5C4EE7; there was no backup, restore or restore check, and the dongle ran 1.8.0, not the release's 1.9.1 (ETB-SYS5-002 §14.6) | #239; `specs/qualification/kepler_reference_run.yaml`; §6 |
 | 7 | Qualification has not been reproduced by an independent engineer (QS-05); the owner, 2026-12-13: "No one available" | ETB-SYS5-002 §11; #421 |
 | 8 | Two software integration cases, ETB-IT-03 and ETB-IT-16, are realised in part: their pass criteria need the bench, which the host tests cannot show | ETB-DEV-005; ETB-SWE5-001 §6 |
 | 9 | Cppcheck's `misra` addon is not a certified checker and does not implement every rule or any directive; what it cannot see rests on review | ETB-STD-001 §7.1 |

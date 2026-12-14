@@ -185,5 +185,5 @@ request.
 |---|---|---|
 | ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
 | ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.17 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.18 |
 | ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |

@@ -72,7 +72,7 @@ documents the final ratings of §7 rest on:
 | ETB-DEV-005 | Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
 | ETB-DEV-007 | Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 |
-| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.8 |
+| ETB-MAN3-002 | Release Progress and Risk Review Record | 0.9 |
 
 ### 3.3 Scope
 
