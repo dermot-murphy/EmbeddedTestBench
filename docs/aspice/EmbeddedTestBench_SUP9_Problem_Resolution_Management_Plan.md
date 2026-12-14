@@ -41,8 +41,8 @@
 | 0.15 | 2026-12-07 | Claude | #410: §9.1 - the trend analysis of the release `v0.04.0000` (RR5): 14 problems, no S1, the S2 alerts not performed for #419, #427 and #432 (ETB-DEV-006, #446), and the open #452 (ETB-DEV-007). |
 | 0.16 | 2026-12-07 | Claude | #410: §9.1 `v0.04.0000` - #403 is counted (15 problems, S4 3), after the `bug` label was added on the owner's instruction of 2026-12-07 (ETB-SUP1-003 §5.2, F3). |
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F13, §9.1 `v0.04.0000` gave the end of the period as 2026-12-07 19:28 UTC, when the record was read, but counts #403, labelled `bug` at 19:43:24 UTC. The `bug` issues were read again from GitHub at 2026-12-07 20:23 UTC, with the same result (15 raised, 14 closed, #452 open, 54 in all), and that is now the time given. F14, #403 is added to the problems that give no cause as such, as its row says. F15, §3.2 adds the documents §9.1 cites: ETB-SUP1-003, ETB-MAN3-001, ETB-SVD-001, ETB-DEV-005, ETB-DEV-006, ETB-DEV-007, ETB-SWE3-001 and ETB-DOCK-001. |
-| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-13 - §9.1 `v0.04.0000`, a dated addition to the release record, not a rewrite of it: the causes of #396, #403, #445 and #446 were recorded on the issues after closure on 2026-12-07, on the owner's instruction, after the re-audit found them missing; "Causes recorded late" says so, and each of the four rows gives its cause, marked as recorded after closure. |
-| next | 2026-12-14 | Claude | #488: §9.1 - the problem trend analysis of `v0.05.0000` (RR5): 9 problems raised, none S1 or S2; #489 open; 7 closed with no cause stated as such. |
+| 0.18 | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-13 - §9.1 `v0.04.0000`, a dated addition to the release record, not a rewrite of it: the causes of #396, #403, #445 and #446 were recorded on the issues after closure on 2026-12-07, on the owner's instruction, after the re-audit found them missing; "Causes recorded late" says so, and each of the four rows gives its cause, marked as recorded after closure. |
+| 0.19 | 2026-12-14 | Claude | #488: §9.1 - the problem trend analysis of `v0.05.0000` (RR5): 9 problems raised, none S1 or S2; #489 open; 7 closed with no cause stated as such. |
 
 ---
 
@@ -58,18 +58,18 @@ classified, resolved and closed, and what may never be done to make one go away.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 | ETB-TMPL-001 | Embedded Test Bench Work Product Review Record — Template | 0.9 |
-| ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.5 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
+| ETB-SUP1-003 | Embedded Test Bench Process Quality Assurance Record | 0.6 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
-| ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.2 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
-| ETB-DOCK-001 | Embedded Test Bench Bench Tools in a Container: Investigation and Recommendation | 0.7 |
+| ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.127 |
+| ETB-DOCK-001 | Embedded Test Bench Bench Tools in a Container: Investigation and Recommendation | 0.8 |
 
 ### 3.3 Scope
 

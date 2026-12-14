@@ -38,8 +38,8 @@
 | 0.12 | 2026-11-17 | Claude | #365, review round 1 (PR #393): §8.2 - abort from Paused, and restart refused during setup; §8.3 - the paths for an operator abort, a setup failure and a refused control request. |
 | 0.13 | 2026-11-17 | Claude | #364: §7 allocates ETB-SYS2-018, -026, -037, -054, -055, -065, -080 to -086, which had no element, and points to the per-requirement allocation in ETB-RTM-001. |
 | 0.14 | 2026-12-02 | Claude | #380: §6 - the ETB-SIF-15 row moved into number order. §6.1 - SE-DMM, SE-PICO2 and SE-SERIAL added to the containerisation. §7 - the allocation restated requirement by requirement, the same as ETB-RTM-001 §24, which disagreed with it for many requirements (for example -002, -048 to -050, -077, -092, -093); a test now checks that the two agree. ETB-SYS2-002 is also allocated to SE-TARGET. |
-| next | 2026-12-09 | Claude | #463: §6, ETB-SIF-19 - the kit line protocol is at version 2, which adds single-packet transmit (`tx`); the host speaks versions 1 and 2. |
-| next | 2026-12-09 | Claude | #246: §5.1 adds SE-SHAKER, the exciter and its reference accelerometer; §6 adds ETB-SIF-20 (generator channel to exciter) and ETB-SIF-21 (exciter to target); §6.1 notes it; §7 allocates ETB-SYS2-066. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SE-SHAKER and ETB-SIF-21 say the exciter holds the reference or the target, not both. |
+| 0.15 | 2026-12-09 | Claude | #463: §6, ETB-SIF-19 - the kit line protocol is at version 2, which adds single-packet transmit (`tx`); the host speaks versions 1 and 2. |
+| 0.16 | 2026-12-09 | Claude | #246: §5.1 adds SE-SHAKER, the exciter and its reference accelerometer; §6 adds ETB-SIF-20 (generator channel to exciter) and ETB-SIF-21 (exciter to target); §6.1 notes it; §7 allocates ETB-SYS2-066. Revised the same day for the owner's two-mode design (the shaker holds one sensor): SE-SHAKER and ETB-SIF-21 say the exciter holds the reference or the target, not both. |
 
 ---
 
@@ -59,12 +59,12 @@ describes what is on the other side of each wire.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.43 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.49 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
 
 ### 3.3 Scope
 

@@ -29,7 +29,7 @@
 | 0.3 | 2026-11-17 | Claude | #373, review round 2 (PR #390): §3.1 names PQ1 to PQ9. Audit 1 predates PQ9, which is n/a for it. |
 | 0.4 | 2026-12-04 | Claude | #445: §3.1 - each entry uses the PQ criteria in force at the time: PQ1 to PQ9 up to `v0.03.0000`, PQ1 to PQ10 from #423. |
 | 0.5 | 2026-12-07 | Claude | #410: §5 - Audit 2, release `v0.04.0000` (RR1): the process QA audit and QA summary made by the PR Review session, entered unchanged from its comment on #410 (2026-12-07, at release head 0c93644). Review & Approval is now §6. A note below §5.4 records that F3 was closed on 2026-12-07. |
-| next | 2026-12-14 | Claude | #488: §6 - Audit 3, release `v0.05.0000` (RR1): the process QA audit and QA summary made by the PR Review session on 2026-12-13, at release head 6f4a123, entered unchanged from its comment on #488 (issuecomment-7679633008). Review & Approval is now §7. |
+| 0.6 | 2026-12-14 | Claude | #488: §6 - Audit 3, release `v0.05.0000` (RR1): the process QA audit and QA summary made by the PR Review session on 2026-12-13, at release head 6f4a123, entered unchanged from its comment on #488 (issuecomment-7679633008). Review & Approval is now §7. |
 
 ---
 
@@ -48,7 +48,7 @@ appended, oldest first, and are not edited afterwards.
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
+| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
 | ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.3 |
 
 ### 3.3 Scope

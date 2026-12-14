@@ -37,14 +37,14 @@
 | 0.11 | 2026-11-17 | Claude | #364: QS-16 (advertising profile and firmware update over BLE: -054, -055), QS-17 (watch, control and warn: -085, -086) and QS-18 (a device plugin: -018) added for the system requirements #364 adds. |
 | 0.12 | 2026-12-02 | Claude | #380: §5.1 names the scenarios whose hardware configuration is in `specs/qualification/`, and says where the others are or that they are not written yet. §6 lists QS-11 to QS-18, which have no recorded result in either configuration. §8 X2 counts against the 73 requirements: nine added since the campaign, never qualified. |
 | 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §7 BLE dongle row cites ETB-SWE4-002 §7.6, not §4.6. |
-| next | 2026-12-08 | Claude | #457: QS-07 runs once on each firmware ETB-SYS2-047 allows on the S2-LP kit, and each run first checks which firmware the kit reports. On the project's kit firmware, the transmit must be refused by name. §5.1 names `qs07b_kit_firmware.yaml`; §6 records that the kit firmware run has no result. Found by the re-audit of `v0.04.0000` (#380, AUD-v0.04-06). |
-| next | 2026-12-08 | Claude | #457, review round 1 (PR #461): F1 - QS-07: the kit firmware's transmit test cannot pass. It is met by an ERROR naming the firmware, and ends in FAIL if the transmit is reported as sent. |
-| next | 2026-12-09 | Claude | #463: QS-07 - on the project's kit firmware the transmit must now be sent, as on ST's firmware: from V1.01.0000 (line protocol 2) the firmware transmits. The receive after it shows a receive after a transmit works (#179). |
-| next | 2026-12-09 | Claude | #463, review round 1 (pre-push): QS-07 - the transmit test passes on the radio reporting the packet sent, not on its reception; the verdict row notes the kit tests passed on V1.01.0000 outside the campaign, partly verified (reception not shown). |
-| next | 2026-12-09 | Claude | #246: QS-19 (the shaker: -066) added; §5.1 and §6 list it. Revised the same day for the owner's two-mode design (the shaker holds one sensor): QS-19 calibrates, then sets open loop and reads the reference against the stated uncertainty. |
-| next | 2026-12-09 | Claude | #239: QS-20 (the Kepler reference run, release record RR11 of ETB-SUP8-001 §5.6) added: `scripts/kepler_reference.py` backs the J-Link sensor up, programs the Kepler firmware named for the release, runs a fixed subset of Kepler's automated set, restores the sensor and checks the restore. It qualifies no system requirement of its own. §4.1 selects it for every release from `v0.05.0000` and no hotfix; §5.1 and §6 list it. |
-| next | 2026-12-09 | Claude | #239, review round 1 (PR #474): QS-20 - the probe's UICR ID and the sensor's `RD ID` are checked before anything is backed up or programmed. |
-| next | 2026-12-14 | Claude | #488: §4.1, §6 and §8 - the qualification claim and the hardware campaign move to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13; QS-20's first run was on 2026-12-10, its first as a release record is RR11 of `v0.05.0000`. |
+| 0.14 | 2026-12-08 | Claude | #457: QS-07 runs once on each firmware ETB-SYS2-047 allows on the S2-LP kit, and each run first checks which firmware the kit reports. On the project's kit firmware, the transmit must be refused by name. §5.1 names `qs07b_kit_firmware.yaml`; §6 records that the kit firmware run has no result. Found by the re-audit of `v0.04.0000` (#380, AUD-v0.04-06). |
+| 0.15 | 2026-12-08 | Claude | #457, review round 1 (PR #461): F1 - QS-07: the kit firmware's transmit test cannot pass. It is met by an ERROR naming the firmware, and ends in FAIL if the transmit is reported as sent. |
+| 0.16 | 2026-12-09 | Claude | #463: QS-07 - on the project's kit firmware the transmit must now be sent, as on ST's firmware: from V1.01.0000 (line protocol 2) the firmware transmits. The receive after it shows a receive after a transmit works (#179). |
+| 0.17 | 2026-12-09 | Claude | #463, review round 1 (pre-push): QS-07 - the transmit test passes on the radio reporting the packet sent, not on its reception; the verdict row notes the kit tests passed on V1.01.0000 outside the campaign, partly verified (reception not shown). |
+| 0.18 | 2026-12-09 | Claude | #246: QS-19 (the shaker: -066) added; §5.1 and §6 list it. Revised the same day for the owner's two-mode design (the shaker holds one sensor): QS-19 calibrates, then sets open loop and reads the reference against the stated uncertainty. |
+| 0.19 | 2026-12-09 | Claude | #239: QS-20 (the Kepler reference run, release record RR11 of ETB-SUP8-001 §5.6) added: `scripts/kepler_reference.py` backs the J-Link sensor up, programs the Kepler firmware named for the release, runs a fixed subset of Kepler's automated set, restores the sensor and checks the restore. It qualifies no system requirement of its own. §4.1 selects it for every release from `v0.05.0000` and no hotfix; §5.1 and §6 list it. |
+| 0.20 | 2026-12-09 | Claude | #239, review round 1 (PR #474): QS-20 - the probe's UICR ID and the sensor's `RD ID` are checked before anything is backed up or programmed. |
+| 0.21 | 2026-12-14 | Claude | #488: §4.1, §6 and §8 - the qualification claim and the hardware campaign move to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13; QS-20's first run was on 2026-12-10, its first as a release record is RR11 of `v0.05.0000`. |
 
 ---
 
@@ -59,14 +59,14 @@ requirements of ETB-SYS2-001, and records what remains to be shown.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.15 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
-| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
+| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.118 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.17 |
 
 ### 3.3 Scope
 

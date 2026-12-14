@@ -39,8 +39,8 @@
 | 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §8.1 - the bench day for the new scenarios covers QS-12 to QS-18 (300 minutes); QS-11, an inspection, is not bench time. GitHub milestone 1 no longer holds #380, so it matches §7.1: the re-audit follows the release. |
 | 0.14 | 2026-12-04 | Claude | #449: §7.1 - `v0.04.0000` also holds #447 and #449, as GitHub milestone 1 does. |
 | 0.15 | 2026-12-07 | Claude | #410, review round 1 (PR #453), F5: revised at the `v0.04.0000` release review, as §10.2 requires (ETB-MAN3-002 §6.3, §6.5). §8.1 - `v0.05.0000` estimates about 20 pull requests and 5 hours of the owner's review, not about 10 and 3 hours, since `v0.04.0000` needed 42 against about 20; the three instruments are a precondition of the bench days that use them, and also come before ETB-SIT-20 and -23. §7.2 - `v0.05.0000` evaluated again on 2026-12-07: no bench days booked, about 6 weeks left, ETB-RISK-010 fired; feasible only if the bench days are booked and the instruments brought onto the bench. §3.2 adds ETB-DEV-004 and ETB-MAN3-002. |
-| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-01 - §7 adds the `v0.04.0000` row to the release-to-milestone table: milestone 1 delivered; M5 and M6 not met at the release (ETB-MAN3-002 §6.1). |
-| next | 2026-12-14 | Claude | #488: §7.1 - `v0.05.0000` released early, on the owner's instruction of 2026-12-13, without #421; the hardware qualification and M6 move to `v0.06.0000`, with no date. §7.2 - the evaluation for `v0.06.0000` is ETB-MAN3-002 §7.5. |
+| 0.16 | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-01 - §7 adds the `v0.04.0000` row to the release-to-milestone table: milestone 1 delivered; M5 and M6 not met at the release (ETB-MAN3-002 §6.1). |
+| 0.17 | 2026-12-14 | Claude | #488: §7.1 - `v0.05.0000` released early, on the owner's instruction of 2026-12-13, without #421; the hardware qualification and M6 move to `v0.06.0000`, with no date. §7.2 - the evaluation for `v0.06.0000` is ETB-MAN3-002 §7.5. |
 
 ---
 
@@ -60,17 +60,17 @@ to believe them.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.5 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.8 |
 
 ### 3.3 Scope
 

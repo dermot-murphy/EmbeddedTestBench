@@ -38,10 +38,10 @@
 | 0.12 | 2026-12-03 | Claude | #431: §6 - ETB-IT-02, -07, -08 and -09 are realised in full, each with the tests that close its gap. ETB-IT-03 and ETB-IT-16 stay partial, accepted by ETB-DEV-005 as bench limits. The console summary line now says a run was simulated (ETB-IT-07). |
 | 0.13 | 2026-12-07 | Claude | #410: §6 - each case gives its `v0.04.0000` result, from CI on `develop` at `3116450`, the release branch's base (run 47395407280), with its `v0.03.0000` result kept; every named test passed. §9.1 gives the results of `v0.04.0000`; the `v0.03.0000` results move to §9.2, unchanged. |
 | 0.14 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §6 and §9.1, the `v0.04.0000` per-case results rest on the JUnit of the Python 3.12 leg of run 47395407280, now kept in `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml`: each of the 78 tests §6 names is in it (83 testcases with parameter sets), all passed. The local run of 1 634 tests on 2026-12-07 remains as supporting evidence, without a log. §9.1 adds a row for the per-test record; on the owner's decision of 2026-12-07 |
-| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-12 - §6: the ETB-IT-03 and ETB-IT-16 rows cite ETB-DEV-005 in their own result cell, as ETB-DEV-005 §6 item 1 requires. §3.2 adds ETB-DEV-005. |
-| next | 2026-12-09 | Claude | #463: ETB-IT-13 - three cases for the kit firmware's `tx` (line protocol 2): the firmware takes `tx` and gives up before the host does, a packet sent and recorded, and a transmit on protocol 1 refused naming the firmware. |
-| next | 2026-12-09 | Claude | #463, review round 1 (pre-push): ETB-IT-13 - two more cases (every `tx` refusal the firmware answers is one the driver maps; a late `tx` answer is not taken for the next command's); the hardware evidence is partly verified, reception not shown. |
-| next | 2026-12-14 | Claude | #488: §6 - each case gives its `v0.05.0000` result, from CI on `develop` at `d267d95`, the release branch's base (run 49153803832), with its `v0.04.0000` and `v0.03.0000` results kept; every named test passed: the 83 tests §6 names are 88 testcases with their parameter sets in the Python 3.12 JUnit, kept in `docs/aspice/unit_results/v0.05.0000/pytest-3.12.xml`, all passed. 14 cases are realised in full and 2 in part (ETB-IT-03, ETB-IT-16, ETB-DEV-005). §9.1 gives the results of `v0.05.0000`; the `v0.04.0000` results move to §9.2 and the `v0.03.0000` results to §9.3, unchanged but for their references to ETB-SWE4-002 §4.0. |
+| 0.15 | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-12 - §6: the ETB-IT-03 and ETB-IT-16 rows cite ETB-DEV-005 in their own result cell, as ETB-DEV-005 §6 item 1 requires. §3.2 adds ETB-DEV-005. |
+| 0.16 | 2026-12-09 | Claude | #463: ETB-IT-13 - three cases for the kit firmware's `tx` (line protocol 2): the firmware takes `tx` and gives up before the host does, a packet sent and recorded, and a transmit on protocol 1 refused naming the firmware. |
+| 0.17 | 2026-12-09 | Claude | #463, review round 1 (pre-push): ETB-IT-13 - two more cases (every `tx` refusal the firmware answers is one the driver maps; a late `tx` answer is not taken for the next command's); the hardware evidence is partly verified, reception not shown. |
+| 0.18 | 2026-12-14 | Claude | #488: §6 - each case gives its `v0.05.0000` result, from CI on `develop` at `d267d95`, the release branch's base (run 49153803832), with its `v0.04.0000` and `v0.03.0000` results kept; every named test passed: the 83 tests §6 names are 88 testcases with their parameter sets in the Python 3.12 JUnit, kept in `docs/aspice/unit_results/v0.05.0000/pytest-3.12.xml`, all passed. 14 cases are realised in full and 2 in part (ETB-IT-03, ETB-IT-16, ETB-DEV-005). §9.1 gives the results of `v0.05.0000`; the `v0.04.0000` results move to §9.2 and the `v0.03.0000` results to §9.3, unchanged but for their references to ETB-SWE4-002 §4.0. |
 
 ---
 
@@ -59,13 +59,13 @@ requirements (ETB-SWE6-001).
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.43 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
-| ETB-SWE4-001 | Embedded Test Bench Unit Verification Specification | 1.120 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture | 0.49 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.127 |
+| ETB-SWE4-001 | Embedded Test Bench Unit Verification Specification | 1.149 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.15 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 
 ### 3.3 Scope

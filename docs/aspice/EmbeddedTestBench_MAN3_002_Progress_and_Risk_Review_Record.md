@@ -31,7 +31,7 @@
 | 0.5 | 2026-12-04 | Claude | #427: §4.7 - ETB-RISK-017 fired on four Windows-only problems (#79, #81, #214, #305), not five, as ETB-SUP9-001 §9.1 lists (#406 review F1). |
 | 0.6 | 2026-12-07 | Claude | #410: §6 - the release progress review of `v0.04.0000` (RR2), with the §4.1 process objectives measured for all 17 processes, its risk review (RR3, §6.7) and its deviation review (RR4, §6.8): ETB-DEV-006 closed, the others confirmed. Review & Approval is now §7. |
 | 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F3 - §6.3 counts 14 closed `bug` issues, not 13, as ETB-SUP9-001 §9.1 does (#403 was labelled at 19:43Z). F4 - §6.8, ETB-DEV-004 row: the 73 requirements as 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29. F5 - §6.3 and §6.9: ETB-MAN3-001 §7.2 and §8.1 are revised in this pull request, as its §10.2 requires. F6 - §6.7: ETB-RISK-010's treatment changed to Mitigate, as ETB-MAN5-001 §5 requires at exposure 6. F10 - §6.1: milestone counts are of issues only; the 3 pull requests of milestone 1 are left out. F12 - §3.2 lists every document §6 cites by ID. |
-| next | 2026-12-14 | Claude | #488: §7 - the release progress review of `v0.05.0000` (RR2), released early on the owner's instruction of 2026-12-13 without #421; its risk review (RR3, §7.7: ETB-RISK-005's trigger fired, #489) and deviation review (RR4, §7.8: ETB-DEV-004 extended to `v0.06.0000`, with the owner's statements on the instruments the bench will not have). Review & Approval is now §8. |
+| 0.8 | 2026-12-14 | Claude | #488: §7 - the release progress review of `v0.05.0000` (RR2), released early on the owner's instruction of 2026-12-13 without #421; its risk review (RR3, §7.7: ETB-RISK-005's trigger fired, #489) and deviation review (RR4, §7.8: ETB-DEV-004 extended to `v0.06.0000`, with the owner's statements on the instruments the bench will not have). Review & Approval is now §8. |
 
 ---
 
@@ -58,29 +58,29 @@ pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
 | ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.3 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.5 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
-| ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.2 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.118 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
-| ETB-SUP1-003 | Process Quality Assurance Record | 0.5 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.8 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
+| ETB-SUP1-003 | Process Quality Assurance Record | 0.6 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.9 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.15 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.17 |
 
 ### 3.3 Scope
 

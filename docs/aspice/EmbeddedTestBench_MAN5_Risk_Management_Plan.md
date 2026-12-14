@@ -42,10 +42,10 @@
 | 0.16 | 2026-12-04 | Claude | #445: §6 - ETB-RISK-011's status records the move to CStyleCheck v2.0.0 (#420). |
 | 0.17 | 2026-12-07 | Claude | #410: §6 - the `v0.04.0000` risk review (ETB-MAN3-002 §6.7): ETB-RISK-010's trigger fired (the TDS3014B, a PPK2 load and a USB serial adapter not on the bench for milestone 1), P2 to P3, exposure 6; ETB-RISK-001's status names #421, since #363 closed with ETB-DEV-004. |
 | 0.18 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F6 - §6, ETB-RISK-010: at exposure 6 the treatment is Mitigate, not Accept and monitor (§5). No bench result is claimed for a capability whose instrument is not on the bench and checked (ETB-DEV-004 §6), and the three instruments are a precondition of the #421 bench days that use them. §3.2 adds ETB-DEV-004 and ETB-MAN3-002, which §6 cites. |
-| next | 2026-12-07 | Claude | #410: §6 - ETB-RISK-016's treatment cites the first export of the GitHub-only records, of `v0.04.0000`, made 2026-12-07 into `U:\GitHub\EmbeddedTestBench_Export\v0.04.0000`, with its `manifest.json` SHA-256 and the `sha256sum -c` result (ETB-SUP8-002 §5.4); status stays Open, because the export is held only on the bench PC. |
-| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-04 - §4: a risk materialises when its consequence occurs, not when its trigger fires. §6, ETB-RISK-010: the fired trigger is not a materialised risk, so no problem is raised; why, and that the work is tracked on the change request #421; a blocked #421 bench day would be raised as a problem. ETB-MAN3-002 §6.7, a dated record, is not changed. |
-| next | 2026-12-07 | Claude | #380, review round 1 (PR #459): F6 - the #380 revision row moved below the #410 row, which reached `develop` first (#456), so the newest row is last; §6, the ETB-RISK-013 row moved into numeric order, between ETB-RISK-012 and ETB-RISK-014, content unchanged. |
-| next | 2026-12-14 | Claude | #488: ETB-RISK-005's trigger fired (#489), at the risk review of `v0.05.0000` (ETB-MAN3-002 §7.7). |
+| 0.19 | 2026-12-07 | Claude | #410: §6 - ETB-RISK-016's treatment cites the first export of the GitHub-only records, of `v0.04.0000`, made 2026-12-07 into `U:\GitHub\EmbeddedTestBench_Export\v0.04.0000`, with its `manifest.json` SHA-256 and the `sha256sum -c` result (ETB-SUP8-002 §5.4); status stays Open, because the export is held only on the bench PC. |
+| 0.20 | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-04 - §4: a risk materialises when its consequence occurs, not when its trigger fires. §6, ETB-RISK-010: the fired trigger is not a materialised risk, so no problem is raised; why, and that the work is tracked on the change request #421; a blocked #421 bench day would be raised as a problem. ETB-MAN3-002 §6.7, a dated record, is not changed. |
+| 0.21 | 2026-12-07 | Claude | #380, review round 1 (PR #459): F6 - the #380 revision row moved below the #410 row, which reached `develop` first (#456), so the newest row is last; §6, the ETB-RISK-013 row moved into numeric order, between ETB-RISK-012 and ETB-RISK-014, content unchanged. |
+| 0.22 | 2026-12-14 | Claude | #488: ETB-RISK-005's trigger fired (#489), at the risk review of `v0.05.0000` (ETB-MAN3-002 §7.7). |
 
 ---
 
@@ -64,14 +64,14 @@ challenge and nobody should believe. Most of the register below is about that.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.5 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.8 |
 
 ### 3.3 Scope
 

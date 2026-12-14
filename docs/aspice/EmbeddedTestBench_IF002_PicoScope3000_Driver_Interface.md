@@ -67,12 +67,12 @@ none of them.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements (ETB-SYS2-065) | 0.17 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification, §17 | 1.85 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description (PSCOPE-ARC-001) | 0.43 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design (PSCOPE-DD-*) | 1.105 |
-| ETB-ACQ4-001 | Supplier Monitoring Plan, §4.4 (the `ps3000a` library) | 0.22 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements (ETB-SYS2-065) | 0.22 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification, §17 | 1.96 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description (PSCOPE-ARC-001) | 0.49 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design (PSCOPE-DD-*) | 1.127 |
+| ETB-ACQ4-001 | Supplier Monitoring Plan, §4.4 (the `ps3000a` library) | 0.23 |
 | ETB-PICO-002 | PICO2 Test Board User Manual, §5.3 (the known signal on channel A) | 0.5 |
 | — | `docs/picoscope3000/PicoScope3000_Notes.md`: measurements, sources and open items | — |
 | — | Pico Technology, *PicoScope 3000 Series specifications* (web page, read 2026-11-13) | Manufacturer's |

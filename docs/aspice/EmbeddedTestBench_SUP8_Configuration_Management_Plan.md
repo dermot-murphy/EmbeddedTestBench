@@ -63,11 +63,11 @@
 | 0.37 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
 | 0.38 | 2026-12-04 | Claude | #445: §5.5 - every parameter of the ruleset's pull request rule, read 2026-12-04, including `require_extra_approval_for_unattributed_changes`. |
 | 0.39 | 2026-12-07 | Claude | #410: §5.5 - both required-status-check rules record `do_not_enforce_on_create: true`, found by the configuration audit of `v0.04.0000` (ETB-SUP8-002 §5.1); its effect is not verified. |
-| next | 2026-12-08 | Claude | #454: §6.1 - each firmware's build writes its manifest beside the image, in the same invocation (the PICO2 Test Board and S2-LP kit builds now do too), with the build date from `SOURCE_DATE_EPOCH`. A release keeps the images it names, with their manifests, in `docs/aspice/firmware_images/v<version>/<firmware>/`. §7.1 CA5 checks for the image as well as the manifest, and checks the image's hash. §6.1 names, for each firmware, the file its manifest's `sha256` covers (#462 review F2). |
-| next | 2026-12-09 | Claude | #239: §5.6 - the release record RR11, the Kepler reference run, made on the release branch from `v0.05.0000` and not by a hotfix (owner's decision of 2026-12-08); recorded in ETB-SYS5-002 under the release's qualification summary; `scripts/release_records.py` checks for it. Changed together with CLAUDE.md. |
-| next | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5.6 - RR11 is checked only once `specs/qualification/kepler_reference.yaml` exists, and the RR11 row says what the run does and that the firmware and the innovateuk-sensor ref are its parameters; the ETB-SVD-001 of each release checked reports it as "Kepler reference run", #325's "Kepler regression run" being its precursor; the `Kepler Reference Run` heading may carry a verdict; the decision cited is #239's of 2026-12-08, not #325. |
-| next | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5.6 - the wait for the Kepler reference specification is temporary: #239's third pull request replaces it with a fixed first checked version; meanwhile a missing specification fails RR11 once a release from `v0.05.0000` is tagged. |
-| next | 2026-12-09 | Claude | #239, part 3: §5.6 - RR11 is checked for every release from `v0.05.0000`, and a missing Kepler reference specification fails it; the wait is gone. The RR11 row names `scripts/kepler_reference.py`, its two specifications and its run file, the fixed subset of Kepler's automated set, the J-Link sensor (5C168B since 2026-12-04, #471) and QS-20 of ETB-SYS5-001. Changed together with CLAUDE.md. |
+| 0.40 | 2026-12-08 | Claude | #454: §6.1 - each firmware's build writes its manifest beside the image, in the same invocation (the PICO2 Test Board and S2-LP kit builds now do too), with the build date from `SOURCE_DATE_EPOCH`. A release keeps the images it names, with their manifests, in `docs/aspice/firmware_images/v<version>/<firmware>/`. §7.1 CA5 checks for the image as well as the manifest, and checks the image's hash. §6.1 names, for each firmware, the file its manifest's `sha256` covers (#462 review F2). |
+| 0.41 | 2026-12-09 | Claude | #239: §5.6 - the release record RR11, the Kepler reference run, made on the release branch from `v0.05.0000` and not by a hotfix (owner's decision of 2026-12-08); recorded in ETB-SYS5-002 under the release's qualification summary; `scripts/release_records.py` checks for it. Changed together with CLAUDE.md. |
+| 0.42 | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5.6 - RR11 is checked only once `specs/qualification/kepler_reference.yaml` exists, and the RR11 row says what the run does and that the firmware and the innovateuk-sensor ref are its parameters; the ETB-SVD-001 of each release checked reports it as "Kepler reference run", #325's "Kepler regression run" being its precursor; the `Kepler Reference Run` heading may carry a verdict; the decision cited is #239's of 2026-12-08, not #325. |
+| 0.43 | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5.6 - the wait for the Kepler reference specification is temporary: #239's third pull request replaces it with a fixed first checked version; meanwhile a missing specification fails RR11 once a release from `v0.05.0000` is tagged. |
+| 0.44 | 2026-12-09 | Claude | #239, part 3: §5.6 - RR11 is checked for every release from `v0.05.0000`, and a missing Kepler reference specification fails it; the wait is gone. The RR11 row names `scripts/kepler_reference.py`, its two specifications and its run file, the fixed subset of Kepler's automated set, the J-Link sensor (5C168B since 2026-12-04, #471) and QS-20 of ETB-SYS5-001. Changed together with CLAUDE.md. |
 
 ---
 
@@ -87,12 +87,12 @@ input to the run is an identified configuration item.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
 
 ### 3.3 Scope
 

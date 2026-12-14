@@ -56,12 +56,12 @@ The package `benchtools.instruments.gpd3303d`, plus the parts of
 | Document ID | Title | Version |
 |---|---|---|
 | ETB-IF-001 | GPD-3303D Remote Control Interface Specification | 0.6 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
-| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.120 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan (ETB-RISK-004) | 0.18 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.49 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.127 |
+| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.149 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan (ETB-RISK-004) | 0.22 |
 
 ### 3.4 Change History of the Component
 

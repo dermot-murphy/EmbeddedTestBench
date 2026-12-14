@@ -38,7 +38,7 @@
 | 0.12 | 2026-12-03 | Claude | #431: §5 - ETB-QT-02, -02a, -03, -16, -17 and -21 are realised in full, each with the tests that close its gap; no case is partial. §6 X2 says so. The console summary line now says a run was simulated (ETB-QT-17). |
 | 0.13 | 2026-12-07 | Claude | #410: §5 - each case gives its `v0.04.0000` result, from CI on `develop` at `3116450`, the release branch's base (run 47395407280), with its `v0.03.0000` result kept; every named test passed. §7.1 gives the qualification summary of `v0.04.0000`; the `v0.03.0000` summary moves to §7.2, unchanged; §6 X2 cites it there. |
 | 0.14 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5 and §7.1, the `v0.04.0000` per-case results rest on the JUnit of the Python 3.12 leg of run 47395407280, now kept in `docs/aspice/unit_results/v0.04.0000/pytest-3.12.xml`: each of the 92 tests §5 names is in it (100 testcases with parameter sets), all passed. The local run of 2026-12-07 (ETB-SWE5-001 §6) remains as supporting evidence, without a log. §7.1 adds a row for the per-test record; on the owner's decision of 2026-12-07 |
-| next | 2026-12-14 | Claude | #488: §5 - each case gives its `v0.05.0000` result, from CI on `develop` at `d267d95`, the release branch's base (run 49153803832), with its `v0.04.0000` and `v0.03.0000` results kept; every named test passed: the 92 tests §5 names are 100 testcases with their parameter sets in the Python 3.12 JUnit, kept in `docs/aspice/unit_results/v0.05.0000/pytest-3.12.xml`, all passed; no case is partial. §7.1 gives the qualification summary of `v0.05.0000`; the `v0.04.0000` summary moves to §7.2 and the `v0.03.0000` summary to §7.3, unchanged but for their references to ETB-SWE4-002 §4.0; §6 X2 cites §7.3. |
+| 0.15 | 2026-12-14 | Claude | #488: §5 - each case gives its `v0.05.0000` result, from CI on `develop` at `d267d95`, the release branch's base (run 49153803832), with its `v0.04.0000` and `v0.03.0000` results kept; every named test passed: the 92 tests §5 names are 100 testcases with their parameter sets in the Python 3.12 JUnit, kept in `docs/aspice/unit_results/v0.05.0000/pytest-3.12.xml`, all passed; no case is partial. §7.1 gives the qualification summary of `v0.05.0000`; the `v0.04.0000` summary moves to §7.2 and the `v0.03.0000` summary to §7.3, unchanged but for their references to ETB-SWE4-002 §4.0; §6 X2 cites §7.3. |
 
 ---
 
@@ -54,10 +54,10 @@ but as the thing an engineer actually uses.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
-| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
+| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.118 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
 
 ### 3.3 Scope

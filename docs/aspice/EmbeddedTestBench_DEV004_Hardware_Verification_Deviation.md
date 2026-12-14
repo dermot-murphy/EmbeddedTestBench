@@ -28,7 +28,7 @@
 | 0.2 | 2026-12-02 | Claude | #380: §3 - the clauses add GP 2.1.4 (no bench time for SYS.4) and the entry criterion of ETB-SYS5-001 §8, which this deviation also covers; the owner's decision of 2026-12-02 that the gaps it covers are rated F in the re-audit, with this deviation as the evidence. §4 - 73 requirements, not 67, and the nine never qualified on hardware; the bench time and the entry criterion. |
 | 0.3 | 2026-12-03 | Claude | #423: §3 and §4 - GP 2.1.4 is widened, on the owner's decision of 2026-12-03 (#380), to the three instruments not available on the bench for every process: the PPK2 with a load, a USB serial adapter, and the TDS3014B. §7 - their availability is a closure condition. Review round 1 (PR #424): §5 and §6 - the justification and a compensating measure for the three instruments; §3 - the disposition names #421. |
 | 0.4 | 2026-12-04 | Claude | #445: §5 - 17 of the 24 integration cases have evidence from other bench runs, not 18 (ETB-SIT-23). |
-| next | 2026-12-14 | Claude | #488: extended to `v0.06.0000` at the `v0.05.0000` release review (RR4, ETB-MAN3-002 §7.8), on the owner's decision of 2026-12-13. §3 Disposition and Decided by; §4 the extension, and the owner's statements of 2026-12-13 that the bench will have no USB serial adapter, relay board or TDS3014B, so ETB-SIT-01, -02, -15, -23, QS-04 and QS-13 cannot be performed on it; §7 item 4 cannot be met as written for those instruments, the owner's decision open. |
+| 0.5 | 2026-12-14 | Claude | #488: extended to `v0.06.0000` at the `v0.05.0000` release review (RR4, ETB-MAN3-002 §7.8), on the owner's decision of 2026-12-13. §3 Disposition and Decided by; §4 the extension, and the owner's statements of 2026-12-13 that the bench will have no USB serial adapter, relay board or TDS3014B, so ETB-SIT-01, -02, -15, -23, QS-04 and QS-13 cannot be performed on it; §7 item 4 cannot be met as written for those instruments, the owner's decision open. |
 
 ---
 
@@ -183,7 +183,7 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.17 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |

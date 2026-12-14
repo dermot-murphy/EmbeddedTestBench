@@ -32,7 +32,7 @@
 | 0.6 | 2026-12-07 | Claude | #410: §5 - baseline `v0.04.0000`: RR7, configuration audit CA2 to CA7 on the release branch head `df6d184`, CA7 read back from the live rulesets, no drift; RR8, recovery check. Review & Approval renumbered §6. |
 | 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F1, F8 - §5.1 CA6 performed on `2983e0a`, the head of #453, from its check runs: all 8 checks required on `main` passed, with run and job IDs; §5 says which commit each check was made on, and that only CA1 waits for the tag (RR9). `do_not_enforce_on_create` was found against ETB-SUP8-001 0.38 and is recorded by 0.39 on this branch, the version §3.2 cites. |
 | 0.8 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §5 and §5.1, CA5 performed again, against ETB-SVD-001 §5.2 and §5.4, on the release head after the change that commits the manifests of the three released firmware images under `docs/aspice/firmware_images/v0.04.0000/`: Pass, with the two simulated manifests of `benches/simulated/`. It records that F2 found no manifest for the §5.2 images at `df6d184`, where CA5 had been recorded as Pass, where each manifest came from, and that the `built` time of the PICO2 and S2-LP manifests is not verified against the images; on the owner's decision of 2026-12-07 |
-| next | 2026-12-07 | Claude | #410: §5.3 - RR9, configuration audit CA1 to CA7 on the tag `v0.04.0000` (`31d24bb`): all Pass; CA6 from the required checks of #453 at `29a6659` and the push CI on `31d24bb` and the tag; CA7 read back again, no drift; the back-merge #455, the surviving `main` and `develop`, and the GitHub release. §5.4 - RR10, the first export of the GitHub-only records: directory, counts, `manifest.json` SHA-256, `sha256sum -c` passed. |
+| 0.9 | 2026-12-07 | Claude | #410: §5.3 - RR9, configuration audit CA1 to CA7 on the tag `v0.04.0000` (`31d24bb`): all Pass; CA6 from the required checks of #453 at `29a6659` and the push CI on `31d24bb` and the tag; CA7 read back again, no drift; the back-merge #455, the surviving `main` and `develop`, and the GitHub release. §5.4 - RR10, the first export of the GitHub-only records: directory, counts, `manifest.json` SHA-256, `sha256sum -c` passed. |
 
 ---
 
@@ -66,9 +66,9 @@ is the one addition allowed to an entry after it is merged.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
-| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.44 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.15 |
+| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
 
 ### 3.3 Scope
 

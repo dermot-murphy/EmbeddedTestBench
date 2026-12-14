@@ -41,9 +41,9 @@
 | 0.15 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
 | 0.16 | 2026-12-07 | Claude | #410: §8.2 adds the integration report for `v0.04.0000`: all 24 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004), 17 with evidence from other bench runs and 7 with none, and the elements changed in the release diff. §5 - ETB-SIT-10 cites the #396 check of 2026-11-17. |
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F19, the §8.2 table of what changed by element, read from `git log v0.03.0000..HEAD`, left two issues out of the dongle row. Read again: #368 changed the header lines of `firmware/nordic_dongle/src/cmd_args.c` and `benchtools/instruments/nordic_dongle/script_run.py` (1c020d5), and #427 changed the trace lines of `cdc_acm` and the simulator's default build date (6536a27). Both are added. The other rows agree with the log. No case or conclusion changes. |
-| next | 2026-12-09 | Claude | #246: §5 - ETB-SIT-25 added, the shaker on ETB-SIF-20 and -21 (ETB-SYS2-066); not performed as an integration case, with the #246 bench check as evidence from another run. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SIT-25 calibrates with the reference and sets open loop with the target; the second check's record added. |
-| next | 2026-12-14 | Claude | #488: §8.3 adds the integration report for `v0.05.0000`: all 25 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004, extended to `v0.06.0000` on the owner's decision of 2026-12-13); ETB-SIT-01, -02, -15 and -23 cannot be performed on this bench, their instruments being absent (owner, 2026-12-13); the ten bench runs of the release interval cited as evidence; 19 cases with evidence from other bench runs and 6 with none; the elements changed in the release diff. §5 - ETB-SIT-20 cites the #480 check of 2026-12-12 as evidence for part of the case. |
-| next | 2026-12-14 | Claude | #488: §5.1 - integration deferred to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13. |
+| 0.18 | 2026-12-09 | Claude | #246: §5 - ETB-SIT-25 added, the shaker on ETB-SIF-20 and -21 (ETB-SYS2-066); not performed as an integration case, with the #246 bench check as evidence from another run. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SIT-25 calibrates with the reference and sets open loop with the target; the second check's record added. |
+| 0.19 | 2026-12-14 | Claude | #488: §8.3 adds the integration report for `v0.05.0000`: all 25 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004, extended to `v0.06.0000` on the owner's decision of 2026-12-13); ETB-SIT-01, -02, -15 and -23 cannot be performed on this bench, their instruments being absent (owner, 2026-12-13); the ten bench runs of the release interval cited as evidence; 19 cases with evidence from other bench runs and 6 with none; the elements changed in the release diff. §5 - ETB-SIT-20 cites the #480 check of 2026-12-12 as evidence for part of the case. |
+| 0.20 | 2026-12-14 | Claude | #488: §5.1 - integration deferred to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13. |
 
 ---
 
@@ -62,12 +62,12 @@ that fits the **instrument**. Everything below is about the second.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 
 ### 3.3 Scope
 
