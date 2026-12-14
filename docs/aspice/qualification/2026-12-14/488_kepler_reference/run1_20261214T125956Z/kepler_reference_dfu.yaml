@@ -1,0 +1,164 @@
+# The Kepler reference run for v0.05.0000 (#488, RR11), first half, by
+# supply and BLE DFU instead of the J-Link.
+#
+# Made for this run only, on the owner's decisions of 2026-12-14 (#488): the
+# J-Link is not on the bench, so the sensor is powered from GPD-3303D CH2
+# and the V11.05.0000 RELEASE application is sent by BLE DFU ("Automatic
+# psu control plus dfu"); 5C168B is left on V11.05.0000 afterwards ("5C168B,
+# leave on V11.05.0000"), so there is no backup and no restore. The steps
+# follow Kepler's dfu_candidate_5c1805.yaml at V11.05.0000 (CH1 held at 0 V,
+# not connected; CH2 at 3.3 V; SESSION SWDL; the application package).
+#
+# This specification:
+#   1. holds CH1 at 0 V, sets CH2 to 3.3 V and switches the output on;
+#   2. checks that the sensor at sensor_address answers RD ID with rd_id,
+#      and records RD VERSION, RD SHA, RD CONFIG and RD VERSION-DFU before;
+#   3. sends SESSION SWDL, then the application package by BLE DFU;
+#   4. checks that the sensor answers with its own ID, the reference
+#      version and bootloader V2.00.0000, and records RD SHA and RD MODE.
+# The supply is left on: the subset runs next, and the run's last step
+# switches the output off.
+
+name: Kepler reference run (DFU) - reference application, version
+description: >
+  Power the sensor from GPD-3303D CH2, record its version, SHA, ID and
+  configuration, send the Kepler V11.05.0000 RELEASE application by BLE DFU,
+  and check that it runs the reference version with its own ID.
+
+warning: |
+  THIS TEST SWITCHES THE GPD-3303D'S OUTPUT ON, WITH CHANNEL 2 AT 3.3 V, AND
+  REPLACES THE APPLICATION ON 5C168B OVER THE AIR. Channel 2 powers 5C168B,
+  5C1805, 5C1705 and the gateway 5C4EE7; channel 1 is held at 0 V.
+
+requires:
+  benchtools: ">=0.05.0000"
+
+parameters:
+  sensor_address: "CE:CD:99:EE:91:C1"   # 5C168B, V4X
+  dfu_target: "KAPPA_5C168B"
+  rd_id: "0x5C168B"
+  supply_channel: 2
+  supply_v: 3.3                         # within the owner's 2.8 V to 3.3 V
+  off_channel: 1                        # not connected; held at 0 V
+  reference_version: "V11.05.0000"
+  package: U:/PrivateWork/Sensoteq/Kepler/reference_images/V11.05.0000/KAPPAX_APP_SDK17_PCB_V4X_RELEASE_OTA.zip
+  reply_timeout_s: 45.0
+  scan_s: 20.0
+  connect_s: 60.0
+  boot_s: 15.0
+  dfu_timeout_s: 240.0
+  dfu_scan_s: 10.0
+
+plugins:
+  - U:/GitHub/EmbeddedTestBench/.claude/worktrees/release-v0-05-0000-3d1be8/plugins/kepler
+
+instruments:
+  dongle: ble-dongle
+  psu: gpd3303d
+
+setup:
+  - do: psu.status
+    expect:
+      - {name: tracking_independent, measure: tracking, equals: independent}
+  - do: psu.output_off
+    with: {channel: {param: off_channel}}
+  - do: psu.set_voltage
+    with: {channel: {param: supply_channel}, volts: {param: supply_v}}
+  - do: psu.output_on
+    with: {channel: {param: supply_channel}}
+  - do: sleep
+    with: {seconds: {param: boot_s}}
+  - do: dongle.start_log
+    with: {path: ble_session.log}
+  - do: dongle.scan
+    with: {duration: {param: scan_s}}
+  - do: dongle.select
+    with: {sensor: {param: sensor_address}}
+  # A wrong address stops the run here, before anything is sent.
+  - do: dongle.open_link
+    with: {connect_timeout: {param: connect_s}}
+  - do: dongle.command
+    with: {request: RD ID, timeout: {param: reply_timeout_s}}
+    expect:
+      - {name: sensor_is_the_one_named, measure: value, equals: {param: rd_id}}
+  - do: dongle.close_link
+
+tests:
+  - name: The supply is on, CH2 at 3.3 V, independent tracking
+    steps:
+      - do: psu.read_channel
+        with: {channel: {param: supply_channel}}
+        expect:
+          - {name: ch2_output_voltage, measure: voltage, unit: V, equals: {param: supply_v}, tolerance: 0.1}
+          - {name: ch2_output_current, measure: current, unit: A, min: 0.0}
+
+  - name: The sensor's version, SHA, ID, configuration and bootloader before
+    steps:
+      - do: dongle.open_link
+        with: {connect_timeout: {param: connect_s}}
+      - do: dongle.command
+        with: {request: RD VERSION, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: before_version, measure: value, matches: '\S.*', reason: "recorded"}
+      - do: dongle.command
+        with: {request: RD SHA, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: before_sha, measure: value, matches: '\S.*', reason: "recorded"}
+      - do: dongle.command
+        with: {request: RD CONFIG, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: before_config, measure: value, matches: '\S.*', reason: "recorded"}
+      - do: dongle.command
+        with: {request: RD VERSION-DFU, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: before_bootloader_v2, measure: text, equals: "ACK rd version-dfu = V2.00.0000", reason: "the application package needs bootloader V2.00.0000"}
+      - do: dongle.close_link
+
+  - name: The reference application is sent by BLE DFU
+    steps:
+      - do: dongle.open_link
+        with: {connect_timeout: {param: connect_s}}
+      - do: dongle.command
+        with: {request: "SESSION SWDL", timeout: {param: reply_timeout_s}}
+        save: session_swdl
+      - do: dongle.close_link
+      - do: dongle.send_package
+        with: {package: {param: package}, target: {param: dfu_target}, timeout: {param: dfu_timeout_s}, scan_seconds: {param: dfu_scan_s}}
+        expect:
+          - {name: application, measure: result, equals: "Success"}
+          - {name: done, measure: stage, equals: "done"}
+      - do: sleep
+        with: {seconds: {param: boot_s}}
+
+  - name: The sensor runs the reference version, with its own ID
+    steps:
+      - do: dongle.scan
+        with: {duration: {param: scan_s}}
+      - do: dongle.select
+        with: {sensor: {param: sensor_address}}
+      - do: dongle.open_link
+        with: {connect_timeout: {param: connect_s}}
+      - do: dongle.command
+        with: {request: RD ID, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: id_unchanged, measure: value, equals: {param: rd_id}}
+      - do: dongle.command
+        with: {request: RD VERSION, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: reference_version, measure: value, equals: {param: reference_version}}
+      - do: dongle.command
+        with: {request: RD SHA, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: after_sha, measure: value, matches: '\S.*', reason: "recorded"}
+      - do: dongle.command
+        with: {request: RD VERSION-DFU, timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: bootloader_v2, measure: text, equals: "ACK rd version-dfu = V2.00.0000"}
+      - do: dongle.command
+        with: {request: RD MODE, timeout: {param: reply_timeout_s}}
+        save: after_mode
+      - do: dongle.close_link
+
+teardown:
+  - do: dongle.close_link
+  - do: dongle.stop_log

@@ -1,0 +1,58 @@
+# RR11 of v0.05.0000 (#488), attempt 2: the gateway 5C4EE7 restored to TEST
+# mode (WR MODE TEST, owner 2026-12-14), then the supply output off.
+name: RR11 attempt 2 - gateway 5C4EE7 back to TEST, supply off
+description: Restore the test gateway's TEST mode and switch the supply output off.
+warning: |
+  THIS TEST CHANGES THE MODE OF THE TEST GATEWAY 5C4EE7 (WR MODE TEST; it
+  resets) AND SWITCHES THE GPD-3303D'S OUTPUT OFF.
+parameters:
+  gateway_address: "C9:91:37:E4:C7:36"
+  reply_timeout_s: 45.0
+  scan_s: 20.0
+  connect_s: 60.0
+plugins:
+  - U:/GitHub/EmbeddedTestBench/.claude/worktrees/release-v0-05-0000-3d1be8/plugins/kepler
+instruments:
+  dongle: ble-dongle
+  psu: gpd3303d
+setup:
+  - do: dongle.start_log
+    with: {path: ble_session.log}
+tests:
+  - name: The gateway is put back into TEST mode
+    steps:
+      - do: dongle.scan
+        with: {duration: {param: scan_s}}
+      - do: dongle.select
+        with: {sensor: {param: gateway_address}}
+      - do: dongle.open_link
+        with: {connect_timeout: {param: connect_s}}
+      - do: dongle.command
+        with: {request: "WR MODE TEST", timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: mode_test_written, measure: text, matches: '^ACK wr mode TEST', reason: "the reply's exact text after TEST is not recorded in this repository; RD MODE is checked after the reset"}
+      - do: dongle.close_link
+      - do: sleep
+        with: {seconds: 20.0}
+      - do: dongle.scan
+        with: {duration: {param: scan_s}}
+      - do: dongle.select
+        with: {sensor: {param: gateway_address}}
+      - do: dongle.open_link
+        with: {connect_timeout: {param: connect_s}}
+      - do: dongle.command
+        with: {request: "RD MODE", timeout: {param: reply_timeout_s}}
+        expect:
+          - {name: gateway_mode_test, measure: text, equals: "ACK rd mode = TEST"}
+      - do: dongle.close_link
+  - name: The supply's output is off, tracking independent
+    steps:
+      - do: psu.all_outputs_off
+      - do: psu.status
+        expect:
+          - {name: output_off, measure: output, equals: 0}
+          - {name: still_independent, measure: tracking, equals: independent}
+teardown:
+  - do: dongle.close_link
+  - do: dongle.stop_log
+  - do: psu.all_outputs_off
