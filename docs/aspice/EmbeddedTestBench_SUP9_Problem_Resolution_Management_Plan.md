@@ -43,6 +43,7 @@
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F13, §9.1 `v0.04.0000` gave the end of the period as 2026-12-07 19:28 UTC, when the record was read, but counts #403, labelled `bug` at 19:43:24 UTC. The `bug` issues were read again from GitHub at 2026-12-07 20:23 UTC, with the same result (15 raised, 14 closed, #452 open, 54 in all), and that is now the time given. F14, #403 is added to the problems that give no cause as such, as its row says. F15, §3.2 adds the documents §9.1 cites: ETB-SUP1-003, ETB-MAN3-001, ETB-SVD-001, ETB-DEV-005, ETB-DEV-006, ETB-DEV-007, ETB-SWE3-001 and ETB-DOCK-001. |
 | 0.18 | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-13 - §9.1 `v0.04.0000`, a dated addition to the release record, not a rewrite of it: the causes of #396, #403, #445 and #446 were recorded on the issues after closure on 2026-12-07, on the owner's instruction, after the re-audit found them missing; "Causes recorded late" says so, and each of the four rows gives its cause, marked as recorded after closure. |
 | 0.19 | 2026-12-14 | Claude | #488: §9.1 - the problem trend analysis of `v0.05.0000` (RR5): 9 problems raised, none S1 or S2; #489 open; 7 closed with no cause stated as such. |
+| next | 2026-12-14 | Claude | #488: §9.1 `v0.05.0000` - a dated addition, not a rewrite: the causes of #457, #458, #465, #471, #472, #480 and #481 were recorded on the issues after closure on the owner's instruction of 2026-12-14; the table's cause cells give them, each marked so. |
 
 ---
 
@@ -465,7 +466,7 @@ read from GitHub.
 | Time to close | 3 h 39 min (#481) to 47 h 37 min (#480); median 13 h 57 min (#452); all 9 within 48 h |
 | By kind (the 10 in the table) | Functional 4, Document 2, Test 2, Process 1, Configuration 1 |
 | By element (the 10) | S2-LP kit driver 2, J-Link driver 1, runner event log 1, PPK2 CLI and notes 1, bench documents and specifications 1, qualification scenarios 1, traceability tests 1, Dependabot configuration 1, tracked vendor documents 1 |
-| Cause not stated as such on the issue | 7 of the 9 closed: #457, #458, #465, #471, #472, #480, #481 |
+| Cause not stated as such on the issue | 7 of the 9 closed: #457, #458, #465, #471, #472, #480, #481 (at the release; recorded after closure on 2026-12-14, see the addition below) |
 
 **No S1 problem occurred in the period.** No issue labelled `severity: S1` was
 raised, and no `severity: S1` label was added to any issue. The urgent
@@ -488,6 +489,12 @@ as such". #452 and #483 state their cause in a comment. This is the gap that
 `v0.04.0000`'s re-audit found (AUD-v0.04-13) recurring: RR1's PQ7 checks the
 `severity:` label, not the cause, so no release record or check finds it
 before the release.
+
+*Added 2026-12-14, after the release (#488).* On the owner's instruction of
+2026-12-14, "Yes add causes", the causes of the seven were recorded on the
+issues after closure, each in a comment of 2026-12-14 marked as recorded after
+closure. The table's cause cells for them now give those causes, each marked
+so; the rest of this entry is as it was at the release.
 
 **Patterns.**
 
@@ -513,13 +520,13 @@ before the release.
 | Problem | Severity | Kind | Element | Raised | Closed | Cause | Fixed by |
 |---|---|---|---|---|---|---|---|
 | #452 | S3 | Process | Dependabot ignore for `dermot-murphy/CStyleCheck` | 2026-12-07 | 2026-12-08 | Likely, not verified by GitHub (comment of 2026-12-08): `@dependabot unignore` acts on the current pull request of a grouped update, and #222 was neither grouped nor open when #420 posted it. | #464 |
-| #457 | S3 | Test | ETB-SYS5-001 QS-07 | 2026-12-07 | 2026-12-08 | Not stated as such: #365 changed ETB-SYS2-047 without updating QS-07, the only scenario tracing to it. | #461 |
-| #458 | S4 | Test | tests/test_traceability.py | 2026-12-07 | 2026-12-08 | Not stated as such: the checks took their file list from `git ls-files`, which fails on a tree with no `.git`. | #460 |
-| #465 | S4 | Functional | benchtools/instruments/s2lp/kit_firmware.py (probe) | 2026-12-09 | 2026-12-11 | Not stated as such: ST's banner left in the USB buffer joined the answer to `id`, and the probe read the first line as the whole answer. | #484 |
-| #471 | S3 | Document | Bench documents and specifications naming the J-Link sensor | 2026-12-09 | 2026-12-10 | Not stated as such: the J-Link's move to 5C168B on 2026-12-04 (Kepler TX-1255) was not carried into this repository. | #478 |
-| #472 | S4 | Functional | benchtools/instruments/jlink (gdb backend flash log) | 2026-12-09 | 2026-12-10 | Not stated as such: the time logged was GDB's `load` only; the GDB Server programs the flash after it returns. | #479 |
-| #480 | S3 | Document | docs/ppk2 and the `ppk2 power on` help | 2026-12-10 | 2026-12-12 | Not stated as such: the notes stated that the kit keeps DUT power after its port closes, without a check; it drops off USB and cuts the power. | #487 |
-| #481 | S4 | Functional | benchtools/core/events.py (`jsonable`) | 2026-12-10 | 2026-12-10 | Not stated as such: every `bytes` value was written as hex, the BLE reply text included. | #482 |
+| #457 | S3 | Test | ETB-SYS5-001 QS-07 | 2026-12-07 | 2026-12-08 | Recorded after closure, 2026-12-14: #365 changed ETB-SYS2-047 without updating QS-07, the scenario tracing to it; nothing checked that a changed requirement's scenario changed with it. | #461 |
+| #458 | S4 | Test | tests/test_traceability.py | 2026-12-07 | 2026-12-08 | Recorded after closure, 2026-12-14: the checks took their file list from `git ls-files`, and every run, local and in CI, was in a clone, so a tree with no `.git` was never tried. | #460 |
+| #465 | S4 | Functional | benchtools/instruments/s2lp/kit_firmware.py (probe) | 2026-12-09 | 2026-12-11 | Recorded after closure, 2026-12-14: the probe sent `id` without emptying the receive buffer and wanted the answer at the start of a line; ST's banner, cut short, joined it. The tests' fake transport gave only whole lines. | #484 |
+| #471 | S3 | Document | Bench documents and specifications naming the J-Link sensor | 2026-12-09 | 2026-12-10 | Recorded after closure, 2026-12-14: the J-Link's move to 5C168B on 2026-12-04 (Kepler TX-1255) was made outside this repository, which named the J-Link sensor by its ID, not its role; nothing told it or checked the bench. | #478 |
+| #472 | S4 | Functional | benchtools/instruments/jlink (gdb backend flash log) | 2026-12-09 | 2026-12-10 | Recorded after closure, 2026-12-14: the clock stopped after GDB's `load`; the GDB Server programs the flash at the following symbol load, outside the clock. No test covered it. | #479 |
+| #480 | S3 | Document | docs/ppk2 and the `ppk2 power on` help | 2026-12-10 | 2026-12-12 | Recorded after closure, 2026-12-14: the notes' statement that the kit keeps DUT power after its port closes came with the driver (#342) and was not checked on hardware: nothing was wired to the kit then. The record does not say where it came from. | #487 |
+| #481 | S4 | Functional | benchtools/core/events.py (`jsonable`) | 2026-12-10 | 2026-12-10 | Recorded after closure, 2026-12-14: `jsonable` wrote every `bytes` value as hex, with no case for text; the reports record only the measurements, so only the event log showed it. | #482 |
 | #483 | S4 | Functional | benchtools/instruments/s2lp/kit_firmware.py (probe) | 2026-12-10 | 2026-12-11 | An earlier session left the board inside ST's receive loop, which reads the port only for `S`; the probe heard nothing for `id` (comment of 2026-12-11). | #485 |
 | #489 | S3 | Configuration | Vendor PDF documents under docs/dmm/reference and docs/pico2_test_board/datasheets | 2026-12-13 | open | Not yet stated; found by the QS-11 inspection for #421. | open |
 
