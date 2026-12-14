@@ -37,6 +37,14 @@
 | 0.11 | 2026-11-17 | Claude | #364: QS-16 (advertising profile and firmware update over BLE: -054, -055), QS-17 (watch, control and warn: -085, -086) and QS-18 (a device plugin: -018) added for the system requirements #364 adds. |
 | 0.12 | 2026-12-02 | Claude | #380: §5.1 names the scenarios whose hardware configuration is in `specs/qualification/`, and says where the others are or that they are not written yet. §6 lists QS-11 to QS-18, which have no recorded result in either configuration. §8 X2 counts against the 73 requirements: nine added since the campaign, never qualified. |
 | 0.13 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §7 BLE dongle row cites ETB-SWE4-002 §7.6, not §4.6. |
+| 0.14 | 2026-12-08 | Claude | #457: QS-07 runs once on each firmware ETB-SYS2-047 allows on the S2-LP kit, and each run first checks which firmware the kit reports. On the project's kit firmware, the transmit must be refused by name. §5.1 names `qs07b_kit_firmware.yaml`; §6 records that the kit firmware run has no result. Found by the re-audit of `v0.04.0000` (#380, AUD-v0.04-06). |
+| 0.15 | 2026-12-08 | Claude | #457, review round 1 (PR #461): F1 - QS-07: the kit firmware's transmit test cannot pass. It is met by an ERROR naming the firmware, and ends in FAIL if the transmit is reported as sent. |
+| 0.16 | 2026-12-09 | Claude | #463: QS-07 - on the project's kit firmware the transmit must now be sent, as on ST's firmware: from V1.01.0000 (line protocol 2) the firmware transmits. The receive after it shows a receive after a transmit works (#179). |
+| 0.17 | 2026-12-09 | Claude | #463, review round 1 (pre-push): QS-07 - the transmit test passes on the radio reporting the packet sent, not on its reception; the verdict row notes the kit tests passed on V1.01.0000 outside the campaign, partly verified (reception not shown). |
+| 0.18 | 2026-12-09 | Claude | #246: QS-19 (the shaker: -066) added; §5.1 and §6 list it. Revised the same day for the owner's two-mode design (the shaker holds one sensor): QS-19 calibrates, then sets open loop and reads the reference against the stated uncertainty. |
+| 0.19 | 2026-12-09 | Claude | #239: QS-20 (the Kepler reference run, release record RR11 of ETB-SUP8-001 §5.6) added: `scripts/kepler_reference.py` backs the J-Link sensor up, programs the Kepler firmware named for the release, runs a fixed subset of Kepler's automated set, restores the sensor and checks the restore. It qualifies no system requirement of its own. §4.1 selects it for every release from `v0.05.0000` and no hotfix; §5.1 and §6 list it. |
+| 0.20 | 2026-12-09 | Claude | #239, review round 1 (PR #474): QS-20 - the probe's UICR ID and the sensor's `RD ID` are checked before anything is backed up or programmed. |
+| 0.21 | 2026-12-14 | Claude | #488: §4.1, §6 and §8 - the qualification claim and the hardware campaign move to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13; QS-20's first run was on 2026-12-10, its first as a release record is RR11 of `v0.05.0000`. |
 
 ---
 
@@ -51,14 +59,14 @@ requirements of ETB-SYS2-001, and records what remains to be shown.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.15 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
-| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.104 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
+| ETB-RTM-001 | Embedded Test Bench Traceability Matrix | 1.118 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.19 |
 
 ### 3.3 Scope
 
@@ -91,9 +99,10 @@ that qualifies each one is listed in ETB-RTM-001, section "System Requirements t
 
 | When | Scenarios selected |
 |---|---|
-| A release that makes the qualification claim (from `v0.05.0000`) | Every scenario, in the hardware configuration, against the requirements as they stand at that release |
-| Any other release | Every scenario in the simulated configuration (through the suite); in hardware, every scenario whose requirements, elements or instruments changed since the last hardware campaign. Under ETB-DEV-004, `v0.04.0000` performs none in hardware |
+| A release that makes the qualification claim (from `v0.06.0000`; it was `v0.05.0000` until ETB-DEV-004 was extended on 2026-12-13) | Every scenario, in the hardware configuration, against the requirements as they stand at that release |
+| Any other release | Every scenario in the simulated configuration (through the suite); in hardware, every scenario whose requirements, elements or instruments changed since the last hardware campaign. Under ETB-DEV-004, `v0.04.0000` and `v0.05.0000` perform none in hardware |
 | A requirement added or changed | The scenario that names it, and a new scenario where none can show it (ETB-SUP10-001 §5, step 2) |
+| Every release from `v0.05.0000`, not a hotfix | QS-20, the Kepler reference run, in hardware: the release record RR11 (ETB-SUP8-001 §5.6, #239) |
 
 The selection for a release is recorded in its qualification report
 (ETB-SYS5-002 or its successor).
@@ -166,6 +175,20 @@ error naming what was asked and why it failed, and none must produce a value.
 
 Programme and read back every S2-LP register, transmit and receive over the
 link, and confirm that all data exchanged is logged.
+
+Run it once for each firmware ETB-SYS2-047 allows on the kit, each run first
+checking that the kit reports the firmware it was flashed with (#457):
+- on ST's CLI firmware, the bench reports that the kit does not run the
+  project's firmware, and every step above runs;
+- on the project's kit firmware (`firmware/s2lp_kit`, at the version
+  ETB-SVD-001 names), the bench reports that firmware by name and version,
+  and that it can transmit. Every step above runs, as on ST's firmware: from
+  V1.01.0000 (line protocol 2, #463) the firmware sends single packets. The
+  receive comes after the transmit, so it also shows that a receive after a
+  transmit works (#179). The transmit test passes when the radio reports the
+  packet sent; that a receiver heard it is not part of it. Kit firmware V1.00 has no transmit; on it the
+  transmit is refused by name and ends in ERROR, which does not meet this
+  criterion.
 
 *Qualifies:* ETB-SYS2-046, -047.
 
@@ -283,28 +306,67 @@ plugin and its version.
 
 *Qualifies:* ETB-SYS2-018.
 
+### QS-19 — The shaker
+
+Run `specs/shaker.yaml` with the shaker's exciter on the PICO2 Test Board's
+generator and a reference accelerometer on it (`benches/bench_pc_shaker_calibrate.yaml`):
+a calibration measured, valid and saved, then a stated velocity RMS at a
+frequency set from it open loop and read by the reference within the
+calibration's uncertainty; a setting beyond the bench's limits or the
+calibration refused; the exciter stopped at the end. The warning needs the
+engineer's acknowledgement. The use mode itself, with a device under test and
+no reference (`benches/bench_pc_shaker.yaml`), has no independent measurement
+to qualify against; the check is the calibration's uncertainty.
+
+*Qualifies:* ETB-SYS2-066.
+
+### QS-20 — The Kepler reference run
+
+Run `scripts/kepler_reference.py` with the run file
+`specs/qualification/kepler_reference_run.yaml` on the bench's J-Link sensor
+(5C168B since 2026-12-04, #471): the firmware's SHA-256, the
+innovateuk-sensor clone's commit and the sensor checked before anything is
+opened; the ID word in the probe's UICR read and checked to be the sensor
+named, and the sensor at the address named checked to answer `RD ID` with
+it, both before anything is backed up or programmed; the sensor's `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG`
+recorded; the J-Link backup; the Kepler firmware named for the release
+programmed with the sensor ID kept, and its version read back; a fixed subset
+of Kepler's automated set run from the clone at the pinned ref; the sensor
+restored from the backup whatever happened after it, and the four replies
+checked against those recorded. The run's summary names the `benchtools`
+version and commit, the Kepler plugin's ref, the innovateuk-sensor ref and
+the firmware's SHA-256. The procedure is in `specs/qualification/README.md`.
+
+*Qualifies:* no system requirement of its own: the qualification against the
+product is a release record (RR11 of ETB-SUP8-001 §5.6), not a requirement of
+ETB-SYS2-001 (#239's impact analysis). The run exercises what QS-01, QS-02
+and QS-18 qualify, on the product's own tests.
+
 ### 5.1 Hardware specifications
 
 The hardware configurations written so far are in `specs/qualification/`, run
 against `benches/bench_pc.yaml`: QS-01 (`qs01_bringup.yaml`), QS-01b
 (`qs01b_debug.yaml`), QS-02 (`qs02_kepler_commands.yaml` and `.md`), QS-03
 (`qs03_supply.yaml`), QS-06 (`qs06a_missing_instrument.yaml`,
-`qs06b_refusals.yaml`), QS-07 (`qs07_subghz_link.yaml`) and QS-10
-(`qs10_bench_identity.yaml`). `specs/qualification/README.md` is the procedure,
+`qs06b_refusals.yaml`), QS-07 (`qs07_subghz_link.yaml` on ST's firmware,
+`qs07b_kit_firmware.yaml` on the project's kit firmware), QS-10
+(`qs10_bench_identity.yaml`) and QS-20 (`kepler_reference.yaml`,
+`kepler_reference_restore.yaml` and `kepler_reference_run.yaml`, run by
+`scripts/kepler_reference.py`). `specs/qualification/README.md` is the procedure,
 including the owner's limits on the supply while a sensor is wired to it.
 
 The other scenarios have no file there:
 - QS-08 is the CI workflows in `.github/workflows/`, and QS-09 is the opt-in
   bench test `tests/bench/tti1604`;
 - QS-11 is an inspection and has no specification;
-- QS-12, QS-13, QS-15, QS-16, QS-17 and QS-18 name the specification in
+- QS-12, QS-13, QS-15, QS-16, QS-17, QS-18 and QS-19 name the specification in
   `specs/` they run, in their sections above;
 - QS-04, QS-05 and QS-14 have no specification yet. QS-04's instrument was
   out of scope in the 2026-10-04 campaign, QS-05 is a reproduction by another
   engineer, and QS-14 was added after the campaign.
 
 The hardware configurations still missing are to be written before the hardware
-campaign of `v0.05.0000` (ETB-DEV-004).
+campaign of `v0.06.0000` (ETB-DEV-004, extended on 2026-12-13).
 
 ---
 
@@ -325,7 +387,7 @@ test; that run is not recorded as a scenario result.
 | QS-04 Scope measurement | **Pass** | Out of scope: the scope is not yet live |
 | QS-05 Evidence sufficiency | Not applicable | Not performed: needs an engineer who was not present |
 | QS-06 Refuse rather than invent | **Pass** | **Pass** |
-| QS-07 Sub-GHz link | **Pass** | **Error**: receive after transmit (#179) |
+| QS-07 Sub-GHz link | **Pass** on ST's firmware. The run on the project's kit firmware (`qs07b_kit_firmware.yaml`, #457) has no recorded result. Its five kit tests passed on kit firmware V1.01.0000 on 2026-12-09, outside the campaign (`qualification/2026-12-09/463_kit_tx/`): partly verified, the radio reported the packet sent, and reception of a kit packet is not shown | **Error** on ST's firmware: receive after transmit (#179). The kit firmware run was added after the campaign and has no result (ETB-DEV-004) |
 | QS-08 Build and standards | **Pass** | **Pass** |
 | QS-09 Multimeter | Dry run only | **Fail** (#181) |
 | QS-10 Bench identity | **Pass** | **Pass** |
@@ -337,6 +399,8 @@ test; that run is not recorded as a scenario result.
 | QS-16 Advertising and update over BLE | No scenario result recorded. The suite does not run `specs/sensor_ble.yaml` | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-17 Watch, control and warn | No scenario result recorded. The suite runs `specs/bench_self_check.yaml` on the simulated bench (`tests/runner/test_bench_self_check.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-18 A device plugin | No scenario result recorded. The suite runs `specs/kepler_version.yaml` with the Kepler plugin on the simulated bench (`tests/runner/test_kepler_simulated.py`) | Not performed: added after the campaign (ETB-DEV-004) |
+| QS-19 The shaker | No scenario result recorded. The suite runs `specs/shaker.yaml` on the simulated bench (`tests/instruments/shaker/test_cli.py`) | Not performed: added after the campaign (#246). The driver's bench check of 2026-12-09 (`docs/aspice/qualification/2026-12-09/246_shaker/`) is evidence from another run, with a Kepler sensor as the reference |
+| QS-20 Kepler reference run | No scenario result recorded. The suite runs `scripts/kepler_reference.py` on the simulated bench with a stand-in for the innovateuk-sensor clone (`tests/test_kepler_reference.py`) | Not performed in a campaign: added after the 2026-10-04 campaign (#239). First run on 2026-12-10 (`docs/aspice/qualification/2026-12-10/239_kepler_reference/`); the first as a release record is RR11 of `v0.05.0000` (ETB-SYS5-002) |
 
 **44 of the 64 system requirements are qualified** (ETB-SYS5-002 §7). Before
 this campaign, only ETB-SYS2-091 and -092 were.
@@ -371,8 +435,8 @@ integration case had been performed as one (ETB-SYS4-001 §8.1). The campaign ra
 by the owner's decision of that time, and its results stand as recorded. They
 were gathered with integration-level failures still possible, and three
 scenarios did fail on integration-level defects (#178, #179, #181). From
-`v0.05.0000` the criterion is met before the campaign, or a deviation is
-recorded first (ETB-DEV-004 covers `v0.04.0000`).
+`v0.06.0000` the criterion is met before the campaign, or a deviation is
+recorded first (ETB-DEV-004 covers `v0.04.0000` and `v0.05.0000`).
 
 **Exit:**
 

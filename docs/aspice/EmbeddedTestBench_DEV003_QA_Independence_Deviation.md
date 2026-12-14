@@ -155,4 +155,4 @@ request.
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |

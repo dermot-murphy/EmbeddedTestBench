@@ -1,0 +1,45 @@
+{
+  "port": "COM4",
+  "seconds": 300.0,
+  "identity": "STMicroelectronics,S2-LP DK,S2-LP 0xC1,etb-s2lp-kit V1.01.0000,protocol 2",
+  "registers_differing": [],
+  "transmitted": [
+    {
+      "direction": "tx",
+      "bytes": 1
+    },
+    {
+      "direction": "tx",
+      "bytes": 20
+    },
+    {
+      "direction": "tx",
+      "bytes": 128
+    }
+  ],
+  "receive_straight_after": {
+    "packets": 122,
+    "frames": 51,
+    "rejections": 71,
+    "lost_before_total": 0,
+    "decode_errors": 0,
+    "frame_types": {
+      "ALIVE": 6,
+      "VERSION": 41,
+      "TWF": 1,
+      "CONFIG": 3
+    },
+    "sensors": [
+      "5BD456",
+      "5C1705",
+      "5C1805",
+      "5C314E"
+    ]
+  },
+  "kit_counters": {
+    "frames": 51,
+    "rejects": 71,
+    "overflows": 0,
+    "deaf_max_us": 393
+  }
+}

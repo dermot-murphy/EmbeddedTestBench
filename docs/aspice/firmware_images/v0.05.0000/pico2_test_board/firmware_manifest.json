@@ -1,0 +1,9 @@
+{
+  "version": "V1.00.0002",
+  "built": "2026-12-14T13:53:11Z",
+  "protocol": "2.2",
+  "model": "Raspberry Pi Pico 2 (RP2350)",
+  "image": "pico2_test_board.uf2",
+  "sha256": "3c53c7d8fd737e7c377a4e1420a390740ebba960016202397de000bc8a67a2bf",
+  "source_commit": "f040037"
+}

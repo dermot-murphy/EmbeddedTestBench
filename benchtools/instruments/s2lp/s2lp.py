@@ -497,7 +497,7 @@ class S2lpDevkit(  # pylint: disable=too-many-public-methods  # mirrors ST's CLI
         }
         log_event(self._logger, "rf_setup", "RF setup read: %d registers"
                   % len(setup["registers"]),
-                  dict(setup, registers={"%d" % address: value for address, value
+                  dict(setup, registers={"0x%02X" % address: value for address, value
                                          in setup["registers"].items()}))
         return setup
 

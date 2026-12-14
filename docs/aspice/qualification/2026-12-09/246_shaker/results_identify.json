@@ -1,0 +1,11 @@
+{
+  "phase": "identify",
+  "started": "2026-12-09T13:50:10",
+  "sensor": {
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "sha": "ACK rd sha = 2F34CCD99",
+    "mode": "ACK rd mode = NORMAL",
+    "screen-settings": "ACK rd screen-settings = 400,16384"
+  }
+}

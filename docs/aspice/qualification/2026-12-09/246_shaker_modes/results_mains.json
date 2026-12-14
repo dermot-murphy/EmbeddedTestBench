@@ -1,0 +1,130 @@
+{
+  "phase": "mains",
+  "started": "2026-12-09T15:22:23",
+  "sensor": {
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "sha": "ACK rd sha = 2F34CCD99",
+    "mode": "ACK rd mode = NORMAL",
+    "screen-settings": "ACK rd screen-settings = 400,16384"
+  },
+  "calibration": {
+    "file": "mains_calibration.json",
+    "sha256": "123648fd6061f1029f12be400640490337f14fe46d566a3f05a31b7397d60290",
+    "created": "2026-12-09T15:22:45Z",
+    "notes": [
+      "48 Hz is within 2 Hz of 50 Hz (the mains), where the exciter's response may beat with mains pick-up",
+      "50 Hz is within 2 Hz of 50 Hz (the mains), where the exciter's response may beat with mains pick-up",
+      "52 Hz is within 2 Hz of 50 Hz (the mains), where the exciter's response may beat with mains pick-up"
+    ],
+    "fits": [
+      {
+        "frequency_hz": 48.0,
+        "amplitudes_pct": [
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0
+        ],
+        "velocities_mm_s": [
+          0.59982,
+          1.2182,
+          1.78827,
+          2.41563,
+          2.99735
+        ],
+        "velocity_range_mm_s": [
+          0.59982,
+          2.99735
+        ],
+        "repeats": 2,
+        "repeatability_pct": 1.057,
+        "repeatability_dof": 5,
+        "interpolation_pct": 1.983,
+        "reference_pct": null,
+        "combined_pct": 2.369,
+        "degrees_of_freedom": 55.9,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.003,
+        "uncertainty_pct": 4.745,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 50.0,
+        "amplitudes_pct": [
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0
+        ],
+        "velocities_mm_s": [
+          0.706,
+          1.3354,
+          1.73607,
+          2.92406,
+          2.92406
+        ],
+        "velocity_range_mm_s": [
+          0.706,
+          2.92406
+        ],
+        "repeats": 2,
+        "repeatability_pct": 38.339,
+        "repeatability_dof": 5,
+        "interpolation_pct": 28.741,
+        "reference_pct": null,
+        "combined_pct": 55.054,
+        "degrees_of_freedom": 9.4,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.246,
+        "uncertainty_pct": 123.643,
+        "notes": [
+          "the velocity fell as the setting rose; such points were lifted to their predecessor, and the response there is not to be trusted",
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      },
+      {
+        "frequency_hz": 52.0,
+        "amplitudes_pct": [
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0
+        ],
+        "velocities_mm_s": [
+          0.5375,
+          1.08988,
+          1.60485,
+          2.17185,
+          2.682
+        ],
+        "velocity_range_mm_s": [
+          0.5375,
+          2.682
+        ],
+        "repeats": 2,
+        "repeatability_pct": 1.247,
+        "repeatability_dof": 5,
+        "interpolation_pct": 1.716,
+        "reference_pct": null,
+        "combined_pct": 2.298,
+        "degrees_of_freedom": 25.6,
+        "coverage_probability": 0.95,
+        "coverage_factor": 2.058,
+        "uncertainty_pct": 4.728,
+        "notes": [
+          "the reference's own uncertainty is not known and not included",
+          "calibrated against 5C314E, which is not traceable to a national standard"
+        ]
+      }
+    ]
+  },
+  "finished": "2026-12-09T15:30:33"
+}

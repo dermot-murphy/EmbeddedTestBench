@@ -1,0 +1,114 @@
+# opened COM4
+
+## X1 an empty line
+1796970520.593527 > b'\n'
+   all: b''
+
+## X2 'id' with no line end: is the echo sent per character?
+1796970521.151171 > b'id'
+1796970521.152119 < b'i'
+1796970521.152228 < b'd'
+   all: b'id'
+
+## X3 the line end that completes it
+1796970521.710197 > b'\n'
+1796970521.711114 < b'\n'
+1796970521.711284 < b'\rno'
+1796970521.712110 < b' '
+1796970521.712266 < b'such comma'
+1796970521.713256 < b'n'
+1796970521.713436 < b'd\r\n>'
+   all: b'\n\rno such command\r\n>'
+
+## X4 a lone 'S' with no line end
+1796970522.267989 > b'S'
+1796970522.269211 < b'S'
+   all: b'S'
+
+## X5 then the first ST command, whole
+1796970522.827932 > b'SdkEvalRfboardIdentification 0\n'
+1796970522.829609 < b'SdkEval'
+1796970522.830060 < b'R'
+1796970522.830139 < b'fboardIden'
+1796970522.831129 < b't'
+1796970522.831239 < b'ification '
+1796970522.832250 < b'0'
+1796970522.832443 < b'\n\rno such'
+1796970522.833248 < b' '
+1796970522.833368 < b'command\r\n>'
+   all: b'SdkEvalRfboardIdentification 0\n\rno such command\r\n>'
+
+## X6 a line end after a partial 'abc'
+1796970523.385736 > b'abc'
+1796970523.387066 < b'a'
+1796970523.387192 < b'bc'
+   all: b'abc'
+
+## X6b
+1796970523.941326 > b'\n'
+1796970523.942086 < b'\n'
+1796970523.942175 < b'\rn'
+1796970523.943094 < b'o'
+1796970523.943183 < b' such comm'
+1796970523.944098 < b'a'
+1796970523.944251 < b'nd\r\n>'
+   all: b'\n\rno such command\r\n>'
+
+## X7 'id' and the ST command back to back
+1796970524.503834 > b'id\nSdkEvalRfboardIdentification 0\n'
+1796970524.507283 < b'id\n\rno such command'
+1796970524.507477 < b'\r\n>SdkEvalRf'
+1796970524.508213 < b'b'
+1796970524.508423 < b'oardIdenti'
+1796970524.509332 < b'f'
+1796970524.509674 < b'ication 0\n\r'
+1796970524.511346 < b'{'
+1796970524.511582 < b'{('
+1796970524.512320 < b'S'
+1796970524.512556 < b'dkEvalRfbo'
+1796970524.513313 < b'a'
+1796970524.513548 < b'rdIdentific'
+1796970524.514303 < b'a'
+1796970524.514539 < b'tion)} API'
+1796970524.515320 < b' '
+1796970524.515553 < b'call...}\r\n>'
+   all: b'id\n\rno such command\r\n>SdkEvalRfboardIdentification 0\n\r{{(SdkEvalRfboardIdentification)} API call...}\r\n>'
+
+## X8 a carriage return alone
+1796970525.062008 > b'\r'
+1796970525.063231 < b'\r'
+1796970525.063329 < b'\n>'
+   all: b'\r\n>'
+
+## X9 'id' ended by CR LF
+1796970525.623403 > b'id\r\n'
+1796970525.624090 < b'i'
+1796970525.624164 < b'd\r'
+1796970525.625123 < b'\n'
+1796970525.625220 < b'no such c'
+1796970525.626125 < b'o'
+1796970525.626272 < b'mmand\r\n>'
+   all: b'id\r\nno such command\r\n>'
+
+## X10 the ST command ended by CR
+1796970526.184214 > b'SdkEvalRfboardIdentification 0\r'
+1796970526.185918 < b'SdkE'
+1796970526.186088 < b'v'
+1796970526.186195 < b'alRfboard'
+1796970526.187089 < b'I'
+1796970526.187197 < b'dentificat'
+1796970526.188089 < b'i'
+1796970526.188270 < b'on 0\r\n'
+1796970526.192178 < b'{'
+1796970526.192283 < b'{(SdkEvalR'
+1796970526.193175 < b'f'
+1796970526.193282 < b'boardIdenti'
+1796970526.194179 < b'f'
+1796970526.194283 < b'ication)} '
+1796970526.195202 < b'A'
+1796970526.195309 < b'PI call...}'
+1796970526.196203 < b'\r'
+1796970526.196336 < b'\n>'
+   all: b'SdkEvalRfboardIdentification 0\r\n{{(SdkEvalRfboardIdentification)} API call...}\r\n>'
+
+# closed

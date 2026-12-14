@@ -1,0 +1,356 @@
+{
+  "suite": "Kepler reference run - backup, reference image, version",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.04.0000",
+  "benchtools_ref": "ac68912f76525223166a58254f3849411f21fa43",
+  "benchtools_dirty": false,
+  "requires": {
+    "specification": ">=0.04.0000"
+  },
+  "spec_source": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T114532Z\\1_before\\kepler_reference.yaml",
+  "parameters": {
+    "sensor_address": "CE:CD:99:EE:91:C1",
+    "sensor_id": "5C168B",
+    "rd_id": "0x5C168B",
+    "firmware": "U:\\PrivateWork\\Sensoteq\\Kepler\\reference_images\\V11.05.0000\\KAPPAX_APP_SDK17_PCB_V4X_RELEASE-plus-bl-and-softdevice.hex",
+    "reference_version": "V11.05.0000",
+    "backup_dir": "backup",
+    "id_address": 268439680,
+    "reply_timeout_s": 45.0,
+    "scan_s": 60.0
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "PASS",
+  "started": "2026-12-10T11:45:38+00:00",
+  "finished": "2026-12-10T11:47:19+00:00",
+  "duration_s": 100.312346,
+  "totals": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=245420083780 dropped=0"
+    },
+    "probe": {
+      "driver": "JLinkProbe",
+      "resource": "jlink://",
+      "event": "JLINK",
+      "manufacturer": "SEGGER",
+      "model": "J-Link",
+      "serial_number": "682395790",
+      "firmware": "J-Link ARM V8 compiled Nov 28 2014 13:44:46",
+      "identity": "Firmware: J-Link ARM V8 compiled Nov 28 2014 13:44:46, Hardware: V8.00, S/N: 682395790"
+    }
+  },
+  "plugins": [
+    {
+      "name": "kepler",
+      "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\plugins\\kepler",
+      "ref": "ac68912f76525223166a58254f3849411f21fa43",
+      "dirty": false
+    }
+  ],
+  "requirements": [
+    "JLINK-FR-026",
+    "JLINK-FR-020"
+  ],
+  "requirements_verified": {
+    "JLINK-FR-020": "PASS",
+    "JLINK-FR-026": "PASS"
+  },
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "The sensor's version, SHA, ID and configuration are recorded",
+      "status": "PASS",
+      "requirement": "JLINK-FR-026",
+      "duration_s": 2.468107,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 1.628073,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.603813,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_version",
+              "value": "V11.04.0000-455-G343680195",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded for the restore check)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059074,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_sha",
+              "value": "343680195",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded for the restore check)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059193,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_id",
+              "value": "0x5C168B",
+              "unit": "",
+              "limit": "= \"0x5C168B\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059896,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_config",
+              "value": "FACTORY",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded for the restore check)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.056709,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    },
+    {
+      "name": "The sensor is backed up, and the backup is checked",
+      "status": "PASS",
+      "requirement": "JLINK-FR-026",
+      "duration_s": 12.642224,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "probe.backup",
+          "status": "PASS",
+          "duration_s": 12.641689,
+          "error": "",
+          "measurements": [
+            {
+              "name": "backup_checked",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "regions_backed_up",
+              "value": 2.0,
+              "unit": "",
+              "limit": "= 2",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The reference image is programmed and verified, the sensor ID kept",
+      "status": "PASS",
+      "requirement": "JLINK-FR-020",
+      "duration_s": 15.170985,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "compute",
+          "status": "PASS",
+          "duration_s": 0.000127,
+          "error": "",
+          "measurements": [
+            {
+              "name": "bytes_backed_up",
+              "value": 1049360.0,
+              "unit": "",
+              "limit": ">= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "probe.read_word",
+          "status": "PASS",
+          "duration_s": 0.046908,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "probe.flash",
+          "status": "PASS",
+          "duration_s": 14.778612,
+          "error": "",
+          "measurements": [
+            {
+              "name": "image_verified",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "probe.read_word",
+          "status": "PASS",
+          "duration_s": 0.001136,
+          "error": "",
+          "measurements": [
+            {
+              "name": "sensor_id_word_kept",
+              "value": 2333498368.0,
+              "unit": "",
+              "limit": "= 2.3335e+09",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "probe.reset",
+          "status": "PASS",
+          "duration_s": 0.3304,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "probe.run",
+          "status": "PASS",
+          "duration_s": 0.012078,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    },
+    {
+      "name": "The sensor runs the reference version, with its own ID",
+      "status": "PASS",
+      "requirement": "JLINK-FR-020",
+      "duration_s": 62.28184,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.scan",
+          "status": "PASS",
+          "duration_s": 60.007456,
+          "error": "",
+          "measurements": [
+            {
+              "name": "sensor_found",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.select",
+          "status": "PASS",
+          "duration_s": 0.002979,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 2.030417,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.123571,
+          "error": "",
+          "measurements": [
+            {
+              "name": "reference_version",
+              "value": "V11.05.0000",
+              "unit": "",
+              "limit": "= \"V11.05.0000\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.058927,
+          "error": "",
+          "measurements": [
+            {
+              "name": "id_unchanged",
+              "value": "0x5C168B",
+              "unit": "",
+              "limit": "= \"0x5C168B\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.057164,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    }
+  ]
+}

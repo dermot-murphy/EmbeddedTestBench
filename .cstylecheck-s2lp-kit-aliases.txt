@@ -14,3 +14,4 @@ protocol          proto
 firmware_version  firmware
 test_rx           test
 test_cmd          test
+test_tx           test

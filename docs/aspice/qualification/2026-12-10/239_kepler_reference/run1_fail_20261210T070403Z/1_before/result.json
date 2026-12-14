@@ -1,0 +1,231 @@
+{
+  "suite": "Kepler reference run - backup, reference image, version",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.04.0000",
+  "benchtools_ref": "aad4b8875a811da20eff9b441d4fc64e49c51f8b",
+  "benchtools_dirty": false,
+  "requires": {
+    "specification": ">=0.04.0000"
+  },
+  "spec_source": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\results\\kepler_reference\\20261210T070403Z\\1_before\\kepler_reference.yaml",
+  "parameters": {
+    "sensor_address": "CE:CD:99:EE:91:C1",
+    "sensor_id": "5C168B",
+    "rd_id": "0x5C168B",
+    "firmware": "U:\\PrivateWork\\Sensoteq\\Kepler\\reference_images\\V11.05.0000\\KAPPAX_APP_SDK17_PCB_V4X_RELEASE-plus-bl-and-softdevice.hex",
+    "reference_version": "V11.05.0000",
+    "backup_dir": "backup",
+    "id_address": 268439680,
+    "reply_timeout_s": 45.0,
+    "scan_s": 60.0
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "ERROR",
+  "started": "2026-12-10T07:04:10+00:00",
+  "finished": "2026-12-10T07:04:33+00:00",
+  "duration_s": 22.886179,
+  "totals": {
+    "total": 3,
+    "passed": 2,
+    "failed": 0,
+    "errored": 1,
+    "skipped": 0
+  },
+  "instruments": {
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=228531835116 dropped=0"
+    },
+    "probe": {
+      "driver": "JLinkProbe",
+      "resource": "jlink://",
+      "event": "JLINK",
+      "manufacturer": "SEGGER",
+      "model": "J-Link",
+      "serial_number": "682395790",
+      "firmware": "J-Link ARM V8 compiled Nov 28 2014 13:44:46",
+      "identity": "Firmware: J-Link ARM V8 compiled Nov 28 2014 13:44:46, Hardware: V8.00, S/N: 682395790"
+    }
+  },
+  "plugins": [
+    {
+      "name": "kepler",
+      "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\kepref-run\\plugins\\kepler",
+      "ref": "aad4b8875a811da20eff9b441d4fc64e49c51f8b",
+      "dirty": false
+    }
+  ],
+  "requirements": [
+    "JLINK-FR-026",
+    "JLINK-FR-020"
+  ],
+  "requirements_verified": {
+    "JLINK-FR-020": "ERROR",
+    "JLINK-FR-026": "PASS"
+  },
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "The sensor's version, SHA, ID and configuration are recorded",
+      "status": "PASS",
+      "requirement": "JLINK-FR-026",
+      "duration_s": 3.512446,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 1.652662,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.873505,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_version",
+              "value": "V11.04.0000-455-G343680195",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded for the restore check)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.118918,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_sha",
+              "value": "343680195",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded for the restore check)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.749514,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_id",
+              "value": "0x5C168B",
+              "unit": "",
+              "limit": "= \"0x5C168B\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.059771,
+          "error": "",
+          "measurements": [
+            {
+              "name": "before_config",
+              "value": "FACTORY",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded for the restore check)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.05642,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    },
+    {
+      "name": "The sensor is backed up, and the backup is checked",
+      "status": "PASS",
+      "requirement": "JLINK-FR-026",
+      "duration_s": 13.044745,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "probe.backup",
+          "status": "PASS",
+          "duration_s": 13.044367,
+          "error": "",
+          "measurements": [
+            {
+              "name": "backup_checked",
+              "value": 1.0,
+              "unit": "",
+              "limit": "= 1",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "regions_backed_up",
+              "value": 2.0,
+              "unit": "",
+              "limit": "= 2",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The reference image is programmed and verified, the sensor ID kept",
+      "status": "ERROR",
+      "requirement": "JLINK-FR-020",
+      "duration_s": 0.014544,
+      "error": "GdbError: -data-read-memory-bytes 0x10001080 4 failed: Cannot execute this command while the target is running.\nUse the \"interrupt\" command to stop the target\nand then try again.",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "compute",
+          "status": "PASS",
+          "duration_s": 0.000178,
+          "error": "",
+          "measurements": [
+            {
+              "name": "bytes_backed_up",
+              "value": 1049360.0,
+              "unit": "",
+              "limit": ">= 1",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "probe.read_word",
+          "status": "ERROR",
+          "duration_s": 0.013796,
+          "error": "GdbError: -data-read-memory-bytes 0x10001080 4 failed: Cannot execute this command while the target is running.\nUse the \"interrupt\" command to stop the target\nand then try again.",
+          "measurements": []
+        }
+      ]
+    }
+  ]
+}

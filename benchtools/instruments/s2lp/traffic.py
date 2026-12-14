@@ -19,7 +19,8 @@ Three things matter on a real kit, and each was found on one:
 * **Nothing the firmware starts ends by itself.** A receive waits for as long
   as it takes, so every wait here is the host's, and ends with a stop.
 
-Traces to: S2LP-FR-040 .. S2LP-FR-046, S2LP-FR-088, CORE-FR-067, S2LP-DD-TRAFFIC.
+Traces to: S2LP-FR-040 .. S2LP-FR-046, S2LP-FR-088, S2LP-FR-101, CORE-FR-067,
+S2LP-DD-TRAFFIC.
 """
 
 from __future__ import annotations
@@ -282,12 +283,20 @@ class TrafficMixin:
         finished sending; the acknowledgement carries no timer, so the packet
         has a host time only.
 
+        On the ETB kit firmware (line protocol 2, #463) the board sends it
+        with ``tx``: the firmware sets the length itself and polls the radio
+        for the packet sent, so the interrupt routing is not touched. Kit
+        firmware V1.00 (protocol 1) has no transmit, and it is refused naming
+        the firmware.
+
         :raises ConfigurationError: if the radio's TX source is not its FIFO.
         :raises InstrumentError: if the radio never reports the packet sent.
             The send is stopped and the radio taken out of TX first, so the
             board is usable afterwards.
         """
         payload = self._payload(data)
+        if isinstance(self._session, KitSession):
+            return self._transmit_kit(self._session, payload, note, timeout)
         self._ready_for_traffic()
         self._check_tx_source()
         if len(payload) != self._payload_length:
@@ -330,7 +339,12 @@ class TrafficMixin:
         so the interval is not at the mercy of the USB link. The firmware
         acknowledges each packet as it goes and the batch at the end, so each
         packet is recorded when its own acknowledgement arrives.
+
+        ST's firmware only: the ETB kit firmware sends single packets
+        (:meth:`transmit`), and a batch is refused naming it.
         """
+        if isinstance(self._session, KitSession):
+            self._session.send("S2LPSendNBytesBatch")     # refused, naming the firmware
         payload = self._payload(data)
         self._ready_for_traffic()
         self._check_tx_source()

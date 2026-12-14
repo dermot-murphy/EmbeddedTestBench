@@ -140,6 +140,22 @@
 | 1.104 | 2026-12-07 | Claude | #410: §4.0.1 gives the results of the release `v0.04.0000` from CI on `develop` at `3116450`, the release branch's base: `tests.yml` run 47395407280 (4 750 passed and 2 skipped on each Linux leg, 4 752 passed on Windows, coverage 95.33 % to 95.36 %), `lint`, `style` and `bench`, and `firmware.yml` run 47325489781 on `8a0614e`, unchanged under `firmware/` since. The `v0.03.0000` results move to §4.0.2, unchanged. §5 is regenerated from that one run (4 752); SWE4-UT-JLINK names `test_gdb_view.py`. §16 PC-1, PC-2 and PC-8 and §17 cite both releases. |
 | 1.105 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F18, §7.4 listed the 5 dongle CTest binaries of the first issue (131 cases), while CI runs 8. §7.4 now lists the 8 of `firmware/nordic_dongle/test/CMakeLists.txt`, adding `test_firmware_version`, `test_cmd_dfu` and `test_dfu_client`, all passed in `firmware.yml` run 47325489781 (8 of 8), with the cases counted from the `RUN_TEST` calls at `3116450` (197); PC-12 cites that run. |
 | 1.106 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F2/F7 - §4.0.1, the per-test record of `v0.04.0000` is kept in `docs/aspice/unit_results/v0.04.0000/`: `pytest-3.12.xml` from `tests.yml` run 47395407280 and the three firmware JUnit files from `firmware.yml` run 47325489781, each listed with its artefact's expiry date (2027-03-04 for `pytest`, 2027-01-03 for the firmware). §4.0.2 gives the expiry dates of the `v0.03.0000` artefacts (2026-12-17 and 2027-02-15) instead of "after 90 days", which was wrong for the firmware artefacts, kept for 30 days; on the owner's decision of 2026-12-07 |
+| 1.107 | 2026-12-09 | Claude | #239: §5 row for SWE4-UT-JLINKBACKUP (52, pass); SWE4-UT-JLINKCLI 30 → 35 and SWE4-UT-KEPLERSIM 132 → 136, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). The rest of §5 is not regenerated. |
+| 1.108 | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5 - SWE4-UT-JLINKBACKUP 52 → 68, SWE4-UT-JLINKCLI 35 → 37, SWE4-UT-JLINKSIM 32 → 33, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
+| 1.109 | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5 - SWE4-UT-JLINKBACKUP 68 → 70, pass, from a run of the whole suite on this branch on 2026-12-09 (Windows 10, Python 3.14). |
+| 1.110 | 2026-12-09 | Claude | #246: §5 rows for SWE4-UT-SHAKER (63), -SHAKERVIB (17), -SHAKERCAL (14), -SHAKERKEP (15) and -SHAKERCLI (11), pass, from a run of `tests/instruments/shaker` on the branch on 2026-12-09 (120 passed, Windows); §13E, the shaker's results, with the bench check of 2026-12-09. Revised the same day for the owner's two-mode design (the shaker holds one sensor): §5 counts 95, 40, 14 (181 passed); §13E.1 restated, §13E.2 the two-mode bench check, §13E.3 the closed loop as first run, SHAKER-OPEN-05. Review round 1 (pre-push): §5 and §13E.1 counts (SHAKER 110, SHAKERCAL 69, SHAKERCLI 17; 228 passed); §13E.2 - the uncertainty recomputed (Student's t), the calibration's new SHA-256, against 5C314E, the 48/50/52 Hz mains check; §13E.4 - OPEN-01 and -04. Owner's approval with changes (2026-12-09), with review round 2: §5 SWE4-UT-SHAKER 117, -SHAKERCAL 81, -SHAKERCLI 18 (248 shaker cases); §13E.2A, the calibration sweep of 15 frequencies, now the bench calibration, with the expected deviation between frequencies. Review round 3 (pre-push): §5 SWE4-UT-SHAKERCAL 85 (252 shaker cases); §13E.2A the 159.2 Hz shift between calibrations and the deviations with unrepeatable frequencies passed over; §13E.4 SHAKER-OPEN-06 and -07. Review round 4 (pre-push): §5 SWE4-UT-SHAKERCAL 89 (256 shaker cases); §13E.2A the deviations with an unrepeatable frequency not a bracket outside its own band. |
+| 1.111 | 2026-12-09 | Claude | #239: §9.5 added - the J-Link backup and the restore from it on the bench, sensor 5C168B, both backends (JLINK-OPEN-06). |
+| 1.112 | 2026-12-09 | Claude | #239, part 3: §5 row for SWE4-UT-KEPREF (23, pass); SWE4-UT-RELREC 49 → 74, pass, from runs of the two test files on this branch on 2026-12-09 (Windows 10, Python 3.14). The §5 total is still the `v0.04.0000` release run's. |
+| 1.113 | 2026-12-09 | Claude | #239, review round 1 (PR #474): §5 - SWE4-UT-KEPREF 23 → 36, pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-09 (Windows 10, Python 3.14). |
+| 1.114 | 2026-12-10 | Claude | #239, the first Kepler reference run on 5C168B: §5 - SWE4-UT-JLINK 143 → 144 (a running core halted to read or write memory) and SWE4-UT-JLINKSIM 33 → 35 (a memory read, and a write, refused while GDB knows the core runs), pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| 1.115 | 2026-12-10 | Claude | #239, the owner's instruction that an ID is shown in hex: §5 - SWE4-UT-KEPREF 36 → 38 (the kept ID word reported in hex by `kepler_reference.yaml` and `qs01b_debug.yaml`), pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| 1.116 | 2026-12-10 | Claude | #239, the owner's instruction that addresses are always shown in hex: §5 - SWE4-UT-REPORT 26 → 27 and SWE4-UT-VIEWSTGUI 11 → 12, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| 1.117 | 2026-12-10 | Claude | #239, review round 1 (PR #477): §5 - SWE4-UT-EVENTS 54 → 56 and SWE4-UT-KEPREF 38 → 40, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| 1.118 | 2026-12-10 | Claude | #239, review round 2 (PR #477): §5 - SWE4-UT-KEPREF 40 → 42, pass, from a run of `tests/test_kepler_reference.py` on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| 1.119 | 2026-12-10 | Claude | #472: §5 - SWE4-UT-JLINK 144 → 147, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| 1.120 | 2026-12-10 | Claude | #471: §5 - SWE4-UT-JLINK 144 → 147 and SWE4-UT-KEPLERSIM 136 → 143, pass, from a run of the whole suite on this branch on 2026-12-10 (Windows 10, Python 3.14). |
+| 1.121 | 2026-12-10 | Claude | #471, merging `develop` after #472 (#479): §5 - SWE4-UT-JLINK 147 → 150 (144, with 3 from `test_simulated_target.py` and 3 from `test_flash_time.py`), pass, from a run of `tests/instruments/jlink/` on this branch on 2026-12-10. |
+| 1.122 | 2026-12-14 | Claude | #488: §4.0.1 gives the results of the release `v0.05.0000` from CI on `develop` at `d267d95`, the release branch's base: `tests.yml` run 49153803832 (5 331 passed and 2 skipped on each Linux leg, 5 333 passed on Windows, coverage 95.52 % to 95.53 %), `lint`, `style` and `bench`, and `firmware.yml` run 48359489869 on `4a9ab72`, unchanged under `firmware/` since; the per-test record is kept in `docs/aspice/unit_results/v0.05.0000/`. The `v0.04.0000` results move to §4.0.2 and the `v0.03.0000` results to §4.0.3, unchanged but for their section references. §5 is regenerated from that one run (5 333), with each row's files as ETB-SWE4-001 names them: SWE4-UT-SPEC adds `runner/test_requires.py`, SWE4-UT-BLESCRIPT gives each file's full path, and SWE4-UT-S2LPKITFW counts 3 CTest binaries. §7.4, §16 PC-1, PC-2, PC-8 and PC-12 and §17 cite the new sections. |
 
 ---
 
@@ -155,12 +171,12 @@ It is deliberately a separate work product from the specification. A specificati
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.43 |
-| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.105 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
-| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.120 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
+| ETB-SWE2-001 | Embedded Test Bench Software Architecture Description | 0.49 |
+| ETB-SWE3-001 | Embedded Test Bench Software Detailed Design | 1.127 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.118 |
+| ETB-SWE4-001 | Embedded Test Bench Software Unit Verification Specification | 1.149 |
 
 ---
 
@@ -171,15 +187,99 @@ It is deliberately a separate work product from the specification. A specificati
 One subsection per release, newest first. Each keeps the results it recorded
 when it was written.
 
-#### 4.0.1 Release `v0.04.0000` (#410)
+#### 4.0.1 Release `v0.05.0000` (#488)
+
+These are the results of CI on `develop` at `d267d95` (2026-12-13), the commit
+the branch `release/v0.05.0000` was cut from. The release branch adds to it
+only the version number and documents, so no code or test differs. They are
+recorded before the release pull request merges, as for `v0.04.0000`
+(ETB-MAN3-002 §6.9). The release pull request's own CI, and the CI on its
+merge commit, will confirm them on the release head; those runs are not
+recorded here. §5 is generated from this run.
+
+| Metric | Python 3.8 | Python 3.9 | Python 3.12 | Python 3.14, Windows |
+|---|---|---|---|---|
+| Tests executed | 5 333 | 5 333 | 5 333 | 5 333 |
+| Passed | **5 331** | **5 331** | **5 331** | **5 333** |
+| Failed | 0 | 0 | 0 | 0 |
+| Errors | 0 | 0 | 0 | 0 |
+| Skipped | 2 | 2 | 2 | 0 |
+| Statement coverage | 95.53 % (24 660 statements, 1 103 missed) | 95.52 % (24 660, 1 106) | 95.53 % (24 701, 1 103) | 95.53 % (24 701, 1 104) |
+| Run | `tests.yml` run 49153803832, 2026-12-13 | As 3.8 | As 3.8 | As 3.8 |
+
+The figures are the pytest summary and coverage lines of each leg's log
+(`gh run view 49153803832 --log`, read on 2026-12-14). Each leg's JUnit
+(artefacts `pytest-3.8`, `pytest-3.9`, `pytest-3.12` and `pytest-3.14`) gives
+the same: 5 333 testcases, 0 failures, 0 errors, and 2, 2, 2 and 0 skipped.
+Every leg reached the required 90 % coverage.
+
+The two skips on the Linux legs are the same two Windows-only tests as at
+`v0.04.0000` (§4.0.2). Each Linux leg's JUnit names them, with pytest's
+reason; they are also the only two `s` marks in each Linux leg's progress
+output, 309th and 1 154th:
+
+- `test_plugins.py::TestRoundTwoOfReview::test_a_folder_named_in_another_case_is_the_same_plugin` ("case-insensitive paths are Windows'");
+- `test_segger.py::TestRtt::test_on_windows_the_logger_is_stopped_with_ctrl_break` ("Windows only").
+
+Both passed on the Windows leg, which skipped nothing.
+
+The other CI checks on `d267d95`, all successful:
+
+| Check | Run | Result |
+|---|---|---|
+| `lint` (`pylint`) | 49153804005 | `pylint: 0 finding(s)` |
+| `style` (`Embedded C standard`) | 49153803908 | CStyleCheck v2.0.0, four uses: 0 errors, 0 warnings, 0 info in each (files checked: dongle sources 23, PICO2 Test Board 23, S2-LP kit 22, dongle unit tests 15). Cppcheck MISRA C:2012: exit code 0 for each of `nordic_dongle`, `pico2_test_board` and `s2lp_kit` |
+| `bench` (`Simulated bench`) | 49153803941 | 9 passed, 0 failed, 0 errored, 0 skipped across 2 specifications (`specs/sensor_bringup.yaml` 7, `specs/sensor_commands.yaml` 2), simulated |
+
+The firmware unit tests did not run on `d267d95`: `firmware.yml` runs only
+when `firmware/**` or the workflow itself changes (ETB-SWE4-001 §4.8). Its last
+run on `develop` is run 48359489869 on `4a9ab72` (2026-12-09), and nothing
+under `firmware/` or in `.github/workflows/firmware.yml` changed between
+`4a9ab72` and `d267d95` (`git log 4a9ab72..d267d95 -- firmware
+.github/workflows/firmware.yml`: no commits). Its results therefore stand for
+`d267d95`:
+
+| Firmware | CTest binaries | Result |
+|---|---|---|
+| Dongle (`firmware/nordic_dongle/test`) | 8 | All pass (8 of 8) |
+| PICO2 Test Board (`firmware/pico2_test_board/test`), ASan and UBSan | 4 | All pass (4 of 4) |
+| S2-LP kit (`firmware/s2lp_kit/test`) | 3 | All pass (3 of 3); `test_tx` was added by #463 |
+
+The three firmware build jobs of the same run also succeeded.
+
+**Per-test record (SWE.4.BP4).** The JUnit XML of the Python 3.12 leg and of
+the three firmware jobs is kept in `docs/aspice/unit_results/v0.05.0000/`, the
+same set as for `v0.04.0000` (§4.0.2). Each file is the CI artefact as
+downloaded, unchanged:
+
+| File | CI artefact | Run | Testcases | Result | Artefact expires |
+|---|---|---|---|---|---|
+| `pytest-3.12.xml` | `pytest-3.12` (`pytest.xml`) | `tests.yml` 49153803832 on `d267d95` | 5 333 | 5 331 passed, 2 skipped, 0 failed, 0 errors | 2027-03-13 |
+| `firmware-nordic_dongle.xml` | `firmware-unit-test-results` (`results.xml`) | `firmware.yml` 48359489869 on `4a9ab72` | 8 | 8 passed | 2027-01-08 |
+| `firmware-pico2_test_board.xml` | `pico-unit-test-results` (`results.xml`) | As above | 4 | 4 passed | 2027-01-08 |
+| `firmware-s2lp_kit.xml` | `s2lp-kit-unit-test-results` (`results.xml`) | As above | 3 | 3 passed | 2027-01-08 |
+
+The expiry dates are those the GitHub API gives for each artefact (read
+2026-12-14). The JUnit of the Python 3.8, 3.9 and 3.14 (Windows) legs is not
+kept, as for the earlier releases; their totals are in the table above, and
+their artefacts expire on 2027-03-13. The per-group counts of §5 are the
+testcases of `pytest-3.12.xml`, each counted against the file that holds it;
+they sum to 5 333, each leg's count, and the JUnit of the other three legs
+gives the same count for every group.
+
+**Not run.** SWE4-UT-DMMBENCH (`tests/bench/tti1604`) needs a physical
+TTi 1604 and is outside the default run (ETB-SWE4-001 §4.1), as at
+`v0.04.0000`.
+
+#### 4.0.2 Release `v0.04.0000` (#410)
 
 These are the results of CI on `develop` at `3116450` (2026-12-04), the commit
 the branch `release/v0.04.0000` was cut from. The release branch adds to it
 only the version number and documents, so no code or test differs. They are
 recorded before the release pull request merges, as ETB-MAN3-002 §6.9 asks.
 The release pull request's own CI, and the CI on its merge commit, will confirm
-them on the release head; those runs are not recorded here. §5 is generated
-from this run.
+them on the release head; those runs are not recorded here. §5 was generated
+from this run until `v0.05.0000` (§4.0.1).
 
 | Metric | Python 3.8 | Python 3.9 | Python 3.12 | Python 3.14, Windows |
 |---|---|---|---|---|
@@ -196,7 +296,7 @@ The figures are the pytest summary and coverage lines of each leg's log
 required 90 % coverage.
 
 The two skips on the Linux legs are the same two Windows-only tests as at
-`v0.03.0000` (§4.0.2). The log does not name them, because pytest runs with
+`v0.03.0000` (§4.0.3). The log does not name them, because pytest runs with
 `-q` and without `-rs`. They were identified from the position of the two `s`
 marks in each Linux leg's progress output, 296th and 1 060th, against the
 collection order of the suite at `3116450` (`pytest --collect-only`, 4 752
@@ -233,7 +333,7 @@ The three firmware build jobs of the same run also succeeded.
 
 **Per-test record (SWE.4.BP4).** The JUnit XML of the Python 3.12 leg and of
 the three firmware jobs is kept in `docs/aspice/unit_results/v0.04.0000/`, the
-same set as for `v0.03.0000` (§4.0.2). It was added in review round 1 of the
+same set as for `v0.03.0000` (§4.0.3). It was added in review round 1 of the
 release pull request #453 (finding F7), on the owner's decision of 2026-12-07;
 when this subsection was first written it was not kept. Each file is the CI
 artefact as downloaded, unchanged:
@@ -258,11 +358,11 @@ leg's count and the number of testcases in `pytest-3.12.xml`.
 TTi 1604 and is outside the default run (ETB-SWE4-001 §4.1), as at
 `v0.03.0000`.
 
-#### 4.0.2 Release `v0.03.0000` (#369)
+#### 4.0.3 Release `v0.03.0000` (#369)
 
 The results for the released baseline. These come from the CI runs on the
 release's merge commit `4b71a51`, the commit the tag `v0.03.0000` points at.
-§5 was generated from them until `v0.04.0000` (§4.0.1).
+§5 was generated from them until `v0.04.0000` (§4.0.2).
 
 | Metric | Python 3.8 | Python 3.9 | Python 3.12 |
 |---|---|---|---|
@@ -415,35 +515,42 @@ Behaviour on silicon remains BLE-OPEN-02 to -04.
 
 ## 5. Results by test group
 
-Regenerated for the release `v0.04.0000` (#410) from one run: CI on `develop`
-at `3116450`, the release branch's base (§4.0.1). Each pytest row's count is
-the number of tests that `pytest --collect-only` finds in its files at
-`3116450`; the rows sum to 4 752, the count of every leg of `tests.yml` run
-47395407280. Its result is that run's: 0 failed and 0 errors on every leg, and
-on the Windows leg all 4 752 passed. The firmware rows come from `firmware.yml`
-run 47325489781, which stands for `3116450` (§4.0.1). There is one row for each
-test group in ETB-SWE4-001, in that document's order. A firmware row counts
-CTest binaries, not Unity cases. SWE4-UT-JLINK names `test_gdb_view.py`, as
-ETB-SWE4-001 does since #396; it was missing from this row.
+Regenerated for the release `v0.05.0000` (#488) from one run: CI on `develop`
+at `d267d95`, the release branch's base (§4.0.1). Each pytest row's count is
+the number of testcases from its files in
+`docs/aspice/unit_results/v0.05.0000/pytest-3.12.xml`, the JUnit of the Python
+3.12 leg of `tests.yml` run 49153803832; the rows sum to 5 333, the count of
+every leg, and each leg's JUnit gives every row the same count. Its result is
+that run's: 0 failed and 0 errors on every leg, and on the Windows leg all
+5 333 passed. The firmware rows come from `firmware.yml` run 48359489869, which
+stands for `d267d95` (§4.0.1). There is one row for each test group in
+ETB-SWE4-001, in that document's order, and each row names the files that
+ETB-SWE4-001 names: SWE4-UT-SPEC adds `runner/test_requires.py`, which was
+missing from this row, and SWE4-UT-BLESCRIPT gives each file's full path. A
+firmware row counts CTest binaries, not Unity cases. The rows marked as changed
+after `v0.04.0000` (#239, #246) now give this run's count, and the marks are
+removed.
 
-The table for `v0.03.0000` (#369), generated from that release's JUnit (§4.0.2),
-is in this document's history and in `docs/aspice/unit_results/v0.03.0000/`.
-Revision 1.32 (#286) first generated this table from a branch run; earlier
-revisions added rows by hand. `tests/test_traceability.py` fails when a group
-in ETB-SWE4-001 has no row here.
+The tables for `v0.04.0000` (#410) and `v0.03.0000` (#369), generated from
+those releases' runs (§4.0.2, §4.0.3), are in this document's history and in
+`docs/aspice/unit_results/`. Revision 1.32 (#286) first generated this table
+from a branch run; earlier revisions added rows by hand.
+`tests/test_traceability.py` fails when a group in ETB-SWE4-001 has no row
+here.
 
 | Test group | File | Tests | Result |
 |---|---|---|---|
 | SWE4-UT-DMMBENCH | `bench/tti1604/test_bench.py` | 0 | Not run: needs a real TTi 1604 named by `BENCHTOOLS_TTI1604`; `tests/bench` is outside the default run |
-| SWE4-UT-LAYERING | `test_layering.py` | 152 | Pass |
+| SWE4-UT-LAYERING | `test_layering.py` | 164 | Pass |
 | SWE4-UT-CONSTRAINTS | `test_constraints.py` | 17 | Pass |
 | SWE4-UT-LINT | `test_lint_script.py` | 5 | Pass |
 | SWE4-UT-PUBLISH | `test_publish_docs.py` | 48 | Pass |
 | SWE4-UT-PLUGINS | `core/test_plugins.py` | 74 | Pass, 1 skipped (on the Linux legs, Windows only; passed on the Windows leg) |
 | SWE4-UT-DOCVER | `test_doc_versions.py` | 70 | Pass |
-| SWE4-UT-RELREC | `test_release_records.py` | 49 | Pass |
+| SWE4-UT-RELREC | `test_release_records.py` | 74 | Pass |
 | SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass |
-| SWE4-UT-TRACE | `test_traceability.py` | 51 | Pass |
+| SWE4-UT-KEPREF | `test_kepler_reference.py` | 42 | Pass |
+| SWE4-UT-TRACE | `test_traceability.py` | 52 | Pass |
 | SWE4-UT-SCPI | `core/test_scpi.py` | 28 | Pass |
 | SWE4-UT-INSTRUMENT | `core/test_instrument.py` | 20 | Pass |
 | SWE4-UT-PROCESS | `core/transport/test_process.py` | 20 | Pass |
@@ -463,26 +570,27 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-CLI | `instruments/tek3014b/test_cli.py` | 20 | Pass |
 | SWE4-UT-GDBMI | `instruments/jlink/test_gdbmi.py` | 38 | Pass |
 | SWE4-UT-GDBSESSION | `instruments/jlink/test_session.py` | 22 | Pass |
-| SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_gdb_view.py`, `instruments/jlink/test_variable_address.py` | 143 | Pass |
+| SWE4-UT-JLINK | `instruments/jlink/test_probe.py`, `instruments/jlink/test_attach.py`, `instruments/jlink/test_gdb_view.py`, `instruments/jlink/test_variable_address.py`, `instruments/jlink/test_simulated_target.py`, `instruments/jlink/test_flash_time.py` | 150 | Pass |
 | SWE4-UT-RTT | `instruments/jlink/test_rtt.py` | 22 | Pass |
 | SWE4-UT-SWO | `instruments/jlink/test_swo.py` | 20 | Pass |
 | SWE4-UT-TIMING | `instruments/jlink/test_timing.py` | 31 | Pass |
 | SWE4-UT-JLINKSERVER | `instruments/jlink/test_server.py` | 45 | Pass |
 | SWE4-UT-JLINKSOCKETS | `instruments/jlink/test_sockets.py` | 16 | Pass |
-| SWE4-UT-JLINKSIM | `instruments/jlink/test_simulator.py` | 32 | Pass |
-| SWE4-UT-JLINKCLI | `instruments/jlink/test_cli.py` | 30 | Pass |
+| SWE4-UT-JLINKSIM | `instruments/jlink/test_simulator.py` | 35 | Pass |
+| SWE4-UT-JLINKCLI | `instruments/jlink/test_cli.py` | 37 | Pass |
 | SWE4-UT-JLINKRTTONLY | `instruments/jlink/test_rtt_only.py` | 6 | Pass |
 | SWE4-UT-JLINKSEGGER | `instruments/jlink/test_segger.py` | 122 | Pass, 1 skipped (on the Linux legs, Windows only; passed on the Windows leg) |
 | SWE4-UT-JLINKIMAGE | `instruments/jlink/test_image.py` | 15 | Pass |
+| SWE4-UT-JLINKBACKUP | `instruments/jlink/test_backup.py` | 70 | Pass |
 | SWE4-UT-SERIAL | `core/transport/test_serial.py` | 39 | Pass |
 | SWE4-UT-BLE | `instruments/nordic_dongle/test_dongle.py` | 128 | Pass |
 | SWE4-UT-BLESAMPLE | `instruments/nordic_dongle/test_sampling.py` | 21 | Pass |
 | SWE4-UT-BLEPROTO | `instruments/nordic_dongle/test_protocol.py` | 67 | Pass |
-| SWE4-UT-FWUNIT | `firmware/nordic_dongle/test/*.c` | 8 | Pass (8 of 8 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
+| SWE4-UT-FWUNIT | `firmware/nordic_dongle/test/*.c` | 8 | Pass (8 of 8 CTest binaries, `firmware.yml` run 48359489869 on `4a9ab72`, which stands for `d267d95` (§4.0.1); not in the pytest total) |
 | SWE4-UT-BLEFW | `instruments/nordic_dongle/test_firmware_protocol.py` | 22 | Pass |
 | SWE4-UT-BLESESSION | `instruments/nordic_dongle/test_session.py` | 25 | Pass |
 | SWE4-UT-BLEPROFILE | `instruments/nordic_dongle/test_profile.py` | 30 | Pass |
-| SWE4-UT-BLESCRIPT | `instruments/nordic_dongle/test_script.py`, `test_script_links.py`, `test_script_timeouts.py` | 147 | Pass |
+| SWE4-UT-BLESCRIPT | `instruments/nordic_dongle/test_script.py`, `instruments/nordic_dongle/test_script_links.py`, `instruments/nordic_dongle/test_script_timeouts.py` | 147 | Pass |
 | SWE4-UT-BLELATENCY | `instruments/nordic_dongle/test_latency.py` | 24 | Pass |
 | SWE4-UT-BLESIM | `instruments/nordic_dongle/test_simulator.py` | 37 | Pass |
 | SWE4-UT-BLECLI | `instruments/nordic_dongle/test_cli.py` | 50 | Pass |
@@ -490,17 +598,17 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-LIMITS | `runner/test_limits.py` | 45 | Pass |
 | SWE4-UT-COMPARE | `runner/test_compare_steps.py` | 62 | Pass |
 | SWE4-UT-RESOLVE | `runner/test_resolve.py` | 27 | Pass |
-| SWE4-UT-INTEGRATION | `runner/test_integration_cases.py` | 25 | Pass |
+| SWE4-UT-INTEGRATION | `runner/test_integration_cases.py` | 27 | Pass |
 | SWE4-UT-BRINGUP | `runner/test_sensor_bringup.py` | 18 | Pass |
-| SWE4-UT-KEPLERSIM | `runner/test_kepler_simulated.py`, `instruments/s2lp/test_simulated_air.py` | 132 | Pass |
+| SWE4-UT-KEPLERSIM | `runner/test_kepler_simulated.py`, `instruments/s2lp/test_simulated_air.py` | 143 | Pass |
 | SWE4-UT-SELFCHECK | `runner/test_bench_self_check.py` | 7 | Pass |
 | SWE4-UT-FIVEINST | `runner/test_sensor_power_signal_and_link.py` | 8 | Pass |
 | SWE4-UT-BLEDFU | `instruments/nordic_dongle/test_dfu.py` | 47 | Pass |
-| SWE4-UT-EVENTS | `core/test_events.py` | 54 | Pass |
+| SWE4-UT-EVENTS | `core/test_events.py` | 67 | Pass |
 | SWE4-UT-TESTBENCH | `tools/test_test_bench.py` | 32 | Pass |
 | SWE4-UT-EVENTNAMES | `runner/test_event_names.py` | 25 | Pass |
 | SWE4-UT-COREFW | `core/test_firmware.py` | 13 | Pass |
-| SWE4-UT-SPEC | `runner/test_spec.py` | 39 | Pass |
+| SWE4-UT-SPEC | `runner/test_spec.py`, `runner/test_requires.py` | 109 | Pass |
 | SWE4-UT-PARAMS | `runner/test_parameters.py` | 7 | Pass |
 | SWE4-UT-SELECT | `runner/test_selection.py` | 14 | Pass |
 | SWE4-UT-RUNEVENTS | `runner/test_run_events.py` | 21 | Pass |
@@ -519,12 +627,12 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-VIEWTWF | `viewer/test_twf.py` | 15 | Pass |
 | SWE4-UT-VIEWDIAG | `viewer/test_diagnostics.py` | 14 | Pass |
 | SWE4-UT-VIEWREPORT | `viewer/test_report.py` | 10 | Pass |
-| SWE4-UT-VIEWSTGUI | `viewer/test_st_gui.py` | 11 | Pass |
+| SWE4-UT-VIEWSTGUI | `viewer/test_st_gui.py` | 12 | Pass |
 | SWE4-UT-S2LP | `instruments/s2lp/test_s2lp.py` | 150 | Pass |
 | SWE4-UT-S2LPREG | `instruments/s2lp/test_registers.py` | 34 | Pass |
 | SWE4-UT-S2LPCONFIG | `instruments/s2lp/test_configuration.py` | 64 | Pass |
 | SWE4-UT-S2LPPROTO | `instruments/s2lp/test_protocol.py` | 42 | Pass |
-| SWE4-UT-S2LPSESSION | `instruments/s2lp/test_session.py` | 22 | Pass |
+| SWE4-UT-S2LPSESSION | `instruments/s2lp/test_session.py` | 33 | Pass |
 | SWE4-UT-S2LPSIM | `instruments/s2lp/test_simulator.py` | 48 | Pass |
 | SWE4-UT-S2LPKEPLER | `instruments/s2lp/test_kepler.py` | 91 | Pass |
 | SWE4-UT-S2LPTABLES | `instruments/s2lp/test_kepler_tables.py` | 19 | Pass |
@@ -561,19 +669,24 @@ in ETB-SWE4-001 has no row here.
 | SWE4-UT-PPK | `instruments/ppk2/test_ppk2.py` | 38 | Pass |
 | SWE4-UT-PPKPROTO | `instruments/ppk2/test_protocol.py` | 23 | Pass |
 | SWE4-UT-PPKMEAS | `instruments/ppk2/test_measurement.py` | 15 | Pass |
-| SWE4-UT-PPKCLI | `instruments/ppk2/test_cli.py` | 13 | Pass |
-| SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 4 | Pass (4 of 4 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
-| SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 2 | Pass (2 of 2 CTest binaries, `firmware.yml` run 47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1); not in the pytest total) |
-| SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 35 | Pass |
-| SWE4-UT-BENCH | `runner/test_bench.py`, `runner/test_shipped_benches.py` | 70 | Pass |
+| SWE4-UT-PPKCLI | `instruments/ppk2/test_cli.py` | 15 | Pass |
+| SWE4-UT-SHAKER | `instruments/shaker/test_shaker.py` | 117 | Pass |
+| SWE4-UT-SHAKERVIB | `instruments/shaker/test_vibration.py` | 17 | Pass |
+| SWE4-UT-SHAKERCAL | `instruments/shaker/test_calibration.py` | 89 | Pass |
+| SWE4-UT-SHAKERKEP | `instruments/shaker/test_kepler_reference.py` | 15 | Pass |
+| SWE4-UT-SHAKERCLI | `instruments/shaker/test_cli.py` | 18 | Pass |
+| SWE4-UT-PICOFW | `firmware/pico2_test_board/test/*.c` | 4 | Pass (4 of 4 CTest binaries, `firmware.yml` run 48359489869 on `4a9ab72`, which stands for `d267d95` (§4.0.1); not in the pytest total) |
+| SWE4-UT-S2LPKITFW | `firmware/s2lp_kit/test/*.c` | 3 | Pass (3 of 3 CTest binaries, `firmware.yml` run 48359489869 on `4a9ab72`, which stands for `d267d95` (§4.0.1); not in the pytest total) |
+| SWE4-UT-S2LPKITHOST | `instruments/s2lp/test_kit_firmware.py` | 69 | Pass |
+| SWE4-UT-BENCH | `runner/test_bench.py`, `runner/test_shipped_benches.py` | 81 | Pass |
 | SWE4-UT-ENGINE | `runner/test_runner.py` | 33 | Pass |
-| SWE4-UT-REPORT | `runner/test_report.py` | 26 | Pass |
+| SWE4-UT-REPORT | `runner/test_report.py` | 27 | Pass |
 | SWE4-UT-RUNCLI | `runner/test_cli.py` | 26 | Pass |
-| SWE4-UT-PATHS | `core/test_paths.py`, `runner/test_input_paths.py` | 75 | Pass |
-| **Total (pytest), CI at `3116450` for `v0.04.0000`** | | **4 752** (4 750 passed and 2 skipped on each Linux leg; 4 752 passed on the Windows leg) | **Pass** |
+| SWE4-UT-PATHS | `core/test_paths.py`, `runner/test_input_paths.py` | 77 | Pass |
+| **Total (pytest), CI at `d267d95` for `v0.05.0000`** | | **5 333** (5 331 passed and 2 skipped on each Linux leg; 5 333 passed on the Windows leg) | **Pass** |
 
 Every row is from the one run of §4.0.1, so the pytest rows sum to that run's
-4 752. At `v0.03.0000` the suite had 4 557 tests (§4.0.2); 195 were added
+5 333. At `v0.04.0000` the suite had 4 752 tests (§4.0.2); 581 were added
 between the two releases. A row changed after this release is marked with the
 pull request and run it comes from, until the next release regenerates the
 table. `SWE4-UT-DMMBENCH` needs the real meter and is not part of the default
@@ -736,7 +849,7 @@ unchanged and the logic under test is the logic that runs on the dongle.
 
 The table gives the suite as CI runs it at the release: the 8 CTest binaries of
 `firmware/nordic_dongle/test/CMakeLists.txt`, all passed in `firmware.yml` run
-47325489781 on `8a0614e`, which stands for `3116450` (§4.0.1). The cases are
+47325489781 on `8a0614e`, which stands for `3116450` (§4.0.2). The cases are
 the `RUN_TEST` calls in each test file at `3116450`. The first issue of this
 report had five binaries and 131 cases.
 
@@ -1004,6 +1117,33 @@ was `0x00000000` rather than a pre-reset PC; that run was not repeated, and
 which earlier value GDB had cached there is not known. `reset(halt=False)` was
 also run again with the flush in place: 84 RTT lines in 20 s, the periodic
 `Waking n` lines continuing, and the core running after the probe closed.
+
+### 9.5 Backup, and restoring from a backup, on the bench (#239)
+
+Run on 2026-12-09 on the bench PC, unattended on the owner's instruction
+(JLINK-OPEN-06): J-Link OB-SAM3U128-V2-NordicSem (S/N 682395790), J-Link
+software V9.42, Arm GNU 14.2 GDB, `benchtools` at `develop` 8567d35, sensor
+5C168B (nRF52840, Kepler V11.04.0000-455), on which the J-Link has been since
+2026-12-04 (5C1712 before; Kepler TX-1255). The supply was off; the J-Link
+powered the sensor. Evidence, with the method and the SHA-256 values:
+`docs/aspice/qualification/2026-12-09/239_jlink_backup_restore/`.
+
+| Check | `gdb` backend | `segger` backend |
+|---|---|---|
+| `benchtools jlink backup`, flash 1 MiB and UICR 784 bytes | 10.9 s; agreed byte for byte with an `nrfjprog --readcode --readuicr` taken straight after | - |
+| `specs/kepler_backup_restore.yaml`, a copy with 5C168B's address and ID (the committed file names the simulated 5C1712) | PASS 4/4, 122.08 s | PASS 4/4, 129.53 s |
+| Its backup | 10.9 s | 9.2 s |
+| Its restore: erase, UICR, flash 823,200 bytes, verify, read back | 33.3 s | 46.8 s |
+| Every region read back against the manifest | Matched | Matched |
+| `RD VERSION`, `RD SHA`, `RD ID`, `RD CONFIG` after the restore | As before | As before |
+| `nrfjprog` read after the restore | Byte for byte the read taken before | Byte for byte the read taken before |
+
+Every backup, on both backends, has the same SHA-256 for each region. On `gdb`
+the driver's log reports writing the flash in 0.20 s, which is GDB's `load`; the
+GDB Server programmed it during the next command, 28.1 s later, and the
+restore's 33.3 s includes it. Not run on hardware: a restore of a backup that
+differs from the part, the pre-restore backup, a restore from a partial backup
+and a failed restore; those are verified by SWE4-UT-JLINKBACKUP only.
 
 ## 10. BLE dongle verification results
 
@@ -1839,6 +1979,124 @@ The script and its record are in `docs/ppk2/2026-11-14_bench_check/`.
 
 ---
 
+## 13E. Shaker verification results (#246)
+
+### 13E.1 Unit tests
+
+`tests/instruments/shaker` was run on the `feature/246-shaker-driver` branch on
+2026-12-09 (Windows, Python 3.14), after the owner's approval with changes
+and the fourth review (pre-push): 256 passed, none failed or skipped -
+SWE4-UT-SHAKER 117, SWE4-UT-SHAKERVIB 17, SWE4-UT-SHAKERCAL 89,
+SWE4-UT-SHAKERKEP 15 and SWE4-UT-SHAKERCLI 18. They run against the simulated
+board, exciter and reference, and a scripted dongle; none needs hardware. The
+section 5 total is still the `v0.04.0000` run's.
+
+### 13E.2 On the bench PC, 2026-12-09: the two modes
+
+The owner's design of 2026-12-09: the shaker holds one sensor, calibrated with
+the reference and used open loop with the device under test. The PICO2 Test
+Board on COM14, generator channel 2; Kepler sensor 5C314E on the exciter, Z
+axis, through the dongle on COM10, first as the reference (calibration mode),
+then as a check only (use mode). Run through the driver's API by
+`docs/aspice/qualification/2026-12-09/246_shaker_modes/bench_check.py`, with
+`amp_max_pct` 80; the record is beside it.
+
+| What | Observed | Requirement |
+|---|---|---|
+| Calibration | 32 measurements: 10 Hz at 20 % to 70 %, 50 Hz at 10 % to 50 %, 159.2 Hz at 40 % to 80 %, two passes; saved to `benches/calibration/bench_pc_shaker.json` with the date, board, channel, exciter and reference; mass and reference uncertainty not known, and said so. Against 5C314E, not traceable. First saved with SHA-256 `af6b59b4…`; after the first review recomputed from the stored points, `reference.traceable` false and the mains note added: SHA-256 `27cfd539…`, the evidence copy identical | SHAKER-FR-009 |
+| Uncertainty (95 %, Student's t) | 10 Hz 8.7 % (repeatability 2.3 % with 6 dof, largest interpolation 3.3 %, k = 2.03); 159.2 Hz 3.5 % (k = 2.02); 50 Hz 97 % (k = 2.14; the passes disagreed by up to 2.3 times), then not calibrated for use (since the owner's approval, set with warnings). First stated with k = 2 and an RMS interpolation term: 6.1 %, 3.0 %, 67.7 % | SHAKER-FR-009 |
+| Use mode, valid | `calibration_status`: valid, age 0.01 days | SHAKER-FR-007 |
+| 10 Hz, 5 mm/s, open loop | amp 61.46 %, ±6.1 % then (±8.7 % recomputed); the check read 5.067 mm/s (+1.3 %), and 4.90 to 5.10 mm/s over 64.8 s (worst -2.0 %) | SHAKER-FR-007 |
+| 159.2 Hz, 1 mm/s, open loop | amp 69.02 %, ±3.0 % then (±3.5 % recomputed); the check read 0.995 mm/s (-0.6 %), and within 1.3 % over 78.6 s | SHAKER-FR-007 |
+| Refused | 5 mm/s at 159.2 Hz (outside 0.58 to 1.16 mm/s) and 20 Hz (not calibrated), nothing sent | SHAKER-FR-007 |
+| Mass warning | Every setting warned that neither mass is known | SHAKER-FR-007 |
+| Requests to the sensor | Only `RD` and `ROUTINE SCREEN START` / `RESULTS`, counted from the BLE logs | SHAKER-FR-012 |
+| 48, 50 and 52 Hz (after the first review) | Calibration mode, 10 % to 50 %, two passes: repeatability 1.1 % at 48 Hz and 1.3 % at 52 Hz, 38 % at 50 Hz; the scatter is at mains alone. Each frequency noted as within 2 Hz of mains | SHAKER-FR-009 |
+| Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found | - |
+
+The refusals above (20 Hz; 50 Hz) were the use mode's first form. Since the
+owner's approval with changes (2026-12-09) every frequency within the bench's
+limits is set, with warnings; 5 mm/s at 159.2 Hz is still refused, as beyond
+`amp_max_pct`. This check's calibration was the bench calibration until the
+sweep (§13E.2A) replaced it.
+
+### 13E.2A On the bench PC, 2026-12-09: the calibration sweep
+
+After the owner's approval with changes. The same bench, 5C314E held on the
+exciter by a strong industrial magnet (recorded as `mounting`), the
+calibration mode at 10, 15, 20, 25, 30, 40, 48, 50, 52, 60, 80, 100, 120,
+159.2 and 200 Hz, `amp` 20 % to 80 % in six steps, two passes, 180
+measurements, 15:55 to 16:45 UTC, by
+`docs/aspice/qualification/2026-12-09/246_shaker_sweep/bench_check.py`; the
+record is beside it. Saved as the bench calibration
+`benches/calibration/bench_pc_shaker.json`, SHA-256 `a12d29563ef55c0ee74ae4b58f50930bce98888f079e4a192b6af5b65e082808`,
+byte-identical to the copy in the record.
+
+| Frequency | Repeatability between passes | U (95 %) | k | Velocity at 80 % (mm/s) | Leave-one-out error | Tone frequency, largest deviation |
+|---|---|---|---|---|---|---|
+| 10 Hz | 1.9 % | 7.0 % | 2.05 | 6.59 | (end) | 0.035 % |
+| 15 Hz | 1.0 % | 3.7 % | 2.04 | 17.55 | 16.3 % | 0.013 % |
+| 20 Hz | 0.9 % | 4.1 % | 2.00 | 25.96 | 45.2 % | 0.009 % |
+| 25 Hz | **46.6 %** | **181 %** | 2.03 | 19.35 | 26.9 % | 0.086 % |
+| 30 Hz | 0.9 % | 3.1 % | 2.06 | 10.69 | 25.9 % | 0.007 % |
+| 40 Hz | 0.9 % | 2.8 % | 2.21 | 6.33 | 5.8 % | 0.004 % |
+| 48 Hz | 0.9 % | 5.3 % | 1.97 | 4.91 | 13.7 % | 0.004 % |
+| 50 Hz | **27.0 %** | **82 %** | 2.29 | 4.88 | 14.7 % | 0.068 % |
+| 52 Hz | 1.3 % | 5.2 % | 2.02 | 4.36 | 13.8 % | 0.004 % |
+| 60 Hz | 1.2 % | 3.9 % | 2.22 | 3.59 | 3.6 % | 0.002 % |
+| 80 Hz | 1.1 % | 3.2 % | 2.24 | 2.49 | 11.2 % | 0.002 % |
+| 100 Hz | 4.2 % | **21 %** | 1.98 | 1.97 | 16.8 % | 0.032 % |
+| 120 Hz | 0.8 % | 2.7 % | 2.06 | 1.63 | 14.7 % | 0.001 % |
+| 159.2 Hz | 1.2 % | 4.1 % | 2.09 | 1.22 | 1.2 % | 0.001 % |
+| 200 Hz | 2.0 % | 6.4 % | 2.13 | 0.94 | (end) | 0.008 % |
+
+| What | Observed | Requirement |
+|---|---|---|
+| Between calibrated frequencies | The expected deviation, from the file: 12 Hz 34.5 %, 35 Hz 52.0 %, 45 Hz 28.0 %, 49 Hz 85.5 %, 70 Hz 22.2 %, 90 Hz 39.1 %, 140 Hz 29.0 %, 180 Hz 6.8 % (each at 1 mm/s) | SHAKER-FR-013 |
+| 50 Hz, 2 mm/s | Set at 39.1 %, U 82 %, with the warnings that U is above `max_uncertainty_pct` and that 50 Hz is mains | SHAKER-FR-007 |
+| Against the earlier calibration | 5 mm/s at 10 Hz: 61.38 % (61.46 % then); 1 mm/s at 159.2 Hz: 65.9 % (69.0 % then). The 159.2 Hz curve is +4.3 % to +6.9 % higher at the common settings, beyond either U; 10 Hz within 1 %. U is within one mounting and every result says so (SHAKER-OPEN-06) | SHAKER-FR-009 |
+| Review round 3 | With 25, 50 and 100 Hz passed over as predictors: 35 Hz 23.2 % (52.0 % before), 70 Hz 10.5 % (22.2 %), 95 and 105 Hz 39.1 %, 140 Hz 8.5 % (29.0 %), each at 1 mm/s | SHAKER-FR-013 |
+| Review round 4 | Nor as brackets more than 2 Hz away: 22 Hz 155 % (from 20 and 30 Hz; 220 % before), 24 Hz 263 % and 26 Hz 227 % (within 2 Hz of 25 Hz), 49 Hz 85.5 % and 51 Hz 85.3 % (within 2 Hz of 50 Hz), 90, 95 and 105 Hz 10.3 % (from 80 and 120 Hz; 39.1 % before), each at 1 mm/s; at 22 to 26 Hz 1 mm/s is below the velocities measured | SHAKER-FR-013 |
+| Requests to the sensor | Only `RD` (ID, VERSION, SHA, MODE, SCREEN-SETTINGS, LIVEDATA-SAMP-SCALE, LIVEDATA-Z, SCREEN-VEL-RMS) and `ROUTINE SCREEN START` / `RESULTS` (180 each), counted from the BLE logs | SHAKER-FR-012 |
+| Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found; the generator stopped | - |
+
+### 13E.3 On the bench PC, 2026-12-09: the closed loop (first design)
+
+Earlier the same day, before the two-mode decision, the closed loop was run
+with the reference in use.
+
+The PICO2 Test Board on COM14 (firmware V1.00.0000), generator channel 2,
+driving the exciter; Kepler sensor 5C314E (`V11.05.0000-95-G2F34CCD99`) on the
+exciter as the reference, Z axis, through the dongle on COM10. Run through the
+driver's API by `docs/aspice/qualification/2026-12-09/246_shaker/bench_check.py`,
+with `amp_max_pct` 80 and a tolerance of 5 %; the record and the calibration
+are beside it.
+
+| What | Observed | Requirement |
+|---|---|---|
+| Opened and identified | `Shaker on Pico 2/SHT30 V1.00.0000 (9955ed5) channel 2`, with the sensor's identity as the reference | SHAKER-FR-001, -012 |
+| Requests to the sensor | Only `RD` (ID, VERSION, SHA, MODE, SCREEN-SETTINGS, LIVEDATA-SAMP-SCALE, LIVEDATA-Z, SCREEN-VEL-RMS) and `ROUTINE SCREEN START` / `RESULTS`, counted from the BLE logs | SHAKER-FR-012 |
+| Calibration | 20 points, 10 % to 50 % at 10 Hz, 50 Hz and 159.2 Hz, extended to 70 % at 10 Hz and 80 % at 159.2 Hz where the targets needed it; saved | SHAKER-FR-009 |
+| 10 Hz, 5 mm/s | From no calibration: reached in 3 measurements, 5.062 mm/s at 61.4 %. From the calibration: reached in 1, 4.931 mm/s at 60.1 %, and held for 64.5 s, 7 measurements, 4.819 to 4.972 mm/s, worst -3.6 % | SHAKER-FR-007, -008 |
+| 159.2 Hz, 1 mm/s | From the calibration: reached in 1, 1.019 mm/s at 69.2 %; held for 78.5 s within 0.7 % | SHAKER-FR-007, -008 |
+| 159.2 Hz, 5 and 10 mm/s | Stopped at the 80 % limit, 1.16 mm/s, not reached; the shaker switched off | SHAKER-FR-002, -004, -007 |
+| 50 Hz, 2 mm/s | Not reached after 8 measurements: the exciter's response did not repeat (2.743 mm/s at 37.9 %, 1.860 mm/s at 38.0 %); the shaker switched off | SHAKER-FR-007 |
+| Stopped | The channel stopped after each frequency, loop and hold and on closing | SHAKER-FR-004 |
+| The band against the sensor | The driver's band velocity agreed with the sensor's own `RD SCREEN-VEL-RMS`, for example 5.122 and 5.11 mm/s at 10 Hz and 50 % | SHAKER-FR-006 |
+| Restored | `RD SCREEN-SETTINGS` back to `400,16384`, as found | - |
+
+### 13E.4 Not yet confirmed on hardware
+
+| ID | Item |
+|---|---|
+| SHAKER-OPEN-01 | Closed, not planned (the owner, 2026-12-09: too expensive). Calibrations stay against 5C314E, not traceable. |
+| SHAKER-OPEN-02 | V10-D's 5 and 10 mm/s at 159.2 Hz and 10 mm/s at 10 Hz: beyond this exciter within 80 % of the generator. |
+| SHAKER-OPEN-03 | `specs/shaker.yaml` run on real instruments, with the engineer's acknowledgement (QS-19). |
+| SHAKER-OPEN-04 | The exciter's unrepeatable response at 25, 50 and 100 Hz, likely mains beating (48 and 52 Hz repeat); the path of the pick-up; whether the magnet mount adds to it (a hypothesis, untested). |
+| SHAKER-OPEN-05 | The calibration's hold on a device of another mass or mounting. |
+| SHAKER-OPEN-06 | The reproducibility between calibrations (remount, magnet, day to day): N calibrations with a remount between each, then a reproducibility term. |
+| SHAKER-OPEN-07 | A 24/26 Hz repeat, before any half-mains rule. |
+
 ## 14. Runner verification results
 
 | Check | Result |
@@ -2274,17 +2532,17 @@ Notes on process effectiveness:
 
 | ID | Criterion | Result |
 |---|---|---|
-| PC-1 | All tests pass | **Pass** for `v0.04.0000`, from CI at `3116450`, the release branch's base: 4 750 of 4 752 passed on each Linux leg and 4 752 of 4 752 on the Windows leg, 0 failed. The 2 Linux skips are the Windows-only tests named in §4.0.1. Every firmware CTest binary passed: 8 dongle, 4 PICO2 Test Board, 2 S2-LP kit (§4.0.1). At `v0.03.0000`: 4 555 of 4 557 on each leg (§4.0.2) |
-| PC-2 | Statement coverage ≥ 90% | **Pass** for `v0.04.0000`: 95.33 % to 95.36 % across the four legs (§4.0.1). At `v0.03.0000`: 95.25 % to 95.31 % (§4.0.2) |
+| PC-1 | All tests pass | **Pass** for `v0.05.0000`, from CI at `d267d95`, the release branch's base: 5 331 of 5 333 passed on each Linux leg and 5 333 of 5 333 on the Windows leg, 0 failed. The 2 Linux skips are the Windows-only tests named in §4.0.1. Every firmware CTest binary passed: 8 dongle, 4 PICO2 Test Board, 3 S2-LP kit (§4.0.1). At `v0.04.0000`: 4 750 of 4 752 on each Linux leg and 4 752 of 4 752 on the Windows leg (§4.0.2). At `v0.03.0000`: 4 555 of 4 557 on each leg (§4.0.3) |
+| PC-2 | Statement coverage ≥ 90% | **Pass** for `v0.05.0000`: 95.52 % to 95.53 % across the four legs (§4.0.1). At `v0.04.0000`: 95.33 % to 95.36 % (§4.0.2). At `v0.03.0000`: 95.25 % to 95.31 % (§4.0.3) |
 | PC-3 | Every requirement covered | **Pass**: see ETB-RTM-001 §18 |
 | PC-4 | Injected skews recovered to < 0.1 sample interval | **Pass** — worst case 0.055 |
 | PC-5 | Layering constraints hold | **Pass** |
 | PC-6 | Work-product consistency checks hold | **Pass** |
 | PC-7 | Every timing method recovers the injected 1.000 ms interval, except the host clock, which flags itself | **Pass** — §9.1 |
-| PC-8 | No test requires a probe, target, debugger or GDB server | **Pass** for the default suite (§4.0.1, §4.0.2, §4.1). The opt-in bench tests under `tests/bench` (SWE4-UT-DMMBENCH) need a meter and are outside it, by design |
+| PC-8 | No test requires a probe, target, debugger or GDB server | **Pass** for the default suite (§4.0.1 to §4.0.3, §4.1). The opt-in bench tests under `tests/bench` (SWE4-UT-DMMBENCH) need a meter and are outside it, by design |
 | PC-9 | No module imports a third-party package at module level | **Pass** — §7.2 |
 | PC-10 | Firmware and driver agree; firmware hygiene holds | **Pass** — §7.3 |
-| PC-12 | Firmware unit tests pass; the firmware still compiles | **Pass** — §7.4 (8 of 8 dongle CTest binaries, `firmware.yml` run 47325489781), §7.5 |
+| PC-12 | Firmware unit tests pass; the firmware still compiles | **Pass** — §7.4 (8 of 8 dongle CTest binaries, `firmware.yml` run 47325489781; 8 of 8 again in run 48359489869 for `v0.05.0000`, §4.0.1), §7.5 |
 | PC-11 | A simulated 100 ms sensor reads as 105 ms mean, 10 ms spread; a sensor that skips beacons is reported as missing them | **Pass** — §10.1 |
 
 **Overall verdict: PASS**, subject to the bench confirmation items that cannot be
@@ -2306,10 +2564,11 @@ discharged without physical hardware:
 ## 17. Supplementary checks performed
 
 These checks were made by hand on earlier revisions, up to 1.32. Their results
-are those of that time, and they were not repeated for `v0.03.0000` or `v0.04.0000`. The
-releases' results are in §4.0 and §5. The extras-blocked run, for example, last
-gave 1 807 passed with the suite of that time; the suite at `v0.03.0000` had
-4 557 tests (§4.0.2), and at `v0.04.0000` 4 752 (§4.0.1).
+are those of that time, and they were not repeated for `v0.03.0000`,
+`v0.04.0000` or `v0.05.0000`. The releases' results are in §4.0 and §5. The
+extras-blocked run, for example, last gave 1 807 passed with the suite of that
+time; the suite at `v0.03.0000` had 4 557 tests (§4.0.3), at `v0.04.0000`
+4 752 (§4.0.2), and at `v0.05.0000` 5 333 (§4.0.1).
 
 | Check | Result |
 |---|---|

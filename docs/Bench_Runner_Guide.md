@@ -88,6 +88,18 @@ instruments:
 Instruments connect on **first use**, so a suite that only touches the scope does
 not need the PSU powered up.
 
+A bench file can also say which `benchtools` it was written for, with
+`requires`, as a specification can: see
+[§3.1](#requires-the-benchtools-a-file-was-written-for).
+
+```yaml
+name: Lab bench 1
+requires:
+  benchtools: ">=0.05.0000"
+instruments:
+  ...
+```
+
 ---
 
 ## 3. Test specification
@@ -133,6 +145,7 @@ teardown:                    # once, after all tests, whatever the outcome
 | `warning` | no | A hazard, printed before anything is energised; gates the run on real hardware |
 | `requirements` | no | Requirements the suite as a whole addresses |
 | `instruments` | no | Alias to driver name, declaring what kind of instrument each alias must be |
+| `requires` | no | The `benchtools` versions the specification was written for; any other is refused when the file is loaded, before any instrument is opened. See [below](#requires-the-benchtools-a-file-was-written-for) |
 | `setup` | no | Steps run once before the tests |
 | `tests` | yes | One or more named tests |
 | `teardown` | no | Steps run once after the tests, in a `finally` |
@@ -196,6 +209,47 @@ but bench 'lab2' provides a Tek3014B
 rather than failing four steps later on a method that does not exist. Driver
 aliases are resolved before comparing, so `tds3014b` and `tek3014b` are the same
 answer.
+
+#### `requires`: the benchtools a file was written for
+
+A specification, or a bench file, can name the `benchtools` versions it was
+written and checked against (#239):
+
+```yaml
+requires:
+  benchtools: ">=0.05.0000, <0.06.0000"
+```
+
+The value is one or more clauses separated by commas, each `==`, `>=` or `<`
+and a version; a version satisfies the requirement when it satisfies every
+clause. A version is written as the project writes it, `0.05.0000`, or as its
+tag, `v0.05.0000`. Each part is compared as a number, so `0.10.0000` comes after
+`0.09.0000`, and `0.5` is the same version as `0.05.0000`. `requires` takes no
+key but `benchtools`, and is read as written: a parameter cannot stand for it.
+
+The version compared is the one in the installed package, which changes only
+when a release is made. A development checkout of `develop` or a feature branch
+reports the last release's number, so `requires` can name only released
+versions: a specification that needs a feature not yet released cannot say so
+with `requires`, and `>=0.05.0000` refuses every development build until
+`v0.05.0000` is made. The report tells such builds apart by the git commit
+recorded beside the version ([§8.2](#82-which-benchtools-made-the-run)).
+
+The installed version is checked when the file is loaded, before any instrument
+is opened, and before anything else in the file is read, so a file written for
+another version is refused with the versions rather than with whatever this one
+cannot parse. A run under any other version is refused with both versions
+named, and `benchtools run` exits with status 2:
+
+```
+error: specification specs/kepler.yaml requires benchtools >=0.05.0000,
+but the installed benchtools is 0.04.0000
+```
+
+A malformed `requires` - an operator other than the three, a version that is
+not numbers, a key other than `benchtools` - is a specification error, or a
+bench error in a bench file. A file with no `requires` runs under any version.
+`benchtools --version` prints the installed one.
 
 ### 3.2 A test
 
@@ -583,7 +637,11 @@ tests:
 `format` renders the value into text, for a command that carries it. A name the
 block does not define is refused, and the message lists those it does. The
 values a run used are in its JSON record and at the top of its report, so a
-result can always be read against the limits that produced it.
+result can always be read against the limits that produced it. An address is
+always shown in hex: a whole-number parameter named `address` or ending
+`_address` is reported as `0x10001080`, not `268439680` (#239). Give an
+identifier or an address measured by a step `format: "0x{:08X}"` for the
+same reason.
 `specs/kepler_temperature.yaml` is the worked example.
 
 ### 3.8 Repeated readings
@@ -847,7 +905,8 @@ wins.
 | `rtt_samples` | `SampleSet` | `count`, `minimum`, `maximum`, `mean`, `spread` (§3.8) |
 | `measure_time_between` | `TimingResult` | `microseconds`, `milliseconds`, `cycles`, `spread`, `standard_deviation`, `minimum`, `maximum`, `count`, `is_trustworthy`, `halts_target`, `resolution_seconds` |
 | `flash` | `FlashResult` | `bytes_written`, `verify.matched`, `seconds`, `sections` |
-| `restore` | `RestoreResult` | `unchanged`, `verified`, `bytes_written`, `seconds`, `kept` |
+| `restore` | `RestoreResult` | `unchanged`, `verified`, `bytes_written`, `seconds`, `kept`; from a backup also `erased`, `backup`, `regions.<name>.matched`, `regions.<name>.sha256`, `pre_restore` |
+| `backup` | `BackupResult` | `manifest` (what `restore` takes), `directory`, `checked`, `bytes_read`, `regions.length`, `files`, `seconds` |
 | `verify` | `VerifyResult` | `matched`, `mismatched`, `sections` |
 | `call_stack` | `[StackFrame]` | `0.function`, `0.line`, `0.file` — and the list itself for a depth limit |
 | `wait_for_halt`, `halt` | `HaltInfo` | `reason`, `line`, `file`, `function`, `address`, `breakpoint_number` |
@@ -855,6 +914,12 @@ wins.
 | `rtt_lines_within` | how many lines arrived | *(omit `measure`)* — `min: 1` is "it is running" |
 | `rtt_command`, `rtt_expect` | a regular-expression match | `1` for the first group, `0` for the whole match |
 | `image_build` | `FirmwareBuild` | `version`, `built` — what the build system recorded about the image that was flashed |
+
+On the `gdb` backend, a memory step (`read_word`, `read_u8`, `read_integer`,
+`read_memory`, `write_word`, `write_memory` and the like) halts a running core
+first, because GDB reads no memory while the core runs, and **leaves it
+halted** (#239). A sensor then stops advertising. Follow the step with
+`probe.run` or `probe.reset` when the target has to keep working.
 
 Two of these are worth asserting on beside any timing limit:
 
@@ -894,6 +959,75 @@ teardown:
 
 Each image path is found as any input file is (§6.2). The core is left running;
 `run: false` leaves it halted.
+
+`probe.backup` reads the target into a backup that `probe.restore` puts back
+(#239): by default the nRF52840's whole flash and its UICR, each region read
+twice with the core halted, written as an Intel HEX file, with a manifest of
+their SHA-256 values (`jlink_backup.json`). `directory` is where the backup's
+own directory is made, named by the UTC time, so a run never writes over an
+earlier backup; like other outputs it is relative to where the run starts.
+`regions` names others, as `[name, address, size]` or `name=address:size`.
+`probe.restore` with `backup:` checks the files against the manifest before it
+touches the part, backs up the part as it is now (`pre_restore` is that
+backup's manifest; `backup_first: false` skips it), chip-erases the part,
+programmes and verifies each file, UICR's first, and reads every region back
+against its SHA-256. The erase is the default only for a backup of the whole
+flash and UICR; from a backup of less, give `erase: true` or `erase: false`. The halt stops a SoftDevice's radio, so
+close a BLE link first; both steps end with a reset that lets the core run.
+
+The **restore check** is built from existing steps: save the replies that
+identify the firmware before the backup, and compare each with its reply after
+the restore. `specs/kepler_backup_restore.yaml` is the worked example, for a
+Kepler sensor's `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG`:
+
+```yaml
+- do: dongle.command
+  with: {request: RD VERSION, timeout: 45.0}
+  save: before_version                  # before the backup
+# ... dongle.close_link, then:
+- do: probe.backup
+  with: {directory: results/kepler_backup}
+  save: backup
+  expect:
+    - {name: backup_checked, measure: checked, equals: true}
+# ... reflash, test ...
+- do: probe.restore
+  with: {backup: {from: backup.manifest}}
+  expect:
+    - {name: flash_as_backed_up, measure: regions.flash.matched, equals: true}
+    - {name: uicr_as_backed_up, measure: regions.uicr.matched, equals: true}
+# ... dongle.scan for the sensor, dongle.open_link, then:
+- do: dongle.command
+  with: {request: RD VERSION, timeout: 45.0}
+  expect:
+    - {name: version_as_before, measure: value, equals: {from: before_version.value}}
+```
+
+Before any of it, a specification that erases or reflashes a sensor should
+check that the sensor on the probe is the one it names (#471). The example's
+setup reads the probe's UICR ID and compares it with the sensor's `RD ID`:
+
+```yaml
+setup:
+  - do: probe.read_integer
+    with: {address: 0x10001081, size: 3, byteorder: big}
+    save: probe_sensor_id
+  # ... probe.reset {halt: true}, probe.run, dongle.scan, dongle.select,
+  # dongle.open_link, then:
+  - do: dongle.command
+    with: {request: RD ID, timeout: 45.0}
+    expect:
+      - name: the_sensor_is_the_one_on_the_probe
+        measure: value
+        equals: {from: probe_sensor_id, format: "0x{:06X}"}
+        ignore_case: true
+```
+
+A failed expectation in setup stops the run before any test. QS-01 and QS-01b
+compare the UICR ID with a `sensor_id` parameter instead. On the simulated
+bench run the example with `benches/simulated_kepler_bench.yaml`, whose probe
+is on the simulated sensor 5C1712; on `simulated_bench.yaml` the probe holds
+another ID and the guard stops the run.
 
 A limit on a figure whose method cannot resolve it is not a test, so the runner
 gives you the means to say so in the specification rather than in a comment.
@@ -1065,9 +1199,13 @@ The Nordic Power Profiler Kit II (driver `ppk2`, alias `ppk` on the shipped
 benches, event name `PPK`) measures the current a device draws. Every public
 method of its driver is a step; `specs/ppk2.yaml` is a worked example. The
 bench option `voltage_limit` caps the voltage a step may set: a step asking
-for more is an error, and nothing is sent. Put `ppk.power_off` in the
-specification's `teardown`: the kit keeps its DUT power on after the run
-closes its port.
+for more is an error, and nothing is sent. The run holds the kit's port from
+start to end, so a device switched on by `ppk.power_on` stays powered for
+every later step. The power lasts only while the port is open: it is cut when
+the run closes the port, and `benchtools ppk2 power on` on the command line
+cuts it when that command exits (#480). Put `ppk.power_off` in the
+specification's `teardown`, so the device is switched off however the run
+ended, rather than left to the port closing.
 
 | Step | `measure` | Value |
 |---|---|---|
@@ -1087,6 +1225,80 @@ Give `scale` to read amps as microamps or seconds as milliseconds (§4.1).
 A pulse runs from the current rising to `threshold` until it falls below
 `release` (the threshold when not given), or while logic input `line` (0 to 7)
 is high.
+
+### 5.7 Useful paths for the shaker
+
+The shaker (driver `shaker`, event name `SHAKER`) is an exciter on one PICO2
+Test Board generator channel (#246). It holds one sensor, so it has two modes:
+`calibration`, with a reference accelerometer on it, which measures and saves a
+calibration; and `use`, with the device under test on it and no reference,
+which sets a velocity from the calibration, open loop, at any frequency
+within the bench's limits, with its expected deviation. A project's
+specification runs in the use mode. Every public method of its driver is a
+step; `specs/shaker.yaml` is a worked example of the calibration mode. Its bench
+options:
+
+| Option | Meaning | Default |
+|---|---|---|
+| `mode` | `calibration` or `use` | `calibration` with a `reference` or on `sim://`, else `use` |
+| `channel` | the generator channel driving the exciter | 2 |
+| `amp_max_pct` | the highest amplitude any step may set, % of the generator's full scale | 50 |
+| `freq_range_hz` | `[low, high]`, within 10 Hz to 12 kHz | `[10, 200]` |
+| `on_limit_s` | each start is a run of `ceil(f × on_limit_s)` cycles, so a lost host leaves it shaking that long at most | 600 |
+| `settle_s` | wait after a change before measuring | 2 |
+| `tolerance_pct`, `max_iterations` | the calibration aid's loop: its tolerance and its most measurements | 5, 8 |
+| `measure` | `tone` (the fundamental) or `band` (2 Hz to half the rate) | `tone` |
+| `calibration` | the calibration file the use mode sets from, and `calibrate` saves to; relative to the bench file; need not exist yet | none |
+| `calibration_max_age_days` | a calibration older than this is not valid; 0 for no limit | 90 |
+| `repeats` | passes `calibrate` makes over its grid | 2 |
+| `shaker_id` | the exciter's identity: required to calibrate and in the use mode; a calibration made on another, or naming none, is not valid | none |
+| `mounted_mass_g` | the mass on the exciter: the reference's when calibrating, the device's in use | not known |
+| `mounting` | how the reference is held on the exciter, recorded in the calibration | none |
+| `mass_tolerance_pct` | a setting warns when the mounted mass differs from the calibration's by more | 20 |
+| `reference_uncertainty_pct` | the reference's own uncertainty, added to the calibration's | not known, not included |
+| `max_uncertainty_pct` | a warning threshold: a setting whose expected deviation is above this warns; nothing is refused | 10 |
+| `mains_hz` | a warning threshold: a frequency within 2 Hz of a multiple of this warns, in use and calibrating; nothing is refused; 0 for none | 50 |
+| `reference` | calibration mode: `{plugin: <name>, ...}`, the plugin providing the reference and its own options | the simulated reference on `sim://` |
+| `check` | use mode, optional: the device's own accelerometer, by the same keys, read for comparison only | the simulated accelerometer on `sim://` |
+
+A setting outside the limits is an error, and nothing is sent. The channel is
+stopped when the shaker opens and closes and on any error; put `shaker.off` in
+the specification's `teardown` as well. The specification needs a `warning`.
+
+| Step | `measure` | Value |
+|---|---|---|
+| `shaker.on` (`frequency`, `amplitude`), `shaker.off`, `shaker.set_frequency`, `shaker.set_amplitude` | *(omitted)* | none |
+| `shaker.state` | `on`, `frequency_hz`, `amplitude_pct` | the state |
+| `shaker.measure` (`frequency`) | `velocity_rms_mm_s`, `band_velocity_rms_mm_s` | mm/s RMS, the tone and the band |
+| | `acceleration_peak_g`, `acceleration_rms_g`, `tone_frequency_hz` | g; Hz |
+| `shaker.calibration_status` | `valid`, `problems`, `warnings`, `file`, `sha256`, `created`, `age_days`, `calibrated_against`, `traceable`, `mounting`, `frequencies_hz`, `fits` | whether the use mode may set from the calibration, and why not; each fit's `max_velocity_mm_s`, `within_max_uncertainty` and `warning` |
+| `shaker.expect` (`frequency`; `velocity`) | `amplitude_pct`, `uncertainty_pct`, `coverage_factor`, `basis`, `from_frequencies_hz` | nothing is sent: the setting and its expected deviation (about 95 %), and whether the frequency is `calibrated`, `interpolated` or `extrapolated`; without a velocity `amplitude_pct` is empty |
+| | `table`, `max_velocity_mm_s`, `tone_frequency_deviation`, `calibration`, `calibrated_against`, `traceable`, `notes`, `warnings` | the velocity at each setting up to `amp_max_pct`, each beyond those measured with its extrapolation term; the tone frequency's deviation where measured; the calibration used; the note that U is within one mounting and excludes reproducibility between calibrations |
+| `shaker.set_velocity` (`frequency`, `velocity`; `verify`) | `amplitude_pct`, `uncertainty_pct`, `basis` | the setting from the calibration, open loop, as `shaker.expect` gives it, and its expected deviation (about 95 %, Student's t), %; the shaker is left on |
+| | `calibrated_against`, `traceable` | the reference the calibration was made against; `false` unless it is traceable to a national standard |
+| | `calibration.file`, `calibration.sha256`, `calibration.created`, `warnings` | the calibration used; a mounted mass unlike the calibration's, a board serial that could not be matched, a deviation above `max_uncertainty_pct`, mains, an extrapolation (each also logged at WARNING) |
+| | `checked`, `measured_mm_s`, `error_pct`, `within_uncertainty` | with `verify`: what the check (or, calibrating, the reference) read |
+| `shaker.regulate` (`frequency`, `velocity`; `tolerance_pct`, `max_iterations`, `measure`) | `reached` | calibration mode only: `true` when within the tolerance; the shaker is then left on |
+| | `velocity_mm_s`, `error_pct`, `amplitude_pct`, `iterations`, `started_from`, `reason` | the last measurement and why the loop stopped |
+| `shaker.hold` (`duration`; `velocity`, `tolerance_pct`) | `held`, `worst_error_pct`, `minimum_mm_s`, `maximum_mm_s`, `mean_mm_s`, `count` | calibration mode only: every measurement of the reference within the tolerance; the spread |
+| `shaker.calibrate` (`frequencies`, `amplitudes`, `path`, `repeats`) | `points`, `fits` | calibration mode only: the calibration, its fit and uncertainty at each frequency; saved to `path` or the bench's `calibration` |
+
+Between calibrated frequencies the response is interpolated log-log, and the
+expected deviation widened by the error the calibration shows when each of
+its frequencies is predicted from its neighbours; outside them, and beyond
+the measured velocities, it is extrapolated with a warning. A velocity that
+`amp_max_pct` cannot reach, a frequency outside `freq_range_hz`, or no valid
+calibration is an error and nothing is sent. The calibration holds for a
+device of the reference's mass and mounting, on the same exciter, channel and
+board: see `docs/shaker/Shaker_Notes.md` §4.
+
+The reference on a real bench comes from a device plugin, so the bench loads
+it (`plugins:`) or the run names it (`--plugin`). The Kepler plugin's reference
+holds the dongle, so a specification using it cannot also use the bench's
+`dongle` alias. The bench PC's shaker is therefore in bench files of its own:
+`benches/bench_pc_shaker_calibrate.yaml` (calibration mode, 5C314E as the
+reference) and `benches/bench_pc_shaker.yaml` (use mode), both on
+`benches/calibration/bench_pc_shaker.json`.
 
 ---
 
@@ -1186,7 +1398,7 @@ The name is allocated in the setup:
 |---|---|---|
 | Specification | `instruments:` entry as a mapping: `pico2: {driver: pico2-test-board, event: TEMP}` | Always |
 | Bench | `event: TEMP` on the instrument | When the specification gives none |
-| Driver default | `PSU`, `BLE`, `JLINK`, `RF`, `SCOPE`, `DMM`, `TEMP` (PICO2 Test Board), `SERIAL` (serial capture), `PSCOPE` (PicoScope), `PPK` (PPK2) | When neither does |
+| Driver default | `PSU`, `BLE`, `JLINK`, `RF`, `SCOPE`, `DMM`, `TEMP` (PICO2 Test Board), `SERIAL` (serial capture), `PSCOPE` (PicoScope), `PPK` (PPK2), `SHAKER` (shaker) | When neither does |
 
 The runner's own records are `TEST`; anything not from an instrument is `BENCH`.
 
@@ -1357,6 +1569,29 @@ The markdown report carries it beside the verdict:
 and the JSON record carries the same under `instruments`. A measurement without
 the instrument that made it is not evidence; for anything programmable, the
 firmware build decides whether the number means what it appears to mean.
+
+### 8.2 Which benchtools made the run
+
+Every run records the `benchtools` that ran it (#239), as it records the
+plugins (§6.6): the code that drove the instruments and judged the limits is
+part of the evidence too. The version number changes only at a release, so a
+development checkout reports the last release's number; the git commit the
+package is at, and whether it had uncommitted changes, are recorded beside it,
+found as a plugin's are. Both describe the `benchtools` package folder, not the
+whole checkout: a change to a test, a document or a specification does not mark
+the run as made with uncommitted changes. An installed package that is not a git checkout is
+recorded by its version alone. The `requires` the specification and the bench
+file stated are recorded too.
+
+| Where | What |
+|---|---|
+| JSON record | `benchtools` (the version), `benchtools_ref` (the commit, or `null`), `benchtools_dirty`, and `requires` (`specification` and `bench`, those stated) |
+| `run_start` in the event log | the same four keys |
+| Markdown report | a `benchtools` row, such as `0.04.0000 at 3d15c86a1b2c`, `..., with uncommitted changes to benchtools` or `0.04.0000 (not a git checkout)`, and a `Requires benchtools` row when a file stated one |
+| JUnit XML | a `benchtools` property with the same text, and a `requires benchtools, specification` or `..., bench` property for each stated |
+| Viewer's HTML report | `benchtools` and `Requires benchtools` rows in the Run table, read from the run's `run_start`. The line under the report's title names the `benchtools` that made the report, which can differ. A log written before these were recorded shows `not recorded` and `none stated` |
+
+A reader of an older JSON record, which has none of these keys, is unaffected.
 
 ---
 

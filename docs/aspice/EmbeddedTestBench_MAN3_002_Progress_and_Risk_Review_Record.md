@@ -31,6 +31,11 @@
 | 0.5 | 2026-12-04 | Claude | #427: §4.7 - ETB-RISK-017 fired on four Windows-only problems (#79, #81, #214, #305), not five, as ETB-SUP9-001 §9.1 lists (#406 review F1). |
 | 0.6 | 2026-12-07 | Claude | #410: §6 - the release progress review of `v0.04.0000` (RR2), with the §4.1 process objectives measured for all 17 processes, its risk review (RR3, §6.7) and its deviation review (RR4, §6.8): ETB-DEV-006 closed, the others confirmed. Review & Approval is now §7. |
 | 0.7 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F3 - §6.3 counts 14 closed `bug` issues, not 13, as ETB-SUP9-001 §9.1 does (#403 was labelled at 19:43Z). F4 - §6.8, ETB-DEV-004 row: the 73 requirements as 43 qualified, 4 partly qualified, 17 in the campaign and not qualified, 9 never assessed; 26 never qualified, not 29. F5 - §6.3 and §6.9: ETB-MAN3-001 §7.2 and §8.1 are revised in this pull request, as its §10.2 requires. F6 - §6.7: ETB-RISK-010's treatment changed to Mitigate, as ETB-MAN5-001 §5 requires at exposure 6. F10 - §6.1: milestone counts are of issues only; the 3 pull requests of milestone 1 are left out. F12 - §3.2 lists every document §6 cites by ID. |
+| 0.8 | 2026-12-14 | Claude | #488: §7 - the release progress review of `v0.05.0000` (RR2), released early on the owner's instruction of 2026-12-13 without #421; its risk review (RR3, §7.7: ETB-RISK-005's trigger fired, #489) and deviation review (RR4, §7.8: ETB-DEV-004 extended to `v0.06.0000`, with the owner's statements on the instruments the bench will not have). Review & Approval is now §8. |
+| 0.9 | 2026-12-14 | Claude | #488, local review round 1: §7.8 records the owner's decisions of 2026-12-14 on how RR11 was made, as a departure from ETB-SUP8-001 §5.6 accepted for this release; §7.9 adds the decision on the RR11 method |
+| 0.10 | 2026-12-14 | Claude | #488: §7.5 and §7.9 - ETB-DEV-004 §7 narrowed to the instruments the bench has, on the owner's instruction of 2026-12-14. |
+| 0.11 | 2026-12-14 | Claude | #488: §7.8 and §7.9 - the owner's decision of 2026-12-14 that RR11 is made by supply and BLE DFU; the change is #491. |
+| 0.12 | 2026-12-14 | Claude | #488, local review round 4: §7.5, §7.7 and §7.8 - the ETB-DEV-004 §7 narrowing of 2026-12-14 stated where the text still read as an open decision. |
 
 ---
 
@@ -57,29 +62,29 @@ pull request. The `v0.03.0000` entry predates RR4 and has no deviation review.
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 | ETB-DEV-002 | Embedded Test Bench Independent Review Deviation | 0.7 |
 | ETB-DEV-003 | Embedded Test Bench QA Independence Deviation | 0.3 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.7 |
 | ETB-DEV-005 | Embedded Test Bench Deviation Record — Integration and Qualification Cases Realised in Part | 0.3 |
 | ETB-DEV-006 | Embedded Test Bench Deviation Record — Problem Alerts Not Raised for Three S2 Problems | 0.4 |
-| ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.2 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
-| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.104 |
+| ETB-DEV-007 | Embedded Test Bench Deviation Record — Dependabot Still Ignores CStyleCheck | 0.4 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
+| ETB-RTM-001 | Embedded Test Bench Requirements Traceability Matrix | 1.118 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.3 |
-| ETB-SUP1-003 | Process Quality Assurance Record | 0.5 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.8 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SUP1-002 | Internal Audit Report, `v0.03.0000` | 0.6 |
+| ETB-SUP1-003 | Process Quality Assurance Record | 0.7 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
+| ETB-SUP8-002 | Configuration Audit and Recovery Check Record | 0.12 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
-| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.85 |
-| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.106 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.17 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
+| ETB-SWE1-001 | Embedded Test Bench Software Requirements Specification | 1.96 |
+| ETB-SWE4-002 | Embedded Test Bench Unit Verification Report | 1.122 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.15 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
+| ETB-SYS4-001 | Embedded Test Bench System Integration & Integration Test | 0.20 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.19 |
 
 ### 3.3 Scope
 
@@ -444,7 +449,200 @@ The actions of the `v0.03.0000` review (§4.8): #362 to #379, #382, #384,
 
 ---
 
-## 7. Review & Approval
+## 7. Review: `v0.05.0000`
+
+Held on 2026-12-14 by Claude, in a session working #488, on the branch
+`release/v0.05.0000`, before the release pull request into `main`
+(ETB-MAN3-001 §10.2). It is release records RR2 to RR4 of ETB-SUP8-001 §5.6.
+The branch was created on 2026-12-13 from `develop` at d267d95. Unless a row
+says otherwise, every figure was read from GitHub or the repository on
+2026-12-14, with the query named in the row. The owner's review of this entry
+is the merge of the release pull request.
+
+The period is from the tag `v0.04.0000` (2026-12-07T21:28:00Z) to the review.
+PR #453, the `v0.04.0000` release pull request itself, merged one second after
+the tag time and is not counted.
+
+**The release is made early, without its planned content.** The owner
+instructed on 2026-12-13: "Release v0.05.0000 now". Milestone 2 was planned as
+the hardware qualification (#421: the SYS.4 integration cases and the SYS.5
+requalification, M6). That work is not in this release: #421 stays open, and
+ETB-DEV-004 is extended, its new due point "v0.06.0000", tied to the next
+minor release rather than to a date (owner, 2026-12-13; §7.8). The release
+carries the work merged since `v0.04.0000`, above all the Kepler reference run
+(#239), which this release is the first to make as RR11.
+
+### 7.1 Milestones and Schedule
+
+| Item | State at this review | Source |
+|---|---|---|
+| GitHub milestone 2, "v0.05.0000 — hardware qualification" | Due 2027-01-19. 8 issues: 6 closed (#239, #452, #454, #457, #458, #463), 2 open (#421, the hardware campaign, and #488, this release) | `gh api "repos/dermot-murphy/EmbeddedTestBench/issues?milestone=2&state=all"`, entries without `pull_request` |
+| #421, the hardware campaign | Open. Not in this release, on the owner's decision of 2026-12-13. Its run sheets are prepared by PR #490 (open, not merged) | #421; PR #490 |
+| Release date | Not yet made. The release branch was cut on 2026-12-13, five weeks before the due date; the merge into `main` and the tag wait on the owner's instruction (`CLAUDE.md`, Releases and hotfixes) | Branch `release/v0.05.0000` |
+| GitHub milestone 1, "v0.04.0000 — audit findings closed" | Still open on GitHub, with 0 open issues, although `v0.04.0000` was released on 2026-12-07 | As row 1, `milestone=1` |
+| Milestones of ETB-MAN3-001 §7 | M1 to M4 met. M5: the re-audit of `v0.04.0000` and the final ratings (#380, PR #459, ETB-PA2-001 §7.1); #380 closed on 2026-12-07 at 22:34 UTC, after the tag. M6 not met: no hardware execution in this release, by ETB-DEV-004 | ETB-MAN3-001 §7; #380; §7.8 |
+
+ETB-MAN3-001 §7.1 is revised in this pull request: `v0.05.0000` is the release
+made on 2026-12-13 to 2026-12-14 without #421, and the hardware qualification
+and M6 move to `v0.06.0000`.
+
+### 7.2 Work Packages
+
+The changes since the tag, from `git log v0.04.0000..d267d95` on each
+package's directories, and the release's integration record (ETB-SYS4-001
+§8.3).
+
+| WP | Status at `v0.05.0000` |
+|---|---|
+| WP1 Core framework | `requires: {benchtools: ...}` in spec and bench files, and the `benchtools` version in every report (#466); hex IDs and addresses in reports and logs (#477); the event log writes a BLE reply as text (#481) |
+| WP2 Instrument drivers | J-Link: backup of flash and UICR and restore from a backup (#467), the `gdb` backend halts a running core to read or write memory (#475), the flash time includes the programming (#472), the J-Link unit by role (#471). S2-LP: transmit on kit firmware V1.01.0000 (#463), the kit probe (#465, #483). A calibrated shaker driver (#246). PPK2: the CLI's `power on` lasts only while the command holds the port (#480, documentation) |
+| WP3 Bench runner | The `requires` check (#466); the UICR guard on the destructive specifications (#471) |
+| WP4 Dongle firmware | No change in the period |
+| WP5 Bench specifications | The Kepler reference run, `specs/qualification/kepler_reference*.yaml` and `scripts/kepler_reference.py` (#239, PRs #468, #474); QS-07 covers the project's S2-LP kit firmware (#457) |
+| WP6 Process documentation | The re-audit of `v0.04.0000` (#380, PR #459) and its findings #457, #458; release record RR11 (#239, PR #468); this release's records |
+| WP7 CI | Firmware manifests written for the PICO2 and S2-LP builds, and kept beside release images (#454); the traceability checks run on an exported tree (#458); the Dependabot ignore of CStyleCheck lifted (#452) |
+| WP8 PICO2 Test Board | Firmware manifest (#454) |
+| WP9 S2-LP kit firmware | V1.00.0001 to V1.01.0000: transmit (#463); firmware manifest (#454) |
+| WP10 Plugins | `plugins/` changed for #246 (the shaker's reference accelerometer read through a plugin). The move out stays paused (#240, open) |
+| WP11 Viewer | The `benchtools` version and hex IDs and addresses shown (#239: #466, #477) |
+| WP12 Capability Level 2 | The re-audit of `v0.04.0000` closed (#380, 2026-12-07) |
+
+### 7.3 Measures and Effort
+
+| Measure | Value | Source |
+|---|---|---|
+| Tests passing | 5 331 passed, 2 skipped, on each Linux leg (3.8, 3.9, 3.12); 5 333 passed on the Windows leg (3.14). At `v0.04.0000`: 4 750 passed, 2 skipped | CI run 49153803832 (`tests`) on d267d95, the branch point; ETB-SWE4-002 §4 |
+| Statement coverage | 95.52 % to 95.53 % across the four legs (3.12: 24 701 statements, 1 103 missed). At `v0.04.0000`: 95.33 % to 95.36 % | As above |
+| Requirements without a test | 0 | `tests/test_traceability.py`, passing in the same run |
+| Pull requests merged in the period | 24: #455, #456, #459 to #462, #464, #466 to #470, #473 to #479, #482, #484 to #487, all into `develop`. ETB-MAN3-001 §8.1 estimated about 20 for `v0.05.0000`, for the hardware campaign, which is not in the release | `gh pr list --state merged --search "merged:>=2026-12-07T21:28:00Z"`, less #453 |
+| Issues closed in the period | 19: #199, #238, #239, #242, #243, #246, #380, #410, #452, #454, #457, #458, #463, #465, #471, #472, #480, #481, #483. 9 of them labelled `bug`, as ETB-SUP9-001 §9.1 counts | `gh issue list --state closed --search "closed:>=2026-12-07T21:28:00Z"` |
+| Open issues at the review | 7: #197, #240, #341, #344, #421, #488 (this release), #489 | `gh issue list --state open` |
+| QA reviews per pull request | 1 to 6: 9 pull requests had 1, 10 had 2, 4 had 3, 1 (#478) had 6. ETB-MAN3-001 §8.1 estimated 1 to 4 rounds | Reviews whose body carries `claude-auto-review`, per pull request |
+
+**Effort against the ETB-MAN3-001 §8.1 estimates.**
+
+| Resource | Estimate for `v0.05.0000` | Actual | Comment |
+|---|---|---|---|
+| Owner: review and merge decisions | About 20 pull requests, 5 hours | 24 pull requests merged. Hours are not recorded (ETB-MAN3-001 §8) | Close to the estimate in number, but for different work: the estimate was for the hardware campaign, which is not in the release |
+| Owner: bench time | At least 5 bench days, for #421 | No day of the #421 campaign. Bench runs on 2026-12-09 to 2026-12-12 for #239, #246, #463, #465, #471, #472 and #480 (`docs/aspice/qualification/2026-12-09` to `2026-12-12`), and the RR11 run on 2026-12-14. Their durations are not recorded | The campaign did not start (§7.5) |
+| Claude: authoring sessions | About 20 pull requests | 24 | As the first row |
+| Claude: QA sessions | One review per pull request, 1 to 4 rounds | 47 QA reviews over 24 pull requests. #478 had 6, over the estimate | Within the estimate for 23 of 24 |
+| Instruments | Every instrument in ETB-SVD-001 §5, on the bench at once | The J-Link, dongle, supply, S2-LP kit, PPK2, PICO2 Test Board and shaker used in the period's runs. The J-Link was not on the bench on 2026-12-14 (owner: "The jlink is not present"); the TDS3014B, a USB serial adapter and the relay board are not on it (§7.8) | — |
+| CI | GitHub-hosted runners | As estimated. Push CI on `develop` in the period: 98 runs successful, 2 cancelled, 0 failed | `gh run list --branch develop --event push --created ">=2026-12-07T21:28:00Z"` |
+
+### 7.4 Process Objectives
+
+Each target of ETB-MAN3-001 §4.1 for `v0.05.0000`, measured.
+
+| Process | Target, `v0.05.0000` | Measured | Result |
+|---|---|---|---|
+| SYS.2 | Requirements stay current | No system requirement changed without a change request in the period; the trace test passes | Met |
+| SYS.3 | As `v0.04.0000`: an element for every instrument | The one instrument added in the period, the shaker (#246), has its element SE-SHAKER and interfaces ETB-SIF-20 and -21 in ETB-SYS3-001 | Met |
+| SYS.4 | Every case performed on the bench, with a dated report | 0 of 25 performed (ETB-SYS4-001 §8.3; ETB-SIT-25, the shaker, added by #246). Deferred to `v0.06.0000` by ETB-DEV-004, extended on the owner's decision of 2026-12-13 | **Not met**, under the deviation |
+| SYS.5 | All 73 qualified on hardware (74 at this release: ETB-SYS2-066 added by #246) | No qualification campaign in the release; the RR11 Kepler reference run (QS-20) only (ETB-SYS5-002, the `v0.05.0000` summary) | **Not met**, under the deviation |
+| SWE.1 | Maintained | The traceability tests pass | Met |
+| SWE.2, SWE.3 | Maintained | The design-trace tests pass, also on an exported tree (#458) | Met, as far as the checks show |
+| SWE.4 | Maintained: results per release | ETB-SWE4-002 §4 holds the `v0.05.0000` results, recorded on this branch | Met |
+| SWE.5, SWE.6 | Maintained | ETB-SWE5-001 §9 and ETB-SWE6-001 §7 hold the `v0.05.0000` results, recorded on this branch | Met |
+| MAN.3 | Release review held and recorded | This entry | Met |
+| MAN.5 | Risk review held and recorded | §7.7 | Met |
+| SUP.1 | QA review on every pull request; process QA per release | Every one of the 24 pull requests had a QA review on its merged head (RR1, PQ4). RR1 found no non-conformance and seven observations (ETB-SUP1-003 §6) | Met |
+| SUP.8 | Configuration audit and recovery check per release | RR7 and RR8 on this branch, ETB-SUP8-002 ``Baseline `v0.05.0000` ``. The `v0.04.0000` RR9 and RR10 were recorded by PR #456 | Met when RR7 and RR8 are filed |
+| SUP.9 | Every problem with a severity and a cause | 9 raised: severity 9 of 9, each labelled when raised. Cause: 2 of 9 closed stated as such; 7 closed with none stated (ETB-SUP9-001 §9.1, ``Release `v0.05.0000` ``); #489 open | **Not met** for the cause, the same gap as at `v0.04.0000` (AUD-v0.04-13). Action in §7.9 |
+| SUP.10 | Every change request approved before work | RR1's PQ7 passed for every pull request in the sample (ETB-SUP1-003 §6.1) | Met |
+| ACQ.4 | As `v0.04.0000` | #452 closed 2026-12-08 (the Dependabot ignore lifted); ETB-DEV-007 closed | Met |
+
+Summary: of the 17 processes, 13 met their target; SUP.8 is met when RR7 and
+RR8 are filed; SYS.4 and SYS.5 did not, under ETB-DEV-004; SUP.9 did not, for
+the cause. The targets of `v0.05.0000` for SYS.4 and SYS.5 move to
+`v0.06.0000`, with the deviation.
+
+### 7.5 Feasibility
+
+ETB-MAN3-001 §7.2 evaluated again, for `v0.06.0000`, which now holds #421.
+
+| Aspect | Evaluation at this review |
+|---|---|
+| Technical | Not feasible as ETB-DEV-004 §7 item 4 was written on 2026-12-13. The owner said on 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." and "The tds3014b is also unused by kepler". ETB-SIT-23 and QS-13 need the USB serial adapter; ETB-SIT-01, -02 and -15 and QS-04 need the TDS3014B. The J-Link, which ETB-SIT-06 to -09 and -12 need, was not on the bench on 2026-12-14 |
+| Resources | At least 5 bench days (ETB-MAN3-001 §8.1); none booked |
+| Schedule | No date: the due point is the next minor release (owner, 2026-12-13) |
+| Risks | ETB-RISK-001, ETB-RISK-010 (§7.7) |
+| Verdict | Feasible only for the cases and scenarios whose instruments are on the bench. The closure condition of ETB-DEV-004 §7 was narrowed to the instruments the bench has, on the owner's instruction of 2026-12-14: "Narrow ETB-DEV-004 §7 as needed" |
+
+### 7.6 Skills
+
+The skills table of ETB-MAN3-001 §5.1 still holds. ETB-DEV-001 is confirmed
+again. The trend analysis (ETB-SUP9-001 §9.1, ``Release `v0.05.0000` ``) finds
+bench facts not kept current (#471, #480), serial state left by an earlier
+session (#465, #483) and causes not stated on closing. None points to a
+missing skill; the first two point to a check against the instrument, which
+`docs/User_Manual.md` §8.3 asks for and which found them.
+
+### 7.7 Risk Review
+
+The third risk review (ETB-MAN5-001 §7). P, I and Exp are the values after
+the review.
+
+| Risk | Trigger fired? | P | I | Exp | Change | Treatment still right? | Action |
+|---|---|---|---|---|---|---|---|
+| ETB-RISK-001 | Not as written. Note: #475, the simulator accepted a memory read while the core ran, so CI did not catch what the first Kepler reference run hit on hardware (2026-12-10); found and fixed in the period | P3 | I3 | 9 | None | Yes | #421, at `v0.06.0000` |
+| ETB-RISK-002 | No new instrument revision recorded in the period | P2 | I3 | 6 | None | Yes | None |
+| ETB-RISK-003 | No. The traceability tests were made to run without git (#458), not weakened | P3 | I2 | 6 | None | Yes | None |
+| ETB-RISK-004 | No change whose reason exists only in conversation was found. Note: #471 and #480, facts recorded once and not checked against the instrument, are the related failure | P3 | I2 | 6 | None | Yes | None |
+| ETB-RISK-005 | **Yes.** #489: five vendor PDF documents are tracked under `docs/` (Aim-TTi and NXP), against ETB-SYS2-093. The TTi files were added on 2026-09-30, before the risk was raised; found on 2026-12-13 | P2 | I3 | 6 | Status: trigger fired (#489). P unchanged: one finding, from files that predate the risk's treatment; no vendor file was added in the period (`git diff --diff-filter=A v0.04.0000 d267d95`) | Yes, the treatment (Avoid) stands; it had not been applied to `docs/` | #489 |
+| ETB-RISK-006 | No: push CI on `develop` had no failure in the period | P3 | I2 | 6 | None | Yes | None |
+| ETB-RISK-007 | Not observed as written | P2 | I3 | 6 | None | Yes | None |
+| ETB-RISK-008 | No | P3 | I3 | 9 | None | Yes, mitigated | None |
+| ETB-RISK-009 | No: manifests are now written for every firmware build (#454) | P2 | I3 | 6 | None | Yes, mitigated | None |
+| ETB-RISK-010 | **Yes, again.** The TDS3014B, a USB serial adapter and the relay board are not on the bench, and the owner says Kepler does not need them (§7.5). The J-Link was not on the bench on 2026-12-14, so RR11 was made by supply and BLE DFU instead (ETB-SYS5-002) | P3 | I2 | 6 | None | Yes: no bench result is claimed for those instruments | None. ETB-DEV-004 §7 narrowed, owner 2026-12-14 (§7.9). RR11 method: #491 |
+| ETB-RISK-011 | No. #452 closed: the Dependabot ignore of CStyleCheck is lifted (run 48025272163) | P2 | I1 | 2 | None | Yes | None |
+| ETB-RISK-012 | Not observed | P2 | I2 | 4 | None | Yes | None |
+| ETB-RISK-013 | No record of the viewer run with `--bind` in the period | P2 | I3 | 6 | None | Yes | None |
+| ETB-RISK-014 | No break from a change in Kepler. `plugins/` changed for #246 only. The RR11 run reads Kepler's tests from a pinned clone | P2 | I2 | 4 | None | Yes | None |
+| ETB-RISK-015 | No. All 90 commit trailers since the tag name Claude Opus 5.5 (`git log v0.04.0000..d267d95 --no-merges`) | P2 | I2 | 4 | None | Yes | None |
+| ETB-RISK-016 | No. The first export was made for `v0.04.0000` (RR10, PR #456) | P1 | I3 | 3 | None | Yes | RR10 for this release, after the tag |
+| ETB-RISK-017 | No Windows-only problem raised in the period | P3 | I2 | 6 | None | Yes | None |
+
+New risks were looked for in the release's changes: J-Link backup and restore
+and the Kepler reference run program a sensor (guarded by the UICR check,
+#471, and the backup gate, #467); the shaker driver drives an amplifier
+(limits in the bench file, `docs/User_Manual.md` §8.2). No new risk is
+raised. The register in ETB-MAN5-001 §6 is updated in this pull request for
+ETB-RISK-005, whose trigger fired.
+
+### 7.8 Deviation Review
+
+| Deviation | Decision | Counts and grounds |
+|---|---|---|
+| ETB-DEV-001, AI authorship | Confirmed | Unchanged: a test tool, not delivered software. §7.6 finds no pattern a missing skill would explain |
+| ETB-DEV-002, reviewer and approver the same person | Confirmed | The team is still one person |
+| ETB-DEV-003, QA independence | Confirmed | Neither closing condition has happened |
+| ETB-DEV-004, hardware verification deferred | **Extended** to `v0.06.0000`, on the owner's decision of 2026-12-13: "Release v0.05.0000 now", with the new due point "v0.06.0000", tied to the next minor release rather than a date | Integration: 25 cases, 0 performed; 19 with evidence from other bench runs, 6 with none (ETB-SYS4-001 §8.3). Qualification (ETB-SYS5-002, the `v0.05.0000` summary): no campaign in this release, the RR11 run only; of 74 requirements, 42 qualified and 4 partly qualified by the 2026-10-04 campaign, 28 never qualified even in part, 17 with no hardware qualification result of any kind. ETB-SYS2-093 is no longer counted qualified while #489 is open. Its §7 item 4 could not be met on this bench as it was written: the owner said on 2026-12-13, "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." (ETB-SIT-23, QS-13), and "The tds3014b is also unused by kepler" (ETB-SIT-01, -02, -15, QS-04). On 2026-12-14 §7 was narrowed to the instruments the bench has (owner: "Narrow ETB-DEV-004 §7 as needed"): the USB serial adapter and TDS3014B cases and requirements are excepted (§7.5). The document is revised in this pull request |
+| RR11 made other than as ETB-SUP8-001 §5.6 defines it | **Accepted for this release only**, on the owner's decisions of 2026-12-14, given when the J-Link was not on the bench: "Use the psu and dfu.  The jlink is not present"; "Automatic psu control plus dfu"; "5C168B, leave on V11.05.0000"; and, after run 1 failed OT-F-04e, "Change the mode on tge gateway to normal using wr mode normal   on completion of the test restore using wr mode test". No DEV record is raised: it is one release's record, not a standing departure | The firmware went by BLE DFU with GPD-3303D CH2 on, not by the J-Link; no backup, restore or restore check; 5C168B left on V11.05.0000 (it held V11.05.0000-258-G2E6B4622B); the gateway 5C4EE7, 5C1805 and 5C1705 powered; dongle on 1.8.0. `session_f_h_k.md` passed on a second attempt with the gateway in NORMAL mode, then restored to TEST. ETB-SYS5-002 §14.6. `scripts/kepler_reference.py` still needs the J-Link. The owner decided on 2026-12-14: "Use the supply and dfu method"; the change is #491, on `develop` (§7.9) |
+| ETB-DEV-005, partial verification cases | Confirmed for ETB-IT-03 and ETB-IT-16 | 2 of 16 integration cases partial, 0 of 22 qualification cases (ETB-SWE5-001 §6, ETB-SWE6-001 §5). Both are bench limits |
+| ETB-DEV-006 | Closed at `v0.04.0000` | — |
+| ETB-DEV-007, Dependabot ignore of CStyleCheck | Closed on 2026-12-08 with #452 | The Dependabot run of 2026-12-08 (run 48025272163) holds no ignore for CStyleCheck |
+
+### 7.9 Actions
+
+| Action | Tracked on |
+|---|---|
+| Revise ETB-DEV-004: the extension to `v0.06.0000`, and the instruments the owner says this bench will not have | #488, in this pull request |
+| Revise ETB-MAN3-001 §7.1 and §7.2: `v0.05.0000` made without #421; the hardware qualification moves to `v0.06.0000` | #488, in this pull request |
+| Update ETB-RISK-005 in ETB-MAN5-001 §6: its trigger fired (#489) | #488, in this pull request |
+| Narrow ETB-DEV-004 §7 to the instruments the bench has (owner, 2026-12-14: "Narrow ETB-DEV-004 §7 as needed") | Done: #488, in this pull request |
+| Move #421 to a `v0.06.0000` milestone, and close GitHub milestones 1 and 2 when this release is tagged | The owner (GitHub settings) |
+| State the cause on #457, #458, #465, #471, #472, #480 and #481, after closure, if the owner so decides; and a check that a `bug` issue states its cause before it closes | The owner; ETB-SUP9-001 §6 |
+| Remove or replace the vendor documents under `docs/` | #489 |
+| RR11 made by supply and BLE DFU, not the J-Link (owner, 2026-12-14: "Use the supply and dfu method"): `scripts/kepler_reference.py`, its specifications, ETB-SUP8-001 §5.6 and CLAUDE.md | #491 (change request, on `develop`) |
+
+The actions of the `v0.04.0000` review (§6.9): #410 and #452 are closed; the
+ETB-RISK-016 treatment cites the first export (PR #456); #380 is closed; #421
+is open, as above.
+
+---
+
+## 8. Review & Approval
 
 Review and approval of this document are not entered in this table. They are
 given by the merge of the pull request that last changed the document, and that

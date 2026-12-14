@@ -1,9 +1,12 @@
 # The release records check (ETB-SUP8-001 §5.6, #433).
 #
-# Every release makes the records RR1 to RR10 (#423). RR1 to RR8 are made on
-# the release branch before its pull request into main merges, so a pull
-# request from release/v<version> into main fails here when any of them is
-# missing. A hotfix is checked for RR6 to RR8. RR9 and RR10 need the tag; the
+# Every release makes the records RR1 to RR11 (#423, #239). RR1 to RR8 and
+# RR11 are made on the release branch before its pull request into main
+# merges, so a pull request from release/v<version> into main fails here when
+# any of them is missing. RR11, the Kepler reference run, is checked from
+# v0.05.0000, once specs/qualification/kepler_reference.yaml exists; once a
+# release from v0.05.0000 is tagged, a missing specification fails. A hotfix
+# is checked for RR6 to RR8, and makes no RR11. RR9 and RR10 need the tag; the
 # next release's check confirms the previous release's. On any other pull
 # request into main there is nothing to check, and the job passes, except
 # one from a release/ or hotfix/ branch with a malformed name, which fails.
@@ -35,7 +38,8 @@ jobs:
 
     steps:
       # The whole history and the tags, so that the previous release can be
-      # found for its RR9 and RR10.
+      # found for its RR9 and RR10, and a tagged release from v0.05.0000 for
+      # RR11.
       - name: Check out
         uses: actions/checkout@v7
         with:

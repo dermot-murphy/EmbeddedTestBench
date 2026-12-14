@@ -36,6 +36,7 @@ add_library(firmware STATIC
 	${FIRMWARE_DIR}/src/cmd.c
 	${FIRMWARE_DIR}/src/ring.c
 	${FIRMWARE_DIR}/src/rx.c
+	${FIRMWARE_DIR}/src/tx.c
 	${FIRMWARE_DIR}/src/s2lp.c
 	${SUPPORT_DIR}/fake_hal.c
 )
@@ -48,7 +49,7 @@ target_compile_options(firmware PRIVATE
 	-Wall -Wextra -Wconversion -Wshadow -Wstrict-prototypes -Werror
 )
 
-foreach(name rx cmd)
+foreach(name rx tx cmd)
 	add_executable(test_${name} test_${name}.c)
 	target_link_libraries(test_${name} PRIVATE firmware unity)
 	add_test(NAME ${name} COMMAND test_${name})

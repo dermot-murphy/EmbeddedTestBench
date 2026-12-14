@@ -22,6 +22,9 @@ Where each reply format comes from (#121):
 - The ranges of ``WR ALIVE-PERIOD`` (10-900 s, default 600) and
   ``WR PREAMBLE-LENGTH`` (32-1023, default 32), and the ``OUT OF RANGE``
   refusal: the sensor firmware's parameter table, ``api_param_cfg.h``.
+- ``ACK RD CONFIG = Custom``: 5C1712 on 2026-10-23, in the #271 run
+  (``docs/aspice/qualification/2026-10-23/271_dfu_lost_data``); read by the
+  J-Link restore check (#239).
 
 Open items, assumed rather than captured, and marked so in BLE-DD-KEPLERSIM:
 
@@ -204,6 +207,9 @@ class KeplerSensorModel:  # pylint: disable=too-many-instance-attributes
     sensor_id: int = KEPLER_5C1712_ID
     version: str = "V11.00.0000-95-gc051f3665"
     sha: str = "c051f3665"
+    #: What `RD CONFIG` names: 5C1712 answered "Custom" on 2026-10-23
+    #: (`docs/aspice/qualification/2026-10-23/271_dfu_lost_data`).
+    config: str = "Custom"
     battery_mv: int = 3300
     loaded_drop_mv: int = 20
     temperature_mc: int = 21187
@@ -348,6 +354,7 @@ class KeplerSensorModel:  # pylint: disable=too-many-instance-attributes
         readings = {
             "RD VERSION": self.version,
             "RD SHA": self.sha,
+            "RD CONFIG": self.config,
             "RD ID": "0x%06X" % self.sensor_id,
             "RD BATTERY": "%dmV" % self.battery_now_mv(),
             "RD BATTERY-LOADED": "%dmV" % (self.battery_now_mv() - self.loaded_drop_mv),

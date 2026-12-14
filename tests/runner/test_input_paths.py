@@ -167,6 +167,11 @@ class TestBenchOptions:
 SPECS = sorted(ROOT.glob("specs/*.yaml"))
 SIMULATED_BENCH = ROOT / "benches" / "simulated_bench.yaml"
 
+#: Specifications whose guard needs the probe on the simulated Kepler sensor
+#: (#471); on SIMULATED_BENCH the probe holds another ID and setup stops them.
+KEPLER_BENCH_SPECS = {"kepler_backup_restore.yaml":
+                      ROOT / "benches" / "simulated_kepler_bench.yaml"}
+
 
 #: Specifications that pass on the simulated bench, wherever they are run
 #: from: the Kepler ones, whose sensor is simulated (#121, #122).
@@ -190,7 +195,8 @@ def _outcome(spec_path: pathlib.Path):
         parameters.update({name: value for name, value in FAST.items() if name in parameters})
     # From the file's own path, so its relative paths resolve as load_spec's do.
     spec = TestSpec.from_mapping(data, source=str(spec_path))
-    with BenchRunner.from_config(load_bench(str(SIMULATED_BENCH)), simulate=True) as runner:
+    bench = KEPLER_BENCH_SPECS.get(spec_path.name, SIMULATED_BENCH)
+    with BenchRunner.from_config(load_bench(str(bench)), simulate=True) as runner:
         record = runner.run(spec)
     return record.setup_error, [
         (case.name, case.status, [step.error for step in case.steps]) for case in record.cases

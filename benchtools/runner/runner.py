@@ -17,8 +17,8 @@ useful if they mean something:
 
 Conflating them turns a broken rig into a pile of apparent product defects.
 
-Traces to: RUN-FR-008, RUN-FR-010 .. RUN-FR-037, RUN-FR-069, RUN-FR-070, CORE-FR-070,
-RUN-ARC-001, RUN-DD-RUNNER.
+Traces to: RUN-FR-008, RUN-FR-010 .. RUN-FR-037, RUN-FR-069, RUN-FR-070, RUN-FR-072,
+CORE-FR-070, RUN-ARC-001, RUN-DD-RUNNER.
 """
 
 from __future__ import annotations
@@ -42,7 +42,8 @@ from .resolve import Reference, resolve_path, resolve_references
 from .results import CaseRecord, MeasurementRecord, RunRecord, Status, StepRecord
 from .spec import Expectation, Step, TestSpec, render
 
-__all__ = ["BenchRunner", "BUILTIN_ACTIONS", "NOT_SELECTED", "check_selection"]
+__all__ = ["BenchRunner", "BUILTIN_ACTIONS", "NOT_SELECTED", "benchtools_source",
+           "check_selection"]
 
 _LOG = logging.getLogger(__name__)
 
@@ -79,6 +80,19 @@ def _references_in(value: Any) -> List[str]:
         return [name for field in dataclasses.fields(value)
                 for name in _references_in(getattr(value, field.name))]
     return []
+
+
+def benchtools_source() -> Tuple[Optional[str], bool]:
+    """The git commit the running benchtools package is at, and whether it has
+    changes; ``(None, False)`` for an installed package that is not a checkout.
+
+    A development checkout reports the last release's version number, so the
+    commit is what tells one build from another (#239). It is found as a
+    plugin's is (CORE-FR-070), and only when git tracks the package's own
+    ``__init__.py`` there.
+    """
+    folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return plugins.source_ref(folder, "__init__.py")
 
 
 #: Where a step sits, as the event log names it (#135).
@@ -602,6 +616,9 @@ class BenchRunner:
 
         The device plugins the bench and the specification name are loaded
         first, and every plugin loaded is recorded with its git ref (#238).
+        The record and ``run_start`` name the benchtools version, the git
+        commit it is at and the ``requires`` of the specification and the bench
+        (#239).
 
         :raises ConfigurationError: if a plugin cannot be loaded.
         """
@@ -620,14 +637,20 @@ class BenchRunner:
             started=_now(),
             selection=tuple(selection),
             plugins=plugins.loaded_plugins(),
+            requires={key: value for key, value in (
+                ("specification", spec.requires),
+                ("bench", self.bench.config.requires)) if value},
         )
+        run.benchtools_ref, run.benchtools_dirty = benchtools_source()
         started = time.monotonic()
         self._saved = {}
         self._spec_directory = (
             os.path.dirname(os.path.abspath(spec.source)) if spec.source else None
         )
         plan = self._plan(spec, selection)
-        plan.update(bench=run.bench, simulated=run.simulated, plugins=run.plugins)
+        plan.update(bench=run.bench, simulated=run.simulated, plugins=run.plugins,
+                    benchtools=run.benchtools, benchtools_ref=run.benchtools_ref,
+                    benchtools_dirty=run.benchtools_dirty, requires=dict(run.requires))
         log_event(_LOG, "run_start", "running %r" % spec.name, plan)
         try:
             self._run_body(spec, selection, run, started)

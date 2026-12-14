@@ -1,0 +1,11 @@
+started 2026-12-12T16:12:49
+$ benchtools ppk2 -r COM5 --voltage-limit 3.3 power on
+exit 0
+--- stdout
+{
+  "mode": "source",
+  "note": "The DUT power stays on only while this command holds the kit's port: it is cut when the command exits. To power and measure together, hold one Ppk2 open in one script, or run a specification.",
+  "powered": true,
+  "volts": 3.3
+}
+--- stderr

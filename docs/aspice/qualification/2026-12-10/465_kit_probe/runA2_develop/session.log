@@ -1,0 +1,9 @@
+1796942666.858073 # session opened on serial COM4
+1796942666.941071 # asking which firmware the board runs
+1796942666.941071 > id
+1796942666.946068 < ok etb-s2lp-kit V1.01.0000 proto=2 silicon=c1
+1796942666.946068 > stat
+1796942666.955067 < ok running=0 frames=0 rejects=0 overflows=0 deaf_max_us=0 queued=0 uart_overruns=0
+1796942666.955067 > rd f0 2
+1796942666.958065 < ok 03c1
+1796942666.958065 # session closed

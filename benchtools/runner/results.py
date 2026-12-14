@@ -4,7 +4,7 @@ These are plain data: the runner fills them in, the report writers read them.
 Keeping them separate from both means a new output format needs no change to
 the execution engine.
 
-Traces to: RUN-FR-030, RUN-FR-037, CORE-FR-070, RUN-DD-RESULTS.
+Traces to: RUN-FR-030, RUN-FR-037, RUN-FR-072, CORE-FR-070, RUN-DD-RESULTS.
 """
 
 from __future__ import annotations
@@ -12,6 +12,8 @@ from __future__ import annotations
 import enum
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Union
+
+from .. import __version__
 
 __all__ = ["Status", "MeasurementRecord", "StepRecord", "CaseRecord", "RunRecord"]
 
@@ -158,6 +160,17 @@ class RunRecord:  # pylint: disable=too-many-instance-attributes  # the run's ev
     #: The device plugins loaded: name, folder, git ref and whether the tree
     #: had changes (#238). The product code that decoded what was measured.
     plugins: List[Dict[str, Any]] = field(default_factory=list)
+    #: The benchtools version that made the run (#239): the code that drove
+    #: the instruments and judged the limits, recorded as the plugins are.
+    #: A development checkout reports the last release's number, so the git
+    #: commit it is at, and whether it had changes, are recorded beside it;
+    #: None and False for an installed package that is not a checkout.
+    benchtools: str = __version__
+    benchtools_ref: Optional[str] = None
+    benchtools_dirty: bool = False
+    #: The benchtools versions the specification and the bench file accept,
+    #: by ``specification`` and ``bench``; only those that state one.
+    requires: Dict[str, str] = field(default_factory=dict)
 
     # ------------------------------------------------------------------
     def count(self, status: Status) -> int:
@@ -227,6 +240,10 @@ class RunRecord:  # pylint: disable=too-many-instance-attributes  # the run's ev
         return {
             "suite": self.suite,
             "bench": self.bench,
+            "benchtools": self.benchtools,
+            "benchtools_ref": self.benchtools_ref,
+            "benchtools_dirty": self.benchtools_dirty,
+            "requires": dict(self.requires),
             "spec_source": self.spec_source,
             "parameters": dict(self.parameters),
             "selection": list(self.selection),

@@ -1,0 +1,112 @@
+{
+  "phase": "calibrate",
+  "started": "2026-12-09T14:38:06",
+  "sensor": {
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "sha": "ACK rd sha = 2F34CCD99",
+    "mode": "ACK rd mode = NORMAL",
+    "screen-settings": "ACK rd screen-settings = 400,16384"
+  },
+  "shaker": "Shaker on Pico 2/SHT30 V1.00.0000 (9955ed5) channel 2; calibration mode; reference axis=z, id=ACK rd id = 0x5C314E, kind=kepler-screen, version=ACK rd version = V11.05.0000-95-G2F34CCD99",
+  "calibration": {
+    "file": "benches/calibration/bench_pc_shaker.json",
+    "sha256": "af6b59b466411250ff7e3598501e0cbaa7d8ad956421e2c426dcdcab2478d42d",
+    "created": "2026-12-09T14:38:27Z",
+    "fits": [
+      {
+        "frequency_hz": 10.0,
+        "amplitudes_pct": [
+          20.0,
+          30.0,
+          40.0,
+          50.0,
+          60.0,
+          70.0
+        ],
+        "velocities_mm_s": [
+          1.51587,
+          2.2799,
+          3.19379,
+          4.00549,
+          4.90301,
+          5.56919
+        ],
+        "velocity_range_mm_s": [
+          1.51587,
+          5.56919
+        ],
+        "repeats": 2,
+        "repeatability_pct": 2.268,
+        "interpolation_pct": 2.007,
+        "reference_pct": null,
+        "coverage_factor": 2.0,
+        "uncertainty_pct": 6.058,
+        "notes": [
+          "the reference's own uncertainty is not known and not included"
+        ]
+      },
+      {
+        "frequency_hz": 50.0,
+        "amplitudes_pct": [
+          10.0,
+          20.0,
+          30.0,
+          40.0,
+          50.0
+        ],
+        "velocities_mm_s": [
+          0.48969,
+          0.768,
+          1.49164,
+          2.20997,
+          2.75492
+        ],
+        "velocity_range_mm_s": [
+          0.48969,
+          2.75492
+        ],
+        "repeats": 2,
+        "repeatability_pct": 28.579,
+        "interpolation_pct": 18.179,
+        "reference_pct": null,
+        "coverage_factor": 2.0,
+        "uncertainty_pct": 67.741,
+        "notes": [
+          "the reference's own uncertainty is not known and not included"
+        ]
+      },
+      {
+        "frequency_hz": 159.2,
+        "amplitudes_pct": [
+          40.0,
+          50.0,
+          60.0,
+          70.0,
+          80.0
+        ],
+        "velocities_mm_s": [
+          0.58103,
+          0.71205,
+          0.86311,
+          1.01488,
+          1.1605
+        ],
+        "velocity_range_mm_s": [
+          0.58103,
+          1.1605
+        ],
+        "repeats": 2,
+        "repeatability_pct": 0.848,
+        "interpolation_pct": 1.216,
+        "reference_pct": null,
+        "coverage_factor": 2.0,
+        "uncertainty_pct": 2.966,
+        "notes": [
+          "the reference's own uncertainty is not known and not included"
+        ]
+      }
+    ]
+  },
+  "finished": "2026-12-09T14:46:52"
+}

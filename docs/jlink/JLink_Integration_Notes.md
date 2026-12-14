@@ -146,8 +146,9 @@ driver is verified against a simulated probe (CON-04).
 | JLINK-OPEN-03 | **SWO/ITM local timestamp scaling** | The tick-to-cycle scaling depends on the trace prescaler configured by the server and the firmware. Implemented from the ARMv7-M architecture reference manual; unconfirmed | Measure a known interval with `CYCLE_COUNTER` and with `SWO_ITM` and compare. Until then, quote SWO figures as provisional (CON-05) |
 | JLINK-OPEN-04 | RTT control-block discovery and flash timing | **Figures recorded 2026-10-04** (ETB-SYS5-002 §9): chip erase 0.6 s; flash and verify 14.7 s for a 1.17 MB HEX (V10 with SoftDevice) and 17.0 s for 1.34 MB (V11 with SoftDevice and bootloader); RTT output within 20 s of reset and run. The driver's 180 s flash timeout covers these | Set tighter timeouts only with more figures |
 | JLINK-OPEN-05 | The `segger` backend on a real probe (#71) | **Closed 2026-11-14** (§4.9). Run on 5C1712 with J-Link OB V8 (S/N 682395790) and Commander V9.42. Every operation the backend offers worked, after one fix: Commander's connect notices had been taken for errors. A DHCSR read does not halt the core. A halt does not survive Commander's exit, so `halt` on this backend always fails, as designed. Erase, UICR write, flash with `--preserve`, `reset --run` and RTT all worked | - |
+| JLINK-OPEN-06 | Backup and restore from a backup on a real probe (#239) | **Closed 2026-12-09** (§4.10). Run on 5C168B, the J-Link sensor since 2026-12-04, with J-Link OB V8 (S/N 682395790) and J-Link software V9.42, on both backends. A backup of the whole flash and UICR, 1,049,360 bytes, took 10.9 s on `gdb` and 9.2 s on `segger`; the restore from it took 33.3 s and 46.8 s. `specs/kepler_backup_restore.yaml`, in a copy with 5C168B's parameters (the file names the simulated 5C1712; an enforced check of the sensor on the probe is #471), passed 4 of 4 on each, the four replies the same before and after, and an `nrfjprog` read after each restore matched the one taken before byte for byte. Evidence: `docs/aspice/qualification/2026-12-09/239_jlink_backup_restore/` | - |
 
-JLINK-OPEN-03 is the one that could change a reported number. The other three
+JLINK-OPEN-03 is the one that could change a reported number. The others
 would show up as an outright failure, not a wrong figure.
 
 ### 4.1 First run on hardware (issue #69)
@@ -165,6 +166,8 @@ what the driver now does about it:
 | `-singlerun` made the spawned server exit on the readiness check | Flag removed; `stop()` ends the server |
 | The server halts the core on attach and leaves it halted on detach | `close()` sends `monitor go` unless `leave_halted`. Narrowed by #349: after an earlier client resumed the core with `monitor go`, which GDB never sees, the next client's attach found it running, so `attach()` now halts it |
 | `monitor version` is unsupported | Identity read from the server's start-up banner |
+| GDB refused `-data-read-memory-bytes 0x10001080 4` ("Cannot execute this command while the target is running") once a backup had ended with `reset(halt=False)`, on 5C168B in the first Kepler reference run (#239, 2026-12-10) | `read_memory` and `write_memory` halt a running core first and leave it halted, as `flash` does; the simulator refuses a memory read while GDB knows the core runs |
+| `load` of 823 200 bytes returned in 0.20 s; the `-file-exec-and-symbols` after it took 28.1 s, on 5C168B (#472, 2026-12-09, `docs/aspice/qualification/2026-12-09/239_jlink_backup_restore/run_gdb/events.log`). On 5C1712 on 2026-12-10, a 4-byte read straight after `load` was answered from the GDB Server's cache in 0.01 s, and the symbol load took 27.96 s | `flash` stops its clock after the symbol load; 821 888 bytes logged "in 28.22 s (load, programming and symbols)" on 5C1712 (`docs/aspice/qualification/2026-12-10/471_472_bench/`). With no path there is no symbol load, and the log says "load only" |
 | `monitor flash erase` said O.K. and erased nothing while the firmware ran | Reset and halt first; blank-check afterwards |
 | GDB exited on `file` then `load` of a HEX file on a mapped drive | `load <file>` first, then read it for verify |
 | `+download,{...}` is not valid MI | Parser accepts the unnamed tuple |
@@ -488,6 +491,150 @@ the core is halted, Commander exits, the core runs again, and the DHCSR read
 that follows says so. The driver raises rather than report a halted core that
 is running. A core that has to stay halted - to read it at rest, to keep it
 off the air - needs `backend: gdb`. `reset` without `--run` only logs it.
+
+### 4.10 Backup, and restoring from a backup (issue #239)
+
+**Run on hardware on 2026-12-09** (JLINK-OPEN-06), on sensor 5C168B; the
+result is at the end of this section. What follows first is the design, and
+the facts from earlier sessions it rests on.
+
+**What is read.** `probe.backup(directory)` reads, by default, the nRF52840's
+whole 1 MB of flash from `0x00000000` and its UICR registers (`0x10001000`,
+`0x310` bytes, the range `restore` keeps). On a Kepler sensor the flash holds
+the MBR and SoftDevice from 0, the application after it, the application's
+data pages, the bootloader at `0x000F8000` (UICR `0x10001014`) and the MBR
+parameter page at `0x000FE000` (UICR `0x10001018`), as read on 5C1712
+(§4.9), with the bootloader settings page after it in Nordic's SDK layout
+(not read on 5C1712). The whole flash is read, not
+the application alone, because the reference image a qualification flashes
+can bring another SoftDevice and bootloader with it: V10.01.2000 has s140
+6.1.0 and no bootloader, V11 has s140 7.2.0 and bootloader V1.01.0000. A
+full-flash read of 5C1712 has been taken before, with `nrfjprog --readcode`,
+and restored (§4.8); the part has no APPROTECT.
+
+**How.** The core is reset and held halted, and every region is read twice: on
+`gdb` with the core halted between the reads, on `segger` in one Commander run
+(`r`, `h`, then `savebin` of each region twice), because ending a run let a
+halted core go (§4.3). The halt is what keeps the firmware from writing its
+data pages while they are read; the second read catches a fault in the
+transfer or the read, not a firmware write. Each region goes to an Intel HEX
+file that leaves out 16-byte records reading all `0xFF`, and a manifest,
+`jlink_backup.json`, records each region's address, size and file, the SHA-256
+of its bytes and of the file, the backend and the `benchtools` version. Reads
+that differ, or a file that does not read back as the bytes, raise and leave
+no manifest. Each backup goes into a new directory named by the UTC time; none
+is written over.
+
+**Halting a SoftDevice.** The halt stops the radio: a BLE link drops and the
+sensor stops advertising (§4.2). The step ends with `reset(halt=False)` in a
+`finally`, so the sensor runs again even when the backup fails, and a
+specification closes its BLE link before the step and scans for the sensor
+afterwards (up to 45 s to come up).
+
+**Restoring.** `probe.restore(backup=<manifest or directory>)` checks every
+file against the manifest before anything is sent to the part. It then backs
+up the part as it is now - a pre-restore backup, labelled so in its manifest,
+beside the backup's own directory (`backup_first=False`, `--no-backup-first`,
+skips it) - chip-erases the part, programmes and verifies each file, the UICR
+region first, and reads every region back against its SHA-256. It erases by
+default only from a backup that holds the whole flash and UICR; from a backup
+of less it refuses unless the erase is stated (`--erase` or `--no-erase`),
+naming what an erase would lose for good. Either way, a kept range the backup
+does not hold is on disk before the erase. If erasing or programming fails,
+the error says the part is erased and partly programmed, to re-run `restore
+--backup <manifest>`, and where the pre-restore backup is. The erase is the
+SoftDevice caveat: going between s140 6.1.0 and 7.2.0 on the J-Link unit (5C1712
+in the 2026-10-04 campaign, 5C168B since 2026-12-04) is done from a
+chip erase (QS-01 and QS-01b erase for it,
+`specs/qualification/qs01_bringup.yaml`), and it makes the records a backup's
+file leaves out read erased. The erase takes UICR too (§4.1, §4.9), so UICR is
+restored from the backup and checked against it, not written back from what it
+held before the restore. A kept range outside the backup is written back as
+`restore` always did.
+
+**Caveat: UICR first, and APPROTECT.** Programming UICR before the rest after
+an erase is a precaution, and this order, like the whole backup and restore,
+is for 5C1712 as described in §4.1 and §4.9, and 5C168B as below, parts with
+no APPROTECT. On an nRF52840 of revision 3 (build code Fxx) APPROTECT is handled differently, and
+what an erase, a restored UICR and the firmware do to access on such a part
+has not been tested here.
+
+**The restore check** is a specification pattern, not a driver feature:
+`RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG` over BLE before the backup,
+each saved, and after the restore each compared with the saved reply
+(`specs/kepler_backup_restore.yaml`).
+
+**Hardware check (JLINK-OPEN-06), with the owner at the bench.** On the
+bench PC, from the checkout, with no other session using the J-Link's sensor,
+COM10 or the probe. The J-Link has been on sensor 5C168B since 2026-12-04
+(5C1712 until then, Kepler TX-1255); the Kepler repository records which unit
+it is on, as `jlink_unit` in `software/test/bench/bench_units.yaml`. Read
+which sensor the probe is on first - UICR CUSTOMER[0], a validity byte `00`
+and the sensor ID; `005c168b` for 5C168B - and reset it so that it runs:
+
+```
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> read 0x10001080 4
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> reset --run
+```
+
+Then:
+
+```
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> info
+python -m benchtools jlink -r jlink:// -d nRF52840_xxAA --gdb <arm-none-eabi-gdb> backup backups\5C168B
+```
+
+Compare the backup with an `nrfjprog --readcode <file> --readuicr` of the same
+sensor taken straight after it (the regions' bytes must agree), and keep both
+before anything is restored. `specs/kepler_backup_restore.yaml` names the
+simulated sensor, 5C1712, so set `sensor_address` and `sensor_id` in a copy
+of it to the sensor the read found, and run the copy. Its setup stops the run
+unless the probe's UICR ID and the named sensor's `RD ID` agree (#471):
+
+```
+python -m benchtools run <copy> --bench benches/bench_pc.yaml
+```
+
+Nothing checks that the parameters name the sensor on the probe; if they did
+not, the run would restore one sensor and compare another's replies. An
+enforced guard is #471. The run takes a second backup, restores the sensor
+from it and checks the four replies. Record the backup and restore times, the size of the files, and
+whether the sensor advertised as `KAPPA_5C168B_...` afterwards. The same with
+`--backend segger` covers the other backend.
+
+**Hardware check result (2026-12-09, JLINK-OPEN-06).** Run unattended on the
+owner's instruction, on 5C168B (`CE:CD:99:EE:91:C1`, UICR CUSTOMER[0]
+`0x8B165C00`, Kepler V11.04.0000-455) powered by the J-Link with the supply
+off, J-Link OB V8 (S/N 682395790), J-Link software V9.42, `benchtools` at
+`develop` 8567d35. The specification and, for `segger`, the bench file were
+local copies with 5C168B's address and ID and `backend: segger`. Evidence:
+`docs/aspice/qualification/2026-12-09/239_jlink_backup_restore/`.
+
+| | `gdb` | `segger` |
+|---|---|---|
+| Backup, flash 1 MiB and UICR 784 bytes | 10.9 s | 9.2 s |
+| Restore: erase, UICR 48 bytes, flash 823,200 bytes, verify, read back | 33.3 s | 46.8 s |
+| Of which, writing the flash | about 28.1 s | 28.44 s |
+| `specs/kepler_backup_restore.yaml`, a copy with 5C168B's parameters | PASS 4/4, 122.08 s | PASS 4/4, 129.53 s |
+
+- The flash backup's file is 2,264,036 bytes of Intel HEX and the UICR's 160
+  bytes. Every backup read the same bytes, on both backends: flash SHA-256
+  `5db96e92…ff9e2cd73`, UICR `37a18a37…ce72a5430`.
+- An `nrfjprog --readcode --readuicr` taken straight after the first backup
+  agreed with it byte for byte, and one taken after each restore matched that
+  read byte for byte.
+- `RD VERSION`, `RD SHA`, `RD ID` and `RD CONFIG` were the same after each
+  restore as before. The range kept by default, `0x10001000`, read unchanged.
+  The sensor advertised `KAPPA_5C168B_V11.04.0000X` afterwards.
+- On `gdb` the log's "flashed 823200 bytes ... in 0.20 s" is GDB's `load`
+  alone. The GDB Server programmed the flash during the next command, 28.1 s
+  later; the restore's 33.3 s includes it.
+- On `segger`, one BLE connection after the restore failed to establish
+  (reason `0x3e`) and the dongle's retry succeeded.
+
+Not shown on hardware: a restore of a backup that differs from the part
+(nothing was flashed between), the pre-restore backup (both runs passed
+`backup_first: false`), a restore from a partial backup, and a failed restore.
 
 ## 5. What this driver does not do
 

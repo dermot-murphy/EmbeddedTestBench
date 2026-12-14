@@ -22,13 +22,16 @@ given:
   tabs on the RF page (see :class:`Panel`);
 * **field names** that sample actions accept for a decoded field;
 * **hooks**: named functions the bench calls for what only the device knows,
-  such as a frame's one-line summary.
+  such as a frame's one-line summary, or ``reference_accelerometer``: a
+  factory that takes a bench file's options and returns the reference
+  accelerometer the shaker regulates against (#246), found by the plugin's
+  name with :meth:`Registry.hook_of`.
 
 Every report names each plugin loaded, its folder and its git ref
 (:meth:`Plugin.describe`), so a result can be traced to the product code that
 read it.
 
-Traces to: CORE-FR-066 .. CORE-FR-070, CORE-DD-PLUGINS.
+Traces to: CORE-FR-066 .. CORE-FR-070, RUN-FR-072, SHAKER-FR-012, CORE-DD-PLUGINS.
 """
 
 from __future__ import annotations
@@ -58,6 +61,7 @@ __all__ = [
     "hook",
     "load_plugin",
     "loaded_plugins",
+    "source_ref",
     "moved_to_plugin",
     "plugin_folders",
     "uses_legacy_kepler",
@@ -187,6 +191,21 @@ def _ref(path: str) -> Tuple[Optional[str], bool]:
         return None, False
     status = _git(path, "status", "--porcelain", "--", ".")
     return ref, bool(status)
+
+
+def source_ref(path: str, tracked: Optional[str] = None) -> Tuple[Optional[str], bool]:
+    """The git commit the folder *path* is at, and whether its tree has changes;
+    ``(None, False)`` when it is not in a git checkout.
+
+    The record of where code came from, for a plugin and for benchtools itself
+    (#239). With *tracked*, a file in *path* that git must track there: a folder
+    that only sits inside another repository's tree, such as a package installed
+    in a virtual environment kept under some checkout, is not given that
+    repository's commit.
+    """
+    if tracked is not None and not _git(path, "ls-files", "--", tracked):
+        return None, False
+    return _ref(path)
 
 
 def _package() -> types.ModuleType:
@@ -348,6 +367,23 @@ class Registry:
             if name in plugin.hooks:
                 return plugin.hooks[name]
         return default
+
+    def hook_of(self, plugin: str, name: str) -> Callable[..., Any]:
+        """Plugin *plugin*'s hook called *name*, for a bench file that names
+        the plugin, such as the shaker's reference accelerometer (#246).
+
+        :raises ConfigurationError: if that plugin is not loaded, or does not
+            provide the hook; the message names what is loaded.
+        """
+        found = self.plugins.get(plugin)
+        if found is None:
+            raise ConfigurationError(
+                "plugin %r is not loaded (bench file plugins:, or --plugin); loaded: %s"
+                % (plugin, ", ".join(sorted(self.plugins)) or "none"))
+        if name not in found.hooks:
+            raise ConfigurationError("plugin %s provides no %r; its hooks are %s"
+                                     % (plugin, name, ", ".join(sorted(found.hooks)) or "none"))
+        return found.hooks[name]
 
     def panels(self) -> List[Tuple[Plugin, Panel]]:
         """Every viewer panel, with the plugin that provides it."""

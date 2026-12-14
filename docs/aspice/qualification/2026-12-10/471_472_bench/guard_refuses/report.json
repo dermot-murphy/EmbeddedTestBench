@@ -1,0 +1,66 @@
+{
+  "suite": "Kepler J-Link backup and restore",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.04.0000",
+  "benchtools_ref": "ad758b2218e5e3812641a75f663d7be554fe4d6f",
+  "benchtools_dirty": false,
+  "requires": {},
+  "spec_source": "specs/_guard_other.yaml",
+  "parameters": {
+    "sensor_address": "E4:69:B9:0F:6B:3C",
+    "sensor_id": "5C314E",
+    "backup_dir": "results/bench_471_472/guard_refuses/backup",
+    "reply_timeout_s": 45.0,
+    "scan_s": 60.0
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "ERROR",
+  "started": "2026-12-10T18:47:45+00:00",
+  "finished": "2026-12-10T18:48:49+00:00",
+  "duration_s": 63.797,
+  "totals": {
+    "total": 0,
+    "passed": 0,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "probe": {
+      "driver": "JLinkProbe",
+      "resource": "jlink://",
+      "event": "JLINK",
+      "manufacturer": "SEGGER",
+      "model": "J-Link",
+      "serial_number": "682395790",
+      "firmware": "J-Link ARM V8 compiled Nov 28 2014 13:44:46",
+      "identity": "Firmware: J-Link ARM V8 compiled Nov 28 2014 13:44:46, Hardware: V8.00, S/N: 682395790"
+    },
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=270748613715 dropped=0"
+    }
+  },
+  "plugins": [
+    {
+      "name": "kepler",
+      "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\bench-471-472\\plugins\\kepler",
+      "ref": "ad758b2218e5e3812641a75f663d7be554fe4d6f",
+      "dirty": false
+    }
+  ],
+  "requirements": [
+    "JLINK-FR-026",
+    "JLINK-FR-025"
+  ],
+  "requirements_verified": {},
+  "setup_error": "setup step 'dongle.command': an expectation was not met",
+  "cases": []
+}

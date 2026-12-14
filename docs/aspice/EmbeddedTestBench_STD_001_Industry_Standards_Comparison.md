@@ -56,9 +56,9 @@ Neither is true here.
 |---|---|---|
 | ETB-STD-002 | Embedded Test Bench Embedded C Coding Standard | 0.12 |
 | ETB-STY-001 | Embedded Test Bench Embedded C Style Guide | 0.9 |
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
 | CSC-STD-001 | CStyleCheck — Industry C Coding Standards Comparative Analysis | 1.2 |
 
 CSC-STD-001 holds the rule-by-rule coverage matrix for the checker used here.

@@ -55,6 +55,34 @@ def test_settings(capsys, argv, key, value):
     assert _json(capsys)[key] == value
 
 
+def test_power_on_says_it_lasts_only_while_the_command_runs(capsys):
+    # #480: the kit cuts its DUT power when the command exits and its port
+    # closes, so the output and the help say so, and power off says nothing.
+    assert main(["--voltage-limit", "3.3", "power", "on"]) == 0
+    note = _json(capsys)["note"]
+    assert note == cli.POWER_ON_NOTE
+    assert "cut when the command exits" in note
+    assert "hold one Ppk2 open in one script" in note
+    assert "run a specification" in note
+    assert main(["power", "off"]) == 0
+    assert "note" not in _json(capsys)
+
+
+def test_the_help_says_power_on_lasts_only_while_the_command_runs(capsys):
+    parser = cli.build_parser()
+    assert "power on lasts only while the command holds the kit's port" in parser.epilog
+    with pytest.raises(SystemExit):
+        parser.parse_args(["power", "--help"])
+    text = " ".join(capsys.readouterr().out.split())
+    assert "on lasts only until the command exits" not in text  # the summary is the top help
+    assert "the DUT power is cut" in text
+    assert "hold one Ppk2 open in one script, or run a specification" in text
+    with pytest.raises(SystemExit):
+        parser.parse_args(["--help"])
+    text = " ".join(capsys.readouterr().out.split())
+    assert "on lasts only until the command exits" in text
+
+
 def test_errors_exit_1(capsys):
     assert main(["--voltage-limit", "3.3", "voltage", "4.0"]) == 1
     assert "voltage limit" in capsys.readouterr().err

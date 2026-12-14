@@ -232,6 +232,11 @@ void hal_radio_shutdown(bool shutdown)
 	hal_pin_write(L053_GPIOA_BASE, 8U, shutdown);
 }
 
+bool hal_radio_in_shutdown(void)
+{
+	return (L053_GPIO_ODR(L053_GPIOA_BASE) & (1UL << 8U)) != 0U;
+}
+
 void hal_radio_irq_enable(bool enable)
 {
 	if (enable)

@@ -1,0 +1,9 @@
+1796971280.944650 # session opened on serial COM4
+1796971281.027422 # asking which firmware the board runs
+1796971281.090695 > id
+1796971282.159865 > SdkEvalRfboardIdentification 0
+1796971282.163529 < {{(StopCmd)} API call...}
+1796971282.163614 # stale reply from StopCmd skipped
+1796971282.166500 < >dkEvalRfboardIdentification 0
+1796971282.167486 < no such command
+1796971282.167552 # session closed

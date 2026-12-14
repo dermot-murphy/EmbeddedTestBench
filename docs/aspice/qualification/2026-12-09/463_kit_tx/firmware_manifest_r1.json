@@ -1,0 +1,10 @@
+{
+  "version": "V1.01.0000",
+  "built": "2025-12-09T11:33:20Z",
+  "protocol": "2",
+  "model": "NUCLEO-L053R8 + S2-LP",
+  "hex": "s2lp_kit.hex",
+  "bin": "s2lp_kit.bin",
+  "sha256": "224068a7904e3c8ebec76fa38a07aced01713fcf92f8b34e4619ee616d9b9b7d",
+  "bin_sha256": "c9a6324eb302837ee360016ed2fcca9a49f73f96720f7b9d40249cb3bcb7c9db"
+}

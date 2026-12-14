@@ -1,0 +1,1 @@
+error: could not connect to COM4: the firmware rejected SdkEvalRfboardIdentification: no such command

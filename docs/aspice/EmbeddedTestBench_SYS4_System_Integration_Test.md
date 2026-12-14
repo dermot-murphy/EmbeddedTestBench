@@ -41,6 +41,9 @@
 | 0.15 | 2026-12-04 | Claude | #445, review round 1 (PR #448): §6 E2 cites ETB-SWE4-002 §7.6, not §4.6. |
 | 0.16 | 2026-12-07 | Claude | #410: §8.2 adds the integration report for `v0.04.0000`: all 24 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004), 17 with evidence from other bench runs and 7 with none, and the elements changed in the release diff. §5 - ETB-SIT-10 cites the #396 check of 2026-11-17. |
 | 0.17 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F19, the §8.2 table of what changed by element, read from `git log v0.03.0000..HEAD`, left two issues out of the dongle row. Read again: #368 changed the header lines of `firmware/nordic_dongle/src/cmd_args.c` and `benchtools/instruments/nordic_dongle/script_run.py` (1c020d5), and #427 changed the trace lines of `cdc_acm` and the simulator's default build date (6536a27). Both are added. The other rows agree with the log. No case or conclusion changes. |
+| 0.18 | 2026-12-09 | Claude | #246: §5 - ETB-SIT-25 added, the shaker on ETB-SIF-20 and -21 (ETB-SYS2-066); not performed as an integration case, with the #246 bench check as evidence from another run. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SIT-25 calibrates with the reference and sets open loop with the target; the second check's record added. |
+| 0.19 | 2026-12-14 | Claude | #488: §8.3 adds the integration report for `v0.05.0000`: all 25 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004, extended to `v0.06.0000` on the owner's decision of 2026-12-13); ETB-SIT-01, -02, -15 and -23 cannot be performed on this bench, their instruments being absent (owner, 2026-12-13); the ten bench runs of the release interval cited as evidence; 19 cases with evidence from other bench runs and 6 with none; the elements changed in the release diff. §5 - ETB-SIT-20 cites the #480 check of 2026-12-12 as evidence for part of the case. |
+| 0.20 | 2026-12-14 | Claude | #488: §5.1 - integration deferred to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13. |
 
 ---
 
@@ -59,12 +62,12 @@ that fits the **instrument**. Everything below is about the second.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.17 |
-| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.14 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
+| ETB-SYS2-001 | Embedded Test Bench System Requirements Specification | 0.22 |
+| ETB-SYS3-001 | Embedded Test Bench System Architecture | 0.16 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
 | ETB-TMPL-002 | Embedded Test Bench Test Case Specification — Template | 0.8 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
 
 ### 3.3 Scope
 
@@ -126,16 +129,18 @@ planned in ETB-MAN3-001 §8.1.
 | ETB-SIT-17 | ETB-SIF-12 | The PicoScope opens through `ps3000a`, reports its variant and serial, and a capture's ranges and timebase are those the driver set | SE-HOST, SE-PSCOPE | ETB-SYS2-010, -065 | PicoScope 3405D; 20 min | Not performed as an integration case (ETB-DEV-004) | The #200 bench check of 2026-11-13 (ETB-SWE1-001 CON-11) |
 | ETB-SIT-18 | ETB-SIF-13 | One acquisition holds analogue and logic records of the same target signal on one time base, and the signal generator drives the stated stimulus | SE-PSCOPE, SE-TARGET | ETB-SYS2-065 | PicoScope, PICO2 Test Board as the source; 30 min | Not performed as an integration case (ETB-DEV-004) | Partly: channel A wired to the PICO2 Test Board (ETB-SYS3-001 ETB-SIF-13) |
 | ETB-SIT-19 | ETB-SIF-14 | The PPK2 is found by its USB serial number, reports its metadata, and streams 100 000 samples a second without loss | SE-HOST, SE-PPK | ETB-SYS2-010, -026 | PPK2; 15 min | Not performed as an integration case (ETB-DEV-004) | The #342 bench check of 2026-11-14, nothing wired (CON-12) |
-| ETB-SIT-20 | ETB-SIF-15 | Supplying a target, and in its supply line, the PPK2 measures the current of a known load within the kit's accuracy | SE-PPK, SE-TARGET | ETB-SYS2-026 | PPK2 and a known load; 45 min | Not performed as an integration case (ETB-DEV-004) | None (#344) |
+| ETB-SIT-20 | ETB-SIF-15 | Supplying a target, and in its supply line, the PPK2 measures the current of a known load within the kit's accuracy | SE-PPK, SE-TARGET | ETB-SYS2-026 | PPK2 and a known load; 45 min | Not performed as an integration case (ETB-DEV-004) | Partly: the #480 check of 2026-12-12, the PPK2 supplying sensor 5C1712 at 3.3 V and measuring its current, with no known load (`docs/aspice/qualification/2026-12-12/480_ppk2_cli_power/`). The known load is #344 |
 | ETB-SIT-21 | ETB-SIF-16 | The TTi 1604's stream is decoded, a key press is confirmed from the readings, and an overrange is reported as one | SE-HOST, SE-DMM | ETB-SYS2-051 to -053 | TTi 1604; 30 min | Not performed as an integration case (ETB-DEV-004) | QS-09 (2026-10-04), FAIL: the link, key echo, frame decoding and reading rate passed. Run 1 failed every DC range and the frequency gate; run 2 failed 7 checks after the meter went silent in frequency mode, and open-input overrange was not reported (#181). The #181 findings (2026-10-28) confirm the fix |
 | ETB-SIT-22 | ETB-SIF-17 | The PICO2 Test Board answers its protocol, reports its identity, and its sensor, LEDs and generator do what the commands set | SE-HOST, SE-PICO2 | ETB-SYS2-017 | PICO2 Test Board; 20 min | Not performed as an integration case (ETB-DEV-004) | CON-09: run on a real Pico 2 since 2026-10-03 |
 | ETB-SIT-23 | ETB-SIF-18 | A target's serial output is captured through the adapter, every line recorded, and nothing written to the port | SE-TARGET, SE-SERIAL, SE-HOST | ETB-SYS2-037 | USB serial adapter on a target UART; 15 min | Not performed as an integration case (ETB-DEV-004) | The #247 closing comment (2026-10-29): not tried on hardware, so no bench run exists |
 | ETB-SIT-24 | ETB-SIF-19 | The S2-LP kit on the project's own firmware identifies itself, receives on the interrupt and reports its deaf time | SE-HOST, SE-S2LP | ETB-SYS2-046, -047 | S2-LP kit with the kit firmware; 20 min | Not performed as an integration case (ETB-DEV-004) | The #84 bench run of 2026-11-14 (`docs/aspice/qualification/2026-11-14/84_kit_firmware/`) |
+| ETB-SIT-25 | ETB-SIF-20, ETB-SIF-21 | The PICO2 Test Board's generator channel drives the exciter; with the reference on it the shaker measures and saves a calibration; with the target in its place it sets a stated velocity RMS open loop from the calibration; it refuses a setting outside the bench's limits or the calibration, and stops the channel on close and on an error | SE-PICO2, SE-SHAKER, SE-TARGET | ETB-SYS2-066 | PICO2 Test Board, exciter, a reference accelerometer; 45 min | Not performed as an integration case (ETB-DEV-004) | The #246 bench checks of 2026-12-09, with a Kepler sensor as the reference (`docs/aspice/qualification/2026-12-09/246_shaker/`, the closed loop; `246_shaker_modes/`, the two modes) |
 
 ### 5.1 Why the Status Column Says What It Says
 
 No case has been performed as an integration case: that execution is deferred
-to `v0.05.0000` by the owner's decision, recorded as ETB-DEV-004. The bench has
+to `v0.06.0000` by the owner's decision, recorded as ETB-DEV-004 (extended from
+`v0.05.0000` on 2026-12-13). The bench has
 been assembled with hardware, though. The qualification campaign of 2026-10-04
 (ETB-SYS5-002) and the bench runs since then exercised much of what the cases
 must show, and the last column says where. That evidence is not the case
@@ -226,6 +231,56 @@ What changed in the release diff, by element, read from
 | PICO2 Test Board driver and firmware | Firmware V1.00.0000 to V1.00.0002. #379 (MISRA findings), #425 (protocol error codes renamed) | ETB-SIT-18, -22 |
 | Runner (`benchtools/runner`) | #379 (pylint findings), #431 (the console summary line says a run was simulated) | ETB-SIT-16 |
 | PicoScope, PPK2, TTi 1604 and serial capture drivers | None. The shared `benchtools/core` changed only for #379 (pylint findings) and #368 (header lines) | ETB-SIT-17 to -21, -23: selected because never performed |
+
+### 8.3 Release `v0.05.0000` (#488, 2026-12-14)
+
+The release diff is `v0.04.0000` (31d24bb) to the head of
+`release/v0.05.0000`, which was branched from `develop` at d267d95. The release
+branch adds to d267d95 only the version number and release records.
+
+| Item | Result |
+|---|---|
+| Cases selected | All 25, ETB-SIT-01 to -25, by the second rule of §5.2: none has been performed. ETB-SIT-25 was added in the release interval (#246, PR #470) on the new interfaces ETB-SIF-20 and -21, so it is also selected by the first rule. The second table below gives, for each case, whether its interface, driver or instrument also changed in the release diff |
+| Cases performed as integration cases | 0. Deferred again: ETB-DEV-004 is extended to `v0.06.0000` on the owner's decision of 2026-12-13, "Release v0.05.0000 now" (#488). #421, the SYS.4 and SYS.5 hardware campaign, stays open and moves to the next release |
+| Cases that cannot be performed on this bench | 4, for want of their instrument. ETB-SIT-23 needs a USB serial adapter on a target's UART; the owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here." ETB-SIT-01, -02 and -15 need the TDS3014B; the owner, the same day: "The tds3014b is also unused by kepler". They stay in §5, selected and not performed |
+| Bench runs made in the release interval | Ten folders under `docs/aspice/qualification/`, dated 2026-12-09 to 2026-12-12, listed in the first table below. Each was made to check a new driver or a defect fix, not as an integration case or a qualification scenario. Each is cited as evidence, not as the case performed (ETB-DEV-004 §6 item 2). No folder there is dated 2026-12-08 or later than 2026-12-12. The Kepler reference run of this release (RR11, QS-20 of ETB-SYS5-001), made on 5C168B with the owner at the bench, is recorded in ETB-SYS5-002 under ``Qualification Summary for `v0.05.0000` ``, not as an integration case |
+| Cases with a bench result for this release | None |
+| Cases with evidence from other bench runs only | 19 of 25: ETB-SIT-03, -04, -06 to -14, -17 to -22, -24 and -25 (the last column of §5). In ETB-SIT-11, -18 and -20 it covers only part of the case. Where a run did not pass, its verdict is given in §5. Two more than §8.2's 17 of 24: ETB-SIT-25, added with the #246 bench checks as its evidence; and ETB-SIT-20, which had none. The #480 check of 2026-12-12 has the PPK2 supplying sensor 5C1712 and measuring its current. That is a target supplied, but not a known load, so the accuracy the case asks for is not shown. The other runs of the interval add to cases that already had evidence |
+| Cases with no hardware evidence at all | 6: ETB-SIT-01, -02 and -15 (TDS3014B); ETB-SIT-05 (supply tracking refusals); ETB-SIT-16 (CI consuming hardware results); ETB-SIT-23 (serial capture through a USB serial adapter, #247). Four of them cannot be performed on this bench (above) |
+| Cases with no hardware result for this release (ETB-DEV-004 §6 item 1) | All 25 |
+| Problems raised by integration | None, since no case was performed. The problems raised in the release interval, several found by the bench runs below, are in ETB-SUP9-001 §9.1 under ``Release `v0.05.0000` `` |
+| Exit criteria (§6) | Not met. E3 is still not met for the three instruments of ETB-DEV-004 §4: the PPK2 now supplies a sensor but has no known load, and neither the TDS3014B nor a USB serial adapter is on the bench |
+
+The bench runs of the release interval, cited as evidence only:
+
+| Folder (under `docs/aspice/qualification/`) | What ran | Cases it gives evidence for |
+|---|---|---|
+| `2026-12-09/239_jlink_backup_restore/` | J-Link backup of flash and UICR and restore from the backup, on 5C168B, `gdb` and `segger` backends, each PASS 4 of 4 (#239) | ETB-SIT-06; ETB-SIT-07 (the backup programmed back by the restore); ETB-SIT-08 (UICR `CUSTOMER[0]` read for 5C168B) |
+| `2026-12-09/246_shaker/`, `246_shaker_modes/`, `246_shaker_sweep/` | The shaker driver: the closed loop, then the two modes, then the calibration sweep, with Kepler sensor 5C314E as the reference (#246) | ETB-SIT-25 (§5 cites the first two); ETB-SIT-22 (the PICO2 Test Board's generator channel driving the exciter) |
+| `2026-12-09/463_kit_tx/` | Kit firmware V1.01.0000 transmitting, and receiving straight after a transmit; QS-07b's five kit tests passed, outside a campaign (#463) | ETB-SIT-24; ETB-SIT-14 (ST's firmware identified before and after) |
+| `2026-12-10/239_kepler_reference/` | The first Kepler reference run (QS-20) on 5C168B, before this release: run 1 failed before anything was programmed (fixed by #475), run 2 passed (#239) | ETB-SIT-07 (Kepler V11.05.0000 programmed and verified, then the backup restored and verified); ETB-SIT-08 (the ID word read and kept); ETB-SIT-13 (`RD VERSION` over BLE answered V11.05.0000 after programming) |
+| `2026-12-10/465_kit_probe/` | The S2-LP kit's first connection after flashing the kit firmware (#465) | ETB-SIT-24, -14 |
+| `2026-12-10/471_472_bench/` | The UICR guard refusing a sensor not on the probe; backup, erase, restore and check on 5C1712, PASS 4 of 4 (#471, #472) | ETB-SIT-07, -08; part of ETB-SIT-12 (the sensor reached over BLE checked against the probe's UICR identifier) |
+| `2026-12-11/483_st_first_command/` | The kit probe against a board left inside ST's receive loop (#483) | ETB-SIT-14 |
+| `2026-12-12/480_ppk2_cli_power/` | The PPK2 in source mode at 3.3 V supplying 5C1712: the power is cut when the command line exits, and held while one process keeps the kit open (#480) | ETB-SIT-19; part of ETB-SIT-20 (a target supplied and its current measured; no known load) |
+
+The two runs that state the dongle's firmware ran 1.8.0
+(`239_jlink_backup_restore`, `239_kepler_reference`); the release has 1.9.1.
+
+What changed in the release diff, by element, read from
+`git log v0.04.0000..d267d95` on each driver's and firmware's directory. The
+pull request is the one that merged the change into `develop`:
+
+| Element changed | Changes in the release diff | Cases on it |
+|---|---|---|
+| J-Link driver (`benchtools/instruments/jlink`) | #239: backup of flash and UICR, and restore from a backup (PR #467); the `gdb` backend halts a running core to read or write memory (PR #475); restore results logged with hex addresses (PR #477). #471: the J-Link unit by role, and the simulator's UICR identifier for the UICR guard (PR #478). #472: the `gdb` backend's flash time includes the programming (PR #479) | ETB-SIT-06 to -09, -12, -15 |
+| Dongle driver (`benchtools/instruments/nordic_dongle`) | #481: a sensor's text reply is logged as text, with its hex beside it (PR #482). The firmware is unchanged at 1.9.1: no commit under `firmware/nordic_dongle` | ETB-SIT-10 to -13 |
+| S2-LP driver and kit firmware (`benchtools/instruments/s2lp`, `firmware/s2lp_kit`) | Kit firmware V1.00.0001 to V1.01.0000. #463: the firmware sends single packets with `tx` (line protocol 2), and the driver transmits on it (PR #469). #454: the build writes a firmware manifest beside the image (PR #462). #465: the probe finds the kit firmware with ST's banner left in the buffer (PR #484). #483: the probe stops a board left inside ST's receive loop (PR #485). #239: addresses shown in hex (PR #477) | ETB-SIT-14, -24 |
+| PICO2 Test Board firmware (`firmware/pico2_test_board`) | #454: the build writes a firmware manifest beside the image (PR #462). The firmware is still V1.00.0002, and the driver is unchanged | ETB-SIT-18, -22, -25 |
+| Shaker driver (`benchtools/instruments/shaker`), new | #246: the calibrated shaker driver, with the Kepler plugin's reference accelerometer (PR #470) | ETB-SIT-25 |
+| PPK2 driver (`benchtools/instruments/ppk2`) | #480: `ppk2 power on` holds the power only while the command holds the port; its help and output say so (PR #487) | ETB-SIT-19, -20 |
+| Runner (`benchtools/runner`) | #239: `requires: {benchtools: ...}` in specification and bench files, and the `benchtools` version in every report (PR #466); addresses in hex in reports (PR #477). #246: the shaker driver registered (PR #470) | ETB-SIT-16 |
+| GPD-3303D, TDS3014B, PicoScope, TTi 1604, PICO2 Test Board and serial capture drivers | None. The shared `benchtools/core` changed for #239 (PRs #466, #477), #246 (PR #470: the plugin hook for a reference accelerometer) and #481 (PR #482: text replies in the event log) | ETB-SIT-01 to -05, -17, -21, -23: selected because never performed |
 
 ---
 

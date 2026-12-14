@@ -59,7 +59,10 @@ yet checked on hardware (PICO-OPEN-07).
 
 Build: `PICO_SDK_PATH=... cmake -S . -B build && cmake --build build`, which
 produces `build/pico2_test_board.uf2`, with the short SHA of the commit it was built
-from injected for `rd sha` (`unknown` outside a git checkout). To flash it, run
+from injected for `rd sha` (`unknown` outside a git checkout), and
+`build/firmware_manifest.json` beside it: the version, the protocol, the build
+date (from `SOURCE_DATE_EPOCH` when set), the UF2's SHA-256 and the commit
+(ETB-SUP8-001 §6.1, #454). To flash it, run
 `benchtools pico2 -r <port> flash build/pico2_test_board.uf2`: it reboots the Pico
 into its bootloader with no button press (or uses the RP2350 drive if one is
 already mounted, as on a blank board), copies the image, and checks afterwards

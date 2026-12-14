@@ -19,6 +19,7 @@ import re
 
 import pytest
 
+from benchtools.instruments.jlink import JLinkProbe
 from benchtools.runner.bench import Bench, load_bench
 from benchtools.runner.results import Status
 from benchtools.runner.runner import BenchRunner
@@ -30,6 +31,9 @@ yaml = pytest.importorskip("yaml", reason="pyyaml is not installed (it is an opt
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BENCH = ROOT / "benches" / "simulated_bench.yaml"
+#: The probe on the simulated Kepler sensor, for a specification whose guard
+#: compares the two (#471).
+KEPLER_BENCH = ROOT / "benches" / "simulated_kepler_bench.yaml"
 SPECS = ["kepler_version.yaml", "kepler_battery.yaml", "kepler_preamble.yaml",
          "kepler_temperature.yaml"]
 
@@ -53,13 +57,15 @@ def clean_world():
     reset_world()
 
 
-def run(spec_name: str, tmp_path: pathlib.Path, only=(), quiet: bool = False,
-        regs: str = ""):
+def run(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        spec_name: str, tmp_path: pathlib.Path, only=(), quiet: bool = False,
+        regs: str = "", bench_file: pathlib.Path = BENCH):
     """Run *spec_name* on the simulated bench, with its waits shortened.
 
     :param quiet: Shorten the S2-LP receive timeouts, for a test in which the
         frames will not come.
     :param regs: Apply this register file instead of the specification's.
+    :param bench_file: The bench to run on.
     """
     data = yaml.safe_load((ROOT / "specs" / spec_name).read_text())
     data["plugins"] = [str(KEPLER_PLUGIN)]      # the copy is not beside plugins/
@@ -75,7 +81,7 @@ def run(spec_name: str, tmp_path: pathlib.Path, only=(), quiet: bool = False,
         data["parameters"]["frame_timeout_s"] = QUIET_S
     path = tmp_path / spec_name
     path.write_text(yaml.safe_dump(data, sort_keys=False))
-    bench = Bench(load_bench(str(BENCH)))
+    bench = Bench(load_bench(str(bench_file)))
     try:
         return BenchRunner(bench).run(load_spec(str(path)), selection=only)
     finally:
@@ -465,3 +471,94 @@ def test_a_frame_is_timed_from_the_link_closing(tmp_path):
     assert not record.setup_error and not failed, (record.setup_error, failed, [
         (s.action, [m.as_dict() for m in s.measurements]) for _, s in steps(record)])
     assert measurement(record, "version_after_close").value >= 0
+
+
+class TestBackupAndRestore:
+    """``kepler_backup_restore.yaml``: the J-Link backup, the restore from it,
+    and the restore check over BLE (#239). The backup is written under the
+    directory the run starts in, so each test starts in its own."""
+
+    SPEC = "kepler_backup_restore.yaml"
+
+    def test_every_step_passes(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        record = run(self.SPEC, tmp_path, bench_file=KEPLER_BENCH)
+        assert not record.setup_error, record.setup_error
+        failed = ["%s: %s %s %s" % (case.name, step.action, step.status, step.error)
+                  for case, step in steps(record) if step.status is not Status.PASS]
+        assert not failed, "\n".join(failed)
+        backups = list((tmp_path / "results" / "kepler_backup").iterdir())
+        assert len(backups) == 1 and (backups[0] / "jlink_backup.json").is_file()
+
+    @pytest.mark.parametrize("attribute, value, check", [
+        ("version", "V11.00.0000-96-g0000000", "version_as_before"),
+        ("sha", "0000000", "sha_as_before"),
+        ("config", "FACTORY", "config_as_before"),
+    ])
+    def test_a_sensor_that_comes_back_different_is_noticed(
+            self, tmp_path, monkeypatch, attribute, value, check):
+        """The restore check fails when the sensor reports something else
+        after the restore than it did before the backup."""
+        monkeypatch.chdir(tmp_path)
+        original = JLinkProbe.restore
+
+        def restore_changing_the_sensor(self, *args, **kwargs):
+            result = original(self, *args, **kwargs)
+            setattr(kepler_sensor(), attribute, value)
+            return result
+
+        monkeypatch.setattr(JLinkProbe, "restore", restore_changing_the_sensor)
+        record = run(self.SPEC, tmp_path, bench_file=KEPLER_BENCH)
+        assert measurement(record, check).status is Status.FAIL
+        assert measurement(record, "id_as_before").status is Status.PASS
+
+    def test_a_probe_on_another_sensor_stops_the_run_before_the_backup(
+            self, tmp_path, monkeypatch):
+        """The guard (#471): on the generic simulated bench the probe holds
+        0x0A1B2C, not the Kepler sensor 5C1712 the dongle talks to, so setup
+        fails and nothing is backed up or erased."""
+        monkeypatch.chdir(tmp_path)
+        record = run(self.SPEC, tmp_path, bench_file=BENCH)
+        assert "expectation was not met" in str(record.setup_error)
+        assert not list(steps(record))
+        assert not (tmp_path / "results" / "kepler_backup").exists()
+
+
+class TestDestructiveSpecGuard:
+    """QS-01 and QS-01b chip-erase the part: their setup reads the probe's UICR
+    ID and stops unless it is the approved sensor, ``sensor_id`` (#471)."""
+
+    SPECS = ["qualification/qs01_bringup.yaml", "qualification/qs01b_debug.yaml"]
+
+    @staticmethod
+    def _setup_only(spec_name, tmp_path, sensor_id):
+        data = yaml.safe_load((ROOT / "specs" / spec_name).read_text())
+        data["plugins"] = [str(KEPLER_PLUGIN)]
+        data["parameters"]["sensor_id"] = sensor_id
+        data["tests"] = [{"name": "nothing", "steps": [
+            {"do": "probe.read_u8", "with": {"address": 0x10001080}}]}]
+        data.pop("teardown", None)
+        path = tmp_path / "guard.yaml"
+        path.write_text(yaml.safe_dump(data, sort_keys=False))
+        bench = Bench(load_bench(str(BENCH)))
+        try:
+            return BenchRunner(bench).run(load_spec(str(path)))
+        finally:
+            bench.close()
+
+    @pytest.mark.parametrize("spec_name", SPECS)
+    def test_the_approved_sensor_is_5c168b(self, spec_name):
+        data = yaml.safe_load((ROOT / "specs" / spec_name).read_text())
+        assert data["parameters"]["sensor_id"] == 0x5C168B
+
+    @pytest.mark.parametrize("spec_name", SPECS)
+    def test_a_probe_on_another_sensor_stops_the_run(self, spec_name, tmp_path):
+        """The simulated probe holds 0x0A1B2C, not 0x5C168B."""
+        record = self._setup_only(spec_name, tmp_path, 0x5C168B)
+        assert "expectation was not met" in str(record.setup_error)
+        assert not list(steps(record))
+
+    @pytest.mark.parametrize("spec_name", SPECS)
+    def test_a_probe_on_the_approved_sensor_goes_on(self, spec_name, tmp_path):
+        record = self._setup_only(spec_name, tmp_path, 0x0A1B2C)
+        assert not record.setup_error, record.setup_error

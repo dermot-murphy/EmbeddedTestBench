@@ -5,7 +5,10 @@ into a larger harness, and ``--resource sim://`` runs every sub-command with no
 hardware. ``--backend segger`` drives the probe with SEGGER's own tools
 instead of GDB (#71); the sub-commands that need GDB then fail, saying so.
 
-Traces to: JLINK-FR-007, JLINK-FR-100, JLINK-DD-CLI.
+``backup`` and ``restore`` read the target into a backup and put a backup,
+or a list of images, back on it (#239, #264).
+
+Traces to: JLINK-FR-007, JLINK-FR-025, JLINK-FR-026, JLINK-FR-100, JLINK-DD-CLI.
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ from typing import Optional, Sequence
 from ... import __version__
 from ...core.errors import BenchToolsError
 from .constants import DebugInterface, TimingMethod
-from .probe import BACKENDS, JLinkProbe
+from .probe import BACKENDS, NRF52_UICR, JLinkProbe
 
 __all__ = ["main", "build_parser"]
 
@@ -81,6 +84,28 @@ def _cmd_flash(probe: JLinkProbe, args) -> int:
     result = probe.flash(
         args.image, verify=not args.no_verify, reset=not args.no_reset,
         preserve=args.preserve or (),
+    )
+    _emit(result.as_dict(), args.json)
+    return _EXIT_OK
+
+
+def _cmd_backup(probe: JLinkProbe, args) -> int:
+    probe.leave_halted = args.halt
+    result = probe.backup(args.directory, regions=args.region, run=not args.halt)
+    _emit(result.as_dict(), args.json)
+    return _EXIT_OK
+
+
+def _cmd_restore(probe: JLinkProbe, args) -> int:
+    if bool(args.images) == bool(args.backup):
+        print("error: give image files or --backup, not both and not neither", file=sys.stderr)
+        return _EXIT_USAGE
+    probe.leave_halted = args.halt
+    erase = True if args.erase else (False if args.no_erase else None)
+    result = probe.restore(
+        args.images or (), keep=args.keep if args.keep is not None else (NRF52_UICR,),
+        verify=not args.no_verify, run=not args.halt, backup=args.backup, erase=erase,
+        backup_first=not args.no_backup_first, pre_restore=args.pre_restore,
     )
     _emit(result.as_dict(), args.json)
     return _EXIT_OK
@@ -332,6 +357,52 @@ def _add_target_commands(subparsers) -> None:
              "(0x10001080:4); repeat for several",
     )
     flash.set_defaults(handler=_cmd_flash)
+
+    backup = subparsers.add_parser(
+        "backup",
+        help="read the target's flash and UICR into Intel HEX files and a manifest "
+             "with their SHA-256 values, in a new directory under DIRECTORY",
+    )
+    backup.add_argument("directory", help="where the backup's own directory is made")
+    backup.add_argument(
+        "--region", metavar="[NAME=]ADDRESS:SIZE", action="append",
+        help="read this region instead of the nRF52840's flash and UICR; repeat for several",
+    )
+    backup.add_argument("--halt", action="store_true",
+                        help="leave the core halted (by default it is reset and runs)")
+    backup.set_defaults(handler=_cmd_backup)
+
+    restore = subparsers.add_parser(
+        "restore",
+        help="programme a backup (--backup) or images in order, keeping UICR, and check them",
+    )
+    restore.add_argument("images", nargs="*", help="image files, programmed in this order")
+    restore.add_argument("--backup", metavar="PATH",
+                         help="a backup's manifest or directory, instead of images")
+    restore.add_argument(
+        "--keep", metavar="ADDRESS:SIZE", type=_range, action="append",
+        help="a range that must come through unchanged (default: the nRF52 UICR); repeat. "
+             "With --backup, a range the backup holds is restored from it; any other is "
+             "read first, saved in the pre-restore backup and written back",
+    )
+    erase_choice = restore.add_mutually_exclusive_group()
+    erase_choice.add_argument("--erase", action="store_true",
+                              help="chip-erase first (the default for a --backup of the whole "
+                                   "flash and UICR; a --backup of less needs --erase or "
+                                   "--no-erase)")
+    erase_choice.add_argument("--no-erase", action="store_true",
+                              help="do not chip-erase first (the default for images)")
+    restore.add_argument(
+        "--no-backup-first", action="store_true",
+        help="with --backup, do not back up the part's present state first (by default it "
+             "is, under the directory holding the backup's own)",
+    )
+    restore.add_argument("--pre-restore", metavar="DIRECTORY",
+                         help="where the pre-restore backup's own directory is made")
+    restore.add_argument("--no-verify", action="store_true", help="skip verification (not advised)")
+    restore.add_argument("--halt", action="store_true",
+                         help="leave the core halted (by default it is reset and runs)")
+    restore.set_defaults(handler=_cmd_restore)
 
     verify = subparsers.add_parser("verify", help="compare the target against an image")
     verify.add_argument("image", nargs="?", help="image to compare; the --elf file when omitted")

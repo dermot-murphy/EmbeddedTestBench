@@ -1,0 +1,240 @@
+{
+  "phase": "regulate",
+  "started": "2026-12-09T13:57:14",
+  "sensor": {
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "sha": "ACK rd sha = 2F34CCD99",
+    "mode": "ACK rd mode = NORMAL",
+    "screen-settings": "ACK rd screen-settings = 1600,8192"
+  },
+  "shaker": "Shaker on Pico 2/SHT30 V1.00.0000 (9955ed5) channel 2; reference axis=z, id=ACK rd id = 0x5C314E, kind=kepler-screen, version=ACK rd version = V11.05.0000-95-G2F34CCD99",
+  "runs": [
+    {
+      "label": "10 Hz, 5 mm/s, no calibration",
+      "regulation": {
+        "frequency_hz": 10.0,
+        "target_mm_s": 5.0,
+        "tolerance_pct": 5.0,
+        "measure": "tone",
+        "reached": true,
+        "velocity_mm_s": 5.061957497712237,
+        "error_pct": 1.2391499542447448,
+        "amplitude_pct": 61.36027108903672,
+        "iterations": 3,
+        "started_from": "default",
+        "steps": [
+          {
+            "amplitude_pct": 20.0,
+            "velocity_mm_s": 1.533,
+            "error_pct": -69.34
+          },
+          {
+            "amplitude_pct": 40.0,
+            "velocity_mm_s": 3.2095,
+            "error_pct": -35.81
+          },
+          {
+            "amplitude_pct": 61.36,
+            "velocity_mm_s": 5.062,
+            "error_pct": 1.24
+          }
+        ],
+        "reason": ""
+      }
+    },
+    {
+      "label": "10 Hz, 5 mm/s, from the calibration",
+      "regulation": {
+        "frequency_hz": 10.0,
+        "target_mm_s": 5.0,
+        "tolerance_pct": 5.0,
+        "measure": "tone",
+        "reached": true,
+        "velocity_mm_s": 4.931168877228347,
+        "error_pct": -1.3766224554330542,
+        "amplitude_pct": 60.08882137187278,
+        "iterations": 1,
+        "started_from": "calibration",
+        "steps": [
+          {
+            "amplitude_pct": 60.089,
+            "velocity_mm_s": 4.9312,
+            "error_pct": -1.38
+          }
+        ],
+        "reason": ""
+      },
+      "hold": {
+        "frequency_hz": 10.0,
+        "amplitude_pct": 60.08882137187278,
+        "target_mm_s": 5.0,
+        "tolerance_pct": 5.0,
+        "measure": "tone",
+        "held": true,
+        "count": 7,
+        "minimum_mm_s": 4.818881093706503,
+        "maximum_mm_s": 4.97210089835894,
+        "mean_mm_s": 4.903474601393682,
+        "worst_error_pct": -3.622378125869936,
+        "duration_s": 64.5,
+        "values": [
+          4.902109526065815,
+          4.914842343551252,
+          4.97210089835894,
+          4.968236309731683,
+          4.818881093706503,
+          4.859794460573083,
+          4.8883575777684944
+        ]
+      }
+    },
+    {
+      "label": "50 Hz, 2 mm/s, from the calibration",
+      "regulation": {
+        "frequency_hz": 50.0,
+        "target_mm_s": 2.0,
+        "tolerance_pct": 5.0,
+        "measure": "tone",
+        "reached": false,
+        "velocity_mm_s": 1.8599101141217442,
+        "error_pct": -7.0044942939127885,
+        "amplitude_pct": 38.0401362791108,
+        "iterations": 8,
+        "started_from": "calibration",
+        "steps": [
+          {
+            "amplitude_pct": 25.179,
+            "velocity_mm_s": 1.393,
+            "error_pct": -30.35
+          },
+          {
+            "amplitude_pct": 36.152,
+            "velocity_mm_s": 1.838,
+            "error_pct": -8.1
+          },
+          {
+            "amplitude_pct": 40.145,
+            "velocity_mm_s": 2.2001,
+            "error_pct": 10.01
+          },
+          {
+            "amplitude_pct": 37.938,
+            "velocity_mm_s": 2.7429,
+            "error_pct": 37.15
+          },
+          {
+            "amplitude_pct": 27.662,
+            "velocity_mm_s": 1.3209,
+            "error_pct": -33.95
+          },
+          {
+            "amplitude_pct": 32.57,
+            "velocity_mm_s": 1.5389,
+            "error_pct": -23.05
+          },
+          {
+            "amplitude_pct": 42.948,
+            "velocity_mm_s": 2.4136,
+            "error_pct": 20.68
+          },
+          {
+            "amplitude_pct": 38.04,
+            "velocity_mm_s": 1.8599,
+            "error_pct": -7.0
+          }
+        ],
+        "reason": "not within 5 % after 8 measurements"
+      }
+    },
+    {
+      "label": "159.2 Hz, 1 mm/s, from the calibration",
+      "regulation": {
+        "frequency_hz": 159.2,
+        "target_mm_s": 1.0,
+        "tolerance_pct": 5.0,
+        "measure": "tone",
+        "reached": true,
+        "velocity_mm_s": 1.018956818176431,
+        "error_pct": 1.8956818176431023,
+        "amplitude_pct": 69.21441918405482,
+        "iterations": 1,
+        "started_from": "calibration",
+        "steps": [
+          {
+            "amplitude_pct": 69.214,
+            "velocity_mm_s": 1.019,
+            "error_pct": 1.9
+          }
+        ],
+        "reason": ""
+      },
+      "hold": {
+        "frequency_hz": 159.2,
+        "amplitude_pct": 69.21441918405482,
+        "target_mm_s": 1.0,
+        "tolerance_pct": 5.0,
+        "measure": "tone",
+        "held": true,
+        "count": 4,
+        "minimum_mm_s": 0.9974269209963976,
+        "maximum_mm_s": 1.0071478563730358,
+        "mean_mm_s": 1.0023402598343962,
+        "worst_error_pct": 0.7147856373035832,
+        "duration_s": 78.52,
+        "values": [
+          0.9974269209963976,
+          1.0071478563730358,
+          0.9979941244344699,
+          1.0067921375336817
+        ]
+      }
+    },
+    {
+      "label": "159.2 Hz, 5 mm/s, from the calibration",
+      "regulation": {
+        "frequency_hz": 159.2,
+        "target_mm_s": 5.0,
+        "tolerance_pct": 5.0,
+        "measure": "tone",
+        "reached": false,
+        "velocity_mm_s": 1.1580248389162735,
+        "error_pct": -76.83950322167453,
+        "amplitude_pct": 80.0,
+        "iterations": 1,
+        "started_from": "calibration",
+        "steps": [
+          {
+            "amplitude_pct": 80.0,
+            "velocity_mm_s": 1.158,
+            "error_pct": -76.84
+          }
+        ],
+        "reason": "1.158 mm/s at the 80 % limit is below the 5 mm/s asked"
+      }
+    },
+    {
+      "label": "159.2 Hz, 10 mm/s, from the calibration",
+      "regulation": {
+        "frequency_hz": 159.2,
+        "target_mm_s": 10.0,
+        "tolerance_pct": 5.0,
+        "measure": "tone",
+        "reached": false,
+        "velocity_mm_s": 1.1573399713361543,
+        "error_pct": -88.42660028663845,
+        "amplitude_pct": 80.0,
+        "iterations": 1,
+        "started_from": "calibration",
+        "steps": [
+          {
+            "amplitude_pct": 80.0,
+            "velocity_mm_s": 1.1573,
+            "error_pct": -88.43
+          }
+        ],
+        "reason": "1.157 mm/s at the 80 % limit is below the 10 mm/s asked"
+      }
+    }
+  ]
+}

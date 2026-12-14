@@ -1,0 +1,697 @@
+time	event	step	data	result
+2026-12-14 13:03:15.069	CONNECT	Setup/S-1	connect 5C168B: attempt 1 of 3 failed: could not connect to CE:CD:99:EE:91:C1: the dongle reported the connection lost (reason 0x3e)	-
+2026-12-14 13:03:16.551	CONNECT	Setup/S-1	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 14.690 s	SKIP
+2026-12-14 13:03:16.563	DELAY	Setup/S-2	500 ms	SKIP
+2026-12-14 13:03:17.088	TX	Setup/S-3	RD VERSION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:17.658	RX	Setup/S-3	ACK rd version = V11.05.0000 (61.898 ms, dongle clock)	PASS
+2026-12-14 13:03:17.674	TX	Setup/S-4	RD SHA (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:18.231	RX	Setup/S-4	ACK rd sha = 533434BB2 (45.917 ms, dongle clock)	PASS
+2026-12-14 13:03:18.246	TX	Setup/S-5	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:19.019	RX	Setup/S-5	ACK routine config = FACTORY (252.128 ms, dongle clock)	PASS
+2026-12-14 13:03:19.034	TX	A - BLE response integrity and command formats/A-01	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:19.789	RX	A - BLE response integrity and command formats/A-01	ACK routine config = FACTORY (244.614 ms, dongle clock)	PASS
+2026-12-14 13:03:19.805	TX	A - BLE response integrity and command formats/A-02	RD BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:20.388	RX	A - BLE response integrity and command formats/A-02	ACK rd battery = 3284 mV (74.804 ms, dongle clock)	PASS
+2026-12-14 13:03:20.403	TX	A - BLE response integrity and command formats/A-04a	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:20.483	RX	A - BLE response integrity and command formats/A-04a	ACK rd config = FACTORY (76.277 ms, dongle clock)	PASS
+2026-12-14 13:03:20.496	TX	A - BLE response integrity and command formats/A-03	ROUTINE CONFIG START NOTAPROFILE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:21.052	RX	A - BLE response integrity and command formats/A-03	NACK routine config UNKNOWN PROFILE (42.357 ms, dongle clock)	PASS
+2026-12-14 13:03:21.067	TX	A - BLE response integrity and command formats/A-04b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:21.114	RX	A - BLE response integrity and command formats/A-04b	ACK rd config = FACTORY (42.079 ms, dongle clock)	PASS
+2026-12-14 13:03:21.129	TX	A - BLE response integrity and command formats/A-05	RD BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:21.705	RX	A - BLE response integrity and command formats/A-05	ACK rd battery = 3262 mV (69.844 ms, dongle clock)	PASS
+2026-12-14 13:03:21.721	TX	A - BLE response integrity and command formats/A-06a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:21.984	RX	A - BLE response integrity and command formats/A-06a	ACK routine config = FACTORY (257.864 ms, dongle clock)	PASS
+2026-12-14 13:03:21.998	TX	A - BLE response integrity and command formats/A-06b	ROUTINE CONFIG START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:22.044	RX	A - BLE response integrity and command formats/A-06b	NACK routine config UNKNOWN PROFILE (40.638 ms, dongle clock)	PASS
+2026-12-14 13:03:22.060	TX	A - BLE response integrity and command formats/A-06c	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:22.104	RX	A - BLE response integrity and command formats/A-06c	ACK rd config = FACTORY (39.575 ms, dongle clock)	PASS
+2026-12-14 13:03:22.122	TX	A - BLE response integrity and command formats/A-07a	ROUTINE LIVEDATA START 3200 4096 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:22.164	RX	A - BLE response integrity and command formats/A-07a	ACK routine livedata = STARTED (36.252 ms, dongle clock)	PASS
+2026-12-14 13:03:22.183	DELAY	A - BLE response integrity and command formats/A-07b	3000 ms	SKIP
+2026-12-14 13:03:25.201	TX	A - BLE response integrity and command formats/A-07c	ROUTINE LIVEDATA START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:25.254	RX	A - BLE response integrity and command formats/A-07c	NACK routine livedata BAD PARAM (47.794 ms, dongle clock)	PASS
+2026-12-14 13:03:25.277	TX	A - BLE response integrity and command formats/A-45	RD LIVEDATA-Z (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:25.344	RX	A - BLE response integrity and command formats/A-45	ACK rd livedata-z = 4096 Samples (61.556 ms, dongle clock)	PASS
+2026-12-14 13:03:25.355	DELAY	A - BLE response integrity and command formats/A-45w	15000 ms	SKIP
+2026-12-14 13:03:40.375	TX	A - BLE response integrity and command formats/A-45x	RD VERSION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:40.433	RX	A - BLE response integrity and command formats/A-45x	ACK rd version = V11.05.0000 (54.046 ms, dongle clock)	SKIP
+2026-12-14 13:03:40.452	TX	A - BLE response integrity and command formats/A-45y	RD VERSION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:40.994	RX	A - BLE response integrity and command formats/A-45y	ACK rd version = V11.05.0000 (36.275 ms, dongle clock)	PASS
+2026-12-14 13:03:41.010	TX	A - BLE response integrity and command formats/A-07d	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:41.062	RX	A - BLE response integrity and command formats/A-07d	ACK wr abort (48.732 ms, dongle clock)	PASS
+2026-12-14 13:03:41.087	TX	A - BLE response integrity and command formats/A-08a	ROUTINE ASSIST START 60 30 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:41.153	RX	A - BLE response integrity and command formats/A-08a	ACK routine assist = STARTED (61.150 ms, dongle clock)	PASS
+2026-12-14 13:03:41.179	TX	A - BLE response integrity and command formats/A-08b	ROUTINE ASSIST START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:03:41.573	RX	A - BLE response integrity and command formats/A-08b	NACK routine assist BAD PARAM (388.723 ms, dongle clock)	PASS
+2026-12-14 13:03:41.596	DELAY	A - BLE response integrity and command formats/A-08c	65000 ms	SKIP
+2026-12-14 13:04:46.608	TX	A - BLE response integrity and command formats/A-10a	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:46.670	RX	A - BLE response integrity and command formats/A-10a	ACK rd rms-odr = 6400 Hz (57.479 ms, dongle clock)	PASS
+2026-12-14 13:04:46.685	TX	A - BLE response integrity and command formats/A-10b	WR RMS-ODR abc (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:46.730	RX	A - BLE response integrity and command formats/A-10b	NACK wr rms-odr ABC INVALID VALUE (40.693 ms, dongle clock)	PASS
+2026-12-14 13:04:46.746	TX	A - BLE response integrity and command formats/A-10c	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:46.790	RX	A - BLE response integrity and command formats/A-10c	ACK rd rms-odr = 6400 Hz (39.685 ms, dongle clock)	PASS
+2026-12-14 13:04:46.816	TX	A - BLE response integrity and command formats/A-11	WR FFT-FIRST-BIN 65535 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.092	RX	A - BLE response integrity and command formats/A-11	ACK wr fft-first-bin 65535 Bins (269.385 ms, dongle clock)	PASS
+2026-12-14 13:04:47.111	TX	A - BLE response integrity and command formats/A-12a	RD ALIVE-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.151	RX	A - BLE response integrity and command formats/A-12a	ACK rd alive-period = 600 Sec (34.788 ms, dongle clock)	PASS
+2026-12-14 13:04:47.167	TX	A - BLE response integrity and command formats/A-12	WR ALIVE-PERIOD 65535 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.211	RX	A - BLE response integrity and command formats/A-12	NACK wr alive-period 65535 OUT OF RANGE (38.900 ms, dongle clock)	PASS
+2026-12-14 13:04:47.229	TX	A - BLE response integrity and command formats/A-12c	RD ALIVE-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.270	RX	A - BLE response integrity and command formats/A-12c	ACK rd alive-period = 600 Sec (36.643 ms, dongle clock)	PASS
+2026-12-14 13:04:47.290	TX	A - BLE response integrity and command formats/A-13a	WR RMS-ODR aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.366	RX	A - BLE response integrity and command formats/A-13a	NACK wr rms-odr AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA INVALID VALUE (61.966 ms, dongle clock)	PASS
+2026-12-14 13:04:47.384	TX	A - BLE response integrity and command formats/A-13b	RD BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.481	RX	A - BLE response integrity and command formats/A-13b	ACK rd battery = 3275 mV (91.728 ms, dongle clock)	PASS
+2026-12-14 13:04:47.493	TX	A - BLE response integrity and command formats/A-14	WR ALIVE-PERIOD 600 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.780	RX	A - BLE response integrity and command formats/A-14	ACK wr alive-period 600 Sec (282.113 ms, dongle clock)	PASS
+2026-12-14 13:04:47.801	TX	A - BLE response integrity and command formats/A-15a	RD BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.870	RX	A - BLE response integrity and command formats/A-15a	ACK rd battery = 3275 mV (64.802 ms, dongle clock)	PASS
+2026-12-14 13:04:47.894	TX	A - BLE response integrity and command formats/A-15b	RD TEMPERATURE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:47.990	RX	A - BLE response integrity and command formats/A-15b	ACK rd temperature = 21562 mC (91.914 ms, dongle clock)	PASS
+2026-12-14 13:04:48.003	TX	A - BLE response integrity and command formats/A-15c	RD RUNSPD-FREQ-X (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.051	RX	A - BLE response integrity and command formats/A-15c	ACK rd runspd-freq-x = 0.00 Hz (43.078 ms, dongle clock)	PASS
+2026-12-14 13:04:48.064	TX	A - BLE response integrity and command formats/A-15d	RD RUNSPD-FREQ-Y (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.111	RX	A - BLE response integrity and command formats/A-15d	ACK rd runspd-freq-y = 0.00 Hz (41.922 ms, dongle clock)	PASS
+2026-12-14 13:04:48.126	TX	A - BLE response integrity and command formats/A-15e	RD RUNSPD-FREQ-Z (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.170	RX	A - BLE response integrity and command formats/A-15e	ACK rd runspd-freq-z = 0.00 Hz (40.022 ms, dongle clock)	PASS
+2026-12-14 13:04:48.187	TX	A - BLE response integrity and command formats/A-15f	RD RUNSPD-FAST (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.231	RX	A - BLE response integrity and command formats/A-15f	ACK rd runspd-fast = DISABLED (38.635 ms, dongle clock)	PASS
+2026-12-14 13:04:48.249	TX	A - BLE response integrity and command formats/A-15g	RD INTERFRAME-CONST (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.291	RX	A - BLE response integrity and command formats/A-15g	ACK rd interframe-const = ENABLED (36.812 ms, dongle clock)	PASS
+2026-12-14 13:04:48.311	TX	A - BLE response integrity and command formats/A-15h	RD DETECT-PARAM (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.350	RX	A - BLE response integrity and command formats/A-15h	ACK rd detect-param = 20 Waves (35.002 ms, dongle clock)	PASS
+2026-12-14 13:04:48.372	TX	A - BLE response integrity and command formats/A-15i	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.411	RX	A - BLE response integrity and command formats/A-15i	ACK rd detect-velrss = 20 0.1 mm/s (33.291 ms, dongle clock)	PASS
+2026-12-14 13:04:48.434	TX	A - BLE response integrity and command formats/A-15i2	RD DETECT-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.501	RX	A - BLE response integrity and command formats/A-15i2	ACK rd detect-method = ACCWAVE (61.121 ms, dongle clock)	PASS
+2026-12-14 13:04:48.528	TX	A - BLE response integrity and command formats/A-15j0	WR DETECT-METHOD PK2PK (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.802	RX	A - BLE response integrity and command formats/A-15j0	ACK wr detect-method PK2PK (267.447 ms, dongle clock)	PASS
+2026-12-14 13:04:48.823	TX	A - BLE response integrity and command formats/A-15j	RD DETECT-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:48.861	RX	A - BLE response integrity and command formats/A-15j	ACK rd detect-method = PK2PK (32.720 ms, dongle clock)	PASS
+2026-12-14 13:04:48.884	TX	A - BLE response integrity and command formats/A-15j1	WR DETECT-METHOD ACCWAVE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:49.162	RX	A - BLE response integrity and command formats/A-15j1	ACK wr detect-method ACCWAVE (270.760 ms, dongle clock)	PASS
+2026-12-14 13:04:49.180	TX	A - BLE response integrity and command formats/A-15k	RD LIVEDATA-X (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:04:49.221	RX	A - BLE response integrity and command formats/A-15k	ACK rd livedata-x = 0 Samples (35.281 ms, dongle clock)	PASS
+2026-12-14 13:04:49.243	DELAY	A - BLE response integrity and command formats/A-15k2	15000 ms	SKIP
+2026-12-14 13:05:04.266	TX	A - BLE response integrity and command formats/A-15k3	RD VERSION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:04.310	RX	A - BLE response integrity and command formats/A-15k3	ACK rd version = V11.05.0000 (39.132 ms, dongle clock)	SKIP
+2026-12-14 13:05:04.327	TX	A - BLE response integrity and command formats/A-15k4	RD VERSION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:04.885	RX	A - BLE response integrity and command formats/A-15k4	ACK rd version = V11.05.0000 (38.260 ms, dongle clock)	PASS
+2026-12-14 13:05:04.901	TX	A - BLE response integrity and command formats/A-16a	WR PREAMBLE-LENGTH 32 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:05.150	RX	A - BLE response integrity and command formats/A-16a	ACK wr preamble-length 32 Pairs (243.601 ms, dongle clock)	PASS
+2026-12-14 13:05:05.164	TX	A - BLE response integrity and command formats/A-16b	WR PREAMBLE-LENGTH 1023 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:05.420	RX	A - BLE response integrity and command formats/A-16b	ACK wr preamble-length 1023 Pairs (251.025 ms, dongle clock)	PASS
+2026-12-14 13:05:05.442	TX	A - BLE response integrity and command formats/A-16c	WR PREAMBLE-LENGTH 31 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:05.480	RX	A - BLE response integrity and command formats/A-16c	NACK wr preamble-length 31 OUT OF RANGE (32.523 ms, dongle clock)	PASS
+2026-12-14 13:05:05.504	TX	A - BLE response integrity and command formats/A-16d	WR PREAMBLE-LENGTH 1024 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:05.570	RX	A - BLE response integrity and command formats/A-16d	NACK wr preamble-length 1024 OUT OF RANGE (60.419 ms, dongle clock)	PASS
+2026-12-14 13:05:05.596	TX	A - BLE response integrity and command formats/A-16e	RD PREAMBLE-LENGTH (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:05.690	RX	A - BLE response integrity and command formats/A-16e	ACK rd preamble-length = 1023 Pairs (89.027 ms, dongle clock)	PASS
+2026-12-14 13:05:05.704	TX	A - BLE response integrity and command formats/A-16f	WR FRAMES-PER-PACKET 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:05.960	RX	A - BLE response integrity and command formats/A-16f	ACK wr frames-per-packet 1 Frames (250.611 ms, dongle clock)	PASS
+2026-12-14 13:05:05.982	TX	A - BLE response integrity and command formats/A-16f2	WR FRAMES-PER-PACKET 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:06.260	RX	A - BLE response integrity and command formats/A-16f2	ACK wr frames-per-packet 2 Frames (272.150 ms, dongle clock)	PASS
+2026-12-14 13:05:06.273	TX	A - BLE response integrity and command formats/A-16f3	WR FRAMES-PER-PACKET 3 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:06.530	RX	A - BLE response integrity and command formats/A-16f3	ACK wr frames-per-packet 3 Frames (251.945 ms, dongle clock)	PASS
+2026-12-14 13:05:06.552	TX	A - BLE response integrity and command formats/A-16f4	WR FRAMES-PER-PACKET 4 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:06.800	RX	A - BLE response integrity and command formats/A-16f4	ACK wr frames-per-packet 4 Frames (242.489 ms, dongle clock)	PASS
+2026-12-14 13:05:06.816	TX	A - BLE response integrity and command formats/A-16g	WR FRAMES-PER-PACKET 5 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:07.070	RX	A - BLE response integrity and command formats/A-16g	ACK wr frames-per-packet 5 Frames (248.816 ms, dongle clock)	PASS
+2026-12-14 13:05:07.093	TX	A - BLE response integrity and command formats/A-16h	WR FRAMES-PER-PACKET 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:07.160	RX	A - BLE response integrity and command formats/A-16h	NACK wr frames-per-packet 0 OUT OF RANGE (61.709 ms, dongle clock)	PASS
+2026-12-14 13:05:07.185	TX	A - BLE response integrity and command formats/A-16i	WR FRAMES-PER-PACKET 6 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:07.250	RX	A - BLE response integrity and command formats/A-16i	NACK wr frames-per-packet 6 OUT OF RANGE (59.682 ms, dongle clock)	PASS
+2026-12-14 13:05:07.273	TX	A - BLE response integrity and command formats/A-16j	RD FRAMES-PER-PACKET (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:07.340	RX	A - BLE response integrity and command formats/A-16j	ACK rd frames-per-packet = 5 Frames (61.200 ms, dongle clock)	PASS
+2026-12-14 13:05:07.365	TX	A - BLE response integrity and command formats/A-16k	WR IGNORE-DURATION 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:07.639	RX	A - BLE response integrity and command formats/A-16k	ACK wr ignore-duration 1 Sec (269.611 ms, dongle clock)	PASS
+2026-12-14 13:05:07.664	TX	A - BLE response integrity and command formats/A-16l	WR IGNORE-DURATION 300 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:07.939	RX	A - BLE response integrity and command formats/A-16l	ACK wr ignore-duration 300 Sec (269.877 ms, dongle clock)	PASS
+2026-12-14 13:05:07.965	DELAY	A - BLE response integrity and command formats/A-16w	45000 ms	SKIP
+2026-12-14 13:05:52.988	TX	A - BLE response integrity and command formats/A-16m	WR IGNORE-DURATION 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:53.028	RX	A - BLE response integrity and command formats/A-16m	NACK wr ignore-duration 0 OUT OF RANGE (35.078 ms, dongle clock)	PASS
+2026-12-14 13:05:53.049	TX	A - BLE response integrity and command formats/A-16n	WR IGNORE-DURATION 301 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:53.088	RX	A - BLE response integrity and command formats/A-16n	NACK wr ignore-duration 301 OUT OF RANGE (33.351 ms, dongle clock)	PASS
+2026-12-14 13:05:53.112	TX	A - BLE response integrity and command formats/A-16o	RD IGNORE-DURATION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:53.178	RX	A - BLE response integrity and command formats/A-16o	ACK rd ignore-duration = 300 Sec (61.288 ms, dongle clock)	PASS
+2026-12-14 13:05:53.205	TX	A - BLE response integrity and command formats/A-43a	Routine Config Start Factory (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:53.982	RX	A - BLE response integrity and command formats/A-43a	ACK routine config = FACTORY (267.625 ms, dongle clock)	PASS
+2026-12-14 13:05:53.997	TX	A - BLE response integrity and command formats/A-43b	wR aLIVE-pERIOD 600 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:05:54.771	RX	A - BLE response integrity and command formats/A-43b	ACK wr alive-period 600 Sec (255.468 ms, dongle clock)	PASS
+2026-12-14 13:05:54.787	DELAY	A - BLE response integrity and command formats/A-43w	45000 ms	SKIP
+2026-12-14 13:06:39.811	TX	A - BLE response integrity and command formats/A-43c	rD aLIVE-pERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:40.370	RX	A - BLE response integrity and command formats/A-43c	ACK rd alive-period = 600 Sec (40.557 ms, dongle clock)	PASS
+2026-12-14 13:06:40.386	TX	A - BLE response integrity and command formats/A-43d	Wr Preamble-Length 31 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:40.942	RX	A - BLE response integrity and command formats/A-43d	NACK wr preamble-length 31 OUT OF RANGE (35.358 ms, dongle clock)	PASS
+2026-12-14 13:06:40.957	TX	A - BLE response integrity and command formats/A-43e	Wr Rms-Odr Abc (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:41.504	RX	A - BLE response integrity and command formats/A-43e	NACK wr rms-odr ABC INVALID VALUE (34.098 ms, dongle clock)	PASS
+2026-12-14 13:06:41.520	TX	A - BLE response integrity and command formats/A-43f	Rd Bogus (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:42.081	RX	A - BLE response integrity and command formats/A-43f	NACK INVALID COMMAND (41.694 ms, dongle clock)	PASS
+2026-12-14 13:06:42.097	TX	A - BLE response integrity and command formats/A-43g	rOUTINE sTOP aLL (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:42.641	RX	A - BLE response integrity and command formats/A-43g	NACK routine stop NO ROUTINE STARTED (34.534 ms, dongle clock)	PASS
+2026-12-14 13:06:42.656	TX	A - BLE response integrity and command formats/A-43h	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:42.706	RX	A - BLE response integrity and command formats/A-43h	ACK rd config = FACTORY (45.016 ms, dongle clock)	PASS
+2026-12-14 13:06:42.719	TX	A - BLE response integrity and command formats/A-17a	WR PERMUTE-METHOD POLY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:43.485	RX	A - BLE response integrity and command formats/A-17a	ACK wr permute-method POLY (251.422 ms, dongle clock)	PASS
+2026-12-14 13:06:43.500	TX	A - BLE response integrity and command formats/A-17b	RD PERMUTE-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:44.060	RX	A - BLE response integrity and command formats/A-17b	ACK rd permute-method = POLY (40.496 ms, dongle clock)	PASS
+2026-12-14 13:06:44.075	TX	A - BLE response integrity and command formats/A-17c	WR PERMUTE-METHOD DISTANCE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:44.830	RX	A - BLE response integrity and command formats/A-17c	ACK wr permute-method DISTANCE (245.521 ms, dongle clock)	PASS
+2026-12-14 13:06:44.845	TX	A - BLE response integrity and command formats/A-17d	RD PERMUTE-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:45.403	RX	A - BLE response integrity and command formats/A-17d	ACK rd permute-method = DISTANCE (46.032 ms, dongle clock)	PASS
+2026-12-14 13:06:45.418	TX	A - BLE response integrity and command formats/A-17e	WR PERMUTE-METHOD NONE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:46.189	RX	A - BLE response integrity and command formats/A-17e	ACK wr permute-method NONE (252.615 ms, dongle clock)	PASS
+2026-12-14 13:06:46.204	TX	A - BLE response integrity and command formats/A-17f	RD PERMUTE-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:46.752	RX	A - BLE response integrity and command formats/A-17f	ACK rd permute-method = NONE (36.773 ms, dongle clock)	PASS
+2026-12-14 13:06:46.768	TX	A - BLE response integrity and command formats/A-18a	WR SYNC-ENABLE ON (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:47.026	RX	A - BLE response integrity and command formats/A-18a	ACK wr sync-enable ENABLE (252.637 ms, dongle clock)	PASS
+2026-12-14 13:06:47.047	TX	A - BLE response integrity and command formats/A-18b	WR SYNC-ENABLE OFF (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:47.297	RX	A - BLE response integrity and command formats/A-18b	ACK wr sync-enable DISABLE (244.014 ms, dongle clock)	PASS
+2026-12-14 13:06:47.325	TX	A - BLE response integrity and command formats/A-19a	RD ALIVE-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:47.386	RX	A - BLE response integrity and command formats/A-19a	ACK rd alive-period = 600 Sec (55.688 ms, dongle clock)	PASS
+2026-12-14 13:06:47.402	TX	A - BLE response integrity and command formats/A-19b	WR ALIVE-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:47.447	RX	A - BLE response integrity and command formats/A-19b	NACK wr alive-period INVALID VALUE (38.538 ms, dongle clock)	PASS
+2026-12-14 13:06:47.464	TX	A - BLE response integrity and command formats/A-19c	RD ALIVE-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:47.506	RX	A - BLE response integrity and command formats/A-19c	ACK rd alive-period = 600 Sec (36.522 ms, dongle clock)	PASS
+2026-12-14 13:06:47.527	TX	A - BLE response integrity and command formats/A-20a	WR TWFA-SAMPLES 1024 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:47.776	RX	A - BLE response integrity and command formats/A-20a	ACK wr twfa-samples 1024 Samples (243.174 ms, dongle clock)	PASS
+2026-12-14 13:06:47.792	TX	A - BLE response integrity and command formats/A-20b	WR TWFA-SAMPLES 1000 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:47.836	RX	A - BLE response integrity and command formats/A-20b	NACK wr twfa-samples 1000 INVALID VALUE (38.295 ms, dongle clock)	PASS
+2026-12-14 13:06:47.855	TX	A - BLE response integrity and command formats/A-20c	WR TWFA-SAMPLES 32768 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:47.927	RX	A - BLE response integrity and command formats/A-20c	NACK wr twfa-samples 32768 OUT OF RANGE (65.861 ms, dongle clock)	PASS
+2026-12-14 13:06:47.948	TX	A - BLE response integrity and command formats/A-20d	WR TWFB-SAMPLES 512 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:48.017	RX	A - BLE response integrity and command formats/A-20d	NACK wr twfb-samples 512 OUT OF RANGE (62.269 ms, dongle clock)	PASS
+2026-12-14 13:06:48.042	TX	A - BLE response integrity and command formats/A-21a	WR TWFA-SCALING 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:48.317	RX	A - BLE response integrity and command formats/A-21a	ACK wr twfa-scaling AUTO (268.955 ms, dongle clock)	PASS
+2026-12-14 13:06:48.337	TX	A - BLE response integrity and command formats/A-21b	WR TWFA-SCALING 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:48.586	RX	A - BLE response integrity and command formats/A-21b	ACK wr twfa-scaling LOWEST (243.804 ms, dongle clock)	PASS
+2026-12-14 13:06:48.602	TX	A - BLE response integrity and command formats/A-21c	WR TWFA-SCALING 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:48.855	RX	A - BLE response integrity and command formats/A-21c	ACK wr twfa-scaling LOW (248.949 ms, dongle clock)	PASS
+2026-12-14 13:06:48.883	TX	A - BLE response integrity and command formats/A-21d	RD TWFA-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:48.946	RX	A - BLE response integrity and command formats/A-21d	ACK rd twfa-scaling = LOW (16 g) (58.164 ms, dongle clock)	PASS
+2026-12-14 13:06:48.960	TX	A - BLE response integrity and command formats/A-21e	WR TWFA-SCALING 3 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:49.217	RX	A - BLE response integrity and command formats/A-21e	ACK wr twfa-scaling MEDIUM (251.148 ms, dongle clock)	PASS
+2026-12-14 13:06:49.241	TX	A - BLE response integrity and command formats/A-21f	WR TWFA-SCALING 4 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:49.516	RX	A - BLE response integrity and command formats/A-21f	ACK wr twfa-scaling HIGHEST (269.449 ms, dongle clock)	PASS
+2026-12-14 13:06:49.537	TX	A - BLE response integrity and command formats/A-21g	WR TWFA-SCALING AUTO (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:49.786	RX	A - BLE response integrity and command formats/A-21g	ACK wr twfa-scaling AUTO (243.280 ms, dongle clock)	PASS
+2026-12-14 13:06:49.805	TX	A - BLE response integrity and command formats/A-21h	WR TWFA-SCALING 5 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:49.846	RX	A - BLE response integrity and command formats/A-21h	NACK wr twfa-scaling 5 OUT OF RANGE (35.732 ms, dongle clock)	PASS
+2026-12-14 13:06:49.867	TX	A - BLE response integrity and command formats/A-21i	WR TWFA-SCALING FOO (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:49.906	RX	A - BLE response integrity and command formats/A-21i	NACK wr twfa-scaling FOO INVALID VALUE (33.772 ms, dongle clock)	PASS
+2026-12-14 13:06:49.929	TX	A - BLE response integrity and command formats/A-21j	WR TWFB-SCALING 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:50.205	RX	A - BLE response integrity and command formats/A-21j	ACK wr twfb-scaling AUTO (271.758 ms, dongle clock)	PASS
+2026-12-14 13:06:50.223	TX	A - BLE response integrity and command formats/A-21k	WR TWFB-SCALING 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:50.475	RX	A - BLE response integrity and command formats/A-21k	ACK wr twfb-scaling LOWEST (247.708 ms, dongle clock)	PASS
+2026-12-14 13:06:50.500	TX	A - BLE response integrity and command formats/A-21l	WR TWFB-SCALING 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:50.776	RX	A - BLE response integrity and command formats/A-21l	ACK wr twfb-scaling LOW (270.696 ms, dongle clock)	PASS
+2026-12-14 13:06:50.795	TX	A - BLE response integrity and command formats/A-21m	RD TWFB-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:50.837	RX	A - BLE response integrity and command formats/A-21m	ACK rd twfb-scaling = LOW (16 g) (35.596 ms, dongle clock)	PASS
+2026-12-14 13:06:50.857	TX	A - BLE response integrity and command formats/A-21n	WR TWFB-SCALING 3 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:51.106	RX	A - BLE response integrity and command formats/A-21n	ACK wr twfb-scaling MEDIUM (243.449 ms, dongle clock)	PASS
+2026-12-14 13:06:51.123	TX	A - BLE response integrity and command formats/A-21o	WR TWFB-SCALING 4 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:51.376	RX	A - BLE response integrity and command formats/A-21o	ACK wr twfb-scaling HIGHEST (248.020 ms, dongle clock)	PASS
+2026-12-14 13:06:51.403	TX	A - BLE response integrity and command formats/A-21p	WR TWFB-SCALING AUTO (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:51.676	RX	A - BLE response integrity and command formats/A-21p	ACK wr twfb-scaling AUTO (267.379 ms, dongle clock)	PASS
+2026-12-14 13:06:51.699	TX	A - BLE response integrity and command formats/A-21q	WR TWFB-SCALING 5 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:51.766	RX	A - BLE response integrity and command formats/A-21q	NACK wr twfb-scaling 5 OUT OF RANGE (61.365 ms, dongle clock)	PASS
+2026-12-14 13:06:51.793	TX	A - BLE response integrity and command formats/A-21r	WR TWFB-SCALING FOO (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:51.856	RX	A - BLE response integrity and command formats/A-21r	NACK wr twfb-scaling FOO INVALID VALUE (57.940 ms, dongle clock)	PASS
+2026-12-14 13:06:51.871	TX	A - BLE response integrity and command formats/A-22a	WR SHORT-CAPTURE 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:52.125	RX	A - BLE response integrity and command formats/A-22a	ACK wr short-capture 1 (249.490 ms, dongle clock)	PASS
+2026-12-14 13:06:52.150	TX	A - BLE response integrity and command formats/A-22b	WR SHORT-CAPTURE 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:52.217	RX	A - BLE response integrity and command formats/A-22b	NACK wr short-capture 2 OUT OF RANGE (60.959 ms, dongle clock)	PASS
+2026-12-14 13:06:52.244	TX	A - BLE response integrity and command formats/A-22c	WR FFT-MACHINE-OFF-COUNT 255 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:52.516	RX	A - BLE response integrity and command formats/A-22c	ACK wr fft-machine-off-count 255 (266.234 ms, dongle clock)	PASS
+2026-12-14 13:06:52.539	TX	A - BLE response integrity and command formats/A-22d	WR FFT-MACHINE-OFF-COUNT 256 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:52.607	RX	A - BLE response integrity and command formats/A-22d	NACK wr fft-machine-off-count 256 OUT OF RANGE (60.678 ms, dongle clock)	PASS
+2026-12-14 13:06:52.633	TX	A - BLE response integrity and command formats/A-23a	ROUTINE RUNSPD START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:52.696	RX	A - BLE response integrity and command formats/A-23a	ACK routine runspd = STARTED (57.136 ms, dongle clock)	PASS
+2026-12-14 13:06:52.710	DELAY	A - BLE response integrity and command formats/A-23b	2000 ms	SKIP
+2026-12-14 13:06:54.727	TX	A - BLE response integrity and command formats/A-23c	ROUTINE RUNSPD RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:57.495	RX	A - BLE response integrity and command formats/A-23c	ACK routine runspd = COMPLETE (2763.009 ms, dongle clock)	PASS
+2026-12-14 13:06:57.521	TX	A - BLE response integrity and command formats/A-24a	WR FRAMES-PER-PACKET 4 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:57.795	RX	A - BLE response integrity and command formats/A-24a	ACK wr frames-per-packet 4 Frames (269.403 ms, dongle clock)	PASS
+2026-12-14 13:06:57.814	TX	A - BLE response integrity and command formats/A-24b	RD FRAMES-PER-PACKET (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:57.855	RX	A - BLE response integrity and command formats/A-24b	ACK rd frames-per-packet = 4 Frames (36.733 ms, dongle clock)	PASS
+2026-12-14 13:06:57.874	TX	A - BLE response integrity and command formats/A-24c	WR PREAMBLE-LENGTH 64 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:58.125	RX	A - BLE response integrity and command formats/A-24c	ACK wr preamble-length 64 Pairs (245.871 ms, dongle clock)	PASS
+2026-12-14 13:06:58.151	TX	A - BLE response integrity and command formats/A-24d	RD PREAMBLE-LENGTH (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:58.215	RX	A - BLE response integrity and command formats/A-24d	ACK rd preamble-length = 64 Pairs (59.234 ms, dongle clock)	PASS
+2026-12-14 13:06:58.235	TX	A - BLE response integrity and command formats/A-24e	WR IGNORE-DURATION 30 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:06:58.485	RX	A - BLE response integrity and command formats/A-24e	ACK wr ignore-duration 30 Sec (245.117 ms, dongle clock)	PASS
+2026-12-14 13:06:58.501	DELAY	A - BLE response integrity and command formats/A-24w	45000 ms	SKIP
+2026-12-14 13:07:43.521	TX	A - BLE response integrity and command formats/A-24f	RD IGNORE-DURATION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:43.573	RX	A - BLE response integrity and command formats/A-24f	ACK rd ignore-duration = 30 Sec (47.343 ms, dongle clock)	PASS
+2026-12-14 13:07:43.599	TX	A - BLE response integrity and command formats/A-25	RD PN-VIB2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:43.664	RX	A - BLE response integrity and command formats/A-25	ACK rd pn-vib2 = VIB2 NOT AVAILABLE (60.014 ms, dongle clock)	PASS
+2026-12-14 13:07:43.677	TX	A - BLE response integrity and command formats/A-27a	RD LISTEN-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:44.234	RX	A - BLE response integrity and command formats/A-27a	ACK rd listen-enable = DISABLED (41.606 ms, dongle clock)	PASS
+2026-12-14 13:07:44.249	TX	A - BLE response integrity and command formats/A-27b	WR LISTEN-ENABLE TRUE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:45.020	RX	A - BLE response integrity and command formats/A-27b	ACK wr listen-enable ENABLE (248.934 ms, dongle clock)	PASS
+2026-12-14 13:07:45.035	TX	A - BLE response integrity and command formats/A-27c	RD LISTEN-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:45.579	RX	A - BLE response integrity and command formats/A-27c	ACK rd listen-enable = ENABLED (33.804 ms, dongle clock)	PASS
+2026-12-14 13:07:45.594	TX	A - BLE response integrity and command formats/A-27d	WR LISTEN-ENABLE FALSE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:46.358	RX	A - BLE response integrity and command formats/A-27d	ACK wr listen-enable DISABLE (253.847 ms, dongle clock)	PASS
+2026-12-14 13:07:46.373	TX	A - BLE response integrity and command formats/A-27e	RD LISTEN-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:46.931	RX	A - BLE response integrity and command formats/A-27e	ACK rd listen-enable = DISABLED (45.368 ms, dongle clock)	PASS
+2026-12-14 13:07:46.947	TX	A - BLE response integrity and command formats/A-28a	WR SYNC-ENABLE TRUE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:47.204	RX	A - BLE response integrity and command formats/A-28a	ACK wr sync-enable ENABLE (251.205 ms, dongle clock)	PASS
+2026-12-14 13:07:47.228	TX	A - BLE response integrity and command formats/A-28b	RD SYNC-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:47.295	RX	A - BLE response integrity and command formats/A-28b	ACK rd sync-enable = ENABLED (LISTEN-ENABLE IS DISABLED) (60.833 ms, dongle clock)	PASS
+2026-12-14 13:07:47.321	TX	A - BLE response integrity and command formats/A-28c	ROUTINE SYNC START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:47.414	RX	A - BLE response integrity and command formats/A-28c	NACK routine sync LISTEN-ENABLE IS FALSE (87.694 ms, dongle clock)	PASS
+2026-12-14 13:07:47.430	TX	A - BLE response integrity and command formats/A-28d	WR SYNC-ENABLE FALSE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:47.683	RX	A - BLE response integrity and command formats/A-28d	ACK wr sync-enable DISABLE (248.469 ms, dongle clock)	PASS
+2026-12-14 13:07:47.695	TX	A - BLE response integrity and command formats/A-29a	WR FFT-AXIS 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:47.952	RX	A - BLE response integrity and command formats/A-29a	ACK wr fft-axis 1 (253.684 ms, dongle clock)	PASS
+2026-12-14 13:07:47.975	TX	A - BLE response integrity and command formats/A-29b	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.013	RX	A - BLE response integrity and command formats/A-29b	ACK rd fft-axis = Y-AXIS (33.448 ms, dongle clock)	PASS
+2026-12-14 13:07:48.037	TX	A - BLE response integrity and command formats/A-29c	WR FFT-AXIS 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.312	RX	A - BLE response integrity and command formats/A-29c	ACK wr fft-axis 2 (271.803 ms, dongle clock)	PASS
+2026-12-14 13:07:48.335	TX	A - BLE response integrity and command formats/A-29d	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.373	RX	A - BLE response integrity and command formats/A-29d	ACK rd fft-axis = Z-AXIS (33.210 ms, dongle clock)	PASS
+2026-12-14 13:07:48.390	TX	A - BLE response integrity and command formats/A-29e	WR FFT-AXIS 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.642	RX	A - BLE response integrity and command formats/A-29e	ACK wr fft-axis 0 (247.929 ms, dongle clock)	PASS
+2026-12-14 13:07:48.655	TX	A - BLE response integrity and command formats/A-29f	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.703	RX	A - BLE response integrity and command formats/A-29f	ACK rd fft-axis = X-AXIS (43.372 ms, dongle clock)	PASS
+2026-12-14 13:07:48.717	TX	A - BLE response integrity and command formats/A-29g	WR FFT-AXIS 3 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.763	RX	A - BLE response integrity and command formats/A-29g	NACK wr fft-axis 3 OUT OF RANGE (41.461 ms, dongle clock)	PASS
+2026-12-14 13:07:48.778	TX	A - BLE response integrity and command formats/A-29h	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.823	RX	A - BLE response integrity and command formats/A-29h	ACK rd fft-axis = X-AXIS (40.136 ms, dongle clock)	PASS
+2026-12-14 13:07:48.841	TX	A - BLE response integrity and command formats/A-29i	WR FFT_AXIS 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.883	RX	A - BLE response integrity and command formats/A-29i	NACK INVALID COMMAND (37.472 ms, dongle clock)	PASS
+2026-12-14 13:07:48.903	TX	A - BLE response integrity and command formats/A-29j	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:48.943	RX	A - BLE response integrity and command formats/A-29j	ACK rd fft-axis = X-AXIS (35.952 ms, dongle clock)	PASS
+2026-12-14 13:07:48.965	TX	A - BLE response integrity and command formats/A-30a	RD BATTERY-PERCENTAGE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:49.503	RX	A - BLE response integrity and command formats/A-30a	NACK INVALID COMMAND (33.174 ms, dongle clock)	PASS
+2026-12-14 13:07:49.518	TX	A - BLE response integrity and command formats/A-30b	RD BP-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:50.077	RX	A - BLE response integrity and command formats/A-30b	NACK INVALID COMMAND (50.086 ms, dongle clock)	PASS
+2026-12-14 13:07:50.092	TX	A - BLE response integrity and command formats/A-30c	WR BP-TIME 50 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:50.650	RX	A - BLE response integrity and command formats/A-30c	NACK INVALID COMMAND (46.011 ms, dongle clock)	PASS
+2026-12-14 13:07:50.666	TX	A - BLE response integrity and command formats/A-30d	WR SYNC (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:51.226	RX	A - BLE response integrity and command formats/A-30d	NACK INVALID COMMAND (42.743 ms, dongle clock)	PASS
+2026-12-14 13:07:51.242	TX	A - BLE response integrity and command formats/A-30e	RD SYNC (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:51.786	RX	A - BLE response integrity and command formats/A-30e	NACK INVALID COMMAND (36.495 ms, dongle clock)	PASS
+2026-12-14 13:07:51.801	TX	A - BLE response integrity and command formats/A-30f	WR TEST-RUN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:52.357	RX	A - BLE response integrity and command formats/A-30f	NACK INVALID COMMAND (46.843 ms, dongle clock)	PASS
+2026-12-14 13:07:52.418	TX	A - BLE response integrity and command formats/A-30g	RD TEST-RESULT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:52.993	RX	A - BLE response integrity and command formats/A-30g	NACK INVALID COMMAND (59.651 ms, dongle clock)	PASS
+2026-12-14 13:07:53.009	TX	A - BLE response integrity and command formats/A-30h	WR MODE TEMPUS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:53.555	RX	A - BLE response integrity and command formats/A-30h	NACK INVALID COMMAND (38.971 ms, dongle clock)	PASS
+2026-12-14 13:07:53.570	TX	A - BLE response integrity and command formats/A-30i	RD BATTERY-LOADED (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:53.683	RX	A - BLE response integrity and command formats/A-30i	ACK rd battery-loaded = 3050 mV (107.927 ms, dongle clock)	PASS
+2026-12-14 13:07:53.710	TX	A - BLE response integrity and command formats/A-30j	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:53.773	RX	A - BLE response integrity and command formats/A-30j	ACK rd battery-time = 50 mSec (58.554 ms, dongle clock)	PASS
+2026-12-14 13:07:53.787	TX	A - BLE response integrity and command formats/A-31a	RD BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:53.863	RX	A - BLE response integrity and command formats/A-31a	ACK rd battery = 3262 mV (71.338 ms, dongle clock)	PASS
+2026-12-14 13:07:53.880	TX	A - BLE response integrity and command formats/A-31b	RD BATTERY-LOADED (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:53.985	RX	A - BLE response integrity and command formats/A-31b	ACK rd battery-loaded = 3046 mV (98.521 ms, dongle clock)	PASS
+2026-12-14 13:07:54.005	TX	A - BLE response integrity and command formats/A-31c	WR BATTERY-TIME 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:54.253	RX	A - BLE response integrity and command formats/A-31c	ACK wr battery-time 0 mSec (243.190 ms, dongle clock)	PASS
+2026-12-14 13:07:54.270	TX	A - BLE response integrity and command formats/A-31d	WR BATTERY-TIME 1000 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:54.523	RX	A - BLE response integrity and command formats/A-31d	ACK wr battery-time 1000 mSec (248.407 ms, dongle clock)	PASS
+2026-12-14 13:07:54.550	TX	A - BLE response integrity and command formats/A-31e	WR BATTERY-TIME 1001 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:54.614	RX	A - BLE response integrity and command formats/A-31e	NACK wr battery-time 1001 OUT OF RANGE (58.221 ms, dongle clock)	PASS
+2026-12-14 13:07:54.628	TX	A - BLE response integrity and command formats/A-31e2	WR BATTERY-TIME abc (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:54.674	RX	A - BLE response integrity and command formats/A-31e2	NACK wr battery-time ABC INVALID VALUE (39.586 ms, dongle clock)	PASS
+2026-12-14 13:07:54.691	TX	A - BLE response integrity and command formats/A-31f	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:54.734	RX	A - BLE response integrity and command formats/A-31f	ACK rd battery-time = 1000 mSec (37.555 ms, dongle clock)	PASS
+2026-12-14 13:07:54.753	TX	A - BLE response integrity and command formats/A-31g	WR BATTERY-TIME 50 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:55.004	RX	A - BLE response integrity and command formats/A-31g	ACK wr battery-time 50 mSec (245.103 ms, dongle clock)	PASS
+2026-12-14 13:07:55.019	TX	A - BLE response integrity and command formats/A-32a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:55.273	RX	A - BLE response integrity and command formats/A-32a	ACK routine config = FACTORY (247.986 ms, dongle clock)	PASS
+2026-12-14 13:07:55.289	TX	A - BLE response integrity and command formats/A-32b	RD ALIVE-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:55.839	RX	A - BLE response integrity and command formats/A-32b	ACK rd alive-period = 600 Sec (38.687 ms, dongle clock)	PASS
+2026-12-14 13:07:55.854	TX	A - BLE response integrity and command formats/A-32c	RD FFT-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:56.415	RX	A - BLE response integrity and command formats/A-32c	ACK rd fft-enable = DISABLED (43.800 ms, dongle clock)	PASS
+2026-12-14 13:07:56.431	TX	A - BLE response integrity and command formats/A-32d	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:56.988	RX	A - BLE response integrity and command formats/A-32d	ACK rd fft-axis = X-AXIS (37.604 ms, dongle clock)	PASS
+2026-12-14 13:07:57.004	TX	A - BLE response integrity and command formats/A-32e	RD FFT-FIRST-BIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:57.560	RX	A - BLE response integrity and command formats/A-32e	ACK rd fft-first-bin = 0 Bins (34.551 ms, dongle clock)	PASS
+2026-12-14 13:07:57.575	TX	A - BLE response integrity and command formats/A-32f	RD FFT-LAST-BIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:58.116	RX	A - BLE response integrity and command formats/A-32f	NACK INVALID COMMAND (32.855 ms, dongle clock)	PASS
+2026-12-14 13:07:58.131	TX	A - BLE response integrity and command formats/A-32g	RD FFT-TX-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:58.687	RX	A - BLE response integrity and command formats/A-32g	ACK rd fft-tx-period = 20 Sec (46.626 ms, dongle clock)	PASS
+2026-12-14 13:07:58.703	TX	A - BLE response integrity and command formats/A-32h	RD FFT-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:59.259	RX	A - BLE response integrity and command formats/A-32h	ACK rd fft-odr = 512 Hz (45.694 ms, dongle clock)	PASS
+2026-12-14 13:07:59.274	TX	A - BLE response integrity and command formats/A-32i	RD FFT-COMPRESS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:07:59.830	RX	A - BLE response integrity and command formats/A-32i	NACK INVALID COMMAND (43.742 ms, dongle clock)	PASS
+2026-12-14 13:07:59.845	TX	A - BLE response integrity and command formats/A-32j	RD FFT-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:00.398	RX	A - BLE response integrity and command formats/A-32j	ACK rd fft-samples = 512 Samples (42.863 ms, dongle clock)	PASS
+2026-12-14 13:08:00.414	TX	A - BLE response integrity and command formats/A-32k	RD FFT-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:00.977	RX	A - BLE response integrity and command formats/A-32k	ACK rd fft-scaling = AUTO (43.711 ms, dongle clock)	PASS
+2026-12-14 13:08:00.992	TX	A - BLE response integrity and command formats/A-32l	RD CONFIG-FRAME-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:01.546	RX	A - BLE response integrity and command formats/A-32l	ACK rd config-frame-enable = ENABLED (35.260 ms, dongle clock)	PASS
+2026-12-14 13:08:01.562	TX	A - BLE response integrity and command formats/A-32m	RD SYNC-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:02.108	RX	A - BLE response integrity and command formats/A-32m	ACK rd sync-enable = DISABLED (35.939 ms, dongle clock)	PASS
+2026-12-14 13:08:02.124	TX	A - BLE response integrity and command formats/A-32n	RD SYNC-RETRY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:02.687	RX	A - BLE response integrity and command formats/A-32n	ACK rd sync-retry = 3 Times (43.851 ms, dongle clock)	PASS
+2026-12-14 13:08:02.702	TX	A - BLE response integrity and command formats/A-32o	RD SYNC-WAIT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:03.256	RX	A - BLE response integrity and command formats/A-32o	ACK rd sync-wait = 100 mSec (35.974 ms, dongle clock)	PASS
+2026-12-14 13:08:03.271	TX	A - BLE response integrity and command formats/A-32p	RD DC-OFFSET-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:03.824	RX	A - BLE response integrity and command formats/A-32p	ACK rd dc-offset-enable = ENABLED (36.268 ms, dongle clock)	PASS
+2026-12-14 13:08:03.839	TX	A - BLE response integrity and command formats/A-32q	RD SHORT-CAPTURE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:04.392	RX	A - BLE response integrity and command formats/A-32q	ACK rd short-capture = 0 (38.480 ms, dongle clock)	PASS
+2026-12-14 13:08:04.407	TX	A - BLE response integrity and command formats/A-32r	RD FFT-MACHINE-OFF-COUNT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:04.962	RX	A - BLE response integrity and command formats/A-32r	ACK rd fft-machine-off-count = 0 (39.883 ms, dongle clock)	PASS
+2026-12-14 13:08:04.977	TX	A - BLE response integrity and command formats/A-32s	RD PERMUTE-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:05.533	RX	A - BLE response integrity and command formats/A-32s	ACK rd permute-method = DISTANCE (40.387 ms, dongle clock)	PASS
+2026-12-14 13:08:05.548	TX	A - BLE response integrity and command formats/A-32t	RD ACC (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:06.105	RX	A - BLE response integrity and command formats/A-32t	ACK rd acc = KX134 (39.871 ms, dongle clock)	PASS
+2026-12-14 13:08:06.120	TX	A - BLE response integrity and command formats/A-32u	RD PCB (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:06.678	RX	A - BLE response integrity and command formats/A-32u	ACK rd pcb = V4X (37.736 ms, dongle clock)	PASS
+2026-12-14 13:08:06.693	TX	A - BLE response integrity and command formats/A-32v	RD ASSEMBLY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:07.249	RX	A - BLE response integrity and command formats/A-32v	ACK rd assembly = VE00-PP01-PCB4X (34.590 ms, dongle clock)	PASS
+2026-12-14 13:08:07.265	TX	A - BLE response integrity and command formats/A-33a	RD VERSION-BLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:07.302	RX	A - BLE response integrity and command formats/A-33a	ACK rd version-ble = V7.02.0000 (32.754 ms, dongle clock)	PASS
+2026-12-14 13:08:07.327	TX	A - BLE response integrity and command formats/A-33b	RD VERSION-DFU (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:07.392	RX	A - BLE response integrity and command formats/A-33b	ACK rd version-dfu = V2.00.0000 (60.301 ms, dongle clock)	PASS
+2026-12-14 13:08:07.404	TX	A - BLE response integrity and command formats/A-33c	WR ACC KX134 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:07.662	RX	A - BLE response integrity and command formats/A-33c	ACK wr acc KX134 (253.357 ms, dongle clock)	PASS
+2026-12-14 13:08:07.682	TX	A - BLE response integrity and command formats/A-33d	WR ACC IIS3DWB10IS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:07.723	RX	A - BLE response integrity and command formats/A-33d	NACK wr acc IIS3DWB10IS NOT FITTED (35.337 ms, dongle clock)	PASS
+2026-12-14 13:08:07.744	TX	A - BLE response integrity and command formats/A-33e	RD ACC (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:07.782	RX	A - BLE response integrity and command formats/A-33e	ACK rd acc = KX134 (33.901 ms, dongle clock)	PASS
+2026-12-14 13:08:07.806	TX	A - BLE response integrity and command formats/A-33f	WR TEST GATEWAY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.082	RX	A - BLE response integrity and command formats/A-33f	ACK wr test GATEWAY (271.776 ms, dongle clock)	PASS
+2026-12-14 13:08:08.100	TX	A - BLE response integrity and command formats/A-33g	RD TEST (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.142	RX	A - BLE response integrity and command formats/A-33g	ACK rd test = 3 GATEWAY (38.289 ms, dongle clock)	PASS
+2026-12-14 13:08:08.161	TX	A - BLE response integrity and command formats/A-33h	WR TEST IIS3DWB10IS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.203	RX	A - BLE response integrity and command formats/A-33h	NACK wr test IIS3DWB10IS NOT FITTED (36.507 ms, dongle clock)	PASS
+2026-12-14 13:08:08.223	TX	A - BLE response integrity and command formats/A-33i	WR TEST CW (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.472	RX	A - BLE response integrity and command formats/A-33i	ACK wr test CW (244.662 ms, dongle clock)	PASS
+2026-12-14 13:08:08.485	TX	A - BLE response integrity and command formats/A-33j	RD TEST (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.532	RX	A - BLE response integrity and command formats/A-33j	ACK rd test = 0 CW (42.754 ms, dongle clock)	PASS
+2026-12-14 13:08:08.547	TX	A - BLE response integrity and command formats/A-33k	IOCNTRL LED ON (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.592	RX	A - BLE response integrity and command formats/A-33k	ACK iocntrl INDICATION ON (41.193 ms, dongle clock)	PASS
+2026-12-14 13:08:08.608	TX	A - BLE response integrity and command formats/A-33l	IOCNTRL LED RELEASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.652	RX	A - BLE response integrity and command formats/A-33l	ACK iocntrl INDICATION RELEASE (39.247 ms, dongle clock)	PASS
+2026-12-14 13:08:08.670	TX	A - BLE response integrity and command formats/A-33m	IOCNTRL LED RELEASE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.714	RX	A - BLE response integrity and command formats/A-33m	NACK iocntrl INDICATION RELEASE LED was not under IOCNTRL (37.650 ms, dongle clock)	PASS
+2026-12-14 13:08:08.732	TX	A - BLE response integrity and command formats/A-34a	WR FFT_AXIS 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.772	RX	A - BLE response integrity and command formats/A-34a	NACK INVALID COMMAND (35.686 ms, dongle clock)	PASS
+2026-12-14 13:08:08.792	TX	A - BLE response integrity and command formats/A-34b	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.832	RX	A - BLE response integrity and command formats/A-34b	ACK rd fft-axis = X-AXIS (35.329 ms, dongle clock)	PASS
+2026-12-14 13:08:08.854	TX	A - BLE response integrity and command formats/A-34c	WR FFT_AXIS 3 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:08.892	RX	A - BLE response integrity and command formats/A-34c	NACK INVALID COMMAND (33.520 ms, dongle clock)	PASS
+2026-12-14 13:08:08.915	TX	A - BLE response integrity and command formats/A-34d	WR FFT-AXIS 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:09.192	RX	A - BLE response integrity and command formats/A-34d	ACK wr fft-axis 1 (272.451 ms, dongle clock)	PASS
+2026-12-14 13:08:09.207	TX	A - BLE response integrity and command formats/A-34e	WR FFT_AXIS 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:09.252	RX	A - BLE response integrity and command formats/A-34e	NACK INVALID COMMAND (40.742 ms, dongle clock)	PASS
+2026-12-14 13:08:09.268	TX	A - BLE response integrity and command formats/A-34f	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:09.312	RX	A - BLE response integrity and command formats/A-34f	ACK rd fft-axis = Y-AXIS (39.622 ms, dongle clock)	PASS
+2026-12-14 13:08:09.329	TX	A - BLE response integrity and command formats/A-35a	WR ALIVE-PERIOD 9 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:09.372	RX	A - BLE response integrity and command formats/A-35a	NACK wr alive-period 9 OUT OF RANGE (38.221 ms, dongle clock)	PASS
+2026-12-14 13:08:09.391	TX	A - BLE response integrity and command formats/A-35b	WR ALIVE-PERIOD 10 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:09.642	RX	A - BLE response integrity and command formats/A-35b	ACK wr alive-period 10 Sec (246.061 ms, dongle clock)	PASS
+2026-12-14 13:08:09.667	TX	A - BLE response integrity and command formats/A-35c	WR FFT-ODR 99 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:09.732	RX	A - BLE response integrity and command formats/A-35c	NACK wr fft-odr 99 OUT OF RANGE (60.825 ms, dongle clock)	PASS
+2026-12-14 13:08:09.744	TX	A - BLE response integrity and command formats/A-35d	WR FFT-ODR 800 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:10.002	RX	A - BLE response integrity and command formats/A-35d	ACK wr fft-odr 800 Hz (253.369 ms, dongle clock)	PASS
+2026-12-14 13:08:10.020	TX	A - BLE response integrity and command formats/A-35e	WR FFT-ODR 6401 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:10.062	RX	A - BLE response integrity and command formats/A-35e	NACK wr fft-odr 6401 OUT OF RANGE (38.067 ms, dongle clock)	PASS
+2026-12-14 13:08:10.082	TX	A - BLE response integrity and command formats/A-35f	WR FFT-TX-PERIOD 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:10.122	RX	A - BLE response integrity and command formats/A-35f	NACK wr fft-tx-period 0 OUT OF RANGE (35.943 ms, dongle clock)	PASS
+2026-12-14 13:08:10.144	TX	A - BLE response integrity and command formats/A-35g	WR FFT-TX-PERIOD 20 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:10.392	RX	A - BLE response integrity and command formats/A-35g	ACK wr fft-tx-period 20 Sec (243.161 ms, dongle clock)	PASS
+2026-12-14 13:08:10.408	TX	A - BLE response integrity and command formats/A-35h	WR FFT-TX-PERIOD 3601 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:11.023	RX	A - BLE response integrity and command formats/A-35h	NACK wr fft-tx-period 3601 OUT OF RANGE (609.326 ms, dongle clock)	PASS
+2026-12-14 13:08:11.047	TX	A - BLE response integrity and command formats/A-35i	WR SYNC-RETRY 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:11.113	RX	A - BLE response integrity and command formats/A-35i	NACK wr sync-retry 0 OUT OF RANGE (59.906 ms, dongle clock)	PASS
+2026-12-14 13:08:11.140	TX	A - BLE response integrity and command formats/A-35j	WR SYNC-RETRY 3 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:11.413	RX	A - BLE response integrity and command formats/A-35j	ACK wr sync-retry 3 Times (267.411 ms, dongle clock)	PASS
+2026-12-14 13:08:11.434	TX	A - BLE response integrity and command formats/A-35k	WR SYNC-RETRY 4 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:11.473	RX	A - BLE response integrity and command formats/A-35k	NACK wr sync-retry 4 OUT OF RANGE (33.038 ms, dongle clock)	PASS
+2026-12-14 13:08:11.496	TX	A - BLE response integrity and command formats/A-35l	WR SYNC-WAIT 9 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:11.563	RX	A - BLE response integrity and command formats/A-35l	NACK wr sync-wait 9 OUT OF RANGE (61.090 ms, dongle clock)	PASS
+2026-12-14 13:08:11.588	TX	A - BLE response integrity and command formats/A-35m	WR SYNC-WAIT 100 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:11.863	RX	A - BLE response integrity and command formats/A-35m	ACK wr sync-wait 100 mSec (269.019 ms, dongle clock)	PASS
+2026-12-14 13:08:11.883	TX	A - BLE response integrity and command formats/A-35n	WR SYNC-WAIT 501 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:11.923	RX	A - BLE response integrity and command formats/A-35n	NACK wr sync-wait 501 OUT OF RANGE (34.283 ms, dongle clock)	PASS
+2026-12-14 13:08:11.945	TX	A - BLE response integrity and command formats/A-35o	WR FFT-LAST-BIN 100 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:12.013	RX	A - BLE response integrity and command formats/A-35o	NACK INVALID COMMAND (61.864 ms, dongle clock)	PASS
+2026-12-14 13:08:12.039	TX	A - BLE response integrity and command formats/A-35p	WR TWFA-ODR 25600 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:12.313	RX	A - BLE response integrity and command formats/A-35p	ACK wr twfa-odr 25600 Hz (268.619 ms, dongle clock)	PASS
+2026-12-14 13:08:12.334	TX	A - BLE response integrity and command formats/A-35q	WR TWFA-ODR 25601 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:12.402	RX	A - BLE response integrity and command formats/A-35q	NACK wr twfa-odr 25601 OUT OF RANGE (63.656 ms, dongle clock)	PASS
+2026-12-14 13:08:12.428	TX	A - BLE response integrity and command formats/A-35q2	WR TWFA-ODR 20000 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:12.493	RX	A - BLE response integrity and command formats/A-35q2	NACK wr twfa-odr 20000 INVALID VALUE (59.585 ms, dongle clock)	PASS
+2026-12-14 13:08:12.520	TX	A - BLE response integrity and command formats/A-35r	WR TWFA-X-TX 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:12.792	RX	A - BLE response integrity and command formats/A-35r	ACK wr twfa-x-tx 2 (267.153 ms, dongle clock)	PASS
+2026-12-14 13:08:12.814	TX	A - BLE response integrity and command formats/A-35s	WR DETECT-COUNT 20 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:13.062	RX	A - BLE response integrity and command formats/A-35s	ACK wr detect-count 20 Ticks (243.336 ms, dongle clock)	PASS
+2026-12-14 13:08:13.075	TX	A - BLE response integrity and command formats/A-35t	WR DETECT-FORCE 400 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:13.333	RX	A - BLE response integrity and command formats/A-35t	ACK wr detect-force 400 mg (252.443 ms, dongle clock)	PASS
+2026-12-14 13:08:13.354	TX	A - BLE response integrity and command formats/A-35u	WR DETECT-PARAM 20 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:13.602	RX	A - BLE response integrity and command formats/A-35u	ACK wr detect-param 20 Waves (243.504 ms, dongle clock)	PASS
+2026-12-14 13:08:13.621	TX	A - BLE response integrity and command formats/A-35v	WR DETECT-VELRSS 20 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:13.873	RX	A - BLE response integrity and command formats/A-35v	ACK wr detect-velrss 20 0.1 mm/s (246.588 ms, dongle clock)	PASS
+2026-12-14 13:08:13.885	TX	A - BLE response integrity and command formats/A-35w	WR RMS-FMIN 7 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:14.142	RX	A - BLE response integrity and command formats/A-35w	ACK wr rms-fmin 7 Hz (252.757 ms, dongle clock)	PASS
+2026-12-14 13:08:14.165	TX	A - BLE response integrity and command formats/A-35x	WR DETECT-METHOD ACCWAVE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:14.442	RX	A - BLE response integrity and command formats/A-35x	ACK wr detect-method ACCWAVE (272.411 ms, dongle clock)	PASS
+2026-12-14 13:08:14.461	TX	A - BLE response integrity and command formats/A-35y	WR TWFA-ENABLE on (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:14.712	RX	A - BLE response integrity and command formats/A-35y	ACK wr twfa-enable ENABLE (246.688 ms, dongle clock)	PASS
+2026-12-14 13:08:14.728	TX	A - BLE response integrity and command formats/A-35z	WR TWFA-ENABLE maybe (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:14.773	RX	A - BLE response integrity and command formats/A-35z	NACK wr twfa-enable MAYBE INVALID VALUE (38.792 ms, dongle clock)	PASS
+2026-12-14 13:08:14.791	TX	A - BLE response integrity and command formats/A-35r0	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.043	RX	A - BLE response integrity and command formats/A-35r0	ACK routine config = FACTORY (245.851 ms, dongle clock)	PASS
+2026-12-14 13:08:15.054	TX	A - BLE response integrity and command formats/A-36a	WR ALIVE-PERIOD 0x3C (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.103	RX	A - BLE response integrity and command formats/A-36a	NACK wr alive-period 0x3C INVALID VALUE (42.921 ms, dongle clock)	PASS
+2026-12-14 13:08:15.115	TX	A - BLE response integrity and command formats/A-36b	WR ALIVE-PERIOD -5 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.162	RX	A - BLE response integrity and command formats/A-36b	NACK wr alive-period -5 INVALID VALUE (41.996 ms, dongle clock)	PASS
+2026-12-14 13:08:15.178	TX	A - BLE response integrity and command formats/A-36c	WR ALIVE-PERIOD 12abc (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.223	RX	A - BLE response integrity and command formats/A-36c	NACK wr alive-period 12ABC INVALID VALUE (39.214 ms, dongle clock)	PASS
+2026-12-14 13:08:15.240	TX	A - BLE response integrity and command formats/A-36d	WR ALIVE-PERIOD +60 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.283	RX	A - BLE response integrity and command formats/A-36d	NACK wr alive-period +60 INVALID VALUE (37.688 ms, dongle clock)	PASS
+2026-12-14 13:08:15.302	TX	A - BLE response integrity and command formats/A-36e	WR ALIVE-PERIOD 010 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.552	RX	A - BLE response integrity and command formats/A-36e	ACK wr alive-period 10 Sec (245.279 ms, dongle clock)	PASS
+2026-12-14 13:08:15.566	TX	A - BLE response integrity and command formats/A-36f	WR ALIVE-PERIOD 4294967295 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.613	RX	A - BLE response integrity and command formats/A-36f	NACK wr alive-period 4294967295 OUT OF RANGE (40.625 ms, dongle clock)	PASS
+2026-12-14 13:08:15.628	TX	A - BLE response integrity and command formats/A-36g	WR ALIVE-PERIOD 4294967296 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.673	RX	A - BLE response integrity and command formats/A-36g	NACK wr alive-period 4294967296 INVALID VALUE (38.984 ms, dongle clock)	PASS
+2026-12-14 13:08:15.689	TX	A - BLE response integrity and command formats/A-36h	ROUTINE LIVEDATA START 0x0C80 4096 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:15.732	RX	A - BLE response integrity and command formats/A-36h	NACK routine livedata BAD PARAM (37.390 ms, dongle clock)	PASS
+2026-12-14 13:08:15.751	TX	A - BLE response integrity and command formats/A-36i	WR ALIVE-PERIOD 600 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:16.002	RX	A - BLE response integrity and command formats/A-36i	ACK wr alive-period 600 Sec (246.351 ms, dongle clock)	PASS
+2026-12-14 13:08:16.023	TX	A - BLE response integrity and command formats/A-37a	WR TWFA-SAMPLES 512 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:16.272	RX	A - BLE response integrity and command formats/A-37a	ACK wr twfa-samples 512 Samples (244.534 ms, dongle clock)	PASS
+2026-12-14 13:08:16.298	TX	A - BLE response integrity and command formats/A-37b	WR TWFA-SAMPLES 256 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:16.362	RX	A - BLE response integrity and command formats/A-37b	NACK wr twfa-samples 256 OUT OF RANGE (59.359 ms, dongle clock)	PASS
+2026-12-14 13:08:16.374	TX	A - BLE response integrity and command formats/A-37c	WR TWFB-SAMPLES 3000 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:16.423	RX	A - BLE response integrity and command formats/A-37c	NACK wr twfb-samples 3000 INVALID VALUE (42.909 ms, dongle clock)	PASS
+2026-12-14 13:08:16.436	TX	A - BLE response integrity and command formats/A-37d	WR FFT-SAMPLES 32 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:16.694	RX	A - BLE response integrity and command formats/A-37d	ACK wr fft-samples 32 Samples (250.984 ms, dongle clock)	PASS
+2026-12-14 13:08:16.715	TX	A - BLE response integrity and command formats/A-37e	WR FFT-SAMPLES 100 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:16.782	RX	A - BLE response integrity and command formats/A-37e	NACK wr fft-samples 100 INVALID VALUE (62.114 ms, dongle clock)	PASS
+2026-12-14 13:08:16.807	TX	A - BLE response integrity and command formats/A-37f	WR FFT-SAMPLES 1024 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:16.873	RX	A - BLE response integrity and command formats/A-37f	NACK wr fft-samples 1024 OUT OF RANGE (59.965 ms, dongle clock)	PASS
+2026-12-14 13:08:16.885	TX	A - BLE response integrity and command formats/A-37g	WR TWFA-SCALING 16 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:16.932	RX	A - BLE response integrity and command formats/A-37g	NACK wr twfa-scaling 16 OUT OF RANGE (42.540 ms, dongle clock)	PASS
+2026-12-14 13:08:16.947	TX	A - BLE response integrity and command formats/A-37h	WR TWFA-SCALING ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:17.202	RX	A - BLE response integrity and command formats/A-37h	ACK wr twfa-scaling AUTO (250.008 ms, dongle clock)	PASS
+2026-12-14 13:08:17.225	TX	A - BLE response integrity and command formats/A-37i	WR TWFA-SCALING DISABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:17.503	RX	A - BLE response integrity and command formats/A-37i	ACK wr twfa-scaling HIGHEST (271.309 ms, dongle clock)	PASS
+2026-12-14 13:08:17.523	TX	A - BLE response integrity and command formats/A-37j	WR FFT-SCALING LOWEST (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:17.772	RX	A - BLE response integrity and command formats/A-37j	ACK wr fft-scaling LOWEST (243.694 ms, dongle clock)	PASS
+2026-12-14 13:08:17.787	TX	A - BLE response integrity and command formats/A-37k	RD FFT-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:17.832	RX	A - BLE response integrity and command formats/A-37k	ACK rd fft-scaling = LOWEST (8 g) (40.462 ms, dongle clock)	PASS
+2026-12-14 13:08:17.849	TX	A - BLE response integrity and command formats/A-37l	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:18.102	RX	A - BLE response integrity and command formats/A-37l	ACK routine config = FACTORY (247.951 ms, dongle clock)	PASS
+2026-12-14 13:08:18.115	TX	A - BLE response integrity and command formats/A-26a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:18.372	RX	A - BLE response integrity and command formats/A-26a	ACK routine config = FACTORY (251.492 ms, dongle clock)	PASS
+2026-12-14 13:08:18.394	TX	A - BLE response integrity and command formats/A-26b	RD FRAMES-PER-PACKET (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:18.432	RX	A - BLE response integrity and command formats/A-26b	ACK rd frames-per-packet = 3 Frames (33.201 ms, dongle clock)	PASS
+2026-12-14 13:08:18.455	TX	A - BLE response integrity and command formats/A-26c	RD PREAMBLE-LENGTH (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:18.522	RX	A - BLE response integrity and command formats/A-26c	ACK rd preamble-length = 32 Pairs (62.126 ms, dongle clock)	PASS
+2026-12-14 13:08:18.547	TX	A - BLE response integrity and command formats/A-26d	RD IGNORE-DURATION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:18.612	RX	A - BLE response integrity and command formats/A-26d	ACK rd ignore-duration = 10 Sec (59.519 ms, dongle clock)	PASS
+2026-12-14 13:08:18.625	TX	B - Configuration profiles/B-01a	ROUTINE CONFIG START PERFORMANCE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:18.882	RX	B - Configuration profiles/B-01a	ACK routine config = PERFORMANCE (251.245 ms, dongle clock)	PASS
+2026-12-14 13:08:18.903	TX	B - Configuration profiles/B-01b	RD FFT-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:18.942	RX	B - Configuration profiles/B-01b	ACK rd fft-enable = DISABLED (34.776 ms, dongle clock)	PASS
+2026-12-14 13:08:18.965	TX	B - Configuration profiles/B-01c	RD FFT-SCALE-FIXED (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:19.001	RX	B - Configuration profiles/B-01c	NACK INVALID COMMAND (32.450 ms, dongle clock)	PASS
+2026-12-14 13:08:19.027	TX	B - Configuration profiles/B-01e	RD LISTEN-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:19.092	RX	B - Configuration profiles/B-01e	ACK rd listen-enable = DISABLED (60.323 ms, dongle clock)	PASS
+2026-12-14 13:08:19.119	TX	B - Configuration profiles/B-01d	RD SYNC-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:19.182	RX	B - Configuration profiles/B-01d	ACK rd sync-enable = DISABLED (58.520 ms, dongle clock)	PASS
+2026-12-14 13:08:19.195	TX	B - Configuration profiles/B-02	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:19.242	RX	B - Configuration profiles/B-02	ACK rd config = PERFORMANCE (42.035 ms, dongle clock)	PASS
+2026-12-14 13:08:19.263	TX	B - Configuration profiles/B-03a	ROUTINE CONFIG START DEFAULT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:19.512	RX	B - Configuration profiles/B-03a	ACK routine config = DEFAULT (243.946 ms, dongle clock)	PASS
+2026-12-14 13:08:19.538	TX	B - Configuration profiles/B-03b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:19.602	RX	B - Configuration profiles/B-03b	ACK rd config = DEFAULT (59.063 ms, dongle clock)	PASS
+2026-12-14 13:08:19.616	TX	B - Configuration profiles/B-04a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:19.872	RX	B - Configuration profiles/B-04a	ACK routine config = FACTORY (250.516 ms, dongle clock)	PASS
+2026-12-14 13:08:19.894	TX	B - Configuration profiles/B-04b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:19.932	RX	B - Configuration profiles/B-04b	ACK rd config = FACTORY (33.037 ms, dongle clock)	PASS
+2026-12-14 13:08:19.955	TX	B - Configuration profiles/B-05a	ROUTINE CONFIG START BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:20.232	RX	B - Configuration profiles/B-05a	ACK routine config = BATTERY (271.151 ms, dongle clock)	PASS
+2026-12-14 13:08:20.250	TX	B - Configuration profiles/B-05b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:20.292	RX	B - Configuration profiles/B-05b	ACK rd config = BATTERY (37.405 ms, dongle clock)	PASS
+2026-12-14 13:08:20.312	TX	B - Configuration profiles/B-06a	ROUTINE CONFIG START ROPING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:20.562	RX	B - Configuration profiles/B-06a	ACK routine config = ROPING (244.167 ms, dongle clock)	PASS
+2026-12-14 13:08:20.574	TX	B - Configuration profiles/B-06b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:20.621	RX	B - Configuration profiles/B-06b	ACK rd config = ROPING (42.989 ms, dongle clock)	PASS
+2026-12-14 13:08:20.636	TX	B - Configuration profiles/B-07a	ROUTINE CONFIG START ALIVE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:20.892	RX	B - Configuration profiles/B-07a	ACK routine config = ALIVE (250.894 ms, dongle clock)	PASS
+2026-12-14 13:08:20.910	TX	B - Configuration profiles/B-07b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:20.951	RX	B - Configuration profiles/B-07b	ACK rd config = ALIVE (37.083 ms, dongle clock)	PASS
+2026-12-14 13:08:20.972	TX	B - Configuration profiles/B-08a	WR IGNORE-DURATION 31 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:08:21.222	RX	B - Configuration profiles/B-08a	ACK wr ignore-duration 31 Sec (244.653 ms, dongle clock)	PASS
+2026-12-14 13:08:21.247	DELAY	B - Configuration profiles/B-08w	45000 ms	SKIP
+2026-12-14 13:09:06.259	TX	B - Configuration profiles/B-08b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:06.310	RX	B - Configuration profiles/B-08b	ACK rd config = CUSTOM (46.772 ms, dongle clock)	PASS
+2026-12-14 13:09:06.336	TX	B - Configuration profiles/B-09a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:06.610	RX	B - Configuration profiles/B-09a	ACK routine config = FACTORY (268.554 ms, dongle clock)	PASS
+2026-12-14 13:09:06.629	TX	B - Configuration profiles/B-09b	RD FRAMES-PER-PACKET (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:06.670	RX	B - Configuration profiles/B-09b	ACK rd frames-per-packet = 3 Frames (36.058 ms, dongle clock)	PASS
+2026-12-14 13:09:06.692	TX	B - Configuration profiles/B-09c	ROUTINE CONFIG START ROPING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:06.940	RX	B - Configuration profiles/B-09c	ACK routine config = ROPING (242.946 ms, dongle clock)	PASS
+2026-12-14 13:09:06.955	TX	B - Configuration profiles/B-09d	RD FRAMES-PER-PACKET (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.000	RX	B - Configuration profiles/B-09d	ACK rd frames-per-packet = 2 Frames (40.455 ms, dongle clock)	PASS
+2026-12-14 13:09:07.017	TX	B - Configuration profiles/B-10a	RD TWFA-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.060	RX	B - Configuration profiles/B-10a	ACK rd twfa-samples = 512 Samples (38.179 ms, dongle clock)	PASS
+2026-12-14 13:09:07.079	TX	B - Configuration profiles/B-10b	RD TWFA-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.120	RX	B - Configuration profiles/B-10b	ACK rd twfa-scaling = LOWEST (8 g) (36.224 ms, dongle clock)	PASS
+2026-12-14 13:09:07.141	TX	B - Configuration profiles/B-10c	RD TWFB-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.180	RX	B - Configuration profiles/B-10c	ACK rd twfb-scaling = LOWEST (8 g) (34.603 ms, dongle clock)	PASS
+2026-12-14 13:09:07.202	TX	B - Configuration profiles/B-10d	RD FFT-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.240	RX	B - Configuration profiles/B-10d	ACK rd fft-scaling = LOWEST (8 g) (33.784 ms, dongle clock)	PASS
+2026-12-14 13:09:07.262	TX	B - Configuration profiles/B-10e	RD FFT-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.300	RX	B - Configuration profiles/B-10e	ACK rd fft-odr = 512 Hz (33.394 ms, dongle clock)	PASS
+2026-12-14 13:09:07.324	TX	B - Configuration profiles/B-10f	RD FFT-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.390	RX	B - Configuration profiles/B-10f	ACK rd fft-samples = 256 Samples (61.631 ms, dongle clock)	PASS
+2026-12-14 13:09:07.415	TX	B - Configuration profiles/B-10g	RD SHORT-CAPTURE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.480	RX	B - Configuration profiles/B-10g	ACK rd short-capture = 1 (59.687 ms, dongle clock)	PASS
+2026-12-14 13:09:07.504	TX	B - Configuration profiles/B-10h	RD FFT-MACHINE-OFF-COUNT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.570	RX	B - Configuration profiles/B-10h	ACK rd fft-machine-off-count = 6 (60.277 ms, dongle clock)	PASS
+2026-12-14 13:09:07.596	TX	B - Configuration profiles/B-10i	RD CONFIG-FRAME-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.660	RX	B - Configuration profiles/B-10i	ACK rd config-frame-enable = ENABLED (59.046 ms, dongle clock)	PASS
+2026-12-14 13:09:07.673	TX	B - Configuration profiles/B-10j	RD LISTEN-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.720	RX	B - Configuration profiles/B-10j	ACK rd listen-enable = DISABLED (41.718 ms, dongle clock)	PASS
+2026-12-14 13:09:07.736	TX	B - Configuration profiles/B-11a	ROUTINE CONFIG START ALIVE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:07.990	RX	B - Configuration profiles/B-11a	ACK routine config = ALIVE (248.875 ms, dongle clock)	PASS
+2026-12-14 13:09:08.014	TX	B - Configuration profiles/B-11b	RD ALIVE-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.080	RX	B - Configuration profiles/B-11b	ACK rd alive-period = 11 Sec (60.683 ms, dongle clock)	PASS
+2026-12-14 13:09:08.091	TX	B - Configuration profiles/B-11c	RD DETECT-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.140	RX	B - Configuration profiles/B-11c	ACK rd detect-period = 11 Sec/Tick (43.965 ms, dongle clock)	PASS
+2026-12-14 13:09:08.153	TX	B - Configuration profiles/B-11d	RD DETECT-FORCE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.200	RX	B - Configuration profiles/B-11d	ACK rd detect-force = 8000 mg (42.036 ms, dongle clock)	PASS
+2026-12-14 13:09:08.215	TX	B - Configuration profiles/B-11e	RD DETECT-PARAM (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.260	RX	B - Configuration profiles/B-11e	ACK rd detect-param = 1000 Waves (40.276 ms, dongle clock)	PASS
+2026-12-14 13:09:08.277	TX	B - Configuration profiles/B-11f	RD TWFA-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.320	RX	B - Configuration profiles/B-11f	ACK rd twfa-enable = DISABLED (37.877 ms, dongle clock)	PASS
+2026-12-14 13:09:08.339	TX	B - Configuration profiles/B-11g	RD TWFB-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.380	RX	B - Configuration profiles/B-11g	ACK rd twfb-enable = DISABLED (35.880 ms, dongle clock)	PASS
+2026-12-14 13:09:08.401	TX	B - Configuration profiles/B-11h	ROUTINE CONFIG START BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.650	RX	B - Configuration profiles/B-11h	ACK routine config = BATTERY (243.640 ms, dongle clock)	PASS
+2026-12-14 13:09:08.663	TX	B - Configuration profiles/B-11i	RD CONFIRM-COUNT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.710	RX	B - Configuration profiles/B-11i	ACK rd confirm-count = 0 Ticks (42.204 ms, dongle clock)	PASS
+2026-12-14 13:09:08.725	TX	B - Configuration profiles/B-11j	RD DELAY-COUNT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.770	RX	B - Configuration profiles/B-11j	ACK rd delay-count = 5 Ticks (40.013 ms, dongle clock)	PASS
+2026-12-14 13:09:08.786	TX	B - Configuration profiles/B-11k	RD TWFB-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.830	RX	B - Configuration profiles/B-11k	ACK rd twfb-enable = DISABLED (38.901 ms, dongle clock)	PASS
+2026-12-14 13:09:08.848	TX	B - Configuration profiles/B-11l	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:08.890	RX	B - Configuration profiles/B-11l	ACK rd config = BATTERY (37.964 ms, dongle clock)	PASS
+2026-12-14 13:09:08.909	TX	B - Configuration profiles/B-11m	ROUTINE CONFIG START ROPING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.160	RX	B - Configuration profiles/B-11m	ACK routine config = ROPING (245.500 ms, dongle clock)	PASS
+2026-12-14 13:09:09.179	TX	B - Configuration profiles/B-11n	RD TWFA-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.220	RX	B - Configuration profiles/B-11n	ACK rd twfa-enable = DISABLED (35.882 ms, dongle clock)	PASS
+2026-12-14 13:09:09.241	TX	B - Configuration profiles/B-11o	RD FFT-ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.280	RX	B - Configuration profiles/B-11o	ACK rd fft-enable = ENABLED (34.460 ms, dongle clock)	PASS
+2026-12-14 13:09:09.302	TX	B - Configuration profiles/B-11p	RD FFT-AXIS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.340	RX	B - Configuration profiles/B-11p	ACK rd fft-axis = Z-AXIS (33.579 ms, dongle clock)	PASS
+2026-12-14 13:09:09.364	TX	B - Configuration profiles/B-11q	RD FFT-FIRST-BIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.430	RX	B - Configuration profiles/B-11q	ACK rd fft-first-bin = 5 Bins (61.427 ms, dongle clock)	PASS
+2026-12-14 13:09:09.456	TX	B - Configuration profiles/B-11r	RD FFT-LAST-BIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.519	RX	B - Configuration profiles/B-11r	NACK INVALID COMMAND (59.325 ms, dongle clock)	PASS
+2026-12-14 13:09:09.533	TX	B - Configuration profiles/B-11s	RD DETECT-PERIOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.580	RX	B - Configuration profiles/B-11s	ACK rd detect-period = 20 Sec/Tick (42.322 ms, dongle clock)	PASS
+2026-12-14 13:09:09.594	TX	B - Configuration profiles/B-close-a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.850	RX	B - Configuration profiles/B-close-a	ACK routine config = FACTORY (250.403 ms, dongle clock)	PASS
+2026-12-14 13:09:09.862	TX	B - Configuration profiles/B-close-b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:09.909	RX	B - Configuration profiles/B-close-b	ACK rd config = FACTORY (43.470 ms, dongle clock)	PASS
+2026-12-14 13:09:09.937	TX	C - Routine state and results/C-01a	ROUTINE ASSIST START 60 30 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:10.030	RX	C - Routine state and results/C-01a	ACK routine assist = STARTED (87.698 ms, dongle clock)	PASS
+2026-12-14 13:09:10.051	TX	C - Routine state and results/C-01b	ROUTINE ASSIST RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:10.270	RX	C - Routine state and results/C-01b	ACK routine assist = RUNNING (214.160 ms, dongle clock)	PASS
+2026-12-14 13:09:10.283	TX	C - Routine state and results/C-06	RD EOL RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:10.329	RX	C - Routine state and results/C-06	NACK rd eol NOT STARTED (41.921 ms, dongle clock)	PASS
+2026-12-14 13:09:10.344	TX	C - Routine state and results/C-09a	RD EOL START 60 30 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:10.390	RX	C - Routine state and results/C-09a	NACK rd eol INSTALL ASSIST ACTIVE (41.077 ms, dongle clock)	PASS
+2026-12-14 13:09:10.406	TX	C - Routine state and results/C-10	ROUTINE ASSIST START 60 30 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:10.450	RX	C - Routine state and results/C-10	NACK routine assist ALREADY RUNNING (38.927 ms, dongle clock)	PASS
+2026-12-14 13:09:10.468	TX	C - Routine state and results/C-17	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:09:10.510	RX	C - Routine state and results/C-17	NACK wr abort INSTALL ASSIST ACTIVE (37.124 ms, dongle clock)	PASS
+2026-12-14 13:09:10.530	DELAY	C - Routine state and results/C-02a	65000 ms	SKIP
+2026-12-14 13:10:15.547	TX	C - Routine state and results/C-02b	ROUTINE ASSIST RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:15.607	RX	C - Routine state and results/C-02b	ACK routine assist = COMPLETE (55.703 ms, dongle clock)	PASS
+2026-12-14 13:10:15.624	TX	C - Routine state and results/C-08a	ROUTINE ASSIST RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:15.667	RX	C - Routine state and results/C-08a	ACK routine assist = COMPLETE (38.424 ms, dongle clock)	PASS
+2026-12-14 13:10:15.686	TX	C - Routine state and results/C-08b	ROUTINE ASSIST RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:15.727	RX	C - Routine state and results/C-08b	ACK routine assist = COMPLETE (36.515 ms, dongle clock)	PASS
+2026-12-14 13:10:15.748	TX	C - Routine state and results/C-11	ROUTINE ASSIST START 60 30 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:15.787	RX	C - Routine state and results/C-11	ACK routine assist = STARTED (34.210 ms, dongle clock)	PASS
+2026-12-14 13:10:15.809	TX	C - Routine state and results/C-13a	ROUTINE STOP ALL (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:16.207	RX	C - Routine state and results/C-13a	ACK routine stop = ALL STOPPED (393.342 ms, dongle clock)	PASS
+2026-12-14 13:10:16.227	TX	C - Routine state and results/C-13b	ROUTINE ASSIST RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:16.267	RX	C - Routine state and results/C-13b	ACK routine assist = STOPPED (34.965 ms, dongle clock)	PASS
+2026-12-14 13:10:16.290	TX	C - Routine state and results/C-14a	ROUTINE LIVEDATA START 3200 4096 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:16.358	RX	C - Routine state and results/C-14a	ACK routine livedata = STARTED (62.060 ms, dongle clock)	PASS
+2026-12-14 13:10:16.382	TX	C - Routine state and results/C-14b	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:19.056	RX	C - Routine state and results/C-14b	ACK wr abort (2670.159 ms, dongle clock)	PASS
+2026-12-14 13:10:19.069	TX	C - Routine state and results/C-14c	ROUTINE LIVEDATA RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:19.117	RX	C - Routine state and results/C-14c	ACK routine livedata = COMPLETE (42.517 ms, dongle clock)	PASS
+2026-12-14 13:10:19.131	TX	C - Routine state and results/C-15a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:19.387	RX	C - Routine state and results/C-15a	ACK routine config = FACTORY (250.739 ms, dongle clock)	PASS
+2026-12-14 13:10:19.408	TX	C - Routine state and results/C-15b	ROUTINE CONFIG RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:19.477	RX	C - Routine state and results/C-15b	ACK routine config = COMPLETE (64.261 ms, dongle clock)	PASS
+2026-12-14 13:10:19.500	TX	C - Routine state and results/C-16a	ROUTINE RUNSPD START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:19.567	RX	C - Routine state and results/C-16a	ACK routine runspd = STARTED (61.991 ms, dongle clock)	PASS
+2026-12-14 13:10:19.592	DELAY	C - Routine state and results/C-16b	30000 ms	SKIP
+2026-12-14 13:10:49.614	TX	C - Routine state and results/C-16c	ROUTINE RUNSPD RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:49.656	RX	C - Routine state and results/C-16c	ACK routine runspd = COMPLETE (36.717 ms, dongle clock)	PASS
+2026-12-14 13:10:49.676	TX	C - Routine state and results/C-16d	ROUTINE RUNSPD RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:49.716	RX	C - Routine state and results/C-16d	ACK routine runspd = COMPLETE (34.711 ms, dongle clock)	PASS
+2026-12-14 13:10:49.738	TX	C - Routine state and results/C-21a	WR LISTEN-ENABLE TRUE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:49.986	RX	C - Routine state and results/C-21a	ACK wr listen-enable ENABLE (242.835 ms, dongle clock)	PASS
+2026-12-14 13:10:50.001	TX	C - Routine state and results/C-21b	WR SYNC-ENABLE ON (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:50.256	RX	C - Routine state and results/C-21b	ACK wr sync-enable ENABLE (250.171 ms, dongle clock)	PASS
+2026-12-14 13:10:50.280	TX	C - Routine state and results/C-21c	ROUTINE ASSIST START 60 30 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:50.346	RX	C - Routine state and results/C-21c	ACK routine assist = STARTED (60.593 ms, dongle clock)	PASS
+2026-12-14 13:10:50.358	TX	C - Routine state and results/C-21d	ROUTINE SYNC START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:50.616	RX	C - Routine state and results/C-21d	NACK routine sync INSTALL ASSIST ACTIVE (253.295 ms, dongle clock)	PASS
+2026-12-14 13:10:50.636	TX	C - Routine state and results/C-21e	ROUTINE STOP ALL (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:50.676	RX	C - Routine state and results/C-21e	ACK routine stop = ALL STOPPED (35.208 ms, dongle clock)	PASS
+2026-12-14 13:10:50.697	TX	C - Routine state and results/C-21f	ROUTINE LIVEDATA START 3200 4096 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:50.736	RX	C - Routine state and results/C-21f	ACK routine livedata = STARTED (32.838 ms, dongle clock)	PASS
+2026-12-14 13:10:50.760	DELAY	C - Routine state and results/C-21g	3000 ms	SKIP
+2026-12-14 13:10:53.773	TX	C - Routine state and results/C-21h	ROUTINE LIVEDATA RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:53.826	RX	C - Routine state and results/C-21h	ACK routine livedata = COMPLETE (47.551 ms, dongle clock)	PASS
+2026-12-14 13:10:53.850	TX	C - Routine state and results/C-21i	ROUTINE SYNC START (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:53.916	RX	C - Routine state and results/C-21i	NACK routine sync LIVEDATA ACTIVE (60.654 ms, dongle clock)	PASS
+2026-12-14 13:10:53.941	TX	C - Routine state and results/C-21j	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:54.005	RX	C - Routine state and results/C-21j	ACK wr abort (60.654 ms, dongle clock)	PASS
+2026-12-14 13:10:54.019	TX	C - Routine state and results/C-21k	WR SYNC-ENABLE OFF (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:54.276	RX	C - Routine state and results/C-21k	ACK wr sync-enable DISABLE (251.749 ms, dongle clock)	PASS
+2026-12-14 13:10:54.298	TX	C - Routine state and results/C-21l	WR LISTEN-ENABLE FALSE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:10:54.546	RX	C - Routine state and results/C-21l	ACK wr listen-enable DISABLE (243.148 ms, dongle clock)	PASS
+2026-12-14 13:10:54.561	TX	C - After a reset (stands in for a power cycle)/R-1	ECURESET HARD (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:10:54.692	DISCONNECT	C - After a reset (stands in for a power cycle)/R-1	sensor dropped the link 129.200 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:11:10.100	CONNECT	C - After a reset (stands in for a power cycle)/R-2	connect 5C168B: attempt 1 of 3 failed: could not connect to CE:CD:99:EE:91:C1: the dongle reported the connection lost (reason 0x3e)	-
+2026-12-14 13:11:11.568	CONNECT	C - After a reset (stands in for a power cycle)/R-2	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 16.876 s	SKIP
+2026-12-14 13:11:11.581	TX	C - After a reset (stands in for a power cycle)/C-05	ROUTINE ASSIST RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:12.201	RX	C - After a reset (stands in for a power cycle)/C-05	NACK routine assist NOT STARTED (615.453 ms, dongle clock)	PASS
+2026-12-14 13:11:12.226	TX	C - After a reset (stands in for a power cycle)/C-12	ROUTINE STOP ALL (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:12.292	RX	C - After a reset (stands in for a power cycle)/C-12	NACK routine stop NO ROUTINE STARTED (61.236 ms, dongle clock)	PASS
+2026-12-14 13:11:12.320	TX	C - After a reset (stands in for a power cycle)/C-15c	ROUTINE CONFIG RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:12.382	RX	C - After a reset (stands in for a power cycle)/C-15c	NACK routine config NOT STARTED (56.904 ms, dongle clock)	PASS
+2026-12-14 13:11:12.397	TX	Restore/Z-1	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:12.652	RX	Restore/Z-1	ACK routine config = FACTORY (249.013 ms, dongle clock)	PASS
+2026-12-14 13:11:12.677	TX	Restore/Z-2	RD MODE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:11:12.892	RX	Restore/Z-2	ACK rd mode = NORMAL (210.304 ms, dongle clock)	PASS
+2026-12-14 13:11:12.948	DISCONNECT	Restore/Z-3	link closed by the dongle	SKIP

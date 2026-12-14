@@ -1,0 +1,17 @@
+started 2026-12-12T16:12:51
+$ benchtools ppk2 -r COM5 measure --duration 30
+exit 0
+--- stdout
+{
+  "average": 7.352716615259966e-08,
+  "charge": 2.2058149845779897e-06,
+  "duration": 30.000000000000004,
+  "lost": 0,
+  "minimum": -3.5038477647407376e-07,
+  "mode": "source",
+  "peak": 4.80542279974725e-07,
+  "pulses": null,
+  "samples": 3000000,
+  "volts": 3.3
+}
+--- stderr

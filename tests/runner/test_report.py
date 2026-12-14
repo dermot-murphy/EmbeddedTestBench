@@ -94,6 +94,21 @@ class TestJson:
 
 
 class TestMarkdown:
+    def test_an_address_parameter_is_shown_in_hex(self, run, tmp_path):
+        """Addresses are always shown in hex: the owner's rule of 2026-12-10
+        (#239). A BLE address is text and is shown as written."""
+        record = copy.deepcopy(run)
+        record.parameters = {"id_address": 0x10001080, "sensor_address": "CE:CD:99:EE:91:C1",
+                             "scan_s": 60, "address": 0x20000000, "flag": True}
+        text = format_markdown(record)
+        assert "id_address = 0x10001080" in text
+        assert "address = 0x20000000" in text
+        assert "sensor_address = CE:CD:99:EE:91:C1" in text
+        assert "scan_s = 60" in text and "flag = True" in text
+        root = ElementTree.parse(write_junit(record, str(tmp_path / "r.xml"))).getroot()
+        values = {p.attrib["name"]: p.attrib["value"] for p in root.iter("property")}
+        assert values["parameter id_address"] == "0x10001080"
+
     def test_leads_with_the_verdict(self, run):
         text = format_markdown(run)
         assert text.startswith("# Bench test report: Mixed suite")

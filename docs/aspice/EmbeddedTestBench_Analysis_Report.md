@@ -60,12 +60,12 @@ open are tracked on issues and noted where they stand.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.14 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
-| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.13 |
+| ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.16 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
+| ETB-SYS5-001 | Embedded Test Bench System Qualification Test | 0.21 |
 | ETB-STD-001 | Industry C Coding Standards — Applicability | 0.10 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
 
 ### 3.3 Scope
 

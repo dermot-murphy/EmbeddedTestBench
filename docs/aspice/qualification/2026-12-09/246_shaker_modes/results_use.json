@@ -1,0 +1,187 @@
+{
+  "phase": "use",
+  "started": "2026-12-09T14:47:10",
+  "sensor": {
+    "id": "ACK rd id = 0x5C314E",
+    "version": "ACK rd version = V11.05.0000-95-G2F34CCD99",
+    "sha": "ACK rd sha = 2F34CCD99",
+    "mode": "ACK rd mode = NORMAL",
+    "screen-settings": "ACK rd screen-settings = 1600,8192"
+  },
+  "shaker": "Shaker on Pico 2/SHT30 V1.00.0000 (9955ed5) channel 2; use mode; check axis=z, id=ACK rd id = 0x5C314E, kind=kepler-screen, version=ACK rd version = V11.05.0000-95-G2F34CCD99",
+  "status": {
+    "valid": true,
+    "problems": [],
+    "file": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\agent-a9c6c20766fdba4a9\\benches\\calibration\\bench_pc_shaker.json",
+    "sha256": "af6b59b466411250ff7e3598501e0cbaa7d8ad956421e2c426dcdcab2478d42d",
+    "created": "2026-12-09T14:38:27Z",
+    "age_days": 0.01,
+    "frequencies_hz": [
+      10.0,
+      50.0,
+      159.2
+    ],
+    "fits": [
+      {
+        "frequency_hz": 10.0,
+        "velocity_range_mm_s": [
+          1.5158749999999999,
+          5.569185
+        ],
+        "uncertainty_pct": 6.058
+      },
+      {
+        "frequency_hz": 50.0,
+        "velocity_range_mm_s": [
+          0.489695,
+          2.7549200000000003
+        ],
+        "uncertainty_pct": 67.741
+      },
+      {
+        "frequency_hz": 159.2,
+        "velocity_range_mm_s": [
+          0.581035,
+          1.160495
+        ],
+        "uncertainty_pct": 2.966
+      }
+    ]
+  },
+  "runs": [
+    {
+      "setting": {
+        "frequency_hz": 10.0,
+        "target_mm_s": 5.0,
+        "amplitude_pct": 61.456,
+        "mode": "use",
+        "uncertainty_pct": 6.058,
+        "measure": "tone",
+        "calibration": {
+          "file": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\agent-a9c6c20766fdba4a9\\benches\\calibration\\bench_pc_shaker.json",
+          "sha256": "af6b59b466411250ff7e3598501e0cbaa7d8ad956421e2c426dcdcab2478d42d",
+          "created": "2026-12-09T14:38:27Z",
+          "age_days": 0.01,
+          "reference": {
+            "kind": "kepler-screen",
+            "axis": "z",
+            "id": "ACK rd id = 0x5C314E",
+            "version": "ACK rd version = V11.05.0000-95-G2F34CCD99"
+          },
+          "mounted_mass_g": null,
+          "shaker": {
+            "id": "bench-pc-exciter-1"
+          }
+        },
+        "uncertainty_notes": [
+          "the reference's own uncertainty is not known and not included"
+        ],
+        "warnings": [
+          "the mass of the calibration's reference and of the mounted device are not known: the calibration holds for a device of the reference's mass and mounting"
+        ],
+        "checked": true,
+        "checked_by": "check",
+        "measured_mm_s": 5.0668,
+        "error_pct": 1.34,
+        "within_uncertainty": true
+      },
+      "hold": {
+        "frequency_hz": 10.0,
+        "amplitude_pct": 61.456,
+        "target_mm_s": 5.0,
+        "tolerance_pct": 6.058,
+        "measure": "tone",
+        "held": true,
+        "count": 7,
+        "minimum_mm_s": 4.8976163116751925,
+        "maximum_mm_s": 5.0985512466189515,
+        "mean_mm_s": 4.997940041285736,
+        "worst_error_pct": -2.0476737664961497,
+        "duration_s": 64.75,
+        "values": [
+          5.062561716338953,
+          5.052148586206839,
+          4.913264468822152,
+          4.8976163116751925,
+          4.966056728226457,
+          5.0985512466189515,
+          4.995381231111612
+        ]
+      }
+    },
+    {
+      "setting": {
+        "frequency_hz": 159.2,
+        "target_mm_s": 1.0,
+        "amplitude_pct": 69.02,
+        "mode": "use",
+        "uncertainty_pct": 2.966,
+        "measure": "tone",
+        "calibration": {
+          "file": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\agent-a9c6c20766fdba4a9\\benches\\calibration\\bench_pc_shaker.json",
+          "sha256": "af6b59b466411250ff7e3598501e0cbaa7d8ad956421e2c426dcdcab2478d42d",
+          "created": "2026-12-09T14:38:27Z",
+          "age_days": 0.01,
+          "reference": {
+            "kind": "kepler-screen",
+            "axis": "z",
+            "id": "ACK rd id = 0x5C314E",
+            "version": "ACK rd version = V11.05.0000-95-G2F34CCD99"
+          },
+          "mounted_mass_g": null,
+          "shaker": {
+            "id": "bench-pc-exciter-1"
+          }
+        },
+        "uncertainty_notes": [
+          "the reference's own uncertainty is not known and not included"
+        ],
+        "warnings": [
+          "the mass of the calibration's reference and of the mounted device are not known: the calibration holds for a device of the reference's mass and mounting"
+        ],
+        "checked": true,
+        "checked_by": "check",
+        "measured_mm_s": 0.9945,
+        "error_pct": -0.55,
+        "within_uncertainty": true
+      },
+      "hold": {
+        "frequency_hz": 159.2,
+        "amplitude_pct": 69.02,
+        "target_mm_s": 1.0,
+        "tolerance_pct": 2.966,
+        "measure": "tone",
+        "held": true,
+        "count": 4,
+        "minimum_mm_s": 0.9989667276763515,
+        "maximum_mm_s": 1.0125366769804423,
+        "mean_mm_s": 1.0042509348202333,
+        "worst_error_pct": 1.2536676980442252,
+        "duration_s": 78.55,
+        "values": [
+          1.0008242978453212,
+          1.0046760367788186,
+          1.0125366769804423,
+          0.9989667276763515
+        ]
+      }
+    }
+  ],
+  "refused": [
+    {
+      "frequency_hz": 159.2,
+      "target_mm_s": 5.0,
+      "refused": true,
+      "reason": "5 mm/s at 159.2 Hz is outside the calibrated 0.581 mm/s to 1.16 mm/s",
+      "on_after": false
+    },
+    {
+      "frequency_hz": 20.0,
+      "target_mm_s": 1.0,
+      "refused": true,
+      "reason": "20 Hz is not a calibrated frequency; the calibration has 10, 50, 159.2 Hz",
+      "on_after": false
+    }
+  ],
+  "finished": "2026-12-09T14:50:33"
+}

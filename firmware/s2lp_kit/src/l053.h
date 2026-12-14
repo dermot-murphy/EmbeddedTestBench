@@ -80,6 +80,7 @@
 #define L053_GPIO_OSPEEDR(base) L053_REG((base) + 0x08UL)
 #define L053_GPIO_PUPDR(base)   L053_REG((base) + 0x0CUL)
 #define L053_GPIO_IDR(base)     L053_REG((base) + 0x10UL)
+#define L053_GPIO_ODR(base)     L053_REG((base) + 0x14UL)
 #define L053_GPIO_BSRR(base)    L053_REG((base) + 0x18UL)
 #define L053_GPIO_AFRL(base)    L053_REG((base) + 0x20UL)
 

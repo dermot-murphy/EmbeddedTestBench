@@ -1,0 +1,78 @@
+$ benchtools ble -r COM10 scan --duration 30
+exit 0
+{
+  "count": 7,
+  "duration_s": 30.0,
+  "sensors": [
+    {
+      "address": "D6:54:41:24:95:52",
+      "address_type": 1,
+      "index": 0,
+      "manufacturer_id": null,
+      "name": "KAPPA_5BD456",
+      "rssi": -52,
+      "scan_response": "",
+      "seen": 24
+    },
+    {
+      "address": "69:98:16:39:16:BB",
+      "address_type": 2,
+      "index": 1,
+      "manufacturer_id": 76,
+      "name": "",
+      "rssi": -74,
+      "scan_response": "",
+      "seen": 34
+    },
+    {
+      "address": "24:90:8A:7D:FB:BD",
+      "address_type": 3,
+      "index": 2,
+      "manufacturer_id": null,
+      "name": "",
+      "rssi": -67,
+      "scan_response": "",
+      "seen": 15
+    },
+    {
+      "address": "FE:1C:34:B2:58:90",
+      "address_type": 1,
+      "index": 3,
+      "manufacturer_id": 40936,
+      "name": "SENS-G3-3045",
+      "rssi": -73,
+      "scan_response": "",
+      "seen": 6
+    },
+    {
+      "address": "6D:9E:62:CD:42:2D",
+      "address_type": 2,
+      "index": 4,
+      "manufacturer_id": null,
+      "name": "",
+      "rssi": -71,
+      "scan_response": "",
+      "seen": 3
+    },
+    {
+      "address": "E4:69:B9:0F:6B:3C",
+      "address_type": 1,
+      "index": 5,
+      "manufacturer_id": null,
+      "name": "KAPPA_5C314E_V11.05.0000X",
+      "rssi": -48,
+      "scan_response": "",
+      "seen": 11
+    },
+    {
+      "address": "5C:C1:D7:44:44:AF",
+      "address_type": 0,
+      "index": 6,
+      "manufacturer_id": 117,
+      "name": "",
+      "rssi": -78,
+      "scan_response": "",
+      "seen": 1
+    }
+  ]
+}

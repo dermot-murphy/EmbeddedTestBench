@@ -239,3 +239,83 @@ class TestPerInstrumentNames:
         with pytest.raises(ConfigurationError):
             with connecting_as("bad name"):
                 pass
+
+
+class TestAddressKeys:
+    """Addresses are always shown in hex (the owner's rule of 2026-12-10, #239):
+    the first Kepler reference run's event log had "preserved":
+    {"268439680": ...} and "kept": {"268439552": ...}."""
+
+    def test_a_flash_and_a_restore_log_their_ranges_with_hex_keys(self):
+        from benchtools.core.events import jsonable
+        from benchtools.instruments.jlink.probe import FlashResult, RestoreResult
+        flash = FlashResult(preserved={0x10001080: "005c168b"})
+        restore = RestoreResult(kept={0x10001000: "ff"}, flashes=[flash])
+        data = jsonable(restore)
+        assert data["kept"] == {"0x10001000": "ff"}
+        assert data["flashes"][0]["preserved"] == {"0x10001080": "005c168b"}
+        assert "HEX_KEYED_FIELDS" not in data
+
+    def test_other_integer_keys_are_left_as_they_were(self):
+        from benchtools.core.events import jsonable
+        assert jsonable({1: "a", 2: "b"}) == {"1": "a", "2": "b"}
+
+
+class TestTextReplies:
+    """A sensor's reply is text sent as bytes, and the event log writes it as
+    text (#481): the 2026-12-10 runs had "response":
+    "41434b207264206964203d203078354331373132" for ACK rd id = 0x5C1712."""
+
+    def test_a_text_reply_is_written_as_text_with_its_hex_beside_it(self):
+        from benchtools.core.events import jsonable
+        from benchtools.instruments.nordic_dongle.latency import ResponseSample
+        sample = ResponseSample(request="RD ID", response=b"ACK rd id = 0x5C1712",
+                                extra_frames=(b"\x01\x02",))
+        data = jsonable(sample)
+        assert data["response"] == "ACK rd id = 0x5C1712"
+        assert data["response_hex"] == "41434b207264206964203d203078354331373132"
+        assert data["extra_frames"] == ["0102"]
+        assert "TEXT_FIELDS" not in data
+        json.dumps(data)
+
+    @pytest.mark.parametrize("raw", [b"\xff\xfe\x00", b"AB\x00", b"\x1b[0m", b"A\x7f",
+                                     "A\u0085".encode("utf-8"), "\u009f".encode("utf-8")])
+    def test_a_reply_that_is_not_text_stays_hex(self, raw):
+        from benchtools.core.events import jsonable
+        from benchtools.instruments.nordic_dongle.latency import ResponseSample
+        data = jsonable(ResponseSample(response=raw))
+        assert data["response"] == raw.hex()
+        assert data["response_hex"] == raw.hex()
+
+    def test_text_and_its_fallback_are_told_apart_by_the_hex_beside_them(self):
+        from benchtools.core.events import jsonable
+        from benchtools.instruments.nordic_dongle.latency import ResponseSample
+        text = jsonable(ResponseSample(response=b"4142"))
+        binary = jsonable(ResponseSample(response=b"AB\x00"))
+        assert text["response"] != text["response_hex"]
+        assert binary["response"] == binary["response_hex"]
+
+    def test_a_field_named_like_the_hex_is_not_overwritten(self):
+        import dataclasses
+        from benchtools.core.events import jsonable
+
+        @dataclasses.dataclass
+        class Clash:  # pylint: disable=too-few-public-methods
+            """A text field whose ``_hex`` name is taken by a real field."""
+            TEXT_FIELDS = ("reply",)
+            reply: bytes = b""
+            reply_hex: str = ""
+
+        data = jsonable(Clash(reply=b"OK", reply_hex="mine"))
+        assert data == {"reply": "4f4b", "reply_hex": "mine"}
+
+    def test_line_endings_and_utf8_are_text(self):
+        from benchtools.core.events import as_text
+        assert as_text(b"ACK\r\n\tok") == "ACK\r\n\tok"
+        assert as_text("5 °C".encode("utf-8")) == "5 °C"
+        assert as_text(b"") == ""
+
+    def test_bytes_outside_a_text_field_stay_hex(self):
+        from benchtools.core.events import jsonable
+        assert jsonable(b"ACK") == "41434b"
+        assert jsonable({"response": b"ACK"}) == {"response": "41434b"}

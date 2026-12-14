@@ -6,6 +6,7 @@ Traces to: JLINK-FR-100, SWE4-UT-JLINKCLI.
 from __future__ import annotations
 
 import json
+import os
 
 import pytest
 
@@ -27,7 +28,7 @@ def run(capsys, *arguments):
     return status, payload, captured.err
 
 
-class TestSubcommands:
+class TestSubcommands:  # pylint: disable=too-many-public-methods  # one test per sub-command
     def test_info(self, capsys):
         status, payload, _ = run(capsys, "info")
         assert status == 0
@@ -87,6 +88,51 @@ class TestSubcommands:
         status, _, _ = run(capsys, *arguments)
         assert status == 0
         assert opened[0].halted is left_halted
+
+    def test_backup_then_restore_from_it(self, capsys, tmp_path):
+        """#239: a backup in a new directory, and a restore that checks it.
+        Each invocation is a fresh simulated target, which the backup came
+        from, so the restore puts back what that target held."""
+        status, taken, _ = run(capsys, "backup", str(tmp_path),
+                               "--region", "app=0x27000:0x100", "--region", "uicr=0x10001000:0x310")
+        assert status == 0 and taken["checked"] is True
+        assert [region["name"] for region in taken["regions"]] == ["app", "uicr"]
+        status, restored, _ = run(capsys, "restore", "--backup", taken["directory"],
+                                  "--erase", "--no-backup-first")
+        assert status == 0 and restored["erased"] is True
+        assert all(region["matched"] for region in restored["regions"].values())
+        assert restored["pre_restore"] == ""
+
+    def test_a_partial_backup_needs_the_erase_stated(self, capsys, tmp_path):
+        """#239 review F1: a chip erase would lose what the backup lacks."""
+        _, taken, _ = run(capsys, "backup", str(tmp_path), "--region", "app=0x27000:0x100")
+        status, _, error = run(capsys, "restore", "--backup", taken["directory"])
+        assert status == 1 and "does not hold the whole part" in error
+
+    def test_the_part_is_backed_up_before_a_restore(self, capsys, tmp_path):
+        """#239 review F3: by default, beside the backup, labelled."""
+        _, taken, _ = run(capsys, "backup", str(tmp_path / "backups"),
+                          "--region", "app=0x27000:0x100")
+        status, restored, _ = run(capsys, "restore", "--backup", taken["directory"], "--no-erase",
+                                  "--pre-restore", str(tmp_path / "saved"))
+        assert status == 0
+        assert os.path.dirname(os.path.dirname(restored["pre_restore"])) == str(tmp_path / "saved")
+        with open(restored["pre_restore"], encoding="utf-8") as handle:
+            assert json.load(handle)["label"] == "pre-restore"
+
+    def test_restore_images_without_erasing(self, capsys):
+        status, payload, _ = run(capsys, "restore", "firmware.elf", "--keep", "0x10001080:4")
+        assert status == 0 and payload["erased"] is False
+        assert list(payload["kept"]) == ["0x10001080"]
+
+    @pytest.mark.parametrize("arguments", [["restore"], ["restore", "a.hex", "--backup", "b"]])
+    def test_restore_needs_images_or_a_backup(self, capsys, arguments):
+        status, _, error = run(capsys, *arguments)
+        assert status == 2 and "not both and not neither" in error
+
+    def test_a_backup_that_is_not_there_is_an_error(self, capsys, tmp_path):
+        status, _, error = run(capsys, "restore", "--backup", str(tmp_path))
+        assert status == 1 and "no J-Link backup manifest" in error
 
     def test_run_until(self, capsys):
         status, payload, _ = run(capsys, "run", "--until", "sensor.c:75")

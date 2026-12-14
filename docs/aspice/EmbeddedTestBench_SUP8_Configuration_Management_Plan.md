@@ -63,6 +63,12 @@
 | 0.37 | 2026-12-04 | Claude | #427, review round 1 (PR #440): §5.5 - the 11:54Z time is the ruleset's `updated_at`, not #385's comment. |
 | 0.38 | 2026-12-04 | Claude | #445: §5.5 - every parameter of the ruleset's pull request rule, read 2026-12-04, including `require_extra_approval_for_unattributed_changes`. |
 | 0.39 | 2026-12-07 | Claude | #410: §5.5 - both required-status-check rules record `do_not_enforce_on_create: true`, found by the configuration audit of `v0.04.0000` (ETB-SUP8-002 §5.1); its effect is not verified. |
+| 0.40 | 2026-12-08 | Claude | #454: §6.1 - each firmware's build writes its manifest beside the image, in the same invocation (the PICO2 Test Board and S2-LP kit builds now do too), with the build date from `SOURCE_DATE_EPOCH`. A release keeps the images it names, with their manifests, in `docs/aspice/firmware_images/v<version>/<firmware>/`. §7.1 CA5 checks for the image as well as the manifest, and checks the image's hash. §6.1 names, for each firmware, the file its manifest's `sha256` covers (#462 review F2). |
+| 0.41 | 2026-12-09 | Claude | #239: §5.6 - the release record RR11, the Kepler reference run, made on the release branch from `v0.05.0000` and not by a hotfix (owner's decision of 2026-12-08); recorded in ETB-SYS5-002 under the release's qualification summary; `scripts/release_records.py` checks for it. Changed together with CLAUDE.md. |
+| 0.42 | 2026-12-09 | Claude | #239, review round 1 (pre-push): §5.6 - RR11 is checked only once `specs/qualification/kepler_reference.yaml` exists, and the RR11 row says what the run does and that the firmware and the innovateuk-sensor ref are its parameters; the ETB-SVD-001 of each release checked reports it as "Kepler reference run", #325's "Kepler regression run" being its precursor; the `Kepler Reference Run` heading may carry a verdict; the decision cited is #239's of 2026-12-08, not #325. |
+| 0.43 | 2026-12-09 | Claude | #239, review round 2 (pre-push): §5.6 - the wait for the Kepler reference specification is temporary: #239's third pull request replaces it with a fixed first checked version; meanwhile a missing specification fails RR11 once a release from `v0.05.0000` is tagged. |
+| 0.44 | 2026-12-09 | Claude | #239, part 3: §5.6 - RR11 is checked for every release from `v0.05.0000`, and a missing Kepler reference specification fails it; the wait is gone. The RR11 row names `scripts/kepler_reference.py`, its two specifications and its run file, the fixed subset of Kepler's automated set, the J-Link sensor (5C168B since 2026-12-04, #471) and QS-20 of ETB-SYS5-001. Changed together with CLAUDE.md. |
+| 0.45 | 2026-12-14 | Claude | #488: §6.1 - a release's firmware images are stored `-text` (`.gitattributes`), so their bytes and SHA-256 do not change on commit or checkout. |
 
 ---
 
@@ -82,12 +88,12 @@ input to the run is an identified configuration item.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
 
 ### 3.3 Scope
 
@@ -329,6 +335,7 @@ release branch, before the pull request into `main` is merged:
 | RR6 | ETB-SVD-001 and the other release documents; the `next` revision rows numbered | §6.2 | ETB-SVD-001 |
 | RR7 | Configuration audit CA2 to CA7 against the release branch head, with CA7 read back from the live rulesets; CA1 needs the tag (RR9) | §7.1 | ETB-SUP8-002 |
 | RR8 | Recovery check | §10 | ETB-SUP8-002 |
+| RR11 | Kepler reference run: `scripts/kepler_reference.py` run on the bench's J-Link sensor (5C168B since 2026-12-04, #471), with the Kepler reference specifications `specs/qualification/kepler_reference.yaml` and `kepler_reference_restore.yaml` (#239). In one command it backs the sensor up, flashes the Kepler firmware named for the release with the sensor ID kept, runs a fixed subset of Kepler's automated set from an innovateuk-sensor clone at a pinned ref, restores the sensor from the backup and checks the restore. The firmware, its SHA-256, the ref and the subset are parameters of the run (`specs/qualification/kepler_reference_run.yaml`), not fixed in the specifications; the image's SHA-256 is checked against that file before anything touches the sensor. The record names the firmware and its SHA-256, the innovateuk-sensor ref, the plugin ref, the `benchtools` version, the run's folder under `docs/aspice/qualification/`, the result of each subset item, and the restore check. Required for every release from `v0.05.0000`; a hotfix does not make it (#239, owner's decision of 2026-12-08). The first such run, assembled by hand, was #325's for `v0.03.0000` | This section (#239); QS-20 of ETB-SYS5-001 | ETB-SYS5-002, in the release's qualification summary (ETB-SYS5-001 §4.1) |
 
 After the tag exists:
 
@@ -339,15 +346,16 @@ After the tag exists:
 
 RR9 and RR10 reach `develop` through a pull request after the back-merge,
 because the tag does not exist until the release pull request has merged. The
-release ticket lists RR1 to RR10 and is closed only when all are recorded.
+release ticket lists RR1 to RR11 (RR1 to RR10 before `v0.05.0000`) and is
+closed only when all are recorded.
 
 **The check.** `scripts/release_records.py`, run by the `Release records`
 workflow on the release pull request (§5.5, #433), fails when a record made on
 the release branch is missing, and when the previous release's RR9 or RR10 is
 missing (from `v0.04.0000`). It finds each record by the heading its record
-document defines (ETB-MAN3-002 §3.1, ETB-SUP8-002 §3.1). A section heading's
-title, less its section number, starts with the text below; a heading inside
-the section has exactly the title given:
+document defines (ETB-MAN3-002 §3.1, ETB-SUP8-002 §3.1, ETB-SYS5-002 §3.1). A
+section heading's title, less its section number, starts with the text below;
+a heading inside the section has exactly the title given:
 
 | Record | Document | Heading |
 |---|---|---|
@@ -357,15 +365,38 @@ the section has exactly the title given:
 | RR6 | ETB-SVD-001 | The text ``Release baseline `v<version>` ``; and no `next` revision row left in any controlled document |
 | RR7, RR8 | ETB-SUP8-002 | ``Baseline `v<version>` ``, holding `Configuration Audit` (RR7) and `Recovery Check` (RR8) |
 | RR9, RR10 | ETB-SUP8-002 | The previous release's ``Baseline `v<version>` ``, holding `Configuration Audit on the Tag` (RR9) and `Export of the GitHub-only Records` (RR10) |
+| RR11 | ETB-SYS5-002 | ``Qualification Summary for `v<version>` ``, holding a heading that starts with `Kepler Reference Run` |
+
+RR11 is checked for every release from `v0.05.0000`, the first release made
+after it was added (#239). A release from `v0.05.0000` without
+`specs/qualification/kepler_reference.yaml` fails RR11 too, because that
+specification defines the run. Until #239's third pull request the check
+waited for the specification; that pull request fixed the first checked
+version instead. The output says whether RR11 was checked,
+and why not. The `Kepler Reference Run` heading need only start with
+that text, so that it can carry the verdict, for example
+`Kepler Reference Run: **PASS**`. The check finds the headings only. Whether
+the section records the run in full, and whether the run passed and the sensor
+was restored, is for the release pull request's review.
+
+From the first release checked for RR11, that release's ETB-SVD-001 §6 reports
+the run under the name "Kepler reference run", citing the RR11 record; this is
+done when the SVD is revised for the release (RR6). The "Kepler regression
+run" row of the SVDs of `v0.03.0000` and `v0.04.0000`, the run of #325 by
+hand, was its precursor; it is not RR11, and those released SVDs are not
+changed.
 
 A hotfix makes RR6 to RR10; RR1 to RR5 wait for the next release. A hotfix
-pull request is checked for RR6 to RR8 only. A hotfix branches from `main`,
-and the previous release's RR9 and RR10 went to `develop`, so they are
-confirmed by the next release instead. Any other pull request into `main`
-passes, except one from a `release/` or `hotfix/` branch not named
-`release/v<version>` or `hotfix/v<version>`, which fails. The output names
-the previous release checked, or says none was found. The release or hotfix
-is not merged while the check fails.
+makes no RR11 (#239, owner's decision of 2026-12-08): the Kepler reference
+run needs the bench and the owner for about half a day, and a hotfix carries
+only its fix. A hotfix pull request is checked for RR6 to RR8 only. A hotfix
+branches from `main`, and the previous release's RR9 and RR10 went to
+`develop`, so they are confirmed by the next release instead.
+
+Any other pull request into `main` passes, except one from a `release/` or
+`hotfix/` branch not named `release/v<version>` or `hotfix/v<version>`, which
+fails. The output names the previous release checked, or says none was found.
+The release or hotfix is not merged while the check fails.
 
 The back-merge keeps `develop` a descendant of every release, so the two
 branches do not diverge. Before gitflow, `main` gained commits that `develop`
@@ -503,6 +534,33 @@ Every firmware image carries a `firmware_manifest.json` beside it giving its
 version and build date. The runner compares the version a device reports with
 the manifest for the image that was flashed, so an image that is not what the
 report says it is fails the run rather than passing quietly (ETB-RISK-009).
+
+Each firmware's build writes the manifest itself, in the same invocation as the
+image, from the image it has just built (#454):
+
+| Firmware | Build | Manifest written by | `sha256` is of |
+|---|---|---|---|
+| BLE dongle | `make manifest` in `firmware/nordic_dongle` | the `manifest` rule of its Makefile | the file named by `hex` |
+| PICO2 Test Board | CMake in `firmware/pico2_test_board` | a post-build step after the UF2 (`cmake/write_manifest.cmake`) | the file named by `image` (the UF2) |
+| S2-LP kit | `make manifest` in `firmware/s2lp_kit` | the `manifest` rule of its Makefile | the file named by `hex`; `bin_sha256` is of the file named by `bin` |
+
+Each manifest reads the version and protocol from the firmware's own headers
+and holds the image's SHA-256, under the key `sha256`, of the file the table
+names. That is the file a release keeps and CA5 checks. Its build date is UTC and comes from
+`SOURCE_DATE_EPOCH`, which the `firmware` workflow sets to the commit's time,
+so a rebuild of the same commit gives the same manifest. The dongle compiles
+that same date into its image. The PICO2 Test Board and S2-LP kit images carry
+no build date of their own, so for them the manifest's date is the commit's.
+
+CI keeps the images and manifests only as workflow artifacts, which expire. So
+a release keeps the images it names in ETB-SVD-001, with their manifests beside
+them, in `docs/aspice/firmware_images/v<version>/<firmware>/`. They are taken
+from the `firmware` run on the release branch's head, and that run is named in
+the release's ETB-SVD-001. They are stored as built: `.gitattributes` marks
+`docs/aspice/firmware_images/**` `-text`, so the line endings of an Intel HEX
+file, and so its SHA-256, do not change on commit or checkout. `v0.04.0000`
+kept the manifests only: they were written from that run's artifacts after the
+build (#410), and it kept no images.
 
 ---
 
@@ -669,7 +727,7 @@ new entry in ETB-SUP8-002, one per baseline.
 | CA2 | The version in `pyproject.toml` and `benchtools/__init__.py` is the tag's | `grep` at the tag |
 | CA3 | Every controlled document is in ETB-SVD-001 §5.3 at its version at the tag, and no other | `scripts/doc_versions.py` at the tag, compared with §5.3 |
 | CA4 | Every document passes `scripts/doc_versions.py check` at the tag | `check` at the tag |
-| CA5 | Every firmware image named in the SVD has its `firmware_manifest.json` | `find` at the tag |
+| CA5 | Every firmware image named in the SVD is in `docs/aspice/firmware_images/v<version>/` with its `firmware_manifest.json` beside it (§6.1), and the SHA-256 of the file §6.1 names for that firmware is the manifest's `sha256` | `find` and `sha256sum` at the tag |
 | CA6 | Every required check passed on the release pull request | `gh pr view <n> --json statusCheckRollup` |
 | CA7 | The repository settings are those of §5.5 | `gh api` for the rulesets and merge settings |
 

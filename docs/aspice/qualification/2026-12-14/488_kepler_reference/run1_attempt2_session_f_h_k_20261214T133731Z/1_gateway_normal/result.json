@@ -1,0 +1,201 @@
+{
+  "suite": "RR11 attempt 2 - supply on, gateway 5C4EE7 to NORMAL",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.05.0000",
+  "benchtools_ref": "d62a424d0675caef4745d4f39f0e181fa20af1d6",
+  "benchtools_dirty": false,
+  "requires": {},
+  "spec_source": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\release-v0-05-0000-3d1be8\\results\\kepler_reference\\20261214T125956Z\\attempt2_20261214T133731Z\\gateway_normal.yaml",
+  "parameters": {
+    "gateway_address": "C9:91:37:E4:C7:36",
+    "reply_timeout_s": 45.0,
+    "scan_s": 20.0,
+    "connect_s": 60.0,
+    "boot_s": 15.0
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "PASS",
+  "started": "2026-12-14T13:37:32+00:00",
+  "finished": "2026-12-14T13:39:05+00:00",
+  "duration_s": 92.109512,
+  "totals": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "psu": {
+      "driver": "Gpd3303D",
+      "resource": "COM11",
+      "event": "PSU",
+      "manufacturer": "GW INSTEK",
+      "model": "GPD-3303D",
+      "serial_number": "GER916893",
+      "firmware": "V1.09",
+      "identity": "GW INSTEK,GPD-3303D,SN:GER916893,V1.09"
+    },
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=319767788817 dropped=0"
+    }
+  },
+  "plugins": [
+    {
+      "name": "kepler",
+      "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\release-v0-05-0000-3d1be8\\plugins\\kepler",
+      "ref": "d62a424d0675caef4745d4f39f0e181fa20af1d6",
+      "dirty": false
+    }
+  ],
+  "requirements": [],
+  "requirements_verified": {},
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "The gateway is put into NORMAL mode",
+      "status": "PASS",
+      "requirement": "",
+      "duration_s": 76.047017,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.scan",
+          "status": "PASS",
+          "duration_s": 20.017093,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.select",
+          "status": "PASS",
+          "duration_s": 0.003972,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 0.689799,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.334316,
+          "error": "",
+          "measurements": [
+            {
+              "name": "gateway_id",
+              "value": "0x5C4EE7",
+              "unit": "",
+              "limit": "= \"0x5C4EE7\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 3.181267,
+          "error": "",
+          "measurements": [
+            {
+              "name": "gateway_mode_before",
+              "value": "ACK rd mode = TEST",
+              "unit": "",
+              "limit": "matches /\\S.*/ (recorded)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 3.385962,
+          "error": "",
+          "measurements": [
+            {
+              "name": "mode_normal_written",
+              "value": "ACK wr mode NORMAL",
+              "unit": "",
+              "limit": "= \"ACK wr mode NORMAL\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.086542,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "sleep",
+          "status": "PASS",
+          "duration_s": 20.001046,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.scan",
+          "status": "PASS",
+          "duration_s": 20.012098,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.select",
+          "status": "PASS",
+          "duration_s": 0.003227,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 7.577522,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.692669,
+          "error": "",
+          "measurements": [
+            {
+              "name": "gateway_mode_normal",
+              "value": "ACK rd mode = NORMAL",
+              "unit": "",
+              "limit": "= \"ACK rd mode = NORMAL\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.056531,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    }
+  ]
+}

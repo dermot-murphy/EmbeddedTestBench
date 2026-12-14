@@ -43,6 +43,9 @@ from .protocol import Reply, firmware_error, format_command, parse_reply
 #: unbounded list grows by one line per command for the life of the session.
 UNCLAIMED_LIMIT = 200
 
+#: How many of the last lines sent are kept, to recognise a late answer to one.
+LINES_SENT_KEPT = 8
+
 #: Seconds each read waits for a line before the session checks its deadline.
 #: Fixed, so the port is configured once rather than on every read.
 READ_POLL = 0.05
@@ -98,6 +101,10 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         #: Whether the last :meth:`stop` was acknowledged with ``StopCmd``, so a
         #: loop really was running and has ended (#299).
         self.last_stop_acknowledged = False
+        #: The last lines sent, most recent last: an interpreter error after
+        #: the echo of one of them, other than the command's, is that line's
+        #: late answer (#483).
+        self._lines_sent: Deque[str] = deque(maxlen=LINES_SENT_KEPT)
 
     # ------------------------------------------------------------------
     @property
@@ -193,6 +200,7 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         the board is not dropped by a write (#84).
         """
         self.commands_sent += 1
+        self._lines_sent.append(line)
         self._logger.debug(">> %s", line)
         self._write_log(">", line)
         self._transport.write(line.encode("ascii"), keep_buffer=True)
@@ -212,6 +220,7 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         """Format and send one command, without waiting for its reply."""
         line = format_command(name, *arguments)
         self.commands_sent += 1
+        self._lines_sent.append(line)
         self._logger.debug(">> %s", line)
         self._write_log(">", line)
         self._transport.write(line.encode("ascii"))
@@ -224,8 +233,8 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
             saying what was received so far - a half-finished reply is the most
             useful thing to look at when a command hangs.
         """
-        self.send(name, *arguments)
-        return self.read_reply(timeout=timeout, command=name, expect=name)
+        line = self.send(name, *arguments)
+        return self._read_reply(timeout, name, name, None, sent=line)
 
     def read_reply(
         self, timeout: Optional[float] = None, command: str = "", expect: str = "",
@@ -245,22 +254,41 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
             It sends that line instead of a reply, so waiting would only turn a
             named error into a timeout.
         """
+        return self._read_reply(timeout, command, expect, cancel)
+
+    def _read_reply(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self, timeout: Optional[float], command: str, expect: str,
+        cancel: Optional[Callable[[], bool]], sent: str = "",
+    ) -> Reply:
+        """:meth:`read_reply`, matching an interpreter error to the line *sent*.
+
+        ST's firmware echoes each line character by character before it
+        answers it (bench, 2026-12-11, #483). An interpreter error that follows
+        the echo of a line sent earlier is that line's answer, arriving late: it
+        is logged and skipped. One that follows an echo of *sent* cut short, or
+        joined to other characters, is raised with the echo in the message,
+        since the firmware did not receive the command as sent. With no echo
+        seen, or no *sent*, an error is raised as before.
+        """
         limit = self._timeout if timeout is None else float(timeout)
         deadline = time.monotonic() + limit
         while True:
-            reply = self._read_one_reply(deadline, limit, command, cancel)
+            reply = self._read_one_reply(deadline, limit, command, cancel, sent)
             if not expect or not reply.command or reply.command == expect:
                 return reply
             self._logger.debug("skipping a stale reply from %s", reply.command)
             self._write_log("#", "stale reply from %s skipped" % reply.command)
             self.unclaimed.append(reply.raw)
 
-    def _read_one_reply(self, deadline: float, limit: float, command: str,
-                        cancel: Optional[Callable[[], bool]] = None) -> Reply:
+    def _read_one_reply(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+            self, deadline: float, limit: float, command: str,
+            cancel: Optional[Callable[[], bool]] = None, sent: str = "") -> Reply:
         """Read lines until the braces balance, and parse them."""
         lines: List[str] = []
         depth = 0
         started = False
+        # The last line before the reply that was not an error: an echo.
+        echo: Optional[str] = None
 
         while True:
             if cancel is not None and not lines and cancel():
@@ -288,12 +316,18 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
                     continue
                 error = firmware_error(line)
                 if error:
+                    if self._answers_an_earlier_line(echo, sent):
+                        self._write_log("#", "%r answers %r, sent before %s: skipped"
+                                        % (error, echo, command or "the command"))
+                        echo = None
+                        continue
                     raise ProtocolError(
-                        "the firmware rejected %s: %s"
-                        % (command or "the command", error)
+                        "the firmware rejected %s: %s%s"
+                        % (command or "the command", error, _echo_note(echo, sent))
                     )
                 # The command's echo, or output from before it. Keep it.
                 self.unclaimed.append(line)
+                echo = line
                 continue
             started = True
             lines.append(line)
@@ -381,8 +415,11 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
         return arrived
 
     # ------------------------------------------------------------------
-    def _read_line(self) -> Optional[str]:
+    def _read_line(self, keep_blank: bool = False) -> Optional[str]:
         """Read one line, or ``None`` if none completed within :data:`READ_POLL`.
+
+        A blank line is ``None`` too, unless *keep_blank*: then it is ``""``,
+        so :meth:`_drain` can tell a blank line from a quiet board.
 
         The transport's timeout is set once, to :data:`READ_POLL`, and left
         there. Setting it per read - as this did - reconfigures a serial port on
@@ -408,12 +445,40 @@ class S2lpSession:  # pylint: disable=too-many-instance-attributes
 
         text = raw.decode("ascii", errors="replace").strip()
         if not text:
-            return None
+            return "" if keep_blank else None
         self._logger.debug("<< %s", text)
         self._write_log("<", text)
         return text
 
+    def _answers_an_earlier_line(self, echo: Optional[str], sent: str) -> bool:
+        """Whether an error after *echo* answers a line sent before *sent* (#483).
+
+        True only when the echo is exactly one of the lines this session sent
+        earlier, and not *sent*. Any other echo, a corrupted one included, is
+        not evidence of a late answer, so the error stays the command's.
+        """
+        if not sent or echo is None:
+            return False
+        text = _echo_text(echo)
+        return bool(text) and text != sent and text in self._lines_sent
+
     def _drain(self) -> None:
-        """Discard whatever the board was saying before we started."""
-        while self._read_line() is not None:
+        """Discard whatever the board says, until it says nothing for :data:`READ_POLL`.
+
+        A blank line is something said: ST's firmware echoes a line end as a
+        blank line, and the answer to the line comes after it (#483).
+        """
+        while self._read_line(keep_blank=True) is not None:
             pass
+
+
+def _echo_text(line: str) -> str:
+    """An echoed line without the prompts the firmware printed before it."""
+    return line.lstrip(PROMPT + " ").strip()
+
+
+def _echo_note(echo: Optional[str], sent: str) -> str:
+    """For an error message: how the echo shows the line differed from *sent*."""
+    if not sent or echo is None or _echo_text(echo) == sent:
+        return ""
+    return " (the board echoed %r, not the line sent, %r)" % (_echo_text(echo), sent)

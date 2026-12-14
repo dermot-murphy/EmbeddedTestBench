@@ -1,0 +1,37 @@
+# A bench of simulators whose probe sits on the simulated Kepler sensor
+# 5C1712, the one the simulated dongle talks to (#471).
+#
+# A specification that erases or reflashes the sensor checks, before anything
+# else, that the sensor on the probe is the one it talks to over BLE: the
+# probe's UICR ID against the sensor's RD ID. On benches/simulated_bench.yaml
+# the probe holds the generic identity 0x0A1B2C, which sensor_bringup.yaml
+# finds over the air, and no Kepler sensor has it. Here the probe's
+# simulated_target makes its UICR hold 5C1712, so the check agrees, as it does
+# on the real bench when the probe is on the sensor named.
+#
+#     python -m benchtools run specs/kepler_backup_restore.yaml \
+#            --bench benches/simulated_kepler_bench.yaml
+#
+# A report from this bench is marked simulated.
+name: Simulated Kepler bench
+description: The probe and the dongle simulated, both on the simulated Kepler sensor 5C1712.
+
+instruments:
+  probe:
+    driver: jlink
+    resource: sim://
+    timeout: 30.0
+    options:
+      device: nRF52840_xxAA
+      core_clock_hz: 64000000
+      firmware: benches/simulated/sensor
+      # The probe's UICR holds this sensor's ID, and its RTT is this sensor's.
+      simulated_target: kepler-5C1712
+
+  dongle:
+    driver: ble-dongle
+    resource: sim://
+    timeout: 10.0
+    options:
+      firmware: benches/simulated/dongle
+      update_firmware: true

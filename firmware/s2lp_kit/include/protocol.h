@@ -18,10 +18,10 @@
 #ifndef PROTOCOL_H
 #define PROTOCOL_H
 
-/** Version of this line protocol, reported by "id". */
-#define PROTO_VERSION           (1U)
+/** Version of this line protocol, reported by "id". 2 adds "tx" (#463). */
+#define PROTO_VERSION           (2U)
 
-/** Largest payload the S2-LP's receive FIFO holds, in bytes. */
+/** Largest payload the S2-LP's receive or transmit FIFO holds, in bytes. */
 #define PROTO_MAX_PAYLOAD       (128U)
 
 /** Most registers read after each frame. */

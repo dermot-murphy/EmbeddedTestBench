@@ -20,7 +20,13 @@ Only the parts of the formats an image for a Cortex-M uses are read:
 A raw binary is refused, as the ``gdb`` backend refuses it: it holds no
 addresses (JLink_Integration_Notes §5).
 
-Traces to: JLINK-FR-008, JLINK-DD-IMAGE.
+:func:`write_intel_hex` writes the other way, for a backup (#239): bytes read
+off the target, as data and extended linear address records that
+:func:`read_intel_hex` reads back. A record whose bytes all read erased
+(``0xFF``) is left out, so a 1 MB flash that is mostly empty makes a small
+file; restoring one therefore starts from an erased part.
+
+Traces to: JLINK-FR-008, JLINK-FR-026, JLINK-DD-IMAGE.
 """
 
 from __future__ import annotations
@@ -32,7 +38,8 @@ from typing import Dict, List
 
 from ...core.errors import ConfigurationError
 
-__all__ = ["ImageRange", "read_image", "read_intel_hex", "read_elf"]
+__all__ = ["ImageRange", "read_image", "read_intel_hex", "read_elf", "write_intel_hex",
+           "ERASED"]
 
 
 @dataclass(frozen=True)
@@ -90,6 +97,50 @@ def _record(line: str, number: int, path: str) -> bytes:
     if sum(record) & 0xFF:
         raise ConfigurationError("%s line %d fails its checksum" % (path, number))
     return record
+
+
+#: What a byte of erased nRF52 flash, or UICR, reads.
+ERASED = 0xFF
+
+#: Data bytes per record :func:`write_intel_hex` writes; 16 is what nrfjprog
+#: and most toolchains write.
+_RECORD_BYTES = 16
+
+
+def _hex_record(kind: int, offset: int, payload: bytes) -> str:
+    """One Intel HEX record, its checksum computed."""
+    body = bytes([len(payload), (offset >> 8) & 0xFF, offset & 0xFF, kind]) + payload
+    return ":%s%02X" % (body.hex().upper(), (-sum(body)) & 0xFF)
+
+
+def write_intel_hex(address: int, data: bytes, skip_erased: bool = True) -> str:
+    """*data*, placed at *address*, as Intel HEX text ending in an EOF record.
+
+    :param skip_erased: Leave out each record whose bytes are all
+        :data:`ERASED`. What is left out reads erased only on a part that was
+        erased first, which is how a backup is restored.
+    """
+    lines: List[str] = []
+    upper = None
+    for start in range(0, len(data), _RECORD_BYTES):
+        chunk = bytes(data[start:start + _RECORD_BYTES])
+        if skip_erased and chunk.count(ERASED) == len(chunk):
+            continue
+        here = address + start
+        if here >> 16 != upper:
+            upper = here >> 16
+            lines.append(_hex_record(0x04, 0, upper.to_bytes(2, "big")))
+        # A record may not run past a 64 KiB boundary: split it there.
+        room = 0x10000 - (here & 0xFFFF)
+        for part, at in ((chunk[:room], here), (chunk[room:], here + room)):
+            if not part:
+                continue
+            if at >> 16 != upper:
+                upper = at >> 16
+                lines.append(_hex_record(0x04, 0, upper.to_bytes(2, "big")))
+            lines.append(_hex_record(0x00, at & 0xFFFF, part))
+    lines.append(_hex_record(0x01, 0, b""))
+    return "\n".join(lines) + "\n"
 
 
 #: Record types that move the base address, and by how far to shift it.

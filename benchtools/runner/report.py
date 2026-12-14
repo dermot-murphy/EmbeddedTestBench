@@ -14,7 +14,8 @@ Three formats, for three audiences:
 Writers only read :mod:`benchtools.runner.results`, so adding a format needs no
 change to the execution engine.
 
-Traces to: RUN-FR-008, RUN-FR-037, RUN-FR-040 .. RUN-FR-043, CORE-FR-070, RUN-DD-REPORT.
+Traces to: RUN-FR-008, RUN-FR-037, RUN-FR-040 .. RUN-FR-043, RUN-FR-072, CORE-FR-070,
+RUN-DD-REPORT.
 """
 
 from __future__ import annotations
@@ -22,11 +23,12 @@ from __future__ import annotations
 import json
 import os
 from xml.etree import ElementTree
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Optional, Union
 
 from .results import CaseRecord, RunRecord, Status
 
-__all__ = ["write_json", "write_markdown", "write_junit", "format_markdown", "summary_line"]
+__all__ = ["write_json", "write_markdown", "write_junit", "format_markdown", "summary_line",
+           "benchtools_text", "requires_text"]
 
 #: Marker shown against each outcome in the markdown report.
 _MARKS = {
@@ -53,6 +55,21 @@ def _format_value(value: Union[float, str, None], unit: str) -> str:
     if isinstance(value, str):
         return value + suffix
     return "%.6g%s" % (value, suffix)
+
+
+def parameter_text(name: str, value: Any) -> str:
+    """A parameter's value as a report shows it.
+
+    An address is always shown in hex, the owner's rule of 2026-12-10 (#239):
+    a parameter named ``address`` or ending ``_address`` whose value is an
+    integer is written ``0x%08X``. The first Kepler reference run's report
+    gave ``id_address = 268439680`` for 0x10001080. A text value, such as a
+    BLE address, is shown as written.
+    """
+    if (isinstance(value, int) and not isinstance(value, bool)
+            and (name == "address" or name.endswith("_address"))):
+        return "0x%08X" % value
+    return str(value)
 
 
 def summary_line(run: RunRecord) -> str:
@@ -95,6 +112,29 @@ def plugin_text(plugin: Dict[str, Any]) -> str:
     return "%s at %s (%s)" % (plugin.get("name", "?"), ref, plugin.get("path", "?"))
 
 
+def benchtools_text(version: Optional[str], ref: Optional[str], dirty: bool) -> str:
+    """The benchtools that made a run, in one line: its version, then the git
+    commit it was at (marked if the package folder had changes; changes
+    elsewhere in the checkout are not counted), or that it is not a checkout.
+
+    A development checkout reports the last release's version number, so the
+    commit is what tells it from that release (#239).
+    """
+    if ref:
+        where = "at %s%s" % (ref[:12],
+                             ", with uncommitted changes to benchtools" if dirty else "")
+    else:
+        where = "(not a git checkout)"
+    return "%s %s" % (version or "?", where)
+
+
+def requires_text(requires: Dict[str, str]) -> str:
+    """The ``requires`` a run's specification and bench stated, in one line;
+    empty when neither stated one (#239)."""
+    return ", ".join("%s %s" % (where, requires[where])
+                     for where in ("specification", "bench") if requires.get(where))
+
+
 def _markdown_summary(run: RunRecord, out: List[str]) -> None:
     """Append the report title, the summary table and the simulation notice."""
     out.append("# Bench test report: %s" % run.suite)
@@ -104,9 +144,14 @@ def _markdown_summary(run: RunRecord, out: List[str]) -> None:
     out.append("| Result | **%s** |" % run.status.value)
     out.append("| Bench | %s%s |" % (run.bench, " (simulated)" if run.simulated else ""))
     out.append("| Specification | %s |" % (run.spec_source or "-"))
+    out.append("| benchtools | %s |" % benchtools_text(
+        run.benchtools, run.benchtools_ref, run.benchtools_dirty))
+    if run.requires:
+        out.append("| Requires benchtools | %s |" % requires_text(run.requires))
     if run.parameters:
         out.append("| Parameters | %s |" % ", ".join(
-            "%s = %s" % (name, value) for name, value in sorted(run.parameters.items())))
+            "%s = %s" % (name, parameter_text(name, value))
+            for name, value in sorted(run.parameters.items())))
     if run.selection:
         out.append("| Selected tests | %s |" % ", ".join(run.selection))
     for plugin in run.plugins:
@@ -284,8 +329,12 @@ def write_junit(run: RunRecord, path: str) -> str:
         ("bench", run.bench),
         ("simulated", str(run.simulated).lower()),
         ("specification", run.spec_source or ""),
-    ) + tuple(("parameter %s" % name, str(value))
-              for name, value in sorted(run.parameters.items())) + tuple(
+        ("benchtools", benchtools_text(run.benchtools, run.benchtools_ref,
+                                       run.benchtools_dirty)),
+    ) + tuple(("requires benchtools, %s" % where, value)
+              for where, value in sorted(run.requires.items())) + tuple(
+                  ("parameter %s" % name, parameter_text(name, value))
+                  for name, value in sorted(run.parameters.items())) + tuple(
                   ("selected test", name) for name in run.selection) + tuple(
                   ("plugin", plugin_text(plugin)) for plugin in run.plugins):
         ElementTree.SubElement(properties, "property", {"name": name, "value": value})
