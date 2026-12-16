@@ -8,7 +8,7 @@
 #
 # The PicoScope has no frequency step, so the capture is saved to a CSV in
 # the run's folder and `scripts/campaign.py judge freq` measures it there
-# (specs/qualification/campaign_v0.05.0000.yaml, QS-15).
+# (specs/qualification/campaign_v0.06.0000.yaml, QS-15).
 #
 # The parameters are the simulated bench's. The reference temperature is the
 # operator's reading, given on the command line:

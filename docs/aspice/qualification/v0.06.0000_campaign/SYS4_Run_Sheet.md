@@ -1,7 +1,7 @@
-# SYS.4 Run Sheet - ETB-SIT-01 to -25 (campaign v0.05.0000, #421)
+# SYS.4 Run Sheet - ETB-SIT-01 to -25 (campaign v0.06.0000, #421)
 
 Written by `python scripts/campaign.py sheet SYS.4` from
-`specs/qualification/campaign_v0.05.0000.yaml`. Do not edit it by hand:
+`specs/qualification/campaign_v0.06.0000.yaml`. Do not edit it by hand:
 change the campaign file and write the sheet again (`tests/test_campaign.py`
 fails while they disagree).
 
@@ -49,7 +49,7 @@ Planned in all: 435 minutes (7.2 h).
 
 ## Not performed
 
-ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
+ETB-DEV-004 §7 excepts the items that need the TDS3014B or a USB serial device (narrowed on 2026-12-14); this sheet does not change it.
 
 - **ETB-SIT-01**: TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler")
 - **ETB-SIT-02**: TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler")
@@ -363,7 +363,7 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 
 **Expected.**
 
-- The dongle reports the firmware ETB-SVD-001 names for v0.05.0000, equal to its manifest; nothing is flashed (no --update).
+- The dongle reports the firmware ETB-SVD-001 names for v0.06.0000, equal to its manifest; nothing is flashed (no --update).
 
 **Safety.**
 

@@ -48,6 +48,7 @@
 | next | 2026-12-14 | Claude | #489: QS-11 inspects ETB-SYS2-093 as revised: every vendor file in the repository is listed in ETB-ACQ4-001 §4.6, and no ST source or documentation text is in it. |
 | next | 2026-12-13 | Claude | #421, preparation only (owner, 2026-12-13: "Prep only now"): §5.1 lists the hardware specifications written for the `v0.05.0000` campaign (`qs12_ppk2_load.yaml`, `qs12b_ppk2_ammeter.yaml`, `qs14_picoscope.yaml`, `qs15_pico2_test_board.yaml`, `qs16_sensor_ble.yaml`, `qs16b_ble_dfu.yaml`, `qs17_watch_control.yaml`), `qs02_kepler_commands.yaml`'s `sensor_id` parameter, and the SYS.5 run sheet and `scripts/campaign.py`; §6 - QS-11 done at the desk on 2026-12-13 (-013 and -095 met, -093 not met: #489), QS-05 not performed: no independent engineer available (owner, 2026-12-13); QS-04 not performed: TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler"); QS-13 not performed: no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here."); §5.1 and §6 point QS-12 and QS-14 to QS-17 to the new specifications and their simulated outcomes, pinned in `tests/test_campaign.py`, and §5.1 states which of them are expected not to pass on the simulated bench. ETB-DEV-004 unchanged. |
 | next | 2026-12-13 | Claude | #421, review round 1 (pre-push): §5 QS-12 to QS-17 name the new specifications; QS-13 not performed; §5.1 lists the specifications expected not to pass on the simulated bench, and why; §6 rows QS-12 and QS-15 to QS-17 point to their simulated outcomes. |
+| next | 2026-12-16 | Claude | #421, merging `develop` after the `v0.05.0000` release: §5.1 and §6 - the campaign prepared is that of `v0.06.0000` (ETB-DEV-004 extended on 2026-12-13, #488). §6 QS-11: ETB-SYS2-093 inspected again on 2026-12-16 as revised by #489, met. |
 
 ---
 
@@ -260,7 +261,7 @@ against the load's known values; the voltage stays within the bench's
 
 ### QS-13 — A target's serial output
 
-Not performed for `v0.05.0000`: there is no USB serial device on the bench
+Not performed for `v0.06.0000`: there is no USB serial device on the bench
 (owner, 2026-12-13). Where one is fitted, run `specs/serial_capture.yaml`
 against a target printing on its UART through a USB serial adapter: every line is recorded in the run's evidence, the capture
 ends at the expected pattern or at the window, and nothing is written to the
@@ -370,9 +371,9 @@ The other scenarios have no file there:
   sections above;
 - QS-05 is a reproduction by another engineer, and has no specification;
 - QS-04 and QS-13 have none for this bench. The owner, 2026-12-13: "The tds3014b is also unused by kepler"
-  and "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.". Both are not performed in the `v0.05.0000` campaign.
+  and "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.". Both are not performed in the `v0.06.0000` campaign.
 
-For the hardware campaign of `v0.05.0000` (#421) these were added, each
+For the hardware campaign of `v0.06.0000` (#421) these were added, each
 checked on the simulated bench by `tests/test_campaign.py`: QS-12
 (`qs12_ppk2_load.yaml`, the PPK2 supplying a known resistor with its pulses
 marked on D0, and `qs12b_ppk2_ammeter.yaml`, the PPK2 in GPD-3303D CH1's line),
@@ -400,12 +401,12 @@ hardware run is what judges them. `tests/test_campaign.py` pins each outcome:
 The simulated run that §4 asks for before a hardware run is these outcomes,
 not a pass.
 
-The [SYS.5 run sheet](qualification/v0.05.0000_campaign/SYS5_Run_Sheet.md)
+The [SYS.5 run sheet](qualification/v0.06.0000_campaign/SYS5_Run_Sheet.md)
 gives each scenario's wiring, steps, expected results, planned minutes, bench
 day and safety notes, and `python scripts/campaign.py run <ID> --out <folder>`
 performs it and keeps its evidence. Both come from
-`specs/qualification/campaign_v0.05.0000.yaml`; the
-[campaign's README](qualification/v0.05.0000_campaign/README.md) holds the
+`specs/qualification/campaign_v0.06.0000.yaml`; the
+[campaign's README](qualification/v0.06.0000_campaign/README.md) holds the
 schedule and the decisions still open. Values the owner has still to decide
 are TBD there, and the runner refuses a hardware run while one is.
 
@@ -425,16 +426,16 @@ test; that run is not recorded as a scenario result.
 | QS-01b Debug control | Expressible; the simulated target has no such symbols | **Fail**, 12 of 13 measurements: #178 |
 | QS-02 BLE command document | **Pass** | **Pass** |
 | QS-03 Supply | **Pass** | **Pass**, independent tracking only, outputs off (owner's limits) |
-| QS-04 Scope measurement | **Pass** | Out of scope: the scope is not yet live. For `v0.05.0000`: not performed, TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler") |
-| QS-05 Evidence sufficiency | Not applicable | Not performed: needs an engineer who was not present. For `v0.05.0000`: not performed, no independent engineer available (owner, 2026-12-13) |
+| QS-04 Scope measurement | **Pass** | Out of scope: the scope is not yet live. For `v0.06.0000`: not performed, TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler") |
+| QS-05 Evidence sufficiency | Not applicable | Not performed: needs an engineer who was not present. For `v0.06.0000`: not performed, no independent engineer available (owner, 2026-12-13) |
 | QS-06 Refuse rather than invent | **Pass** | **Pass** |
 | QS-07 Sub-GHz link | **Pass** on ST's firmware. The run on the project's kit firmware (`qs07b_kit_firmware.yaml`, #457) has no recorded result. Its five kit tests passed on kit firmware V1.01.0000 on 2026-12-09, outside the campaign (`qualification/2026-12-09/463_kit_tx/`): partly verified, the radio reported the packet sent, and reception of a kit packet is not shown | **Error** on ST's firmware: receive after transmit (#179). The kit firmware run was added after the campaign and has no result (ETB-DEV-004) |
 | QS-08 Build and standards | **Pass** | **Pass** |
 | QS-09 Multimeter | Dry run only | **Fail** (#181) |
 | QS-10 Bench identity | **Pass** | **Pass** |
-| QS-11 Inspection and analysis | Not applicable: an inspection, with no run | Done at the desk on 2026-12-13 for `v0.05.0000` (#421, [record](qualification/v0.05.0000_campaign/QS-11_Inspection.md)): -013 and -095 met; -093 **not met**, five vendor PDF documents tracked under `docs/` (#489). The 2026-10-04 campaign's inspections of -013 and -093 are in ETB-SYS5-002 §7 |
+| QS-11 Inspection and analysis | Not applicable: an inspection, with no run | Done at the desk for `v0.06.0000` (#421, [record](qualification/v0.06.0000_campaign/QS-11_Inspection.md)): -013 and -095 met on 2026-12-13; -093 met on 2026-12-16, as revised by #489 (not met on 2026-12-13, before the revision). The 2026-10-04 campaign's inspections of -013 and -093 are in ETB-SYS5-002 §7 |
 | QS-12 Current drawn by the target | No scenario result recorded. `qs12_ppk2_load.yaml` and `qs12b_ppk2_ammeter.yaml` end in ERROR on the simulated bench, as expected (§5.1, `tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
-| QS-13 Serial output | No scenario result recorded. The suite runs `specs/serial_capture.yaml` on the simulated bench (`tests/runner/test_integration_cases.py`) | Not performed: added after the campaign (ETB-DEV-004). For `v0.05.0000`: not performed, no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.") |
+| QS-13 Serial output | No scenario result recorded. The suite runs `specs/serial_capture.yaml` on the simulated bench (`tests/runner/test_integration_cases.py`) | Not performed: added after the campaign (ETB-DEV-004). For `v0.06.0000`: not performed, no USB serial device on the bench (owner, 2026-12-13: "There is no usb serial device or relay.  They are not needed by kepler and not yet implemented here.") |
 | QS-14 Analogue and logic | No scenario result recorded. `qs14_picoscope.yaml` passes on the simulated bench (`tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-15 Reference test board | No scenario result recorded. `qs15_pico2_test_board.yaml` passes on the simulated bench (`tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |
 | QS-16 Advertising and update over BLE | No scenario result recorded. `qs16_sensor_ble.yaml` passes on the simulated bench, and `qs16b_ble_dfu.yaml` passes with the simulated sensor's values (`tests/test_campaign.py`) | Not performed: added after the campaign (ETB-DEV-004) |

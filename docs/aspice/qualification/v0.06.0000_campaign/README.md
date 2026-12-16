@@ -1,4 +1,4 @@
-# The v0.05.0000 Hardware Campaign: Preparation (#421)
+# The v0.06.0000 Hardware Campaign: Preparation (#421)
 
 The SYS.4 integration cases ETB-SIT-01 to -25 (ETB-SYS4-001 §5) and the SYS.5
 qualification scenarios QS-01 to QS-20 (ETB-SYS5-001 §5), prepared to be run
@@ -10,11 +10,18 @@ hardware, and the bench is not wired for it yet.** The owner's decision on
 now, and no bench runs until the owner books at least five bench days.
 ETB-DEV-004 is unchanged by this preparation.
 
+The campaign was prepared for `v0.05.0000`. At that release's review the
+owner extended ETB-DEV-004 to `v0.06.0000` (2026-12-13) and narrowed its §7 to
+the instruments the bench has (2026-12-14, #488), so the campaign is now that
+of `v0.06.0000`.
+
 ## Not performed
 
 These are not performed in this campaign, for the reasons the owner gave on
-2026-12-13. They are the items ETB-DEV-004 is to be narrowed to; this
-preparation does not change ETB-DEV-004 itself.
+2026-12-13. ETB-DEV-004 §7, narrowed on 2026-12-14, excepts the items that need
+the TDS3014B or the USB serial device; it does not except QS-05 or the
+requirements it qualifies (§7 item 2). This preparation
+does not change ETB-DEV-004.
 
 | Items | Not performed because |
 |---|---|
@@ -34,12 +41,12 @@ QS-06a still asks for it so that the bench refuses it.
 | [SYS5_Run_Sheet.md](SYS5_Run_Sheet.md) | QS-01 to QS-20, the same way |
 | [Bench_Preparation.md](Bench_Preparation.md) | What the owner wires before the bench days, and the pending changes to `benches/bench_pc.yaml` and the User Manual |
 | [QS-11_Inspection.md](QS-11_Inspection.md) | QS-11, done at the desk on 2026-12-13 |
-| `specs/qualification/campaign_v0.05.0000.yaml` | The one source of the run sheets: every item's steps, needs, day and minutes |
+| `specs/qualification/campaign_v0.06.0000.yaml` | The one source of the run sheets: every item's steps, needs, day and minutes |
 | `scripts/campaign.py` | Runs an item, keeps its evidence, refuses a run that breaks the owner's limits (the GPD-3303D's and the PPK2's 2.8 to 3.3 V window included, in specifications and in `benchtools` command lines under any of a tool's names); writes the run sheets |
 | `scripts/campaign_judges.py` | The judges: edges and frequency in a PicoScope capture, a JUnit file against its JSON |
 
 The run sheets are generated: change the campaign file, then
-`python scripts/campaign.py sheet SYS.4 --output docs/aspice/qualification/v0.05.0000_campaign/SYS4_Run_Sheet.md`
+`python scripts/campaign.py sheet SYS.4 --output docs/aspice/qualification/v0.06.0000_campaign/SYS4_Run_Sheet.md`
 (and SYS.5). `tests/test_campaign.py` fails while a sheet and the file
 disagree.
 
@@ -123,7 +130,7 @@ specification before running it (`specs/qualification/README.md`).
 | D3 | The Kepler DFU package for the release (V11.05.0000 or the one named), and the version it reports | QS-16, part b | TBD; refused |
 | D4 | A reference thermometer and its reading for QS-15 | QS-15 | TBD; refused |
 | D5 | The owner's word for each run that switches the supply's output on | The ammeter half of ETB-SIT-20 and QS-12 | Refused without `--psu-output-approved` |
-| D6 | The deviation for the SYS.5 entry criterion: ETB-DEV-004 narrowed, or a new one | Day 3 onwards | Day 3 does not start |
+| D6 | The deviation for the SYS.5 entry criterion for `v0.06.0000` (ETB-DEV-004 covers it for `v0.04.0000` and `v0.05.0000` only) | Day 3 onwards | Day 3 does not start |
 
 Two values come from the release itself rather than from a decision: the
 dongle firmware manifest ETB-SIT-10 compares against (`--param
@@ -171,8 +178,10 @@ The order inside a day follows the wiring:
 ETB-SYS5-001 §8 asks that every case in ETB-SYS4-001 §5 is performed and
 passed before the campaign, or that a deviation is recorded first.
 ETB-SIT-01, -02, -15 and -23 are not performed (see "Not performed"), so the
-criterion cannot be met in full. Before day 3, the owner records a deviation:
-ETB-DEV-004 narrowed to the items above, or a new deviation for them. The
+criterion cannot be met in full. Before day 3, the owner records a deviation
+for them: ETB-DEV-004 extended to cover the criterion at `v0.06.0000`, or a new
+deviation. ETB-DEV-004 §7's narrowing of 2026-12-14 excepts these cases from
+its closure, not from the criterion (ETB-SYS5-001 §8). The
 deviation is not made in this preparation; it is decision D6 below. A case of
 days 1 and 2 that fails is added to it, or rerun, before day 3.
 
@@ -187,8 +196,8 @@ for reruns; the five days could be four if nothing is rerun.
    `docs/aspice/qualification/<date>/` on a record branch, through a pull
    request into `develop`. CI's `tests/test_qualification_records.py` then
    reads its JUnit files (ETB-SIT-16).
-2. Record each case in a new ETB-SYS4-001 §8.3, "Release `v0.05.0000`" (§8.1
-   and §8.2 are the closed reports of earlier releases), and each scenario in
+2. Record each case in a new ETB-SYS4-001 §8.4, "Release `v0.06.0000`" (§8.1
+   to §8.3 are the closed reports of earlier releases), and each scenario in
    ETB-SYS5-002,
    using the execution record of ETB-TMPL-002.
 3. Raise a problem for each failure (`bug` with its `severity:`), and link it

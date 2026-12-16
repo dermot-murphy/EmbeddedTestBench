@@ -8,7 +8,7 @@
     python scripts/campaign.py sheet SYS.4|SYS.5 [--output FILE]
     python scripts/campaign.py judge edges|freq|junit ...
 
-The campaign file (``specs/qualification/campaign_v0.05.0000.yaml``) holds
+The campaign file (``specs/qualification/campaign_v0.06.0000.yaml``) holds
 every case (ETB-SIT-01 to -25) and scenario (QS-01 to QS-20). This script
 runs one item and keeps its evidence, writes the run sheets, and judges what
 a step cannot.
@@ -58,7 +58,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from campaign_judges import judge_edges, judge_freq, judge_junit  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-CAMPAIGN = ROOT / "specs" / "qualification" / "campaign_v0.05.0000.yaml"
+CAMPAIGN = ROOT / "specs" / "qualification" / "campaign_v0.06.0000.yaml"
 
 STEP_KINDS = ("cli", "spec", "command", "judge", "check", "pause")
 LEVELS = ("prep", "SYS.4", "SYS.5")
@@ -749,7 +749,7 @@ def sheet(level: str, campaign: Dict[str, Any]) -> str:
         "# %s (campaign %s, #%s)" % (title, campaign["campaign"], campaign["issue"]),
         "",
         "Written by `python scripts/campaign.py sheet %s` from" % level,
-        "`specs/qualification/campaign_v0.05.0000.yaml`. Do not edit it by hand:",
+        "`specs/qualification/campaign_v0.06.0000.yaml`. Do not edit it by hand:",
         "change the campaign file and write the sheet again (`tests/test_campaign.py`",
         "fails while they disagree).",
         "",
@@ -778,7 +778,8 @@ def sheet(level: str, campaign: Dict[str, Any]) -> str:
     skipped = [item for item in items if item.get("not_performed")]
     if skipped:
         lines += ["## Not performed", "",
-                  "ETB-DEV-004 is to be narrowed to these; this sheet does not change it.", ""]
+                  "ETB-DEV-004 §7 excepts the items that need the TDS3014B or a USB serial"
+                  " device (narrowed on 2026-12-14); this sheet does not change it.", ""]
         lines += ["- **%s**: %s" % (item["id"], item["not_performed"]) for item in skipped]
         lines.append("")
     if level == "SYS.4":

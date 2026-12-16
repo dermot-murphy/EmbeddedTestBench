@@ -1,7 +1,7 @@
-# SYS.5 Run Sheet - QS-01 to QS-20 (campaign v0.05.0000, #421)
+# SYS.5 Run Sheet - QS-01 to QS-20 (campaign v0.06.0000, #421)
 
 Written by `python scripts/campaign.py sheet SYS.5` from
-`specs/qualification/campaign_v0.05.0000.yaml`. Do not edit it by hand:
+`specs/qualification/campaign_v0.06.0000.yaml`. Do not edit it by hand:
 change the campaign file and write the sheet again (`tests/test_campaign.py`
 fails while they disagree).
 
@@ -45,7 +45,7 @@ Planned in all: 735 minutes (12.2 h).
 
 ## Not performed
 
-ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
+ETB-DEV-004 §7 excepts the items that need the TDS3014B or a USB serial device (narrowed on 2026-12-14); this sheet does not change it.
 
 - **QS-04**: TDS3014B not used on this bench (owner, 2026-12-13: "The tds3014b is also unused by kepler")
 - **QS-05**: no independent engineer available (owner, 2026-12-13)
@@ -313,11 +313,11 @@ ETB-DEV-004 is to be narrowed to these; this sheet does not change it.
 | | |
 |---|---|
 | Requirements | ETB-SYS2-013, ETB-SYS2-093, ETB-SYS2-095 |
-| Record | docs/aspice/qualification/v0.05.0000_campaign/QS-11_Inspection.md |
+| Record | docs/aspice/qualification/v0.06.0000_campaign/QS-11_Inspection.md |
 
 **Expected.**
 
-- Done at the desk on 2026-12-13 - see the record.
+- Done at the desk on 2026-12-13, ETB-SYS2-093 again on 2026-12-16 - see the record.
 
 **Safety.**
 

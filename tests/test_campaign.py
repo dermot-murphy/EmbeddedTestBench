@@ -1,4 +1,4 @@
-"""Tests for scripts/campaign.py and the v0.05.0000 hardware campaign (#421).
+"""Tests for scripts/campaign.py and the v0.06.0000 hardware campaign (#421).
 
 The campaign file is checked and its run sheets are compared with the
 committed ones; the judges are given files whose answer is known; the
@@ -29,7 +29,7 @@ yaml = pytest.importorskip("yaml", reason="pyyaml is not installed (it is an opt
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SIMULATED = ROOT / "benches" / "simulated_bench.yaml"
-SHEETS = ROOT / "docs" / "aspice" / "qualification" / "v0.05.0000_campaign"
+SHEETS = ROOT / "docs" / "aspice" / "qualification" / "v0.06.0000_campaign"
 
 
 def _load():

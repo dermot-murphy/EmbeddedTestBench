@@ -8,7 +8,7 @@
 # (GP15, a square wave): their count, width and interval are the generator's,
 # and the charge of each is the load current times its width.
 #
-# Wiring (docs/aspice/qualification/v0.05.0000_campaign/Bench_Preparation.md
+# Wiring (docs/aspice/qualification/v0.06.0000_campaign/Bench_Preparation.md
 # section 2): the resistor across the PPK2's VOUT and GND, the TTi 1604 in
 # series on its mA jack as the reference, D0 to GP15 and the logic GND to the
 # Pico's GND. Nothing else on VOUT: sensor 5C1712, normally there, is
@@ -18,7 +18,7 @@
 # the PPK2 draws 20 uA with a 5 mA pulse of 5 ms every 100 ms whatever is
 # wired, so this file fails there, and the report says by how much.
 # scripts/campaign.py runs it on the bench PC with the values of the load
-# wired, from specs/qualification/campaign_v0.05.0000.yaml.
+# wired, from specs/qualification/campaign_v0.06.0000.yaml.
 #
 #   python scripts/campaign.py run QS-12 --out <evidence folder>
 

@@ -46,6 +46,7 @@
 | 0.20 | 2026-12-14 | Claude | #488: §5.1 - integration deferred to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13. |
 | next | 2026-12-13 | Claude | #421, preparation only (owner, 2026-12-13: "Prep only now"): §5.1 points to the run sheet for `v0.05.0000`, `docs/aspice/qualification/v0.05.0000_campaign/SYS4_Run_Sheet.md`, written by `scripts/campaign.py` from `specs/qualification/campaign_v0.05.0000.yaml` (steps, wiring, expected results, minutes, safety, and the bench days); `specs/integration/` added for a case's own specification (`sit05_tracking.yaml`, ETB-SIT-05); ETB-SIT-01, -02 and -15 not performed, the TDS3014B not used on this bench, and ETB-SIT-23 not performed, no USB serial device (owner, 2026-12-13). No case performed; ETB-DEV-004 unchanged. |
 | next | 2026-12-13 | Claude | #421, review round 1 (pre-push): §5.1 says which simulated runs end in ERROR, as expected (ETB-SIT-05, ETB-SIT-20). |
+| next | 2026-12-16 | Claude | #421, merging `develop` after the `v0.05.0000` release: §5.1 - the campaign prepared is that of `v0.06.0000` (ETB-DEV-004 extended on 2026-12-13, #488); its run sheet and file are `docs/aspice/qualification/v0.06.0000_campaign/` and `specs/qualification/campaign_v0.06.0000.yaml`. |
 
 ---
 
@@ -150,15 +151,15 @@ performed: it was gathered for another purpose, against another record. When a
 case is performed, its row is updated and the execution record filed under
 ETB-TMPL-002 §5.
 
-For `v0.05.0000` every case is prepared to be performed (#421): the
-[SYS.4 run sheet](qualification/v0.05.0000_campaign/SYS4_Run_Sheet.md) gives
+For `v0.06.0000` every case is prepared to be performed (#421): the
+[SYS.4 run sheet](qualification/v0.06.0000_campaign/SYS4_Run_Sheet.md) gives
 each case's wiring and instrument configuration, its steps, the expected
 results, its planned minutes and bench day, and its safety notes, and
 `python scripts/campaign.py run <ID> --out <folder>` performs it and keeps its
 evidence. Both are generated from, or read, one file,
-`specs/qualification/campaign_v0.05.0000.yaml`. A specification written for
+`specs/qualification/campaign_v0.06.0000.yaml`. A specification written for
 one case only is in `specs/integration/`. The
-[campaign's README](qualification/v0.05.0000_campaign/README.md) holds the
+[campaign's README](qualification/v0.06.0000_campaign/README.md) holds the
 schedule and the decisions still open. Prepared at the desk on 2026-12-13;
 no case had been performed then. ETB-SIT-01, -02 and -15 are not performed in
 that campaign: the TDS3014B is not used on this bench (owner, 2026-12-13:

@@ -6,7 +6,7 @@
 # safety notes that apply. scripts/campaign.py runs an item from it
 # (`run <ID> --out <folder>`), and writes the run sheets from it
 # (`sheet SYS.4` and `sheet SYS.5`), which are kept in
-# docs/aspice/qualification/v0.05.0000_campaign/. Change this file, then
+# docs/aspice/qualification/v0.06.0000_campaign/. Change this file, then
 # regenerate the sheets: tests/test_campaign.py fails while they disagree.
 #
 # Prepared at the desk on 2026-12-13; nothing here has been run on hardware.
@@ -40,7 +40,7 @@
 #   bench, simulate, tests, control, no_terminal, terminal, env
 #                    passed to benchtools run, or to the program run
 
-campaign: v0.05.0000
+campaign: v0.06.0000
 issue: 421
 bench: benches/bench_pc.yaml
 simulated_bench: benches/simulated_bench.yaml
@@ -283,7 +283,7 @@ items:
       - cli: [ble, -r, "{dongle}", firmware, "{dongle_manifest}"]
       - check: The flash and RAM figures in the manifest equal those in the CI build of the same commit
     expected:
-      - The dongle reports the firmware ETB-SVD-001 names for v0.05.0000, equal to its manifest; nothing is flashed (no --update).
+      - The dongle reports the firmware ETB-SVD-001 names for v0.06.0000, equal to its manifest; nothing is flashed (no --update).
     safety:
       - No update without the owner's word.
 
@@ -815,9 +815,9 @@ items:
     requirements: [ETB-SYS2-013, ETB-SYS2-093, ETB-SYS2-095]
     day: 0
     minutes: 0
-    inspection: docs/aspice/qualification/v0.05.0000_campaign/QS-11_Inspection.md
+    inspection: docs/aspice/qualification/v0.06.0000_campaign/QS-11_Inspection.md
     expected:
-      - Done at the desk on 2026-12-13 - see the record.
+      - Done at the desk on 2026-12-13, ETB-SYS2-093 again on 2026-12-16 - see the record.
     safety:
       - None.
 

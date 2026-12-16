@@ -1,4 +1,4 @@
-# Bench Preparation for the v0.05.0000 Hardware Campaign (#421)
+# Bench Preparation for the v0.06.0000 Hardware Campaign (#421)
 
 What the owner does to the bench before the campaign's bench days, and the
 changes to `benches/bench_pc.yaml` and `docs/User_Manual.md` that follow.

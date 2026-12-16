@@ -11,7 +11,7 @@
 # One block holds A, B, C and D0 on one time base. The logic edge and the
 # analogue edge of the same GP15 square wave are related by
 # `scripts/campaign.py judge edges` on the CSV the CLI step writes
-# (specs/qualification/campaign_v0.05.0000.yaml, QS-14), because a step's
+# (specs/qualification/campaign_v0.06.0000.yaml, QS-14), because a step's
 # limit cannot compare a logic record with an analogue one.
 #
 # On the simulated bench A carries a 1 kHz sine, B a 3.3 V square wave, the
