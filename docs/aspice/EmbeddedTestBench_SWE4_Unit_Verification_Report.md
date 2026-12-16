@@ -158,7 +158,7 @@
 | 1.122 | 2026-12-14 | Claude | #488: §4.0.1 gives the results of the release `v0.05.0000` from CI on `develop` at `d267d95`, the release branch's base: `tests.yml` run 49153803832 (5 331 passed and 2 skipped on each Linux leg, 5 333 passed on Windows, coverage 95.52 % to 95.53 %), `lint`, `style` and `bench`, and `firmware.yml` run 48359489869 on `4a9ab72`, unchanged under `firmware/` since; the per-test record is kept in `docs/aspice/unit_results/v0.05.0000/`. The `v0.04.0000` results move to §4.0.2 and the `v0.03.0000` results to §4.0.3, unchanged but for their section references. §5 is regenerated from that one run (5 333), with each row's files as ETB-SWE4-001 names them: SWE4-UT-SPEC adds `runner/test_requires.py`, SWE4-UT-BLESCRIPT gives each file's full path, and SWE4-UT-S2LPKITFW counts 3 CTest binaries. §7.4, §16 PC-1, PC-2, PC-8 and PC-12 and §17 cite the new sections. |
 | next | 2026-12-13 | Claude | #421: §5 rows for SWE4-UT-CAMPAIGN (133, pass) and SWE4-UT-QUALREC (28, pass), from runs of the two test files on this branch on 2026-12-13 (Windows 10, Python 3.14). The §5 total is still the `v0.04.0000` release run's. |
 | next | 2026-12-13 | Claude | #421, review round 1 (pre-push): SWE4-UT-CAMPAIGN count 133. |
-| next | 2026-12-16 | Claude | #421, merging `develop` after the `v0.05.0000` release: §5 SWE4-UT-TRACE 52 from `develop`; SWE4-UT-CAMPAIGN and SWE4-UT-QUALREC are outside the `v0.05.0000` total; both files rerun on the merged branch on 2026-12-16, 133 and 28 passed (Windows 10, Python 3.14). |
+| next | 2026-12-16 | Claude | #421, merging `develop` after the `v0.05.0000` release: §5 SWE4-UT-TRACE 52 from `develop`; SWE4-UT-CAMPAIGN and SWE4-UT-QUALREC are outside the `v0.05.0000` total; both files rerun on the merged branch on 2026-12-16, 133 and 28 passed (Windows 10, Python 3.14), and the two cells cite that run. |
 
 ---
 
@@ -553,8 +553,8 @@ here.
 | SWE4-UT-RELREC | `test_release_records.py` | 74 | Pass |
 | SWE4-UT-EXPORT | `test_export_github_records.py` | 19 | Pass |
 | SWE4-UT-KEPREF | `test_kepler_reference.py` | 42 | Pass |
-| SWE4-UT-CAMPAIGN | `test_campaign.py` | 133 | Pass (#421: run of `tests/test_campaign.py` on the branch, 2026-12-13, 133 passed, Windows; not in the `v0.05.0000` total) |
-| SWE4-UT-QUALREC | `test_qualification_records.py` | 28 | Pass (#421: run of `tests/test_qualification_records.py` on the branch, 2026-12-13, 28 passed, Windows; not in the `v0.05.0000` total) |
+| SWE4-UT-CAMPAIGN | `test_campaign.py` | 133 | Pass (#421: run of `tests/test_campaign.py` on the branch, 2026-12-16, 133 passed, Windows; not in the `v0.05.0000` total) |
+| SWE4-UT-QUALREC | `test_qualification_records.py` | 28 | Pass (#421: run of `tests/test_qualification_records.py` on the branch, 2026-12-16, 28 passed, Windows; not in the `v0.05.0000` total) |
 | SWE4-UT-TRACE | `test_traceability.py` | 52 | Pass |
 | SWE4-UT-SCPI | `core/test_scpi.py` | 28 | Pass |
 | SWE4-UT-INSTRUMENT | `core/test_instrument.py` | 20 | Pass |

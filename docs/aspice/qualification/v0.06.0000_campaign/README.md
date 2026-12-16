@@ -20,8 +20,11 @@ of `v0.06.0000`.
 These are not performed in this campaign, for the reasons the owner gave on
 2026-12-13. ETB-DEV-004 §7, narrowed on 2026-12-14, excepts the items that need
 the TDS3014B or the USB serial device; it does not except QS-05 or the
-requirements it qualifies (§7 item 2). This preparation
-does not change ETB-DEV-004.
+requirements it qualifies (§7 item 2). ETB-SYS2-001 is qualified only by
+QS-01 and QS-05 (ETB-SYS5-002 §7 rated it not qualified in 2026-10-04 for
+want of QS-05), so ETB-SYS2-001 cannot be qualified, and ETB-DEV-004 cannot
+close at `v0.06.0000`, unless QS-05 is performed or excepted: decision D7.
+This preparation does not change ETB-DEV-004.
 
 | Items | Not performed because |
 |---|---|
@@ -40,7 +43,7 @@ QS-06a still asks for it so that the bench refuses it.
 | [SYS4_Run_Sheet.md](SYS4_Run_Sheet.md) | ETB-SIT-01 to -25, with the preparation items: wiring, steps, expected results, minutes, safety |
 | [SYS5_Run_Sheet.md](SYS5_Run_Sheet.md) | QS-01 to QS-20, the same way |
 | [Bench_Preparation.md](Bench_Preparation.md) | What the owner wires before the bench days, and the pending changes to `benches/bench_pc.yaml` and the User Manual |
-| [QS-11_Inspection.md](QS-11_Inspection.md) | QS-11, done at the desk on 2026-12-13 |
+| [QS-11_Inspection.md](QS-11_Inspection.md) | QS-11, done at the desk on 2026-12-13, ETB-SYS2-093 again on 2026-12-16 |
 | `specs/qualification/campaign_v0.06.0000.yaml` | The one source of the run sheets: every item's steps, needs, day and minutes |
 | `scripts/campaign.py` | Runs an item, keeps its evidence, refuses a run that breaks the owner's limits (the GPD-3303D's and the PPK2's 2.8 to 3.3 V window included, in specifications and in `benchtools` command lines under any of a tool's names); writes the run sheets |
 | `scripts/campaign_judges.py` | The judges: edges and frequency in a PicoScope capture, a JUnit file against its JSON |
@@ -131,6 +134,7 @@ specification before running it (`specs/qualification/README.md`).
 | D4 | A reference thermometer and its reading for QS-15 | QS-15 | TBD; refused |
 | D5 | The owner's word for each run that switches the supply's output on | The ammeter half of ETB-SIT-20 and QS-12 | Refused without `--psu-output-approved` |
 | D6 | The deviation for the SYS.5 entry criterion for `v0.06.0000` (ETB-DEV-004 covers it for `v0.04.0000` and `v0.05.0000` only) | Day 3 onwards | Day 3 does not start |
+| D7 | QS-05 and ETB-SYS2-001: an independent engineer to perform QS-05, or QS-05 and ETB-SYS2-001 excepted in ETB-DEV-004 §7 item 2, or the deviation left open | The closure of ETB-DEV-004 at `v0.06.0000` | ETB-SYS2-001 not qualified; ETB-DEV-004 stays open |
 
 Two values come from the release itself rather than from a decision: the
 dongle firmware manifest ETB-SIT-10 compares against (`--param
