@@ -46,7 +46,8 @@
 | 0.20 | 2026-12-04 | Claude | #427: §4.4 - the bench-PC installation is dated 2026-11-17, apart from the reading of the terms on 2026-11-18; the copyright row says what `ps3000apg.en-15` §1.2 says; the 6000A and 4000A sources are recorded as not identified, and the outcome rests on the first two sources only (#407 review F1 to F3). |
 | 0.21 | 2026-12-04 | Claude | #425: §7 item 6 - the dongle's X-macro exclusion is lifted: its error type is `protocol_error_t`, with members `PROTOCOL_ERROR_*` and the table `PROTOCOL_ERROR_TABLE`, so `.cstylecheck-dongle-exclusions.yml` is removed. |
 | 0.22 | 2026-12-07 | Claude | #410: §6 - the Dependabot run of 2026-12-07 still logged the CStyleCheck ignore; ETB-DEV-007 accepts it for `v0.04.0000`, and #452 investigates. |
-| next | 2026-12-08 | Claude | #452: §6 - the CStyleCheck ignore lifted on 2026-12-08 by re-opening #222, the remedy Dependabot named when it set the ignore; the Dependabot run of 2026-12-08 (run 48025272163) holds no ignore condition. ETB-DEV-007 is closed. |
+| 0.23 | 2026-12-08 | Claude | #452: §6 - the CStyleCheck ignore lifted on 2026-12-08 by re-opening #222, the remedy Dependabot named when it set the ignore; the Dependabot run of 2026-12-08 (run 48025272163) holds no ignore condition. ETB-DEV-007 is closed. |
+| next | 2026-12-14 | Claude | #489: §4.6 added - the vendor material held in the repository (ETB-SYS2-093, revised): the three Aim-TTi documents, the NXP and Adafruit UDA1334A documents and the Raspberry Pi Pico 2 pinout, each with its supplier, title, issue and source where known, and the commit that added it. §4.2 - SLA0072 is ST's constraint, not one on all vendor material. |
 
 ---
 
@@ -69,11 +70,11 @@ not apply and are recorded as not applicable in §9 rather than invented.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
-| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.18 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.17 |
-| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.14 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
+| ETB-MAN5-001 | Embedded Test Bench Risk Management Plan | 0.22 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
+| ETB-SUP9-001 | Embedded Test Bench Problem Resolution Management Plan | 0.19 |
+| ETB-SVD-001 | Embedded Test Bench Software Version Description | 0.17 |
 
 ### 3.3 Scope
 
@@ -102,8 +103,9 @@ ST's package is licensed under SLA0072. No ST source is vendored into this
 repository and no ST documentation prose is reproduced. The S2-LP register map
 in `benchtools/instruments/s2lp/` records facts about the device — register
 addresses, field widths and reset values — written independently
-(S2LP-NFR-002). This is the treatment of ETB-RISK-005 and is checked at review
-(ETB-TMPL-001 §6.1 C2).
+(S2LP-NFR-002). This is the treatment of ETB-RISK-005 for ST and is checked at
+review (ETB-TMPL-001 §6.1 C2). It is a constraint of ST's terms: other vendor
+material may be held in the repository, listed in §4.6 (ETB-SYS2-093).
 
 ### 4.3 Tools and Libraries
 
@@ -193,6 +195,31 @@ of the authoring and the QA review (ETB-SUP1-001 §6.5), not only of a tool.
 | Not trusted to | Be right without checking; state tool or platform behaviour from memory (ETB-RISK-004); review its own work independently (ETB-DEV-002 §4) |
 | How the project copes | Mechanical checks on every change (ETB-SUP1-001 §6.1, §6.2); the QA review on every pull request; the owner's review and approval by merge (ETB-SUP8-001 §5.7); the rule to verify, not assert (`CLAUDE.md`) |
 | Monitoring | The model named in the commit trailers. A change of model is noted in the next release's ETB-SVD-001. A defect in the product is reported on Anthropic's tracker for Claude Code (`anthropics/claude-code`) |
+
+### 4.6 Vendor Material Held in the Repository (#489)
+
+ETB-SYS2-093 allows vendor-supplied source or documentation to be held in this
+repository, on the owner's instruction of 2026-12-14: "Update the doc to allow
+vendor-supplied source or documentation to be included in the repo". Each item
+held is listed here, in the change that adds it. The list records where each
+item came from. It does not record that the supplier's terms allow the item to
+be redistributed: the owner decided on 2026-12-14 that vendor material is
+allowed and listed, without that condition (#489). ST material stays excluded
+by SLA0072 (§4.2).
+
+| Path | Supplier | Title and issue | Published at | Added |
+|---|---|---|---|---|
+| `docs/dmm/reference/TTi_1604_Datasheet.pdf` | Aim-TTi | *1604 high resolution true rms bench multimeter from TTi* (the 1604 datasheet); no issue printed, and the file's metadata dates it 2005-06-24 | Not known | 5853cd1, 2026-09-30 (#106); on `develop` by the merge of #117, 2026-10-02 |
+| `docs/dmm/reference/TTi_1604_Instruction_Manual.pdf` | Aim-TTi | *1604 Instruction Manual*, Issue 12 | Not known | As above |
+| `docs/dmm/reference/TTi_1604_Remote_Control_Commands.pdf` | Aim-TTi | *1604 Remote Control Commands and Logging Data Format*, V.1 23.04.98, amended 03.08.01 | Not known | As above |
+| `docs/pico2_test_board/datasheets/UDA1334ATS.pdf` | NXP Semiconductors | *UDA1334ATS data sheet*, 2000 Jul 31 | https://cdn.components.ru/media/PDF/1912383.pdf (a distributor's copy) | 1cc28f7, 2026-11-08 (#202), under `docs/pico_sht30/`; moved here by 9955ed5 (#330) |
+| `docs/pico2_test_board/datasheets/adafruit-i2s-stereo-decoder-uda1334a.pdf` | Adafruit | *Adafruit I2S Stereo Decoder - UDA1334A*; issue not known | https://learn.adafruit.com/adafruit-i2s-stereo-decoder-uda1334a | c12bbf2, 2026-11-08 (#202), under `docs/pico_sht30/`; moved here by 9955ed5 (#330) |
+| `docs/pico2_test_board/datasheets/pico-2-r4-pinout.svg` | Raspberry Pi Ltd | *Raspberry Pi Pico 2 pinout*, as an SVG; issue not known. Licensed CC BY-SA 4.0 | https://datasheets.raspberrypi.com/pico/Pico-2-Pinout.pdf (the PDF form); the SVG came from Raspberry Pi's documentation repository on GitHub | cf04a33, 2026-09-30 (#104), under `docs/pico_sht30/`; moved here by 9955ed5 (#330) |
+
+"Not known" means the item does not state it and it was not found when this
+list was made; ETB-SYS2-093 asks for the issue and the source where they are
+known. `docs/pico2_test_board/References.md` lists the Pico references (the
+SVG's licence is from there), and `docs/dmm/TTi1604_Notes.md` §1 the TTi ones.
 
 ---
 

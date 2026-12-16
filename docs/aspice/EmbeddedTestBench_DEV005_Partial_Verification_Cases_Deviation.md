@@ -152,13 +152,13 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.14 |
-| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.14 |
-| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.106 |
-| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.11 |
+| ETB-SWE5-001 | Embedded Test Bench Software Integration & Integration Test | 0.18 |
+| ETB-SWE6-001 | Embedded Test Bench Software Qualification Test | 0.15 |
+| ETB-SWE4-002 | Embedded Test Bench Software Unit Verification Report | 1.122 |
+| ETB-SYS5-002 | Embedded Test Bench System Qualification Test Report | 1.19 |
 | ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
-| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.4 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
+| ETB-DEV-004 | Embedded Test Bench Deviation Record — System Integration and Qualification on Hardware | 0.7 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.12 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |

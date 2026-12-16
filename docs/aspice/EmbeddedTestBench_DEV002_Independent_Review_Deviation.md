@@ -157,4 +157,4 @@ request.
 |---|---|---|
 | ETB-DEV-001 | Embedded Test Bench AI Authorship Deviation | 0.7 |
 | ETB-SUP1-001 | Embedded Test Bench Quality Assurance Plan | 0.13 |
-| ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.14 |
+| ETB-PA2-001 | Embedded Test Bench Process Capability Records | 0.16 |

@@ -1,0 +1,252 @@
+time	event	step	data	result
+2026-12-14 13:21:20.811	CONNECT	Setup/S-1	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 12.664 s	SKIP
+2026-12-14 13:21:20.824	DELAY	Setup/S-2	500 ms	SKIP
+2026-12-14 13:21:21.348	TX	Setup/S-3	RD VERSION (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:21.918	RX	Setup/S-3	ACK rd version = V11.05.0000 (61.656 ms, dongle clock)	PASS
+2026-12-14 13:21:21.933	TX	Setup/S-4	RD SHA (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:22.495	RX	Setup/S-4	ACK rd sha = 533434BB2 (46.802 ms, dongle clock)	PASS
+2026-12-14 13:21:22.510	TX	Setup/S-5	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:23.278	RX	Setup/S-5	ACK routine config = FACTORY (249.366 ms, dongle clock)	PASS
+2026-12-14 13:21:23.293	TX	V10-A - New BLE commands and ranges/V10-A-02a	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:23.838	RX	V10-A - New BLE commands and ranges/V10-A-02a	ACK rd detect-velrss = 20 0.1 mm/s (36.198 ms, dongle clock)	PASS
+2026-12-14 13:21:23.854	TX	V10-A - New BLE commands and ranges/V10-A-02b	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:24.410	RX	V10-A - New BLE commands and ranges/V10-A-02b	ACK rd rms-odr = 6400 Hz (46.164 ms, dongle clock)	PASS
+2026-12-14 13:21:24.425	TX	V10-A - New BLE commands and ranges/V10-A-02c	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:24.981	RX	V10-A - New BLE commands and ranges/V10-A-02c	ACK rd rms-samples = 1024 Samples (44.541 ms, dongle clock)	PASS
+2026-12-14 13:21:24.996	TX	V10-A - New BLE commands and ranges/V10-A-02d	RD RMS-FMIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:25.558	RX	V10-A - New BLE commands and ranges/V10-A-02d	ACK rd rms-fmin = 7 Hz (43.680 ms, dongle clock)	PASS
+2026-12-14 13:21:25.574	TX	V10-A - New BLE commands and ranges/V10-A-02e	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:26.118	RX	V10-A - New BLE commands and ranges/V10-A-02e	ACK rd battery-time = 50 mSec (35.143 ms, dongle clock)	PASS
+2026-12-14 13:21:26.133	TX	V10-A - New BLE commands and ranges/V10-A-03a	WR DETECT-VELRSS 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:26.184	RX	V10-A - New BLE commands and ranges/V10-A-03a	NACK wr detect-velrss 0 OUT OF RANGE (46.486 ms, dongle clock)	PASS
+2026-12-14 13:21:26.210	TX	V10-A - New BLE commands and ranges/V10-A-03b	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:26.274	RX	V10-A - New BLE commands and ranges/V10-A-03b	ACK rd detect-velrss = 20 0.1 mm/s (59.578 ms, dongle clock)	PASS
+2026-12-14 13:21:26.286	TX	V10-A - New BLE commands and ranges/V10-A-03c	WR DETECT-VELRSS 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:26.544	RX	V10-A - New BLE commands and ranges/V10-A-03c	ACK wr detect-velrss 1 0.1 mm/s (252.871 ms, dongle clock)	PASS
+2026-12-14 13:21:26.561	TX	V10-A - New BLE commands and ranges/V10-A-03d	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:26.604	RX	V10-A - New BLE commands and ranges/V10-A-03d	ACK rd detect-velrss = 1 0.1 mm/s (38.430 ms, dongle clock)	PASS
+2026-12-14 13:21:26.624	TX	V10-A - New BLE commands and ranges/V10-A-03e	WR DETECT-VELRSS 1000 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:26.874	RX	V10-A - New BLE commands and ranges/V10-A-03e	ACK wr detect-velrss 1000 0.1 mm/s (245.555 ms, dongle clock)	PASS
+2026-12-14 13:21:26.886	TX	V10-A - New BLE commands and ranges/V10-A-03f	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:26.934	RX	V10-A - New BLE commands and ranges/V10-A-03f	ACK rd detect-velrss = 1000 0.1 mm/s (43.094 ms, dongle clock)	PASS
+2026-12-14 13:21:26.948	TX	V10-A - New BLE commands and ranges/V10-A-03g	WR DETECT-VELRSS 1001 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:26.995	RX	V10-A - New BLE commands and ranges/V10-A-03g	NACK wr detect-velrss 1001 OUT OF RANGE (40.796 ms, dongle clock)	PASS
+2026-12-14 13:21:27.011	TX	V10-A - New BLE commands and ranges/V10-A-03h	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:27.054	RX	V10-A - New BLE commands and ranges/V10-A-03h	ACK rd detect-velrss = 1000 0.1 mm/s (38.812 ms, dongle clock)	PASS
+2026-12-14 13:21:27.072	TX	V10-A - New BLE commands and ranges/V10-A-03i	WR DETECT-VELRSS abc (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:27.114	RX	V10-A - New BLE commands and ranges/V10-A-03i	NACK wr detect-velrss ABC INVALID VALUE (37.229 ms, dongle clock)	PASS
+2026-12-14 13:21:27.135	TX	V10-A - New BLE commands and ranges/V10-A-03j	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:27.174	RX	V10-A - New BLE commands and ranges/V10-A-03j	ACK rd detect-velrss = 1000 0.1 mm/s (34.437 ms, dongle clock)	PASS
+2026-12-14 13:21:27.197	TX	V10-A - New BLE commands and ranges/V10-A-03k	WR DETECT-VELRSS 20 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:27.474	RX	V10-A - New BLE commands and ranges/V10-A-03k	ACK wr detect-velrss 20 0.1 mm/s (272.107 ms, dongle clock)	PASS
+2026-12-14 13:21:27.491	TX	V10-A - New BLE commands and ranges/V10-A-04a	WR RMS-ODR 399 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:27.534	RX	V10-A - New BLE commands and ranges/V10-A-04a	NACK wr rms-odr 399 OUT OF RANGE (38.385 ms, dongle clock)	PASS
+2026-12-14 13:21:27.553	TX	V10-A - New BLE commands and ranges/V10-A-04b	WR RMS-ODR 400 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:27.804	RX	V10-A - New BLE commands and ranges/V10-A-04b	ACK wr rms-odr 400 Hz (246.459 ms, dongle clock)	PASS
+2026-12-14 13:21:27.830	TX	V10-A - New BLE commands and ranges/V10-A-04c	WR RMS-ODR 6400 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.104	RX	V10-A - New BLE commands and ranges/V10-A-04c	ACK wr rms-odr 6400 Hz (269.419 ms, dongle clock)	PASS
+2026-12-14 13:21:28.122	TX	V10-A - New BLE commands and ranges/V10-A-04d	WR RMS-ODR 6401 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.164	RX	V10-A - New BLE commands and ranges/V10-A-04d	NACK wr rms-odr 6401 INVALID VALUE (37.861 ms, dongle clock)	PASS
+2026-12-14 13:21:28.183	TX	V10-A - New BLE commands and ranges/V10-A-04e	WR RMS-ODR 80000 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.224	RX	V10-A - New BLE commands and ranges/V10-A-04e	NACK wr rms-odr 80000 OUT OF RANGE (36.728 ms, dongle clock)	PASS
+2026-12-14 13:21:28.245	TX	V10-A - New BLE commands and ranges/V10-A-04f	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.284	RX	V10-A - New BLE commands and ranges/V10-A-04f	ACK rd rms-odr = 6400 Hz (34.229 ms, dongle clock)	PASS
+2026-12-14 13:21:28.307	TX	V10-A - New BLE commands and ranges/V10-A-04g	WR RMS-ODR 80001 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.374	RX	V10-A - New BLE commands and ranges/V10-A-04g	NACK wr rms-odr 80001 OUT OF RANGE (61.959 ms, dongle clock)	PASS
+2026-12-14 13:21:28.401	TX	V10-A - New BLE commands and ranges/V10-A-04h	WR RMS-ODR 3000 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.464	RX	V10-A - New BLE commands and ranges/V10-A-04h	NACK wr rms-odr 3000 INVALID VALUE (58.787 ms, dongle clock)	PASS
+2026-12-14 13:21:28.478	TX	V10-A - New BLE commands and ranges/V10-A-04i	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.524	RX	V10-A - New BLE commands and ranges/V10-A-04i	ACK rd rms-odr = 6400 Hz (41.940 ms, dongle clock)	PASS
+2026-12-14 13:21:28.540	TX	V10-A - New BLE commands and ranges/V10-A-04j	WR RMS-ODR 6400 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.794	RX	V10-A - New BLE commands and ranges/V10-A-04j	ACK wr rms-odr 6400 Hz (249.301 ms, dongle clock)	PASS
+2026-12-14 13:21:28.808	TX	V10-A - New BLE commands and ranges/V10-A-05a	WR RMS-SAMPLES 1023 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:28.854	RX	V10-A - New BLE commands and ranges/V10-A-05a	NACK wr rms-samples 1023 OUT OF RANGE (40.984 ms, dongle clock)	PASS
+2026-12-14 13:21:28.876	TX	V10-A - New BLE commands and ranges/V10-A-05b	WR RMS-SAMPLES 1024 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:29.124	RX	V10-A - New BLE commands and ranges/V10-A-05b	ACK wr rms-samples 1024 Samples (243.017 ms, dongle clock)	PASS
+2026-12-14 13:21:29.143	TX	V10-A - New BLE commands and ranges/V10-A-05c	WR RMS-SAMPLES 4096 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:29.394	RX	V10-A - New BLE commands and ranges/V10-A-05c	ACK wr rms-samples 4096 Samples (245.803 ms, dongle clock)	PASS
+2026-12-14 13:21:29.405	TX	V10-A - New BLE commands and ranges/V10-A-05d	WR RMS-SAMPLES 4097 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:29.454	RX	V10-A - New BLE commands and ranges/V10-A-05d	NACK wr rms-samples 4097 OUT OF RANGE (43.716 ms, dongle clock)	PASS
+2026-12-14 13:21:29.468	TX	V10-A - New BLE commands and ranges/V10-A-05e	WR RMS-SAMPLES abc (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:29.514	RX	V10-A - New BLE commands and ranges/V10-A-05e	NACK wr rms-samples ABC INVALID VALUE (41.588 ms, dongle clock)	PASS
+2026-12-14 13:21:29.529	TX	V10-A - New BLE commands and ranges/V10-A-05f	WR RMS-SAMPLES 1024 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:29.784	RX	V10-A - New BLE commands and ranges/V10-A-05f	ACK wr rms-samples 1024 Samples (250.187 ms, dongle clock)	PASS
+2026-12-14 13:21:29.807	TX	V10-A - New BLE commands and ranges/V10-A-06a	WR RMS-FMIN 1 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:29.844	RX	V10-A - New BLE commands and ranges/V10-A-06a	NACK wr rms-fmin 1 OUT OF RANGE (32.778 ms, dongle clock)	PASS
+2026-12-14 13:21:29.868	TX	V10-A - New BLE commands and ranges/V10-A-06b	WR RMS-FMIN 2 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:30.144	RX	V10-A - New BLE commands and ranges/V10-A-06b	ACK wr rms-fmin 2 Hz (271.306 ms, dongle clock)	PASS
+2026-12-14 13:21:30.161	TX	V10-A - New BLE commands and ranges/V10-A-06c	WR RMS-FMIN 16 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:30.414	RX	V10-A - New BLE commands and ranges/V10-A-06c	ACK wr rms-fmin 16 Hz (247.931 ms, dongle clock)	PASS
+2026-12-14 13:21:30.437	TX	V10-A - New BLE commands and ranges/V10-A-06d	WR RMS-FMIN 17 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:30.504	RX	V10-A - New BLE commands and ranges/V10-A-06d	NACK wr rms-fmin 17 OUT OF RANGE (61.931 ms, dongle clock)	PASS
+2026-12-14 13:21:30.515	TX	V10-A - New BLE commands and ranges/V10-A-06e	WR RMS-FMIN 7 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:30.774	RX	V10-A - New BLE commands and ranges/V10-A-06e	ACK wr rms-fmin 7 Hz (254.018 ms, dongle clock)	PASS
+2026-12-14 13:21:30.786	TX	V10-A - New BLE commands and ranges/V10-A-08a	WR DETECT-METHOD VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:31.044	RX	V10-A - New BLE commands and ranges/V10-A-08a	ACK wr detect-method VELRSS (252.811 ms, dongle clock)	PASS
+2026-12-14 13:21:31.063	TX	V10-A - New BLE commands and ranges/V10-A-08b	RD DETECT-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:31.104	RX	V10-A - New BLE commands and ranges/V10-A-08b	ACK rd detect-method = VELRSS (36.207 ms, dongle clock)	PASS
+2026-12-14 13:21:31.125	TX	V10-A - New BLE commands and ranges/V10-A-08c	WR DETECT-METHOD ACCWAVE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:31.374	RX	V10-A - New BLE commands and ranges/V10-A-08c	ACK wr detect-method ACCWAVE (243.854 ms, dongle clock)	PASS
+2026-12-14 13:21:31.388	TX	V10-A - New BLE commands and ranges/V10-A-08d	RD DETECT-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:31.434	RX	V10-A - New BLE commands and ranges/V10-A-08d	ACK rd detect-method = ACCWAVE (41.700 ms, dongle clock)	PASS
+2026-12-14 13:21:31.449	TX	V10-A - New BLE commands and ranges/V10-A-09a	RD BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:31.524	RX	V10-A - New BLE commands and ranges/V10-A-09a	ACK rd battery = 3262 mV (70.058 ms, dongle clock)	PASS
+2026-12-14 13:21:31.541	TX	V10-A - New BLE commands and ranges/V10-A-09b	RD BATTERY-LOADED (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:31.644	RX	V10-A - New BLE commands and ranges/V10-A-09b	ACK rd battery-loaded = 3046 mV (98.583 ms, dongle clock)	PASS
+2026-12-14 13:21:31.665	TX	V10-A - New BLE commands and ranges/V10-A-09c	WR BATTERY-TIME 0 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:31.914	RX	V10-A - New BLE commands and ranges/V10-A-09c	ACK wr battery-time 0 mSec (244.195 ms, dongle clock)	PASS
+2026-12-14 13:21:31.926	TX	V10-A - New BLE commands and ranges/V10-A-09d	RD BATTERY-LOADED (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:31.974	RX	V10-A - New BLE commands and ranges/V10-A-09d	ACK rd battery-loaded = 0 mV (42.892 ms, dongle clock)	PASS
+2026-12-14 13:21:31.991	TX	V10-A - New BLE commands and ranges/V10-A-09e	WR BATTERY-TIME 50 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:32.244	RX	V10-A - New BLE commands and ranges/V10-A-09e	ACK wr battery-time 50 mSec (247.676 ms, dongle clock)	PASS
+2026-12-14 13:21:32.268	TX	V10-A - New BLE commands and ranges/V10-A-09f	RD BATTERY-LOADED (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:32.394	RX	V10-A - New BLE commands and ranges/V10-A-09f	ACK rd battery-loaded = 3050 mV (121.270 ms, dongle clock)	PASS
+2026-12-14 13:21:32.407	TX	V10-A - New BLE commands and ranges/V10-A-10a	ECURESET HARD (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:21:32.540	DISCONNECT	V10-A - New BLE commands and ranges/V10-A-10a	sensor dropped the link 132.433 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:21:48.131	CONNECT	V10-A - New BLE commands and ranges/V10-A-10b	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 15.591 s	SKIP
+2026-12-14 13:21:48.146	TX	V10-A - New BLE commands and ranges/V10-A-10c	RD LIVEDATA-SAMP-SCALE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:49.190	RX	V10-A - New BLE commands and ranges/V10-A-10c	ACK rd livedata-samp-scale = 0 (522.897 ms, dongle clock)	PASS
+2026-12-14 13:21:49.206	TX	V10-A - New BLE commands and ranges/V10-A-10d	ROUTINE LIVEDATA START 3200 4096 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:49.244	RX	V10-A - New BLE commands and ranges/V10-A-10d	ACK routine livedata = STARTED (32.897 ms, dongle clock)	PASS
+2026-12-14 13:21:49.268	DELAY	V10-A - New BLE commands and ranges/V10-A-10e	3000 ms	SKIP
+2026-12-14 13:21:52.292	TX	V10-A - New BLE commands and ranges/V10-A-10f	ROUTINE LIVEDATA RESULTS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:52.334	RX	V10-A - New BLE commands and ranges/V10-A-10f	ACK routine livedata = COMPLETE (36.775 ms, dongle clock)	PASS
+2026-12-14 13:21:52.353	TX	V10-A - New BLE commands and ranges/V10-A-10g	RD LIVEDATA-SAMP-SCALE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:52.903	RX	V10-A - New BLE commands and ranges/V10-A-10g	ACK rd livedata-samp-scale = 0 (35.637 ms, dongle clock)	PASS
+2026-12-14 13:21:52.918	TX	V10-A - New BLE commands and ranges/V10-A-10h	WR ABORT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:52.963	RX	V10-A - New BLE commands and ranges/V10-A-10h	ACK wr abort (41.796 ms, dongle clock)	PASS
+2026-12-14 13:21:52.979	TX	V10-B - Configuration profiles and persistence/V10-B-02a	ROUTINE CONFIG START ROPING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:53.747	RX	V10-B - Configuration profiles and persistence/V10-B-02a	ACK routine config = ROPING (250.137 ms, dongle clock)	PASS
+2026-12-14 13:21:53.763	TX	V10-B - Configuration profiles and persistence/V10-B-02b	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:53.804	RX	V10-B - Configuration profiles and persistence/V10-B-02b	ACK rd detect-velrss = 20 0.1 mm/s (36.531 ms, dongle clock)	PASS
+2026-12-14 13:21:53.825	TX	V10-B - Configuration profiles and persistence/V10-B-02c	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:53.864	RX	V10-B - Configuration profiles and persistence/V10-B-02c	ACK rd rms-odr = 6400 Hz (34.950 ms, dongle clock)	PASS
+2026-12-14 13:21:53.886	TX	V10-B - Configuration profiles and persistence/V10-B-02d	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:53.924	RX	V10-B - Configuration profiles and persistence/V10-B-02d	ACK rd rms-samples = 1024 Samples (33.219 ms, dongle clock)	PASS
+2026-12-14 13:21:53.942	TX	V10-B - Configuration profiles and persistence/V10-B-02e	RD RMS-FMIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:53.984	RX	V10-B - Configuration profiles and persistence/V10-B-02e	ACK rd rms-fmin = 7 Hz (37.067 ms, dongle clock)	PASS
+2026-12-14 13:21:54.004	TX	V10-B - Configuration profiles and persistence/V10-B-02f	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:54.044	RX	V10-B - Configuration profiles and persistence/V10-B-02f	ACK rd battery-time = 50 mSec (35.514 ms, dongle clock)	PASS
+2026-12-14 13:21:54.068	TX	V10-B - Configuration profiles and persistence/V10-B-03a	ROUTINE CONFIG START DEFAULT (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:54.855	RX	V10-B - Configuration profiles and persistence/V10-B-03a	ACK routine config = DEFAULT (271.092 ms, dongle clock)	PASS
+2026-12-14 13:21:54.871	TX	V10-B - Configuration profiles and persistence/V10-B-03b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:54.914	RX	V10-B - Configuration profiles and persistence/V10-B-03b	ACK rd config = DEFAULT (38.901 ms, dongle clock)	PASS
+2026-12-14 13:21:54.933	TX	V10-B - Configuration profiles and persistence/V10-B-03c	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:54.974	RX	V10-B - Configuration profiles and persistence/V10-B-03c	ACK rd detect-velrss = 20 0.1 mm/s (36.709 ms, dongle clock)	PASS
+2026-12-14 13:21:54.994	TX	V10-B - Configuration profiles and persistence/V10-B-03d	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:55.034	RX	V10-B - Configuration profiles and persistence/V10-B-03d	ACK rd rms-odr = 6400 Hz (35.339 ms, dongle clock)	PASS
+2026-12-14 13:21:55.055	TX	V10-B - Configuration profiles and persistence/V10-B-03e	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:55.094	RX	V10-B - Configuration profiles and persistence/V10-B-03e	ACK rd rms-samples = 1024 Samples (34.099 ms, dongle clock)	PASS
+2026-12-14 13:21:55.117	TX	V10-B - Configuration profiles and persistence/V10-B-03f	RD RMS-FMIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:55.184	RX	V10-B - Configuration profiles and persistence/V10-B-03f	ACK rd rms-fmin = 7 Hz (62.095 ms, dongle clock)	PASS
+2026-12-14 13:21:55.210	TX	V10-B - Configuration profiles and persistence/V10-B-03g	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:55.274	RX	V10-B - Configuration profiles and persistence/V10-B-03g	ACK rd battery-time = 50 mSec (59.497 ms, dongle clock)	PASS
+2026-12-14 13:21:55.288	TX	V10-B - Configuration profiles and persistence/V10-B-03h	ROUTINE CONFIG START BATTERY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:56.052	RX	V10-B - Configuration profiles and persistence/V10-B-03h	ACK routine config = BATTERY (250.844 ms, dongle clock)	PASS
+2026-12-14 13:21:56.067	TX	V10-B - Configuration profiles and persistence/V10-B-03i	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:56.114	RX	V10-B - Configuration profiles and persistence/V10-B-03i	ACK rd config = BATTERY (42.669 ms, dongle clock)	PASS
+2026-12-14 13:21:56.128	TX	V10-B - Configuration profiles and persistence/V10-B-03j	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:56.174	RX	V10-B - Configuration profiles and persistence/V10-B-03j	ACK rd detect-velrss = 20 0.1 mm/s (40.784 ms, dongle clock)	PASS
+2026-12-14 13:21:56.191	TX	V10-B - Configuration profiles and persistence/V10-B-03k	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:56.234	RX	V10-B - Configuration profiles and persistence/V10-B-03k	ACK rd rms-odr = 6400 Hz (38.720 ms, dongle clock)	PASS
+2026-12-14 13:21:56.252	TX	V10-B - Configuration profiles and persistence/V10-B-03l	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:56.294	RX	V10-B - Configuration profiles and persistence/V10-B-03l	ACK rd rms-samples = 1024 Samples (37.136 ms, dongle clock)	PASS
+2026-12-14 13:21:56.314	TX	V10-B - Configuration profiles and persistence/V10-B-03m	RD RMS-FMIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:56.354	RX	V10-B - Configuration profiles and persistence/V10-B-03m	ACK rd rms-fmin = 7 Hz (35.218 ms, dongle clock)	PASS
+2026-12-14 13:21:56.375	TX	V10-B - Configuration profiles and persistence/V10-B-03n	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:56.414	RX	V10-B - Configuration profiles and persistence/V10-B-03n	ACK rd battery-time = 50 mSec (33.859 ms, dongle clock)	PASS
+2026-12-14 13:21:56.437	TX	V10-B - Configuration profiles and persistence/V10-B-03o	ROUTINE CONFIG START PERFORMANCE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:57.218	RX	V10-B - Configuration profiles and persistence/V10-B-03o	ACK routine config = PERFORMANCE (271.723 ms, dongle clock)	PASS
+2026-12-14 13:21:57.233	TX	V10-B - Configuration profiles and persistence/V10-B-03p	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:57.284	RX	V10-B - Configuration profiles and persistence/V10-B-03p	ACK rd config = PERFORMANCE (46.073 ms, dongle clock)	PASS
+2026-12-14 13:21:57.296	TX	V10-B - Configuration profiles and persistence/V10-B-03q	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:57.344	RX	V10-B - Configuration profiles and persistence/V10-B-03q	ACK rd detect-velrss = 20 0.1 mm/s (43.163 ms, dongle clock)	PASS
+2026-12-14 13:21:57.358	TX	V10-B - Configuration profiles and persistence/V10-B-03r	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:57.404	RX	V10-B - Configuration profiles and persistence/V10-B-03r	ACK rd rms-odr = 6400 Hz (41.251 ms, dongle clock)	PASS
+2026-12-14 13:21:57.420	TX	V10-B - Configuration profiles and persistence/V10-B-03s	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:57.464	RX	V10-B - Configuration profiles and persistence/V10-B-03s	ACK rd rms-samples = 1024 Samples (38.835 ms, dongle clock)	PASS
+2026-12-14 13:21:57.482	TX	V10-B - Configuration profiles and persistence/V10-B-03t	RD RMS-FMIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:57.523	RX	V10-B - Configuration profiles and persistence/V10-B-03t	ACK rd rms-fmin = 7 Hz (37.071 ms, dongle clock)	PASS
+2026-12-14 13:21:57.544	TX	V10-B - Configuration profiles and persistence/V10-B-03u	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:57.584	RX	V10-B - Configuration profiles and persistence/V10-B-03u	ACK rd battery-time = 50 mSec (34.722 ms, dongle clock)	PASS
+2026-12-14 13:21:57.601	TX	V10-B - Configuration profiles and persistence/V10-B-03v	ROUTINE CONFIG START ALIVE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:58.360	RX	V10-B - Configuration profiles and persistence/V10-B-03v	ACK routine config = ALIVE (247.260 ms, dongle clock)	PASS
+2026-12-14 13:21:58.376	TX	V10-B - Configuration profiles and persistence/V10-B-03w	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:58.693	RX	V10-B - Configuration profiles and persistence/V10-B-03w	ACK rd config = ALIVE (313.653 ms, dongle clock)	PASS
+2026-12-14 13:21:58.715	TX	V10-B - Configuration profiles and persistence/V10-B-03x	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:58.754	RX	V10-B - Configuration profiles and persistence/V10-B-03x	ACK rd detect-velrss = 20 0.1 mm/s (33.978 ms, dongle clock)	PASS
+2026-12-14 13:21:58.776	TX	V10-B - Configuration profiles and persistence/V10-B-03y	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:58.814	RX	V10-B - Configuration profiles and persistence/V10-B-03y	ACK rd rms-odr = 6400 Hz (32.892 ms, dongle clock)	PASS
+2026-12-14 13:21:58.835	TX	V10-B - Configuration profiles and persistence/V10-B-03z	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:58.874	RX	V10-B - Configuration profiles and persistence/V10-B-03z	ACK rd rms-samples = 1024 Samples (34.359 ms, dongle clock)	PASS
+2026-12-14 13:21:58.896	TX	V10-B - Configuration profiles and persistence/V10-B-03za	RD RMS-FMIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:58.933	RX	V10-B - Configuration profiles and persistence/V10-B-03za	ACK rd rms-fmin = 7 Hz (33.201 ms, dongle clock)	PASS
+2026-12-14 13:21:58.958	TX	V10-B - Configuration profiles and persistence/V10-B-03zb	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:59.024	RX	V10-B - Configuration profiles and persistence/V10-B-03zb	ACK rd battery-time = 50 mSec (61.190 ms, dongle clock)	PASS
+2026-12-14 13:21:59.049	TX	V10-B - Configuration profiles and persistence/V10-B-04a	WR RMS-FMIN 8 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:21:59.323	RX	V10-B - Configuration profiles and persistence/V10-B-04a	ACK wr rms-fmin 8 Hz (269.831 ms, dongle clock)	PASS
+2026-12-14 13:21:59.339	DELAY	V10-B - Configuration profiles and persistence/V10-B-04w	45000 ms	SKIP
+2026-12-14 13:22:44.351	TX	V10-B - Configuration profiles and persistence/V10-B-04b	RD CONFIG (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:44.412	RX	V10-B - Configuration profiles and persistence/V10-B-04b	ACK rd config = CUSTOM (56.911 ms, dongle clock)	PASS
+2026-12-14 13:22:44.438	TX	V10-B - Configuration profiles and persistence/V10-B-05a	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:45.218	RX	V10-B - Configuration profiles and persistence/V10-B-05a	ACK routine config = FACTORY (268.855 ms, dongle clock)	PASS
+2026-12-14 13:22:45.234	TX	V10-B - Configuration profiles and persistence/V10-B-05b	WR DETECT-VELRSS 55 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:45.492	RX	V10-B - Configuration profiles and persistence/V10-B-05b	ACK wr detect-velrss 55 0.1 mm/s (253.584 ms, dongle clock)	PASS
+2026-12-14 13:22:45.510	TX	V10-B - Configuration profiles and persistence/V10-B-05c	WR RMS-ODR 3200 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:45.761	RX	V10-B - Configuration profiles and persistence/V10-B-05c	ACK wr rms-odr 3200 Hz (246.794 ms, dongle clock)	PASS
+2026-12-14 13:22:45.779	TX	V10-B - Configuration profiles and persistence/V10-B-05d	WR RMS-SAMPLES 2048 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:46.032	RX	V10-B - Configuration profiles and persistence/V10-B-05d	ACK wr rms-samples 2048 Samples (248.222 ms, dongle clock)	PASS
+2026-12-14 13:22:46.057	TX	V10-B - Configuration profiles and persistence/V10-B-05e	WR RMS-FMIN 10 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:46.333	RX	V10-B - Configuration profiles and persistence/V10-B-05e	ACK wr rms-fmin 10 Hz (270.711 ms, dongle clock)	PASS
+2026-12-14 13:22:46.351	TX	V10-B - Configuration profiles and persistence/V10-B-05f	WR BATTERY-TIME 200 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:46.602	RX	V10-B - Configuration profiles and persistence/V10-B-05f	ACK wr battery-time 200 mSec (245.643 ms, dongle clock)	PASS
+2026-12-14 13:22:46.617	TX	V10-B - Configuration profiles and persistence/V10-B-05g	WR TWFA-SCALING LOW (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:46.871	RX	V10-B - Configuration profiles and persistence/V10-B-05g	ACK wr twfa-scaling LOW (250.410 ms, dongle clock)	PASS
+2026-12-14 13:22:46.892	TX	V10-B - Configuration profiles and persistence/V10-B-05h	WR TWFB-SCALING MEDIUM (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:47.142	RX	V10-B - Configuration profiles and persistence/V10-B-05h	ACK wr twfb-scaling MEDIUM (244.783 ms, dongle clock)	PASS
+2026-12-14 13:22:47.156	TX	V10-B - Configuration profiles and persistence/V10-B-05i	WR INTERFRAME-CONST DISABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:48.192	RX	V10-B - Configuration profiles and persistence/V10-B-05i	ACK wr interframe-const DISABLE (1030.241 ms, dongle clock)	PASS
+2026-12-14 13:22:48.218	TX	V10-B - Configuration profiles and persistence/V10-B-05j	WR PERMUTE-METHOD POLY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:22:48.492	RX	V10-B - Configuration profiles and persistence/V10-B-05j	ACK wr permute-method POLY (268.587 ms, dongle clock)	PASS
+2026-12-14 13:22:48.509	DELAY	V10-B - Configuration profiles and persistence/V10-B-05w	45000 ms	SKIP
+2026-12-14 13:23:33.527	TX	V10-B - Configuration profiles and persistence/V10-B-05k	ECURESET HARD (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:23:33.666	DISCONNECT	V10-B - Configuration profiles and persistence/V10-B-05k	sensor dropped the link 137.720 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:23:49.251	CONNECT	V10-B - Configuration profiles and persistence/V10-B-05l	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 15.584 s	SKIP
+2026-12-14 13:23:49.262	TX	V10-B - Configuration profiles and persistence/V10-B-05m	RD DETECT-VELRSS (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:50.334	RX	V10-B - Configuration profiles and persistence/V10-B-05m	ACK rd detect-velrss = 55 0.1 mm/s (1067.029 ms, dongle clock)	PASS
+2026-12-14 13:23:50.349	TX	V10-B - Configuration profiles and persistence/V10-B-05n	RD RMS-ODR (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:50.574	RX	V10-B - Configuration profiles and persistence/V10-B-05n	ACK rd rms-odr = 3200 Hz (220.276 ms, dongle clock)	PASS
+2026-12-14 13:23:50.598	TX	V10-B - Configuration profiles and persistence/V10-B-05o	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:50.664	RX	V10-B - Configuration profiles and persistence/V10-B-05o	ACK rd rms-samples = 2048 Samples (60.964 ms, dongle clock)	PASS
+2026-12-14 13:23:50.682	TX	V10-B - Configuration profiles and persistence/V10-B-05p	RD RMS-FMIN (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:50.723	RX	V10-B - Configuration profiles and persistence/V10-B-05p	ACK rd rms-fmin = 10 Hz (37.420 ms, dongle clock)	PASS
+2026-12-14 13:23:50.740	TX	V10-B - Configuration profiles and persistence/V10-B-05q	RD BATTERY-TIME (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:50.784	RX	V10-B - Configuration profiles and persistence/V10-B-05q	ACK rd battery-time = 200 mSec (39.407 ms, dongle clock)	PASS
+2026-12-14 13:23:50.798	TX	V10-B - Configuration profiles and persistence/V10-B-05r	RD TWFA-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:50.844	RX	V10-B - Configuration profiles and persistence/V10-B-05r	ACK rd twfa-scaling = LOW (16 g) (41.537 ms, dongle clock)	PASS
+2026-12-14 13:23:50.857	TX	V10-B - Configuration profiles and persistence/V10-B-05s	RD TWFB-SCALING (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:50.904	RX	V10-B - Configuration profiles and persistence/V10-B-05s	ACK rd twfb-scaling = MEDIUM (32 g) (42.248 ms, dongle clock)	PASS
+2026-12-14 13:23:50.920	TX	V10-B - Configuration profiles and persistence/V10-B-05t	RD INTERFRAME-CONST (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:50.964	RX	V10-B - Configuration profiles and persistence/V10-B-05t	ACK rd interframe-const = DISABLED (39.076 ms, dongle clock)	PASS
+2026-12-14 13:23:50.982	TX	V10-B - Configuration profiles and persistence/V10-B-05u	RD PERMUTE-METHOD (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:51.024	RX	V10-B - Configuration profiles and persistence/V10-B-05u	ACK rd permute-method = POLY (37.217 ms, dongle clock)	PASS
+2026-12-14 13:23:51.036	TX	V10-B - Configuration profiles and persistence/V10-B-05x	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:51.294	RX	V10-B - Configuration profiles and persistence/V10-B-05x	ACK routine config = FACTORY (251.986 ms, dongle clock)	PASS
+2026-12-14 13:23:51.315	TX	V10-B - Configuration profiles and persistence/V10-B-05y	WR INTERFRAME-CONST ENABLE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:51.564	RX	V10-B - Configuration profiles and persistence/V10-B-05y	ACK wr interframe-const ENABLE (243.645 ms, dongle clock)	PASS
+2026-12-14 13:23:51.589	TX	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09a	WR RMS-SAMPLES 3000 (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:52.159	RX	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09a	NACK wr rms-samples 3000 INVALID VALUE (59.400 ms, dongle clock)	PASS
+2026-12-14 13:23:52.174	TX	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09b	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:23:52.224	RX	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09b	ACK rd rms-samples = 1024 Samples (44.595 ms, dongle clock)	PASS
+2026-12-14 13:23:52.238	TX	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09c	ECURESET HARD (expecting a disconnect within 15000 ms, Timeout cell)	-
+2026-12-14 13:23:52.370	DISCONNECT	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09c	sensor dropped the link 130.622 ms after the command (dongle clock, reason 0x13)	PASS
+2026-12-14 13:24:07.767	CONNECT	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09d	connect 5C168B: attempt 1 of 3 failed: could not connect to CE:CD:99:EE:91:C1: the dongle reported the connection lost (reason 0x3e)	-
+2026-12-14 13:24:09.243	CONNECT	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09d	connect 5C168B: linked to KAPPA_5C168B_V11.05.0000P CE:CD:99:EE:91:C1 in 16.872 s	SKIP
+2026-12-14 13:24:09.260	DELAY	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09e	60000 ms	SKIP
+2026-12-14 13:25:09.275	TX	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09f	RD RMS-SAMPLES (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:25:09.847	RX	V10-D-09 - RMS-SAMPLES not a power of two/V10-D-09f	ACK rd rms-samples = 1024 Samples (53.618 ms, dongle clock)	PASS
+2026-12-14 13:25:09.862	TX	Restore/Z-1	ROUTINE CONFIG START FACTORY (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:25:10.114	RX	Restore/Z-1	ACK routine config = FACTORY (245.691 ms, dongle clock)	PASS
+2026-12-14 13:25:10.125	TX	Restore/Z-2	RD MODE (timeout 45000 ms, Timeout cell)	-
+2026-12-14 13:25:10.173	RX	Restore/Z-2	ACK rd mode = NORMAL (44.078 ms, dongle clock)	PASS
+2026-12-14 13:25:10.230	DISCONNECT	Restore/Z-3	link closed by the dongle	SKIP

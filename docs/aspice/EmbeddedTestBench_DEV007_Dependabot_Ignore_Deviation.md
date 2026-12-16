@@ -26,8 +26,8 @@
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Claude | #410: initial. Dependabot still ignores every CStyleCheck version above 1.5.1, after the unignore of #420; accepted for the release `v0.04.0000`, on the owner's instruction of 2026-12-07. The investigation is #452. |
 | 0.2 | 2026-12-07 | Claude | #410, review round 1 (PR #453): F16, §9 adds ETB-SUP8-001, cited in §8 and now in §6, and ETB-MAN3-002, now cited in §6. §6 item 2 put the check of the CStyleCheck pin at RR2 and §7 put the review at RR4; both now say the check is made at each release review in its deviation review (RR4), as ETB-MAN3-002 §6.8 did for `v0.04.0000`. |
-| next | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-03 - §3 Standard Clause and the line under the title: the clause titles corrected to those of ETB-SUP1-002 §6. ACQ.4.BP4 is "Review progress of the supplier" (not "Act to correct deviations", which is BP5); SUP.10.BP5 is "Confirm the implementation of change requests" (the implementation of #420 not confirmed), and SUP.10.BP6, "Track change requests to closure", is added (#420 closed with its acceptance item unverified). §9 adds ETB-SUP1-002. |
-| next | 2026-12-08 | Claude | #452: closed. Re-opening #222 lifted the ignore, and the Dependabot run of 2026-12-08 (run 48025272163) holds no ignore condition for CStyleCheck. §3 Disposition and §7 say so. |
+| 0.3 | 2026-12-07 | Claude | #380: re-audit of v0.04.0000, AUD-v0.04-03 - §3 Standard Clause and the line under the title: the clause titles corrected to those of ETB-SUP1-002 §6. ACQ.4.BP4 is "Review progress of the supplier" (not "Act to correct deviations", which is BP5); SUP.10.BP5 is "Confirm the implementation of change requests" (the implementation of #420 not confirmed), and SUP.10.BP6, "Track change requests to closure", is added (#420 closed with its acceptance item unverified). §9 adds ETB-SUP1-002. |
+| 0.4 | 2026-12-08 | Claude | #452: closed. Re-opening #222 lifted the ignore, and the Dependabot run of 2026-12-08 (run 48025272163) holds no ignore condition for CStyleCheck. §3 Disposition and §7 say so. |
 
 ---
 
@@ -141,11 +141,11 @@ request.
 
 | Document ID | Title | Version |
 |---|---|---|
-| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.22 |
+| ETB-ACQ4-001 | Embedded Test Bench Supplier Monitoring Plan | 0.23 |
 | ETB-SUP10-001 | Embedded Test Bench Change Request Management Plan | 0.9 |
-| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.15 |
+| ETB-MAN3-001 | Embedded Test Bench Project Management Plan | 0.17 |
 | ETB-DEV-002 | Embedded Test Bench Deviation Record — Reviewer Independence | 0.7 |
-| ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.14 |
-| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.39 |
-| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.7 |
-| ETB-SUP1-002 | Embedded Test Bench Internal Audit Report — Release v0.03.0000 | 0.3 |
+| ETB-PA2-001 | Embedded Test Bench Process Capability Records — Level 2 | 0.16 |
+| ETB-SUP8-001 | Embedded Test Bench Configuration Management Plan | 0.45 |
+| ETB-MAN3-002 | Embedded Test Bench Release Progress and Risk Review Record | 0.12 |
+| ETB-SUP1-002 | Embedded Test Bench Internal Audit Report — Release v0.03.0000 | 0.6 |

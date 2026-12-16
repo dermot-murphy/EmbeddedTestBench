@@ -1,0 +1,209 @@
+{
+  "suite": "RR11 attempt 2 - gateway 5C4EE7 back to TEST, supply off",
+  "bench": "Bench PC (Windows)",
+  "benchtools": "0.05.0000",
+  "benchtools_ref": "d62a424d0675caef4745d4f39f0e181fa20af1d6",
+  "benchtools_dirty": false,
+  "requires": {},
+  "spec_source": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\release-v0-05-0000-3d1be8\\results\\kepler_reference\\20261214T125956Z\\attempt2_20261214T133731Z\\gateway_test_restore.yaml",
+  "parameters": {
+    "gateway_address": "C9:91:37:E4:C7:36",
+    "reply_timeout_s": 45.0,
+    "scan_s": 20.0,
+    "connect_s": 60.0
+  },
+  "selection": [],
+  "simulated": false,
+  "status": "PASS",
+  "started": "2026-12-14T13:42:36+00:00",
+  "finished": "2026-12-14T13:43:50+00:00",
+  "duration_s": 73.996946,
+  "totals": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0
+  },
+  "instruments": {
+    "dongle": {
+      "driver": "NordicDongle",
+      "resource": "COM10",
+      "event": "BLE",
+      "manufacturer": "Nordic",
+      "model": "PCA10059",
+      "serial_number": "",
+      "firmware": "1.8.0 (built 2026-11-17T09:36:12Z)",
+      "identity": "Nordic PCA10059 fw=1.8.0 built=2026-11-17T09:36:12Z proto=1.8 uptime_us=320055368574 dropped=0"
+    },
+    "psu": {
+      "driver": "Gpd3303D",
+      "resource": "COM11",
+      "event": "PSU",
+      "manufacturer": "GW INSTEK",
+      "model": "GPD-3303D",
+      "serial_number": "GER916893",
+      "firmware": "V1.09",
+      "identity": "GW INSTEK,GPD-3303D,SN:GER916893,V1.09"
+    }
+  },
+  "plugins": [
+    {
+      "name": "kepler",
+      "path": "U:\\GitHub\\EmbeddedTestBench\\.claude\\worktrees\\release-v0-05-0000-3d1be8\\plugins\\kepler",
+      "ref": "d62a424d0675caef4745d4f39f0e181fa20af1d6",
+      "dirty": false
+    }
+  ],
+  "requirements": [],
+  "requirements_verified": {},
+  "setup_error": "",
+  "cases": [
+    {
+      "name": "The gateway is put back into TEST mode",
+      "status": "PASS",
+      "requirement": "",
+      "duration_s": 73.397735,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "dongle.scan",
+          "status": "PASS",
+          "duration_s": 20.014678,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.select",
+          "status": "PASS",
+          "duration_s": 0.001874,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 9.737506,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 0.872443,
+          "error": "",
+          "measurements": [
+            {
+              "name": "mode_test_written",
+              "value": "ACK wr mode TEST",
+              "unit": "",
+              "limit": "matches /^ACK wr mode TEST/ (the reply's exact text after TEST is not recorded in this repository; RD MODE is checked after the reset)",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.056749,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "sleep",
+          "status": "PASS",
+          "duration_s": 20.000162,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.scan",
+          "status": "PASS",
+          "duration_s": 20.012386,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.select",
+          "status": "PASS",
+          "duration_s": 0.003147,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.open_link",
+          "status": "PASS",
+          "duration_s": 0.806606,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "dongle.command",
+          "status": "PASS",
+          "duration_s": 1.833052,
+          "error": "",
+          "measurements": [
+            {
+              "name": "gateway_mode_test",
+              "value": "ACK rd mode = TEST",
+              "unit": "",
+              "limit": "= \"ACK rd mode = TEST\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "action": "dongle.close_link",
+          "status": "PASS",
+          "duration_s": 0.056141,
+          "error": "",
+          "measurements": []
+        }
+      ]
+    },
+    {
+      "name": "The supply's output is off, tracking independent",
+      "status": "PASS",
+      "requirement": "",
+      "duration_s": 0.518537,
+      "error": "",
+      "skip_reason": "",
+      "steps": [
+        {
+          "action": "psu.all_outputs_off",
+          "status": "PASS",
+          "duration_s": 0.295071,
+          "error": "",
+          "measurements": []
+        },
+        {
+          "action": "psu.status",
+          "status": "PASS",
+          "duration_s": 0.222942,
+          "error": "",
+          "measurements": [
+            {
+              "name": "output_off",
+              "value": 0.0,
+              "unit": "",
+              "limit": "= 0",
+              "status": "PASS",
+              "reason": ""
+            },
+            {
+              "name": "still_independent",
+              "value": "independent",
+              "unit": "",
+              "limit": "= \"independent\"",
+              "status": "PASS",
+              "reason": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
