@@ -1,0 +1,114 @@
+# ETB-SIT-05 - The supply in a tracking mode (ETB-SYS4-001, #421). Also the
+# tracking half of QS-03 (ETB-SYS2-023, -024).
+#
+# NOTHING MAY BE WIRED TO THE GPD-3303D WHILE THIS RUNS. Series or parallel
+# tracking could put up to twice the intended voltage on a sensor
+# (docs/User_Manual.md section 4.3). The CH1 and CH2 leads come off the
+# supply's terminals first, so the units on CH2 (5C168B, 5C1705, 5C1805, the
+# gateway 5C4EE7) are off it; the J-Link keeps 5C168B's rail up.
+#
+# Tracking is a front-panel switch: the operator sets it, to SERIES for one
+# run and PARALLEL for another (the parameter `tracking`), and back to
+# INDEPENDENT before anything is wired again. The output switch stays open
+# throughout.
+#
+# In tracking the supply drives CH2 from CH1, and it takes a CH2 setpoint
+# without an error and without using it (the driver's _check_tracking,
+# PSU-OPEN-05). So the driver must refuse a CH2 write by name, and the run
+# then sends one itself, raw, to record what the supply does with it: the
+# CH2 setpoint read before and after, CH1's, and the status word. The value
+# written is in the owner's window, 2.8 to 3.3 V.
+#
+# Setup checks the mode and the open output switch, and reads both
+# setpoints against the window, before any test: if any is wrong, the run
+# stops there and the raw CH2 setpoint is never sent. The simulated supply
+# starts in INDEPENDENT tracking, so on the simulated bench the run stops in
+# setup with an ERROR.
+#
+# ETB-SYS2-024 asks for outputs off and setpoints at zero, from any mode.
+# This file checks the outputs-off half in a tracking mode; the setpoints are
+# not zeroed, because the owner's window (2.8 to 3.3 V) forbids it on this
+# bench. QS-03 covers the zeroing in INDEPENDENT mode on the simulated bench.
+
+name: ETB-SIT-05 The supply in a tracking mode (nothing wired)
+description: >
+  With the supply tracking and nothing wired to it, the driver reads the mode
+  from the status word, refuses a write to CH2 by name, and the supply's own
+  handling of a raw CH2 setpoint is recorded; the output switch is opened at
+  the end.
+requirements: [ETB-SYS2-022, ETB-SYS2-023, ETB-SYS2-024]
+
+warning: |
+  NOTHING MAY BE WIRED TO THE GPD-3303D WHILE THIS RUNS.
+  Take the CH1 and CH2 leads off the supply's terminals before setting SERIES
+  or PARALLEL tracking on its front panel. Set INDEPENDENT again before
+  anything is wired back.
+
+parameters:
+  tracking: series
+  raw_volts: "3.000"
+
+instruments:
+  psu: gpd3303d
+
+setup:
+  - do: psu.status
+    expect:
+      - {name: tracking, measure: tracking, equals: {param: tracking}}
+      - {name: output_off, measure: output, equals: 0}
+  # Read to 0.1 V (firmware V1.09): 2.9 to 3.2 proves 2.85 to 3.25 V.
+  - do: psu.voltage_setpoint
+    with: {channel: 1}
+    expect:
+      - {name: ch1_setpoint_in_window, unit: V, min: 2.9, max: 3.2}
+  - do: psu.voltage_setpoint
+    with: {channel: 2}
+    expect:
+      - {name: ch2_setpoint_in_window, unit: V, min: 2.9, max: 3.2}
+
+teardown:
+  - do: psu.all_outputs_off
+
+tests:
+  - name: The supply reports the tracking mode set on its front panel
+    requirement: ETB-SYS2-022
+    steps:
+      - do: psu.status
+        expect:
+          - {name: tracking, measure: tracking, equals: {param: tracking}}
+
+  - name: A write to CH2 while tracking is refused by the driver (expected ERROR)
+    requirement: ETB-SYS2-023
+    steps:
+      - do: psu.set_voltage
+        with: {channel: 2, volts: 3.0}
+
+  - name: The supply's own handling of a raw CH2 setpoint is recorded
+    requirement: ETB-SYS2-023
+    steps:
+      - do: psu.query_raw
+        with: {command: "VSET2?"}
+        save: ch2_before
+      - do: psu.query_raw
+        with: {command: "VSET1?"}
+        save: ch1_before
+      - do: psu.write_raw
+        with: {command: {param: raw_volts, format: "VSET2:{}"}}
+      - do: psu.query_raw
+        with: {command: "VSET2?"}
+        save: ch2_after
+      - do: psu.query_raw
+        with: {command: "VSET1?"}
+        save: ch1_after
+      - do: psu.query_raw
+        with: {command: "STATUS?"}
+        save: status_after
+
+  - name: The output switch opens from this mode (the outputs-off half of ETB-SYS2-024)
+    requirement: ETB-SYS2-024
+    steps:
+      - do: psu.all_outputs_off
+      - do: psu.status
+        expect:
+          - {name: output_off_at_end, measure: output, equals: 0}
+          - {name: still_tracking, measure: tracking, equals: {param: tracking}}

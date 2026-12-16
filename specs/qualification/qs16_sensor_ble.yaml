@@ -1,0 +1,100 @@
+# QS-16a - A sensor's advertising profile (ETB-SYS5-001, #421).
+#
+# The bench's dongle on COM10 records every advertising event of one Kepler
+# sensor for a window, each with the dongle's timestamp, signal strength and
+# channel, and derives the interval, its spread and the events missed. Only
+# scanning: nothing is sent to the sensor and no link is opened.
+#
+# The expected interval and its limits are the product's, not the bench's.
+# They are TBD in the campaign file until the owner gives Kepler's specified
+# advertising interval (decision D4 of the campaign README); the first run
+# then also records what the sensor does. The parameters here are the
+# simulated bench's 5C1712.
+#
+# QS-16b (qs16b_ble_dfu.yaml) is the firmware update half of the scenario.
+
+name: QS-16a A sensor's advertising profile
+description: >
+  Every advertising event of one sensor over a window is recorded with its
+  timestamp, signal strength and channel; the interval, its spread and the
+  missed events are measured against the stated interval, and the capture is
+  shown to be complete.
+requirements: [ETB-SYS2-054]
+
+parameters:
+  sensor_address: "D1:8D:3B:4C:19:96"   # the simulated 5C1712
+  # The simulated Kepler sensor advertises every 2 s. Bluetooth adds a random
+  # 0 to 10 ms delay to each interval, so the mean sits above the nominal.
+  window_s: 60.0
+  expected_interval_s: 2.0
+  mean_min_ms: 1999.0
+  mean_max_ms: 2012.0
+  spread_max_ms: 12.0
+  min_events: 27
+
+instruments:
+  dongle: ble-dongle
+
+setup:
+  - do: dongle.check_firmware
+    save: dongle_firmware
+  - do: dongle.scan
+    with: {duration: 5.0}
+    expect:
+      - {name: sensors_heard, measure: length, min: 1}
+
+tests:
+  - name: The advertising interval and its spread are within the stated limits
+    requirement: ETB-SYS2-054
+    steps:
+      - do: dongle.measure_advertising_profile
+        with:
+          duration: {param: window_s}
+          address: {param: sensor_address}
+          expected_interval: {param: expected_interval_s}
+        save: profile
+        expect:
+          # count: the advertising events, the profile's figure to quote;
+          # reports also counts each channel and scan response.
+          - {name: events_recorded, measure: count, min: {param: min_events}}
+          - name: mean_interval
+            measure: mean_interval_s
+            unit: s
+            scale: 1000.0
+            display_unit: ms
+            min: {param: mean_min_ms}
+            max: {param: mean_max_ms}
+          - name: interval_spread
+            measure: spread_s
+            unit: s
+            scale: 1000.0
+            display_unit: ms
+            max: {param: spread_max_ms}
+
+  - name: Each event carries its signal strength and channel
+    requirement: ETB-SYS2-054
+    steps:
+      - do: compute
+        description: The first event's signal strength, in dBm, is a radio's
+        with: {operation: sum, a: {from: profile.events.0.rssi}, b: 0}
+        expect:
+          - {name: first_event_rssi, unit: dBm, min: -110, max: 0}
+      - do: compute
+        description: The first event's primary channel, 37 to 39, or 0 when the stack does not say
+        with: {operation: sum, a: {from: profile.events.0.channel}, b: 0}
+        expect:
+          - {name: first_event_channel, min: 0, max: 39}
+
+  - name: Missed events are reported as missed, and the capture was complete
+    requirement: ETB-SYS2-054
+    steps:
+      - do: compute
+        with: {operation: sum, a: {from: profile.missed_events}, b: 0}
+        expect:
+          # Recorded, not judged: ETB-SYS2-054 asks that missed events are
+          # reported, and sets no limit on how many.
+          - {name: missed_events_recorded, min: 0}
+      - do: compute
+        with: {operation: sum, a: {from: profile.is_complete}, b: 0}
+        expect:
+          - {name: capture_was_lossless, equals: 1}

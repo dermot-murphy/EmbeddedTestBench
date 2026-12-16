@@ -44,6 +44,9 @@
 | 0.18 | 2026-12-09 | Claude | #246: §5 - ETB-SIT-25 added, the shaker on ETB-SIF-20 and -21 (ETB-SYS2-066); not performed as an integration case, with the #246 bench check as evidence from another run. Revised the same day for the owner's two-mode design (the shaker holds one sensor): ETB-SIT-25 calibrates with the reference and sets open loop with the target; the second check's record added. |
 | 0.19 | 2026-12-14 | Claude | #488: §8.3 adds the integration report for `v0.05.0000`: all 25 cases selected (§5.2), none performed and none with a bench result for this release (ETB-DEV-004, extended to `v0.06.0000` on the owner's decision of 2026-12-13); ETB-SIT-01, -02, -15 and -23 cannot be performed on this bench, their instruments being absent (owner, 2026-12-13); the ten bench runs of the release interval cited as evidence; 19 cases with evidence from other bench runs and 6 with none; the elements changed in the release diff. §5 - ETB-SIT-20 cites the #480 check of 2026-12-12 as evidence for part of the case. |
 | 0.20 | 2026-12-14 | Claude | #488: §5.1 - integration deferred to `v0.06.0000`, ETB-DEV-004 having been extended on the owner's decision of 2026-12-13. |
+| next | 2026-12-13 | Claude | #421, preparation only (owner, 2026-12-13: "Prep only now"): §5.1 points to the run sheet for `v0.05.0000`, `docs/aspice/qualification/v0.05.0000_campaign/SYS4_Run_Sheet.md`, written by `scripts/campaign.py` from `specs/qualification/campaign_v0.05.0000.yaml` (steps, wiring, expected results, minutes, safety, and the bench days); `specs/integration/` added for a case's own specification (`sit05_tracking.yaml`, ETB-SIT-05); ETB-SIT-01, -02 and -15 not performed, the TDS3014B not used on this bench, and ETB-SIT-23 not performed, no USB serial device (owner, 2026-12-13). No case performed; ETB-DEV-004 unchanged. |
+| next | 2026-12-13 | Claude | #421, review round 1 (pre-push): §5.1 says which simulated runs end in ERROR, as expected (ETB-SIT-05, ETB-SIT-20). |
+| next | 2026-12-16 | Claude | #421, merging `develop` after the `v0.05.0000` release: §5.1 - the campaign prepared is that of `v0.06.0000` (ETB-DEV-004 extended on 2026-12-13, #488); its run sheet and file are `docs/aspice/qualification/v0.06.0000_campaign/` and `specs/qualification/campaign_v0.06.0000.yaml`. |
 
 ---
 
@@ -147,6 +150,27 @@ must show, and the last column says where. That evidence is not the case
 performed: it was gathered for another purpose, against another record. When a
 case is performed, its row is updated and the execution record filed under
 ETB-TMPL-002 §5.
+
+For `v0.06.0000` every case is prepared to be performed (#421): the
+[SYS.4 run sheet](qualification/v0.06.0000_campaign/SYS4_Run_Sheet.md) gives
+each case's wiring and instrument configuration, its steps, the expected
+results, its planned minutes and bench day, and its safety notes, and
+`python scripts/campaign.py run <ID> --out <folder>` performs it and keeps its
+evidence. Both are generated from, or read, one file,
+`specs/qualification/campaign_v0.06.0000.yaml`. A specification written for
+one case only is in `specs/integration/`. The
+[campaign's README](qualification/v0.06.0000_campaign/README.md) holds the
+schedule and the decisions still open. Prepared at the desk on 2026-12-13;
+no case had been performed then. ETB-SIT-01, -02 and -15 are not performed in
+that campaign: the TDS3014B is not used on this bench (owner, 2026-12-13:
+"The tds3014b is also unused by kepler"). ETB-SIT-23 is not performed: there
+is no USB serial device on the bench (owner, 2026-12-13: "There is no usb
+serial device or relay.  They are not needed by kepler and not yet
+implemented here."). On the simulated bench, ETB-SIT-05's
+`specs/integration/sit05_tracking.yaml` and ETB-SIT-20's PPK2 specifications
+end in ERROR, as expected: the simulated supply is in INDEPENDENT tracking
+with CH2 at 0 V, and the simulated PPK2 draws its own profile
+(ETB-SYS5-001 §5.1).
 
 ### 5.2 Selection and Regression (SYS.4.BP2)
 

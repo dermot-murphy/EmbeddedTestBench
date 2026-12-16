@@ -1,0 +1,109 @@
+# QS-14 - Analogue and logic together, and a stimulus from the generator
+# (ETB-SYS5-001, #421). Also ETB-SIT-17 and -18 (ETB-SYS4-001).
+#
+# Wiring (owner, 2026-11-13, and the campaign's Bench_Preparation.md
+# section 4): channel A on the PICO2 Test Board's generator channel 1 (the
+# UDA1334A's left output); channel B and logic input D0 both on GP15, the
+# generator's channel 3, a true square wave; channel C on the PicoScope's own
+# generator output. B, C and D0 are added for this run. The PICO2 Test Board
+# is the target: it is what the scenario drives and captures.
+#
+# One block holds A, B, C and D0 on one time base. The logic edge and the
+# analogue edge of the same GP15 square wave are related by
+# `scripts/campaign.py judge edges` on the CSV the CLI step writes
+# (specs/qualification/campaign_v0.06.0000.yaml, QS-14), because a step's
+# limit cannot compare a logic record with an analogue one.
+#
+# On the simulated bench A carries a 1 kHz sine, B a 3.3 V square wave, the
+# logic inputs a counter, and the generator is wired to A, not C. The
+# parameters are the simulated bench's; scripts/campaign.py runs the file on
+# the bench PC with the values in the campaign file.
+
+name: QS-14 Analogue and logic together (PicoScope 3405D)
+description: >
+  The PicoScope reports its variant and serial, captures analogue channels and
+  logic inputs in one block on one time base, and the signal generator drives
+  a stated sine that channel C captures at the stated amplitude.
+requirements: [ETB-SYS2-065]
+
+parameters:
+  serial: SIM/0001          # the bench PC's is HT415/0202 (campaign file)
+  sample_interval: 1.0e-6
+  samples: 10000
+  square_hz: 1000
+  sine_hz: 1000
+  stimulus_hz: 1000
+  stimulus_vpp: 1.0
+  stimulus_tolerance_v: 0.1
+  logic_threshold: 1.5
+  square_min_vpp: 2.5
+  stimulus_channel: C
+
+instruments:
+  pscope: picoscope3000
+  pico2: pico2-test-board
+
+teardown:
+  - do: pscope.signal_generator_off
+  - do: pico2.abort_all
+
+tests:
+  - name: The PicoScope identifies itself
+    requirement: ETB-SYS2-065
+    steps:
+      - do: pscope.unit_info
+        expect:
+          - {name: serial, measure: serial, equals: {param: serial}}
+
+  - name: Analogue and logic records of the same signal come in one block
+    requirement: ETB-SYS2-065
+    steps:
+      - do: pico2.start_freq
+        with: {channel: 1, freq: {param: sine_hz}, wave: sine, amp: 100}
+      - do: pico2.start_freq
+        with: {channel: 3, freq: {param: square_hz}, wave: square, duty: 50}
+      - do: pscope.configure_channel
+        with: {channel: A, range_volts: 2.0, coupling: DC}
+      - do: pscope.configure_channel
+        with: {channel: B, range_volts: 5.0, coupling: DC}
+      - do: pscope.configure_digital_port
+        with: {port: 0, threshold: {param: logic_threshold}}
+      - do: pscope.set_sample_interval
+        with: {seconds: {param: sample_interval}}
+      - do: pscope.set_record_length
+        with: {samples: {param: samples}, pre_trigger: 0.2}
+      - do: pscope.configure_edge_trigger
+        with: {source: B, level: 1.65, slope: RISE, auto_ms: 1000}
+      - do: sleep
+        with: {seconds: 0.5}
+      - do: pscope.capture
+        save: block
+        expect:
+          - {name: a_has_signal, measure: analog.1.peak_to_peak, unit: V, min: 0.1}
+          - {name: b_square_swing, measure: analog.2.peak_to_peak, unit: V, min: {param: square_min_vpp}}
+          - {name: d0_toggles, measure: digital.0.peak_to_peak, equals: 1}
+          - {name: a_not_clipped, measure: analog.1.clipped_sample_count, equals: 0}
+          - {name: b_not_clipped, measure: analog.2.clipped_sample_count, equals: 0}
+          - {name: one_time_base_a_b, measure: analog.2.sample_interval, equals: {from: block.analog.1.sample_interval}}
+          - {name: one_time_base_a_d0, measure: digital.0.sample_interval, equals: {from: block.analog.1.sample_interval}}
+
+  - name: The signal generator drives a stated sine, captured on channel C
+    requirement: ETB-SYS2-065
+    steps:
+      - do: pscope.set_signal_generator
+        with: {waveform: SINE, frequency: {param: stimulus_hz}, amplitude_pp: {param: stimulus_vpp}}
+      - do: pscope.configure_channel
+        with: {channel: {param: stimulus_channel}, range_volts: 1.0, coupling: DC}
+      - do: pscope.configure_edge_trigger
+        with: {source: {param: stimulus_channel}, level: 0.0, slope: RISE, auto_ms: 1000}
+      - do: sleep
+        with: {seconds: 0.2}
+      - do: pscope.capture_single
+        with: {channels: [{param: stimulus_channel}]}
+        expect:
+          - name: stimulus_amplitude
+            measure: "3.peak_to_peak"
+            unit: V
+            nominal: {param: stimulus_vpp}
+            tolerance: {param: stimulus_tolerance_v}
+      - do: pscope.signal_generator_off

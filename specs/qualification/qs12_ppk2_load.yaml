@@ -1,0 +1,162 @@
+# QS-12 - Current drawn by a known load, the PPK2 as its supply
+# (ETB-SYS5-001, #421). Also ETB-SIT-20 (ETB-SYS4-001).
+#
+# The PPK2 supplies a resistor of known value in source mode. The current is
+# the voltage over the resistance, so the average, the charge in a window and
+# the charge of each pulse are all known before the run. The pulses are marked
+# by logic input D0, driven by the PICO2 Test Board's generator channel 3
+# (GP15, a square wave): their count, width and interval are the generator's,
+# and the charge of each is the load current times its width.
+#
+# Wiring (docs/aspice/qualification/v0.06.0000_campaign/Bench_Preparation.md
+# section 2): the resistor across the PPK2's VOUT and GND, the TTi 1604 in
+# series on its mA jack as the reference, D0 to GP15 and the logic GND to the
+# Pico's GND. Nothing else on VOUT: sensor 5C1712, normally there, is
+# unwired for this run.
+#
+# The parameters are those of a 10 kohm load at 3.0 V. On the simulated bench
+# the PPK2 draws 20 uA with a 5 mA pulse of 5 ms every 100 ms whatever is
+# wired, so this file fails there, and the report says by how much.
+# scripts/campaign.py runs it on the bench PC with the values of the load
+# wired, from specs/qualification/campaign_v0.06.0000.yaml.
+#
+#   python scripts/campaign.py run QS-12 --out <evidence folder>
+
+name: QS-12 Current drawn by a known load (PPK2 source mode)
+description: >
+  The PPK2 supplies a resistor of known value: the average current, the charge
+  over a window and the charge of pulses marked by a logic input agree with
+  the values the resistance, the voltage and the generator give, and a voltage
+  above the bench's limit is refused.
+requirements: [ETB-SYS2-026]
+
+warning: |
+  This specification switches on the PPK2's DUT supply.
+  Check that only the load resistor (and the TTi 1604 in series with it) is
+  wired to the PPK2's VOUT and GND, and that sensor 5C1712 is unwired.
+
+parameters:
+  volts: 3.0
+  load_ohms: 10000.0
+  # The current the load draws, in microamps: volts / load_ohms. Written out
+  # because a limit cannot compute it.
+  expected_ua: 300.0
+  tolerance_ua: 30.0     # 10 % of 300 uA; the campaign sets it per load
+  # The generator's square wave on D0: 10 Hz, 50 % duty, so 9 or 10 whole
+  # pulses in a 1 s window, each 50 ms long, and 300 uA x 50 ms = 15 uC.
+  marker_hz: 10
+  marker_duty: 50
+  marker_width_ms: 50.0
+  marker_width_tolerance_ms: 1.0
+  marker_interval_ms: 100.0
+  marker_interval_tolerance_ms: 1.0
+  pulse_charge_uc: 15.0
+  pulse_charge_tolerance_uc: 1.5
+  over_limit_volts: 3.4
+
+instruments:
+  ppk: ppk2
+  pico2: pico2-test-board
+
+teardown:
+  - do: ppk.power_off
+  - do: pico2.abort_all
+
+tests:
+  - name: The load draws the current its resistance gives
+    requirement: ETB-SYS2-026
+    steps:
+      - do: ppk.set_mode
+        with: {mode: source}
+        expect:
+          - {name: mode, equals: source}
+      - do: ppk.set_voltage
+        with: {volts: {param: volts}}
+        expect:
+          - {name: volts, unit: V, nominal: {param: volts}, tolerance: 0.001}
+      - do: ppk.power_on
+      - do: sleep
+        description: Let the output settle
+        with: {seconds: 0.2}
+      - do: ppk.measure
+        # The window is fixed at 1 s, not a parameter: the charge limit below
+        # is expected_ua in uC, which is right only over 1 s.
+        with: {duration: 1.0}
+        expect:
+          - name: average_current
+            measure: average
+            unit: A
+            scale: 1.0e6
+            display_unit: uA
+            nominal: {param: expected_ua}
+            tolerance: {param: tolerance_ua}
+          - name: charge
+            measure: charge
+            unit: C
+            scale: 1.0e6
+            display_unit: uC
+            nominal: {param: expected_ua}
+            # Over the 1 s window the charge in uC equals the current in uA.
+            tolerance: {param: tolerance_ua}
+          - name: samples_lost
+            measure: lost
+            max: 0
+
+  - name: Pulses marked by logic input D0 have the generator's timing and the load's charge
+    requirement: ETB-SYS2-026
+    steps:
+      - do: pico2.start_freq
+        with: {channel: 3, freq: {param: marker_hz}, wave: square, duty: {param: marker_duty}}
+      - do: sleep
+        with: {seconds: 0.5}
+      - do: ppk.measure
+        with: {duration: 1.0, line: 0}
+        expect:
+          - {name: marked_pulses, measure: pulses.count, min: 9, max: 10}
+          - name: pulse_width
+            measure: pulses.mean_width
+            unit: s
+            scale: 1.0e3
+            display_unit: ms
+            nominal: {param: marker_width_ms}
+            tolerance: {param: marker_width_tolerance_ms}
+          - name: pulse_interval
+            measure: pulses.mean_interval
+            unit: s
+            scale: 1.0e3
+            display_unit: ms
+            nominal: {param: marker_interval_ms}
+            tolerance: {param: marker_interval_tolerance_ms}
+          - name: pulse_charge
+            measure: pulses.mean_charge
+            unit: C
+            scale: 1.0e6
+            display_unit: uC
+            nominal: {param: pulse_charge_uc}
+            tolerance: {param: pulse_charge_tolerance_uc}
+          - {name: marked_samples_lost, measure: lost, max: 0}
+      - do: pico2.abort_all
+
+  - name: A voltage above the bench's limit is refused (expected ERROR)
+    requirement: ETB-SYS2-026
+    steps:
+      - do: ppk.power_off
+        description: >
+          The load is unpowered first, so that if the refusal failed (the
+          bench file's voltage_limit is 3.3 V; the driver's own default is
+          5.0 V) the higher voltage would not reach it
+      - do: ppk.set_voltage
+        with: {volts: {param: over_limit_volts}}
+
+  - name: The load is switched off
+    requirement: ETB-SYS2-026
+    steps:
+      - do: ppk.power_off
+      - do: ppk.average_current
+        with: {duration: 0.1}
+        expect:
+          - name: current_off
+            unit: A
+            scale: 1.0e6
+            display_unit: uA
+            max: 1.0
