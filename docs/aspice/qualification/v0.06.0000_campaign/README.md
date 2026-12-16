@@ -21,7 +21,7 @@ These are not performed in this campaign, for the reasons the owner gave on
 2026-12-13. ETB-DEV-004 §7, narrowed on 2026-12-14, excepts the items that need
 the TDS3014B or the USB serial device; it does not except QS-05 or the
 requirements it qualifies (§7 item 2). ETB-SYS2-001 is qualified only by
-QS-01 and QS-05 (ETB-SYS5-002 §7 rated it not qualified in 2026-10-04 for
+QS-01 and QS-05 (ETB-SYS5-002 §7 rated it not qualified in the 2026-10-04 campaign for
 want of QS-05), so ETB-SYS2-001 cannot be qualified, and ETB-DEV-004 cannot
 close at `v0.06.0000`, unless QS-05 is performed or excepted: decision D7.
 This preparation does not change ETB-DEV-004.
